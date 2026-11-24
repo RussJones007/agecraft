@@ -18,14 +18,14 @@ library(dplyr)
 library(tibble)
 ```
 
-An age workflow connects three tasks: calculate ages from dates, define the age intervals you need fir grouping, and
-categorize each age into an age group. A scheme adds purpose and provenance to an interval definition when those choices
-need to travel with an analysis.
+A workflow dealing with age often connects three tasks: calculate ages from dates, define the age intervals you need for
+grouping, and categorize each age into an age group. A scheme adds purpose and provenance to an interval definition when
+those choices need to travel with an analysis.
 
-In the first 'quick" we'll work through a short example using age in completed years and quick group definitions. The
-second section provides a more detailed description an steps by developing a report workflow that keeps fractional ages,
-reviews date problems, documents a scheme, and produces a frequency table of age groups with the information needed to
-interpret and reproduce it.
+This vignette covers two examples of workflows relevant to working age/ In the first 'quick" we'll work through a short
+example using age in completed years and quick group definitions. The second section provides a more detailed
+description an steps by developing a report workflow that keeps fractional ages, reviews date problems, documents a
+scheme, and produces a frequency table of age groups with the information needed to interpret and reproduce it.
 
 ## A quick age workflow
 

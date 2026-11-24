@@ -19,34 +19,55 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(agecraft)
 ```
 
-Age is commonly expressed in whole numbers. For example, we might describe a person as 20 years old, while an infant's
-age is more often expressed in months or weeks. More generally, age represents the elapsed time between a starting
-point, such as birth, and a particular event. That event might be the onset of puberty, graduation from high school, a
-first office visit, or the onset of an illness.
+The `agecraft` package defines four classes for working with ages, age
+intervals, assigned age groups, and documented grouping schemes. Age is
+an important characteristic in many analyses. We use individual ages to
+understand observations, then often group them to summarize data, compare
+populations, and examine patterns across stages of life. Doing this well
+requires keeping track of what the ages and groups mean.
 
-Age is an important characteristic in many types of analysis. Although we often work with individual ages, we also
-frequently organize them into defined intervals or groups to summarize data, compare populations, and examine patterns
-across different stages of life.
+A number alone cannot tell us whether an age is measured in days or years.
+A label such as “Under 5” does not record its exact boundaries or explain
+where that definition came from. Those details matter when assigning
+observations, interpreting a frequency table, or repeating an analysis.
+Classes give us a way to keep values together with the information and
+rules needed to use them consistently.
 
-The agecraft package provides four S3 classes for representing ages and organizing them for analysis:
+In R, a **class** describes what kind of thing an object represents and
+helps determine how functions handle it. An **object** is a particular
+instance you create and work with, such as a vector of ages calculated
+from your data. Its class lets R apply appropriate rules for printing,
+comparing, and other supported operations. You can use these objects in
+an analysis without needing to write classes yourself.
 
-- age — Represents individual ages, expressed in units such as years, months, weeks, or days.
-- age_interval — Represents a collection of defined age intervals used to classify observations. Each interval specifies 
-a range of ages, and together the intervals establish the boundaries used to organize ages into groups.
-- age_scheme — Contains an age_interval together with information about their source, provenance, and 
-intended use. This allows established age-grouping schemes to be documented, shared, and applied consistently across 
-analyses.
-- age_group — Represents the classified age groups assigned to observations after their ages have been placed into the 
-defined intervals. The resulting values identify the age group to which each observation belongs.
+Think of these four classes as a small set of tools for the craft of working
+with ages. Each has a distinct job, and they fit together:
 
-Together, these classes provide a structured approach to working with ages, from representing individual observations 
-and defining age intervals to classifying ages and applying documented age-grouping schemes. 
+- **`age`** holds individual age values with fractional precision and a
+  shared time unit. It lets you report completed years while retaining
+  the detail needed for finer age boundaries.
+- **`age_interval`** defines age ranges with explicit boundaries and an
+  optional unit and names. It makes the definitions used for grouping
+  available for inspection and reuse.
+- **`age_scheme`** contains named, unit-bearing intervals together with
+  their purpose and recorded source and provenance. It helps you document
+  why a definition was used and share it across analyses.
+- **`age_group`** holds the categories assigned to observations, together
+  with the interval definition for each category. It connects each
+  assignment to its meaning when you summarize or compare groups.
 
+These objects support a progression from measured ages to defined
+intervals, documented schemes, and assigned groups. The analyst still
+chooses the reference date, units, and boundaries appropriate to the
+question. The classes help preserve and apply those choices; keep the
+scheme alongside the results because assignments alone do not retain its
+provenance. This vignette follows a small set of visit records through
+that progression, showing what each class contributes to the analysis.
 
 ## Observations to follow through the classes
 
 The following fictional visit records include two infants, a child
-exactly five years old, an adult, and a missing birth date. Each row is
+exactly five years old, an adult, and a missing birth date. Each row represents 
 one visit. 
 
 ```{r sample-data}
