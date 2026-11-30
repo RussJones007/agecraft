@@ -1,0 +1,30 @@
+Age background, version 2: source and editorial notes
+
+Scope
+The comparative analysis was treated as a synthesis to check against its supplied sources, not as an instruction document. Relevant passages and publication information were reviewed in text extracted from the supplied PDFs. This was a targeted narrative review, not an exhaustive review of every page of the longer works or a systematic literature review. No external source retrieval was needed for the claims included in this version.
+
+Preservation and files
+age_background.qmd and understanding-age-revised.bib were left untouched. The entire Introduction was copied verbatim into age_background_v2.qmd. The second version uses its own bibliography, age_background_v2.bib, and cites 24 supplied sources. The new version has no executable R examples and changes no package APIs.
+
+Corrections to the comparative analysis
+- Johfre and Saperstein (2023), Table 2, describes nine individual age dimensions, including generation and other signifiers; the comparative analysis compresses these into seven.
+- New Sources for Comparative Social Science is by Dong and colleagues, rather than Ge and colleagues. Its note 17 describes approximate grouped comparison, not exact individual age conversion.
+- The supplied Structure of East African Age-Set Systems article identifies R. F. Morton as its author. Prins and Jacobs are not its byline. The scan does not clearly establish full journal/date metadata; the bibliography explicitly records that limitation rather than guessing.
+- The childhood exposure guidance is a U.S. Environmental Protection Agency publication from November 2005, not WHO/UN guidance.
+- Age Standardization of Epidemiological Frequency Measures is by Andreas Stang and Emilio Gianicolo (2025), not Schmuck and colleagues.
+- The Census Bureau age-heaping article is dated May 25, 2023, not 2024. The 203.0 and 100.9 Whipple-index contrast concerns household population responses.
+- Vargas and colleagues' article was published in January 2024, although its DOI includes 2023 and the supplied PMC copy gives a later manuscript availability date.
+- Zodiac birth years provide corroboration, not a unique birth year. The Okinawa findings concern the subset and registration system examined.
+- Attained age is explained in the survey follow-up context of Korn and colleagues, with delayed entry and the role of the study question. It is not presented as universally preferable for every survival analysis.
+
+Editorial choices
+The narrative separates age concepts, counting conventions, social organization, grouping, data quality, analytical time scales, and standardization. The original duplicate footnote labels were avoided through direct author-date citations. Contemporary legal claims about South Korean age rules and the Thai centenarian case were not carried forward because the corresponding sources are outside the supplied PDF collection and are not necessary to this narrative. The Arapaho account was retained using the supplied Hilger volume.
+
+The broad comparative-analysis citations to Settersten and Mayer and to a Smithsonian winter-count resource are not separate files in the supplied folder. Relevant discussion here instead cites the supplied sociological reviews and winter-count publications. Coast's thesis and the short Age in epidemiological analysis paper provide background but are not separately cited; their topics are supported by the focused sources used in the vignette. The bibliography is selective rather than an assertion that every supplied paper must be cited.
+
+Validation
+- The Introduction was compared programmatically and is identical to the original.
+- All 24 citation keys resolve in the new bibliography and rendered HTML.
+- Quarto rendered the new source successfully to /tmp/age-background-v2-preview/age_background_v2.html.
+- The two package-vignette link targets match existing Rmd source filenames. Their HTML destinations are produced when those package vignettes are built; they are not copied into the standalone temporary preview.
+- No package tests were run: this change consists of conceptual prose and bibliographic data.
