@@ -1,0 +1,159 @@
+* using log directory ‘/tmp/agecraft-phase4/check-final/agecraft.Rcheck’
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* R was compiled by
+    x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+    GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+* running under: Linux Mint 22.1
+* using session charset: UTF-8
+* current time: 2026-12-10 16:34:54 UTC
+* using options ‘--no-manual --as-cran’
+* checking for file ‘agecraft/DESCRIPTION’ ... OK
+* checking extension type ... Package
+* this is package ‘agecraft’ version ‘0.1.0’
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... INFO
+Package suggested but not available for checking: ‘mudnester’
+* checking if this is a source package ... OK
+* checking if there is a namespace ... OK
+* checking for executable files ... OK
+* checking for hidden files and directories ... OK
+* checking for portable file names ... ERROR
+Found the following files with non-portable file names:
+  vignettes/References/Against quantiles: categorization of continuous.pdf
+  vignettes/References/Age is not just a number: Developing an integrative conceptual framework_extracted.pdf
+  vignettes/References/New Sources for Comparative Social Science: Historical.pdf
+  vignettes/References/The Social Construction of Age: Concepts and Measurement.pdf
+  vignettes/References/They really are that old: a validation study of centenarian prevalence in Okinawa.pdf
+  vignettes/References/Time-to-Event Analysis of Longitudinal Follow-up of a Survey: Choice of the Time-scale.pdf
+These are not valid file names on all R platforms.
+Please rename the files and try again.
+See section ‘Package structure’ in the ‘Writing R Extensions’ manual.
+ WARNING
+Found the following files with non-portable file names:
+  vignettes/References/Against quantiles: categorization of continuous.pdf
+  vignettes/References/Age Grouping and Social Complexity.pdf
+  vignettes/References/Age Heaping in the 2020 Census Demographic and Housing Characteristics File (DHC).pdf
+  vignettes/References/Age in epidemiological analysis.pdf.pdf
+  vignettes/References/Age is not just a number: Developing an integrative conceptual framework_extracted.pdf
+  vignettes/References/Age Standardization of Epidemiological.pdf
+  vignettes/References/Arapaho Child Life.,pdf
+  vignettes/References/Becoming Maasai, Being in Time (Chapter 7) - Being Maasai.pdf
+  vignettes/References/Comparative Analysis of Age Frameworks_ Traditional Cultural Systems vs. Modern Demographic Time-Scales.md
+  vignettes/References/Cultural variation in age perceptions and developmental transitions - PMC.pdf
+  vignettes/References/Guidance on Selecting Age Groups for Monitoring - childhood exposures.pdf
+  vignettes/References/Lakota winter counts, pictographic records, and record making and remaking histories.pdf
+  vignettes/References/Methods for the assessment of biological age – A systematic review.pdf
+  vignettes/References/MODELS FOR TEMPORAL VARIATION IN CANCER RATES I AGE-PERID AND AGE-COORT MODELS.pdf
+  vignettes/References/MODELS FOR TEMPORAL VARIATION IN CANCER RATES ii AGE-PERIOD-COHHORT MODELS.pdf
+  vignettes/References/New Sources for Comparative Social Science: Historical.pdf
+  vignettes/References/The cost of dichotomising continuous variable.pdf
+  vignettes/References/The Social Construction of Age: Concepts and Measurement.pdf
+  vignettes/References/The Structure of East African Age-Set Systems.pdf
+  vignettes/References/They really are that old: a validation study of centenarian prevalence in Okinawa.pdf
+  vignettes/References/Time-to-Event Analysis of Longitudinal Follow-up of a Survey: Choice of the Time-scale.pdf
+  vignettes/References/UN National reporting of age and sex-specific data .pdf
+  vignettes/References/Understanding the effect of categorization of a continuous predictor with application to neuro-oncology.pdf
+  vignettes/References/Validity of reported age and centenarian prevalence in New England.pdf
+These are not fully portable file names.
+See section ‘Package structure’ in the ‘Writing R Extensions’ manual.
+ ERROR
+Found the following non-portable file paths:
+  agecraft/vignettes/age_background_v2_files/libs/bootstrap/bootstrap-da82d68488dc89a463a19cde4ea9bfba.min.css
+  agecraft/vignettes/age_background_v2_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css
+  agecraft/vignettes/age_background_v3_files/libs/bootstrap/bootstrap-da82d68488dc89a463a19cde4ea9bfba.min.css
+  agecraft/vignettes/age_background_v3_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css
+  agecraft/vignettes/References/Age Heaping in the 2020 Census Demographic and Housing Characteristics File (DHC).pdf
+  agecraft/vignettes/References/Age is not just a number: Developing an integrative conceptual framework_extracted.pdf
+  agecraft/vignettes/References/Comparative Analysis of Age Frameworks_ Traditional Cultural Systems vs. Modern Demographic Time-Scales.md
+  agecraft/vignettes/References/Cultural variation in age perceptions and developmental transitions - PMC.pdf
+  agecraft/vignettes/References/Guidance on Selecting Age Groups for Monitoring - childhood exposures.pdf
+  agecraft/vignettes/References/Lakota winter counts, pictographic records, and record making and remaking histories.pdf
+  agecraft/vignettes/References/Methods for the assessment of biological age – A systematic review.pdf
+  agecraft/vignettes/References/MODELS FOR TEMPORAL VARIATION IN CANCER RATES I AGE-PERID AND AGE-COORT MODELS.pdf
+  agecraft/vignettes/References/MODELS FOR TEMPORAL VARIATION IN CANCER RATES ii AGE-PERIOD-COHHORT MODELS.pdf
+  agecraft/vignettes/References/moscona-seck-2024-age-set-versus-kin-culture-and-financial-ties-in-east-africa.pdf
+  agecraft/vignettes/References/They really are that old: a validation study of centenarian prevalence in Okinawa.pdf
+  agecraft/vignettes/References/Time-to-Event Analysis of Longitudinal Follow-up of a Survey: Choice of the Time-scale.pdf
+  agecraft/vignettes/References/Understanding the effect of categorization of a continuous predictor with application to neuro-oncology.pdf
+
+Tarballs are only required to store paths of up to 100 bytes and cannot
+store those of more than 256 bytes, with restrictions including to 100
+bytes for the final component.
+See section ‘Package structure’ in the ‘Writing R Extensions’ manual.
+* checking for sufficient/correct file permissions ... OK
+* checking whether package ‘agecraft’ can be installed ... [17s/11s] OK
+* used C++ compiler: ‘x86_64-linux-gnu-g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0’
+* checking installed package size ... OK
+* checking package directory ... OK
+* checking for future file timestamps ... OK
+* checking DESCRIPTION meta-information ... OK
+* checking top-level files ... OK
+* checking for left-over files ... OK
+* checking index information ... OK
+* checking package subdirectories ... OK
+* checking code files for non-ASCII characters ... OK
+* checking R files for syntax errors ... OK
+* checking whether the package can be loaded ... OK
+* checking whether the package can be loaded with stated dependencies ... OK
+* checking whether the package can be unloaded cleanly ... OK
+* checking whether the namespace can be loaded with stated dependencies ... OK
+* checking whether the namespace can be unloaded cleanly ... OK
+* checking loading without being on the library search path ... OK
+* checking dependencies in R code ... OK
+* checking S3 generic/method consistency ... OK
+* checking replacement functions ... OK
+* checking foreign function calls ... NOTE
+Registration problems:
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+See chapter ‘System and foreign language interfaces’ in the ‘Writing R
+Extensions’ manual.
+* checking R code for possible problems ... OK
+* checking Rd files ... OK
+* checking Rd metadata ... OK
+* checking Rd line widths ... OK
+* checking Rd cross-references ... OK
+* checking for missing documentation entries ... OK
+* checking for code/documentation mismatches ... OK
+* checking Rd \usage sections ... OK
+* checking Rd contents ... OK
+* checking for unstated dependencies in examples ... OK
+* checking contents of ‘data’ directory ... OK
+* checking data for non-ASCII characters ... OK
+* checking LazyData ... OK
+* checking data for ASCII and uncompressed saves ... OK
+* checking line endings in C/C++/Fortran sources/headers ... OK
+* checking pragmas in C/C++ headers and code ... OK
+* checking compilation flags used ... NOTE
+Compilation used the following non-portable flag(s):
+  ‘-mno-omit-leaf-frame-pointer’
+* checking compiled code ... OK
+* checking installed files from ‘inst/doc’ ... OK
+* checking files in ‘vignettes’ ... OK
+* checking examples ... OK
+* checking for unstated dependencies in ‘tests’ ... OK
+* checking tests ... [40s/39s] OK
+  Running ‘testthat.R’ [39s/38s]
+* checking for unstated dependencies in vignettes ... OK
+* checking package vignettes ... OK
+* checking re-building of vignette outputs ... [24s/16s] OK
+* checking for non-standard things in the check directory ... OK
+* checking for detritus in the temp directory ... OK
+* DONE
+Status: 2 ERRORs, 1 WARNING, 2 NOTEs

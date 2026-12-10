@@ -28,7 +28,8 @@ Keep the roadmap and assessment in `docs/release_plan.md`; references below to
 maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
 validated as recorded below. Phase 2 evaluation and the selected optimization
 are complete, with findings recorded for review. Phase 3's Agecraft audit and
-API freeze are complete; Phase 4 is next. Later
+API freeze are complete. Phase 4's local testing and QA review is complete;
+Phase 5 is next. Later
 phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
@@ -653,10 +654,40 @@ Test downstream compatibility with `tarr.pop` separately where possible.
 
 ### Phase 4 acceptance criteria
 
-- All tests pass.
-- Critical mathematical and calendar behaviors have explicit regression tests.
-- No unresolved correctness issues remain.
-- Coverage reports are reviewed and meaningful gaps addressed.
+- [x] All tests pass.
+- [x] Critical mathematical and calendar behaviors have explicit regression tests.
+- [x] No unresolved Agecraft correctness issues were identified in the local review.
+- [x] Coverage reports are reviewed and meaningful gaps addressed.
+
+#### Local QA results — 2026-12-10
+
+The full [Phase 4 QA report](phase4_qa_report.md) records the behavioral review,
+remaining coverage gaps, independent references, and validation limits.
+[Evidence](audits/phase4-2026-12-10/) retains before/after coverage inventories,
+source hashes, interoperability probes, and check results.
+
+The full suite passes 4,616 assertions with zero failures/warnings and one
+optional installed-mudnester skip. Added 142 assertions covering an independent
+Gregorian calendar oracle, century/leap/month-end rules, compiled fallback,
+100,000-row shared/paired date classification, public rejection paths, legacy
+ivs dispatch, metadata conversion restrictions, and randomized set identities.
+No production code, API, dependencies, or representation changes were needed.
+
+Covr reports 95.94% before and 97.30% after. All measured native calendar lines
+execute, as do all 30 function exports and 100 of 104 registered methods. The
+remaining four methods are type-rejection wrappers; uncovered defensive,
+presentation and optional catalogue paths are identified in the report.
+Coverage is measured line execution, not a proof of mathematical correctness.
+All 30 interoperability probes pass, including checks for documented boundaries.
+
+Local QA completion does not close release-readiness work. Existing source
+packaging/portability findings and purrr/compiler diagnostics remain; no remote
+or cross-platform CI run was performed. The final sequential package check
+passes installed tests/examples and vignette rebuilding, with the existing raw
+status of 2 errors, 1 warning and 2 notes. Installed tarr.pop still declares
+agecraft >= 0.1.0.9021, above release 0.1.0, and its unit integration requires
+coordination. No full downstream integration or cube operations were run.
+Phase 5 documentation/vignette completion is next.
 
 ---
 

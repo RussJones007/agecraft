@@ -1,0 +1,6 @@
+Baseline commit: a701f09
+Version: 0.1.0
+Date: 2026-12-10
+Coverage and package check must run sequentially: instrumentation creates temporary src files.
+The initial concurrent check included a generated .gcno warning; generated coverage files were removed and the final check was rerun sequentially.
+See R-CMD-check.log for the final raw check result.

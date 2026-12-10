@@ -1,3 +1,29 @@
+# Phase 4 local testing and QA — 2026-12-10
+
+Completed the local correctness and coverage review for release 0.1.0. The full
+suite passes 4,616 assertions with no failures/warnings and one optional
+installed-mudnester skip. Added 142 assertions for an independent base-R
+Gregorian reference, native fallback, 100,000-row shared/paired date
+classification, public validation, legacy dispatch and randomized set algebra.
+No runtime code, public API, dependencies, or class representations changed.
+
+Covr measured coverage increased from 95.94% to 97.30%; every measured native
+calendar line executes. All 30 exported functions and 100/104 registered methods
+execute; remaining wrappers and defensive/optional paths are reviewed in
+`docs/phase4_qa_report.md`. Before/after inventories, source hashes, 30 passing
+interoperability probes and validation records are retained under
+`docs/audits/phase4-2026-12-10/`.
+
+The final package check rebuilds vignettes and passes installed tests/examples;
+its raw status remains 2 errors, 1 warning and 2 notes. Existing portability
+findings and purrr/compiler diagnostics remain release
+work. No remote/cross-platform run or full downstream integration was performed.
+The installed tarr.pop dependency requirement still exceeds 0.1.0; coordinate
+that metadata and its unit-handling policy separately. Phase 5 documentation and
+vignette completion is next; local QA completion is not CRAN readiness.
+
+---
+
 # Phase 3 architecture/API audit and freeze — 2026-12-10
 
 Reviewed all four class roles, 30 function exports, 104 S3 registrations, and

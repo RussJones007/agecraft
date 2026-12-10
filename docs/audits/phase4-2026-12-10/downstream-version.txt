@@ -1,0 +1,11 @@
+Agecraft source version: 0.1.0
+tarr.pop installed: TRUE
+tarr.pop version: 0.0.0.9231
+tarr.pop Imports: S7, DelayedArray, HDF5Array, IRanges, S4Arrays, dplyr,
+tidyselect, tidyr, tibble, vctrs, ivs, rlang, methods,
+forecast, stats, graphics, grDevices, tools, utils, purrr,
+ggplot2, cli, checkmate, abind, assertthat, stringr, scales,
+Matrix, agecraft (>= 0.1.0.9021), yaml, memoise, rhdf5,
+data.table
+namespace ‘agecraft’ 0.1.0 is already loaded, but >= 0.1.0.9021 is required
+No downstream source changes, cube setup, or integration run performed.
