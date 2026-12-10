@@ -29,7 +29,9 @@ maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
 validated as recorded below. Phase 2 evaluation and the selected optimization
 are complete, with findings recorded for review. Phase 3's Agecraft audit and
 API freeze are complete. Phase 4's local testing and QA review is complete;
-Phase 5 documentation and vignette completion is complete; Phase 6 is next. Later
+Phase 5 documentation and vignette completion is complete. Phase 6 is deferred
+at the maintainer's request. Version 0.1.0 has been built and installed locally;
+see [the installation record](local_installation.md). Later
 phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
@@ -789,6 +791,9 @@ date was reinstalled and the default citation checked with warnings as errors.
 ---
 
 ## Phase 6 — Build the pkgdown website
+
+**Deferred at the maintainer's request on 2026-12-10.** The local build and
+installation are complete; website work has not started.
 
 ### 6.1 Website infrastructure
 

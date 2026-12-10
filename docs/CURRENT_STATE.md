@@ -1,3 +1,21 @@
+# Local build and installation — 2026-12-10
+
+Built source and Linux x86-64 binary archives for version 0.1.0 from revision
+9b593ed, rebuilding vignettes, and installed the binary into the configured user
+R library at `/home/russ/R/x86_64-pc-linux-gnu-library/4.5/agecraft`. This replaces
+the previously installed 0.1.0.9025. Build and verification use R 4.6.2.
+
+Fresh-process checks pass for the installed version/path, native library, public
+exports, date classification, leap-day policies, retained category definitions,
+overlap checks, nine vignettes, and citation. Artifacts, hashes, and validation
+are recorded in `docs/local_installation.md`; archives/logs remain in `build/`.
+No package behavior changed and the full suite was not rerun for installation.
+
+Phase 6 is deferred at the maintainer's request. No website or public release was
+published. Existing downstream coordination and final release checks remain.
+
+---
+
 # Phase 5 documentation and vignettes — 2026-12-10
 
 Completed the 30-export help audit and nine-guide review. Added missing help
