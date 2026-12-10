@@ -1,3 +1,10 @@
+# agecraft 0.1.0
+
+- Add `has_overlaps()` methods for age intervals and schemes. Adjacent
+  right-open intervals do not overlap; duplicate and nested intervals do.
+  Missing intervals are ignored. Reuse the existing overlap algorithm for
+  scheme validation without changing its policies.
+
 # agecraft 0.1.0.9025
 
 - Add a right-margin table of contents to each HTML vignette, with an in-flow

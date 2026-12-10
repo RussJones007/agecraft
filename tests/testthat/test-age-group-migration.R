@@ -26,7 +26,9 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(x, expected)
   expected_exports <- sort(sub("category_intervals", "group_intervals",
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
-  expect_identical(sort(getNamespaceExports("agecraft")), expected_exports)
+  # Explicitly allow the additive release API alongside the migration baseline.
+  expect_identical(sort(getNamespaceExports("agecraft")),
+                   sort(c(expected_exports, "has_overlaps")))
 })
 
 test_that("legacy interval records are not identified as assignments", {

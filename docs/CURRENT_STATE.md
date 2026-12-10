@@ -1,3 +1,33 @@
+# Public overlap detection — 2026-12-09
+
+Release target: **0.1.0**, selected by the maintainer and recorded in DESCRIPTION.
+Added `has_overlaps()` with validated S3 methods for `age_interval` and
+`age_scheme`. Schemes delegate to their interval vectors. The existing sorted
+start/running maximum overlap algorithm is now shared with scheme coverage
+validation. Adjacent right-open intervals do not overlap; duplicates and nesting
+do. Missing intervals are ignored, so empty/all-missing inputs return FALSE.
+Existing classification, coverage, units, and provenance policies are unchanged.
+
+Roxygen documentation and registrations were regenerated. The full test suite
+passed 3,885 assertions with no failures or warnings; one optional mudnester test
+was skipped because that package is not installed. The new help topic passed
+Rd validation; its extracted examples ran successfully and rendered text was
+reviewed. Release preparation also adds concatenation regression coverage and
+records the decisions and assessment for sections 1.1–1.3 in
+`docs/release_plan.md`. Logs: `/tmp/agecraft-overlaps-tests.log` and
+`/tmp/agecraft-overlaps-final-check.log` (temporary local artifacts).
+
+Final package check with vignette rebuilding disabled: installed tests and
+examples passed, but the check finished with 1 error, 1 warning and 2 notes.
+Existing reference filenames and generated vignette paths fail portability
+checks; notes concern purrr foreign-function calls and a local compiler flag.
+The full-vignette check built and rebuilt the vignettes successfully but captured
+the export-baseline test before its correction; the final check verifies that
+correction. Reference files and generated vignette assets were not modified.
+These package-level findings remain release blockers to assess separately.
+
+---
+
 # Vignette navigation and age workflow — 2026-11-22
 
 All eight HTML vignettes include a shared right-margin table of contents on

@@ -132,6 +132,13 @@ will not add methods to the bare ivs class.
 
 ## Age schemes
 
+`has_overlaps(x, ...)` is an additive S3 generic with `age_interval` and
+`age_scheme` methods returning one nonmissing logical value. Adjacent right-open
+intervals do not overlap; duplicates and nesting do. Missing intervals are ignored,
+so empty and all-missing vectors return FALSE. The supplied methods require empty
+dots and validate their inputs. Schemes delegate to their underlying intervals.
+This predicate does not assert completeness or change classification policies.
+
 `age_scheme()`, `is_age_scheme()`, `validate_age_scheme()`, `scheme_intervals()`,
 `classify_age_scheme()`, `get_age_scheme()`, and `list_age_schemes()` are additive
 public interfaces. A scheme contains the existing interval vector; it does not

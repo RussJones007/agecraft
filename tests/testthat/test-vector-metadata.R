@@ -14,6 +14,30 @@ test_that("concatenation and data frame binding retain class, units and order", 
   expect_identical(vctrs::vec_c(x[0], x), x)
 })
 
+test_that("concatenation preserves overlapping and duplicate interval observations", {
+  x <- age_interval(c(10, 0, NA_real_), c(Inf, 5.5, NA_real_), unit = "years")
+  names(x) <- c("Older", "Young", NA_character_)
+  y <- age_interval(c(3, 0), c(12, 5.5), unit = "year")
+  names(y) <- c("Overlap", "Young")
+
+  for (combine in list(c, vctrs::vec_c)) {
+    expect_no_warning(out <- combine(x, y))
+    expect_identical(class(out), class(x))
+    expect_identical(ivs::iv_start(out), c(10, 0, NA_real_, 3, 0))
+    expect_identical(ivs::iv_end(out), c(Inf, 5.5, NA_real_, 12, 5.5))
+    # vctrs name repair normalizes missing names to blank fallback names.
+    expect_identical(names(out), c("Older", "Young", "", "Overlap", "Young"))
+    expect_identical(attr(out, "unit"), "year")
+    expect_identical(attr(out, "symbols"), attr(x, "symbols"))
+    normalized <- x
+    names(normalized) <- c("Older", "Young", "")
+    expect_identical(combine(x[0], x), normalized)
+    expect_identical(combine(x, x[0]), normalized)
+    expect_error(combine(x, age_interval(0, 1, unit = "day")), "incompatible units")
+    expect_error(combine(x, age_interval(0, 1)), "incompatible units")
+  }
+})
+
 test_that("incompatible metadata fails rather than being silently discarded", {
   x <- as_age_interval(c(0, 5, Inf), unit = "day")
   y <- as_age_interval(c(0, 5, Inf), unit = "year")
