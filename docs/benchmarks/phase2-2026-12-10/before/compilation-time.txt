@@ -1,0 +1,2 @@
+   user  system elapsed
+  4.270   1.186   4.566

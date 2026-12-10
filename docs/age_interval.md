@@ -144,7 +144,7 @@ These are behavioral contracts to retain when extending `age_interval`. Do not a
 
 ## 7. Classification of ages
 
-`categorize_age()` is the primary public classification workflow. It accepts numeric widths, numeric cut points, or an `age_interval` vector as `by`. It sorts groups by interval order and uses `ivs` matching functions.
+`categorize_age()` is the primary public classification workflow. It accepts numeric widths, numeric cut points, or an `age_interval` vector as `by`. It sorts groups by interval order. Numeric ages against disjoint, nonmissing definitions use a sorted boundary search with exact exclusive-end checks; overlaps, missing definitions, and interval observations retain `ivs` matching. Both paths retain the same diagnostics and group-index mapping.
 
 ``` r
 ages <- c(0, 4, 5, 17, 18, 65)

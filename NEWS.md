@@ -1,5 +1,10 @@
 # agecraft 0.1.0
 
+- Speed up numeric-age matching against disjoint intervals with a sorted
+  boundary search and exact exclusive-end checks. Retain ivs matching for
+  overlaps, missing definitions, and interval-valued observations. Existing
+  units, diagnostics, category order, and output contracts are unchanged.
+
 - Unmatched classification now warns by default. Set
   `options(agecraft.classify.unmatched = "allow")` to opt out, or `"error"`
   for strict classification. Diagnostics distinguish outside-domain ages from

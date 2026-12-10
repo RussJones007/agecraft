@@ -26,7 +26,8 @@ Keep the roadmap and assessment in `docs/release_plan.md`; references below to
 
 **Current status — 2026-12-10:** Phase 1 is complete and accepted by the
 maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
-validated as recorded below. Phase 2 performance evaluation is next. Later
+validated as recorded below. Phase 2 evaluation and the selected optimization
+are complete, with findings recorded for review. Phase 3 is next. Later
 phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
@@ -444,10 +445,53 @@ C++ should primarily handle computationally intensive operations.
 
 ### Phase 2 acceptance criteria
 
-- Benchmarks are reproducible.
-- Performance improvements are documented.
-- Optimized implementations agree with reference calculations.
-- Additional compiled code is justified by measurable benefits.
+- [x] Benchmarks are reproducible.
+- [x] Performance improvements are documented.
+- [x] Optimized implementations agree with reference calculations.
+- [x] Additional production compiled code is introduced only when justified;
+  the evaluation selected an R optimization without adding production C++.
+
+### Phase 2 results — 2026-12-10
+
+Evaluation and the selected implementation are complete; present these findings
+at the phase review checkpoint before beginning Phase 3.
+See [the full report](performance_phase2.md) and its retained before/after CSVs,
+correctness results, environment information, and source hashes.
+
+The new release benchmark covers 1,000, 100,000, 1,000,000 and 2,000,000
+observations; shared/paired dates; year/month calendars; interval construction
+and vector operations; disjoint, gapped, overlapping and many-category matching;
+and scheme construction with up to 10,000 categories. Compare the current path
+with independent R references, base R matching, C++ numeric matching, and C++
+composition of the existing calendar kernel with matching. The date prototype
+is not a fused birth-date boundary algorithm and retains an intermediate age
+vector. Native experiments are excluded from package builds.
+
+The selected production change is a guarded sorted search for numeric ages
+against disjoint, nonmissing definitions. Original indices, exact half-open
+bounds, gaps, diagnostics, validation, and class restoration are preserved.
+Other relationships retain ivs matching. No public API, dependency, class
+representation, or production C++ change was needed.
+
+On the recorded host, complete category output for one million precomputed
+yearly ages improved from 242.43 to 103.49 ms; the shared-reference date workflow
+improved from 378.92 to 189.43 ms. R-tracked allocations fell from 175.85 to
+118.33 MiB and 259.79 to 202.26 MiB respectively. These main comparison workloads
+explicitly select unmatched policy `"allow"`; a separate benchmark reports the
+cost of real default `"warn"` checking. Small inputs show no material timing gain.
+These are exploratory host-specific medians, not guarantees or test thresholds.
+
+Both before and after runs passed 489 correctness checks and contain 199
+timing/allocation rows with five iterations each. The full optimized package
+suite passed 4,444 assertions, no failures or warnings, with one optional
+mudnester skip. Package check passed installed tests and examples; the existing
+2 portability errors, 1 warning, and 2 purrr/compiler notes remain. Vignette
+rebuilding was disabled; no roxygen or vignette sources changed in this task.
+
+Keep the existing calendar kernel and R metadata responsibilities. Defer
+additional native classification and date-boundary shifting unless future
+workloads justify their maintenance and memory tradeoffs. No further optimization
+is required by the evidence gathered for this release phase.
 
 ---
 
@@ -880,10 +924,10 @@ Agecraft is ready for its initial CRAN submission when:
 
 ## Immediate next action
 
-Begin Phase 2 by reviewing existing benchmark infrastructure and establishing
-reproducible timing and allocation baselines for the finalized Phase 1 workflow.
-Use representative vector sizes and compare date-based classification with its
-calculate-then-classify reference before proposing optimization.
+Begin Phase 3 with the class-architecture and public API audit, including the
+new date interface, warning preferences, and classification diagnostic default.
+Preserve production S3/ivs architecture and compatibility commitments; an S7
+experiment remains optional and separate from release requirements.
 
 Keep later-phase release blockers and unresolved decisions in this roadmap.
-Present benchmark findings before undertaking substantial optimization.
+Present audit findings before undertaking substantial architectural changes.

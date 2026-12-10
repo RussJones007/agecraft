@@ -1,0 +1,490 @@
+"check","passed"
+"boundary 0 first",TRUE
+"base R boundary 1 first",TRUE
+"boundary 2 last",TRUE
+"base R boundary 3 last",TRUE
+"boundary 4 error",TRUE
+"base R boundary 5 error",TRUE
+"boundary 6 first",TRUE
+"base R boundary 7 first",TRUE
+"boundary 8 last",TRUE
+"base R boundary 9 last",TRUE
+"boundary 10 error",TRUE
+"base R boundary 11 error",TRUE
+"boundary 12 first",TRUE
+"boundary 13 last",TRUE
+"boundary 14 error",TRUE
+"boundary 15 first",TRUE
+"base R boundary 16 first",TRUE
+"boundary 17 last",TRUE
+"base R boundary 18 last",TRUE
+"boundary 19 error",TRUE
+"base R boundary 20 error",TRUE
+"random 1 first",TRUE
+"random 1 last",TRUE
+"random 1 error",TRUE
+"random 2 first",TRUE
+"random 2 last",TRUE
+"random 2 error",TRUE
+"random 3 first",TRUE
+"random 3 last",TRUE
+"random 3 error",TRUE
+"random 4 first",TRUE
+"random 4 last",TRUE
+"random 4 error",TRUE
+"random 5 first",TRUE
+"random 5 last",TRUE
+"random 5 error",TRUE
+"random 6 first",TRUE
+"random 6 last",TRUE
+"random 6 error",TRUE
+"random 7 first",TRUE
+"random 7 last",TRUE
+"random 7 error",TRUE
+"random 8 first",TRUE
+"random 8 last",TRUE
+"random 8 error",TRUE
+"random 9 first",TRUE
+"random 9 last",TRUE
+"random 9 error",TRUE
+"random 10 first",TRUE
+"random 10 last",TRUE
+"random 10 error",TRUE
+"random 11 first",TRUE
+"random 11 last",TRUE
+"random 11 error",TRUE
+"random 12 first",TRUE
+"random 12 last",TRUE
+"random 12 error",TRUE
+"random 13 first",TRUE
+"random 13 last",TRUE
+"random 13 error",TRUE
+"random 14 first",TRUE
+"random 14 last",TRUE
+"random 14 error",TRUE
+"random 15 first",TRUE
+"random 15 last",TRUE
+"random 15 error",TRUE
+"random 16 first",TRUE
+"random 16 last",TRUE
+"random 16 error",TRUE
+"random 17 first",TRUE
+"random 17 last",TRUE
+"random 17 error",TRUE
+"random 18 first",TRUE
+"random 18 last",TRUE
+"random 18 error",TRUE
+"random 19 first",TRUE
+"random 19 last",TRUE
+"random 19 error",TRUE
+"random 20 first",TRUE
+"random 20 last",TRUE
+"random 20 error",TRUE
+"random 21 first",TRUE
+"random 21 last",TRUE
+"random 21 error",TRUE
+"random 22 first",TRUE
+"random 22 last",TRUE
+"random 22 error",TRUE
+"random 23 first",TRUE
+"random 23 last",TRUE
+"random 23 error",TRUE
+"random 24 first",TRUE
+"random 24 last",TRUE
+"random 24 error",TRUE
+"random 25 first",TRUE
+"random 25 last",TRUE
+"random 25 error",TRUE
+"random 26 first",TRUE
+"random 26 last",TRUE
+"random 26 error",TRUE
+"random 27 first",TRUE
+"random 27 last",TRUE
+"random 27 error",TRUE
+"random 28 first",TRUE
+"random 28 last",TRUE
+"random 28 error",TRUE
+"random 29 first",TRUE
+"random 29 last",TRUE
+"random 29 error",TRUE
+"random 30 first",TRUE
+"random 30 last",TRUE
+"random 30 error",TRUE
+"random 31 first",TRUE
+"random 31 last",TRUE
+"random 31 error",TRUE
+"random 32 first",TRUE
+"random 32 last",TRUE
+"random 32 error",TRUE
+"random 33 first",TRUE
+"random 33 last",TRUE
+"random 33 error",TRUE
+"random 34 first",TRUE
+"random 34 last",TRUE
+"random 34 error",TRUE
+"random 35 first",TRUE
+"random 35 last",TRUE
+"random 35 error",TRUE
+"random 36 first",TRUE
+"random 36 last",TRUE
+"random 36 error",TRUE
+"random 37 first",TRUE
+"random 37 last",TRUE
+"random 37 error",TRUE
+"random 38 first",TRUE
+"random 38 last",TRUE
+"random 38 error",TRUE
+"random 39 first",TRUE
+"random 39 last",TRUE
+"random 39 error",TRUE
+"random 40 first",TRUE
+"random 40 last",TRUE
+"random 40 error",TRUE
+"random 41 first",TRUE
+"random 41 last",TRUE
+"random 41 error",TRUE
+"random 42 first",TRUE
+"random 42 last",TRUE
+"random 42 error",TRUE
+"random 43 first",TRUE
+"random 43 last",TRUE
+"random 43 error",TRUE
+"random 44 first",TRUE
+"random 44 last",TRUE
+"random 44 error",TRUE
+"random 45 first",TRUE
+"random 45 last",TRUE
+"random 45 error",TRUE
+"random 46 first",TRUE
+"random 46 last",TRUE
+"random 46 error",TRUE
+"random 47 first",TRUE
+"random 47 last",TRUE
+"random 47 error",TRUE
+"random 48 first",TRUE
+"random 48 last",TRUE
+"random 48 error",TRUE
+"random 49 first",TRUE
+"random 49 last",TRUE
+"random 49 error",TRUE
+"random 50 first",TRUE
+"random 50 last",TRUE
+"random 50 error",TRUE
+"random 51 first",TRUE
+"random 51 last",TRUE
+"random 51 error",TRUE
+"random 52 first",TRUE
+"random 52 last",TRUE
+"random 52 error",TRUE
+"random 53 first",TRUE
+"random 53 last",TRUE
+"random 53 error",TRUE
+"random 54 first",TRUE
+"random 54 last",TRUE
+"random 54 error",TRUE
+"random 55 first",TRUE
+"random 55 last",TRUE
+"random 55 error",TRUE
+"random 56 first",TRUE
+"random 56 last",TRUE
+"random 56 error",TRUE
+"random 57 first",TRUE
+"random 57 last",TRUE
+"random 57 error",TRUE
+"random 58 first",TRUE
+"random 58 last",TRUE
+"random 58 error",TRUE
+"random 59 first",TRUE
+"random 59 last",TRUE
+"random 59 error",TRUE
+"random 60 first",TRUE
+"random 60 last",TRUE
+"random 60 error",TRUE
+"random 61 first",TRUE
+"random 61 last",TRUE
+"random 61 error",TRUE
+"random 62 first",TRUE
+"random 62 last",TRUE
+"random 62 error",TRUE
+"random 63 first",TRUE
+"random 63 last",TRUE
+"random 63 error",TRUE
+"random 64 first",TRUE
+"random 64 last",TRUE
+"random 64 error",TRUE
+"random 65 first",TRUE
+"random 65 last",TRUE
+"random 65 error",TRUE
+"random 66 first",TRUE
+"random 66 last",TRUE
+"random 66 error",TRUE
+"random 67 first",TRUE
+"random 67 last",TRUE
+"random 67 error",TRUE
+"random 68 first",TRUE
+"random 68 last",TRUE
+"random 68 error",TRUE
+"random 69 first",TRUE
+"random 69 last",TRUE
+"random 69 error",TRUE
+"random 70 first",TRUE
+"random 70 last",TRUE
+"random 70 error",TRUE
+"random 71 first",TRUE
+"random 71 last",TRUE
+"random 71 error",TRUE
+"random 72 first",TRUE
+"random 72 last",TRUE
+"random 72 error",TRUE
+"random 73 first",TRUE
+"random 73 last",TRUE
+"random 73 error",TRUE
+"random 74 first",TRUE
+"random 74 last",TRUE
+"random 74 error",TRUE
+"random 75 first",TRUE
+"random 75 last",TRUE
+"random 75 error",TRUE
+"random 76 first",TRUE
+"random 76 last",TRUE
+"random 76 error",TRUE
+"random 77 first",TRUE
+"random 77 last",TRUE
+"random 77 error",TRUE
+"random 78 first",TRUE
+"random 78 last",TRUE
+"random 78 error",TRUE
+"random 79 first",TRUE
+"random 79 last",TRUE
+"random 79 error",TRUE
+"random 80 first",TRUE
+"random 80 last",TRUE
+"random 80 error",TRUE
+"random 81 first",TRUE
+"random 81 last",TRUE
+"random 81 error",TRUE
+"random 82 first",TRUE
+"random 82 last",TRUE
+"random 82 error",TRUE
+"random 83 first",TRUE
+"random 83 last",TRUE
+"random 83 error",TRUE
+"random 84 first",TRUE
+"random 84 last",TRUE
+"random 84 error",TRUE
+"random 85 first",TRUE
+"random 85 last",TRUE
+"random 85 error",TRUE
+"random 86 first",TRUE
+"random 86 last",TRUE
+"random 86 error",TRUE
+"random 87 first",TRUE
+"random 87 last",TRUE
+"random 87 error",TRUE
+"random 88 first",TRUE
+"random 88 last",TRUE
+"random 88 error",TRUE
+"random 89 first",TRUE
+"random 89 last",TRUE
+"random 89 error",TRUE
+"random 90 first",TRUE
+"random 90 last",TRUE
+"random 90 error",TRUE
+"random 91 first",TRUE
+"random 91 last",TRUE
+"random 91 error",TRUE
+"random 92 first",TRUE
+"random 92 last",TRUE
+"random 92 error",TRUE
+"random 93 first",TRUE
+"random 93 last",TRUE
+"random 93 error",TRUE
+"random 94 first",TRUE
+"random 94 last",TRUE
+"random 94 error",TRUE
+"random 95 first",TRUE
+"random 95 last",TRUE
+"random 95 error",TRUE
+"random 96 first",TRUE
+"random 96 last",TRUE
+"random 96 error",TRUE
+"random 97 first",TRUE
+"random 97 last",TRUE
+"random 97 error",TRUE
+"random 98 first",TRUE
+"random 98 last",TRUE
+"random 98 error",TRUE
+"random 99 first",TRUE
+"random 99 last",TRUE
+"random 99 error",TRUE
+"random 100 first",TRUE
+"random 100 last",TRUE
+"random 100 error",TRUE
+"calendar edges year mar1",TRUE
+"calendar edges year feb28",TRUE
+"calendar edges month mar1",TRUE
+"calendar edges month feb28",TRUE
+"1000 shared year numeric oracle",TRUE
+"1000 shared year base R oracle",TRUE
+"1000 shared year public factor",TRUE
+"1000 shared year mar1 direct",TRUE
+"1000 shared year feb28 direct",TRUE
+"1000 shared year R calendar",TRUE
+"1000 shared year base R complete object",TRUE
+"1000 shared month numeric oracle",TRUE
+"1000 shared month base R oracle",TRUE
+"1000 shared month public factor",TRUE
+"1000 shared month mar1 direct",TRUE
+"1000 shared month feb28 direct",TRUE
+"1000 shared month R calendar",TRUE
+"1000 shared month base R complete object",TRUE
+"1000 paired year numeric oracle",TRUE
+"1000 paired year base R oracle",TRUE
+"1000 paired year public factor",TRUE
+"1000 paired year mar1 direct",TRUE
+"1000 paired year feb28 direct",TRUE
+"1000 paired year R calendar",TRUE
+"1000 paired year base R complete object",TRUE
+"1000 paired month numeric oracle",TRUE
+"1000 paired month base R oracle",TRUE
+"1000 paired month public factor",TRUE
+"1000 paired month mar1 direct",TRUE
+"1000 paired month feb28 direct",TRUE
+"1000 paired month R calendar",TRUE
+"1000 paired month base R complete object",TRUE
+"1000 partition sample oracle",TRUE
+"1000 partition numeric oracle",TRUE
+"1000 partition public membership",TRUE
+"1000 partition base R oracle",TRUE
+"1000 gapped sample oracle",TRUE
+"1000 gapped numeric oracle",TRUE
+"1000 gapped public membership",TRUE
+"1000 gapped base R oracle",TRUE
+"1000 overlapping sample oracle",TRUE
+"1000 overlapping numeric oracle",TRUE
+"1000 overlapping public membership",TRUE
+"1000 many_bands sample oracle",TRUE
+"1000 many_bands numeric oracle",TRUE
+"1000 many_bands public membership",TRUE
+"1000 many_bands base R oracle",TRUE
+"100000 shared year numeric oracle",TRUE
+"100000 shared year base R oracle",TRUE
+"100000 shared year public factor",TRUE
+"100000 shared year mar1 direct",TRUE
+"100000 shared year feb28 direct",TRUE
+"100000 shared year R calendar",TRUE
+"100000 shared year base R complete object",TRUE
+"100000 shared month numeric oracle",TRUE
+"100000 shared month base R oracle",TRUE
+"100000 shared month public factor",TRUE
+"100000 shared month mar1 direct",TRUE
+"100000 shared month feb28 direct",TRUE
+"100000 shared month R calendar",TRUE
+"100000 shared month base R complete object",TRUE
+"100000 paired year numeric oracle",TRUE
+"100000 paired year base R oracle",TRUE
+"100000 paired year public factor",TRUE
+"100000 paired year mar1 direct",TRUE
+"100000 paired year feb28 direct",TRUE
+"100000 paired year R calendar",TRUE
+"100000 paired year base R complete object",TRUE
+"100000 paired month numeric oracle",TRUE
+"100000 paired month base R oracle",TRUE
+"100000 paired month public factor",TRUE
+"100000 paired month mar1 direct",TRUE
+"100000 paired month feb28 direct",TRUE
+"100000 paired month R calendar",TRUE
+"100000 paired month base R complete object",TRUE
+"100000 partition sample oracle",TRUE
+"100000 partition numeric oracle",TRUE
+"100000 partition public membership",TRUE
+"100000 partition base R oracle",TRUE
+"100000 gapped sample oracle",TRUE
+"100000 gapped numeric oracle",TRUE
+"100000 gapped public membership",TRUE
+"100000 gapped base R oracle",TRUE
+"100000 overlapping sample oracle",TRUE
+"100000 overlapping numeric oracle",TRUE
+"100000 overlapping public membership",TRUE
+"100000 many_bands sample oracle",TRUE
+"100000 many_bands numeric oracle",TRUE
+"100000 many_bands public membership",TRUE
+"100000 many_bands base R oracle",TRUE
+"1000000 shared year numeric oracle",TRUE
+"1000000 shared year base R oracle",TRUE
+"1000000 shared year public factor",TRUE
+"1000000 shared year mar1 direct",TRUE
+"1000000 shared year feb28 direct",TRUE
+"1000000 shared year base R complete object",TRUE
+"1000000 shared month numeric oracle",TRUE
+"1000000 shared month base R oracle",TRUE
+"1000000 shared month public factor",TRUE
+"1000000 shared month mar1 direct",TRUE
+"1000000 shared month feb28 direct",TRUE
+"1000000 shared month base R complete object",TRUE
+"1000000 paired year numeric oracle",TRUE
+"1000000 paired year base R oracle",TRUE
+"1000000 paired year public factor",TRUE
+"1000000 paired year mar1 direct",TRUE
+"1000000 paired year feb28 direct",TRUE
+"1000000 paired year base R complete object",TRUE
+"1000000 paired month numeric oracle",TRUE
+"1000000 paired month base R oracle",TRUE
+"1000000 paired month public factor",TRUE
+"1000000 paired month mar1 direct",TRUE
+"1000000 paired month feb28 direct",TRUE
+"1000000 paired month base R complete object",TRUE
+"1000000 partition sample oracle",TRUE
+"1000000 partition numeric oracle",TRUE
+"1000000 partition public membership",TRUE
+"1000000 partition base R oracle",TRUE
+"1000000 gapped sample oracle",TRUE
+"1000000 gapped numeric oracle",TRUE
+"1000000 gapped public membership",TRUE
+"1000000 gapped base R oracle",TRUE
+"1000000 overlapping sample oracle",TRUE
+"1000000 overlapping numeric oracle",TRUE
+"1000000 overlapping public membership",TRUE
+"1000000 many_bands sample oracle",TRUE
+"1000000 many_bands numeric oracle",TRUE
+"1000000 many_bands public membership",TRUE
+"1000000 many_bands base R oracle",TRUE
+"2000000 shared year numeric oracle",TRUE
+"2000000 shared year base R oracle",TRUE
+"2000000 shared year public factor",TRUE
+"2000000 shared year mar1 direct",TRUE
+"2000000 shared year feb28 direct",TRUE
+"2000000 shared year base R complete object",TRUE
+"2000000 shared month numeric oracle",TRUE
+"2000000 shared month base R oracle",TRUE
+"2000000 shared month public factor",TRUE
+"2000000 shared month mar1 direct",TRUE
+"2000000 shared month feb28 direct",TRUE
+"2000000 shared month base R complete object",TRUE
+"2000000 paired year numeric oracle",TRUE
+"2000000 paired year base R oracle",TRUE
+"2000000 paired year public factor",TRUE
+"2000000 paired year mar1 direct",TRUE
+"2000000 paired year feb28 direct",TRUE
+"2000000 paired year base R complete object",TRUE
+"2000000 paired month numeric oracle",TRUE
+"2000000 paired month base R oracle",TRUE
+"2000000 paired month public factor",TRUE
+"2000000 paired month mar1 direct",TRUE
+"2000000 paired month feb28 direct",TRUE
+"2000000 paired month base R complete object",TRUE
+"2000000 partition sample oracle",TRUE
+"2000000 partition numeric oracle",TRUE
+"2000000 partition public membership",TRUE
+"2000000 partition base R oracle",TRUE
+"2000000 gapped sample oracle",TRUE
+"2000000 gapped numeric oracle",TRUE
+"2000000 gapped public membership",TRUE
+"2000000 gapped base R oracle",TRUE
+"2000000 overlapping sample oracle",TRUE
+"2000000 overlapping numeric oracle",TRUE
+"2000000 overlapping public membership",TRUE
+"2000000 many_bands sample oracle",TRUE
+"2000000 many_bands numeric oracle",TRUE
+"2000000 many_bands public membership",TRUE
+"2000000 many_bands base R oracle",TRUE

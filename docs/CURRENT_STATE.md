@@ -1,3 +1,37 @@
+# Phase 2 performance evaluation and optimization — 2026-12-10
+
+Completed the release benchmark/evaluation and selected a guarded R fast path
+for numeric ages against disjoint, nonmissing interval definitions. Sort local
+boundaries, search with base R, check exact exclusive ends/gaps, and map results
+back to original category indices. Overlap, missing-definition, and interval
+observation matching retain ivs. Validation, diagnostics, units, metadata, and
+public outputs are unchanged; no production C++ or dependency was added.
+
+Reproducible scripts compare the original path, base R and native numeric
+prototypes, and C++ composition of the existing calendar kernel with matching.
+Before/after runs cover 1,000 through 2,000,000 observations with 199 timing rows
+and 489 passing correctness checks each. The report, raw CSVs, environment records,
+and source hashes are retained under `docs/performance_phase2.md` and
+`docs/benchmarks/phase2-2026-12-10/`. A supplemental benchmark measures the real
+default unmatched policy. Main timings select `"allow"` explicitly.
+
+One-million-observation yearly classification improved from 242.43 to 103.49 ms;
+the date workflow improved from 378.92 to 189.43 ms on this host. R-tracked
+allocations fell from 175.85 to 118.33 MiB and 259.79 to 202.26 MiB respectively.
+Small-input timing gains are not material. Retain the current calendar kernel
+and R metadata calculations; defer further native work absent demonstrated need.
+
+Full suite: 4,444 passing assertions, no failures or warnings, one optional
+mudnester skip. New tests compare 100 randomized disjoint definitions against
+ivs and retain edge/fallback behavior. Package check passed installed tests and
+examples but retains the existing 2 portability errors, 1 warning, and 2
+purrr/compiler notes. No vignette rebuilding or roxygen generation was needed
+for this performance change. Logs: `/tmp/agecraft-phase2-optimized-tests.log`,
+`/tmp/agecraft-phase2-check.log`. Phase 2 findings are ready for review; Phase 3
+architecture/API audit is next.
+
+---
+
 # Phase 1 accepted — 2026-12-10
 
 The maintainer accepted completion of release-roadmap sections 1.1–1.6.

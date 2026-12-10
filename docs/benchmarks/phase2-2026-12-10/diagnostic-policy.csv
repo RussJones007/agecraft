@@ -1,0 +1,5 @@
+"task","n","policy","median_ms","allocated_bytes","iterations","garbage_collections"
+"numeric_factor",1000000,"allow",204.062454984523,125300320,5,21
+"date_factor",1000000,"allow",200.167056056671,212244928,5,18
+"numeric_factor",1000000,"warn",231.781442998908,220768376,5,20
+"date_factor",1000000,"warn",330.241234973073,308780352,5,29

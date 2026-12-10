@@ -343,7 +343,20 @@ age_interval_labels <- function(x) {
 
 # Shared matching path for single assignment and all-membership output.
 age_interval_locations <- function(ages, intervals, domain = NULL) {
-  locations <- if (inherits(ages, "ivs_iv")) {
+  starts <- ivs::iv_start(intervals)
+  ends <- ivs::iv_end(intervals)
+  numeric_disjoint <- !inherits(ages, "ivs_iv") && length(starts) > 0L &&
+    !anyNA(starts) && !anyNA(ends) && !age_interval_has_overlaps(intervals)
+  locations <- if (numeric_disjoint) {
+    # A point can match at most one disjoint interval. Search sorted starts,
+    # check exclusive ends (including gaps), then restore original group indices.
+    ordering <- order(starts)
+    values <- as.numeric(ages)
+    index <- findInterval(values, starts[ordering])
+    index[index == 0L] <- NA_integer_
+    index[which(!is.na(index) & values >= ends[ordering][index])] <- NA_integer_
+    data.frame(needles = seq_along(values), haystack = as.integer(ordering[index]))
+  } else if (inherits(ages, "ivs_iv")) {
     ivs::iv_locate_overlaps(
       ivs::iv(ivs::iv_start(ages), ivs::iv_end(ages)),
       ivs::iv(ivs::iv_start(intervals), ivs::iv_end(intervals)), type = "within")

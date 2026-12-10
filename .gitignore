@@ -9,6 +9,7 @@ scripts/dev.r
 build/
 docs/*
 !docs/*.md
+!docs/benchmarks/
 *.Rcheck/
 *.tar.gz
 inst/doc/
