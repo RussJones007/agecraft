@@ -32,6 +32,7 @@ not yet been fully assessed against current source, tests, and build results.
 | 1.1 Interval names and category labels | Decision resolved: retain optional interval names and automatically generated fallback labels. | Preserve existing behavior; verify documentation and tests during the release audit. |
 | 1.2 Interval concatenation | Reviewed: existing concatenation preserves interval observations, order, custom labels, class, and compatible metadata; missing names normalize to blank names. | Retain implementation; preserve focused regression coverage and review the name-normalization caveat. |
 | 1.3 Overlap detection | Implemented: exported generic and validated interval/scheme methods reuse the existing algorithm. | Included in full test and package-check validation. |
+| 1.4 Derived characteristics | Audited: inferred/explicit domains, calculated completeness, overlap, and derived partition checks already exist. | Resolve domain and construction-warning differences between this roadmap and the API policy. |
 
 Source inspection covered `age_interval()`, its constructor, name accessors,
 and `age_interval_labels()`. A local runtime check confirmed formatted labels
@@ -191,6 +192,35 @@ Derived characteristics must not be independently editable by users.
 Review existing metadata and accessors before changing their implementation. Avoid redundant or potentially stale metadata.
 
 Overlapping schemes should remain valid, with an appropriate warning during public scheme construction.
+
+#### Implementation assessment — 2026-12-10
+
+The existing implementation already infers the enclosing span when `domain` is
+NULL and calculates coverage using `ivs`. An explicit domain instead declares
+intended coverage and may be wider than that span. Completeness is calculated
+at construction and after validated edits; direct assignment is rejected.
+Summaries recalculate coverage and overlap. A mathematical partition can be
+checked with `info <- summary(scheme); info$complete && !info$overlaps`.
+There is no separately stored overlap or partition flag to become stale.
+The existing `type = "partition"` policy enforces non-overlap only; it can
+accept gaps and is not itself a mathematical partition-status accessor.
+
+Two roadmap/API differences require a maintainer decision before changing
+behavior: whether to retain explicit intended domains, and whether intentional
+overlapping classifications should gain construction warnings. Current public
+behavior permits explicit domains and constructs valid classifications without
+overlap warnings. Recommendation: retain both existing behaviors and revise
+the requirements above to match after the maintainer's decision. No production
+behavior or public API was changed by this audit.
+
+Added regression coverage for all four completeness/overlap combinations and
+rejection of independent assignments to derived flags. The focused coverage,
+inferred-domain, methods, provenance, and overlap tests passed 844 assertions
+with no failures, warnings, or skips. Existing tests also verify recalculation
+after edits, explicit versus inferred domain intent, tiny gaps, infinite bounds,
+and rejection of stale legacy completeness claims. No full package check or
+full test-suite rerun was needed for this test/documentation-only audit.
+Log: `/tmp/agecraft-derived-audit-tests.log` (temporary local artifact).
 
 ### 1.5 Classification directly from birth dates
 

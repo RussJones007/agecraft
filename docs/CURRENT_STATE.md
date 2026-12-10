@@ -1,3 +1,21 @@
+# Derived scheme characteristics audit — 2026-12-10
+
+Release roadmap section 1.4 was checked against existing coverage, summary,
+and validated replacement behavior. Inferred or explicit intended domains,
+calculated completeness, and calculated overlaps already support checking
+mathematical partition status without storing another flag. Completeness is
+protected from assignment and recalculated after edits. Roadmap differences
+concerning explicit domains and construction warnings await the maintainer's
+decision; no production behavior or public API changed.
+
+Added a four-state regression matrix with assignment-protection checks.
+Focused coverage, inferred-domain, methods, provenance, and overlap tests passed
+844 assertions with no failures, warnings, or skips. No full suite or package
+check rerun for this test/documentation-only audit. Log:
+`/tmp/agecraft-derived-audit-tests.log` (temporary local artifact).
+
+---
+
 # Public overlap detection — 2026-12-09
 
 Release target: **0.1.0**, selected by the maintainer and recorded in DESCRIPTION.

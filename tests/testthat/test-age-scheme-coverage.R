@@ -92,6 +92,34 @@ test_that("assessment preserves category order and classification memberships", 
   expect_identical(result$value, s)
 })
 
+test_that("all four coverage states distinguish partitions from validation policy", {
+  cases <- list(
+    list(start = c(0, 5), end = c(5, 10), complete = TRUE, overlaps = FALSE),
+    list(start = c(0, 6), end = c(5, 10), complete = FALSE, overlaps = FALSE),
+    list(start = c(0, 4), end = c(6, 10), complete = TRUE, overlaps = TRUE),
+    list(start = c(0, 3, 8), end = c(5, 6, 10), complete = FALSE, overlaps = TRUE)
+  )
+  for (case in cases) {
+    g <- coverage_intervals(case$start, case$end)
+    s <- age_scheme(g, "states", "Coverage states", type = "classification")
+    info <- summary(s)
+    expect_identical(info$domain, c(0, 10))
+    expect_true(info$domain_inferred)
+    expect_identical(info$complete, case$complete)
+    expect_identical(info$covered, case$complete)
+    expect_identical(info$overlaps, case$overlaps)
+    expect_identical(has_overlaps(s), case$overlaps)
+    expect_identical(info$complete && !info$overlaps,
+                     case$complete && !case$overlaps)
+    expect_false(any(c("overlaps", "partition") %in% names(s)))
+    saved <- serialize(s, NULL)
+    for (field in c("complete", "overlaps", "partition")) {
+      expect_error(s[[field]] <- TRUE, "calculated|known scheme fields")
+    }
+    expect_identical(serialize(s, NULL), saved)
+  }
+})
+
 test_that("summary performs one coverage assessment while validating", {
   g <- coverage_intervals(c(0, 1), c(1, 2))
   s <- age_scheme(g, "summary", "Summary", domain = c(0, 2))
