@@ -45,6 +45,18 @@ table(visits$category)
 
 Names become the labels in the ordered factor and its frequency table. The example boundaries are illustrative; choose definitions that fit your analysis. An interval `[1, 3)` starts on the first birthday and ends just before the third. Its ordinary interval label is `1-2`.
 
+When only categories are needed, classify directly from birth and reference
+dates using the same interval definitions:
+
+```r
+categorize_age_from_dates(visits$birth_date, visits$visit_date, by = groups)
+```
+
+Supply one common reference date or corresponding dates for each birth. The
+function calculates fractional ages in the definition's unit before matching;
+unitless intervals require an explicit `unit`. Use `categorize_age()` for ages
+you have already calculated.
+
 ## Installation and guides
 
 From a local checkout:

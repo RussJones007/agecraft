@@ -1,3 +1,35 @@
+# Direct birth-date classification — 2026-12-10
+
+Implemented `categorize_age_from_dates(birth_date, reference_date, by,
+unit = NULL, leap_day, multiple, output)` as an additive public interface.
+Explicit shared or corresponding reference dates use existing size rules.
+Schemes or intervals supply the calculation unit; unitless definitions require
+an explicit supported unit, and conflicting units error. Date/POSIXct handling,
+fractional precision, calendar anniversaries, leap-day policies, time zones,
+missing/reversed dates, unmatched observations, overlap resolution, and factor
+or interval output delegate to existing calculation and classification code.
+No boundary-shifting algorithm, approximation, or new dependency was added.
+
+Updated generated function help, README, scheme vignette, API policy, NEWS,
+roadmap, and the additive-export migration assertion. New tests compare the
+two-step workflow across all seven units, shared/paired dates, both leap-day
+policies, and both output formats; additional cases cover fractional boundaries,
+time zones, empty/missing inputs, invalid inputs/units/sizes, and diagnostics.
+The full suite passed 4,109 assertions with no failures or warnings and one
+optional mudnester skip. The help passed Rd validation and rendered text review;
+its extracted examples ran. The scheme vignette rendered with executable
+examples and its new section and parity example were inspected. Logs:
+`/tmp/agecraft-date-interface-verified-tests.log`,
+`/tmp/agecraft-date-docs.log`, `/tmp/agecraft-date-verified-check.log`.
+
+Package check without vignette rebuilding passed installed tests and examples.
+It still reported 2 errors, 1 warning, and 2 notes from the recorded filename/path
+portability problems, purrr foreign calls, and a local compiler flag. The scheme
+vignette was rendered separately. These release blockers remain outside this
+feature's scope; reference files and generated vignette assets were unchanged.
+
+---
+
 # Birth-date classification review — 2026-12-10
 
 Section 1.5 review confirms that direct date classification is outstanding.

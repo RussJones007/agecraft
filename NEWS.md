@@ -1,5 +1,10 @@
 # agecraft 0.1.0
 
+- Add `categorize_age_from_dates()` for birth/reference date pairs and a scheme
+  or interval definition. Calculate fractional ages directly in the definition's
+  unit, preserving existing leap-day, missingness, overlap, and output policies.
+  Reference dates are explicit; unitless intervals require an explicit unit.
+
 - Scheme construction now warns about overlaps and incomplete explicit-domain
   coverage. Use `warn_overlap = FALSE` or `warn_incomplete = FALSE` for
   intentional conditions; preferences persist through edits. Meaningful edits

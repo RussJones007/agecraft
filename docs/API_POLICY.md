@@ -132,6 +132,17 @@ will not add methods to the bare ivs class.
 
 ## Age schemes
 
+`categorize_age_from_dates(birth_date, reference_date, by, unit = NULL,
+leap_day = c("mar1", "feb28"), multiple = c("error", "first", "last"),
+output = c("factor", "interval"))` is an additive date-based interface.
+It requires explicit reference dates and a scheme or interval vector. It uses
+`calculate_age(output = "age")` then `categorize_age(convert_units = "none")`.
+Units are inferred from the definition, or required explicitly for unitless
+intervals; conflicting units error. Existing date recycling, calendar, leap-day,
+missingness, reversed-date, unmatched, overlap-resolution, and output policies
+apply. Numeric grouping specifications and date cross-products are not supported.
+Existing `categorize_age()` and direct Date rejection there remain unchanged.
+
 Scheme construction appends `warn_overlap = TRUE` and `warn_incomplete = TRUE`.
 These logical scalar controls are retained as warning preferences (separate
 from definition/provenance); older objects default to TRUE. Overlapping

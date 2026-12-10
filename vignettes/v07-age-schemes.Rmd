@@ -99,6 +99,43 @@ when printing an `age` vector. Plain numbers have no declared unit: wrap known
 year values with `age(x, unit = "year")`. Schemes do not silently treat them as
 years. Existing explicit conversion and approximate-conversion guards apply.
 
+## Classifying directly from dates
+
+Use `categorize_age_from_dates()` when you have birth and reference dates and
+want category assignments directly. It calculates fractional ages in the
+scheme's unit and then uses the same classification rules as `categorize_age()`.
+Use `categorize_age()` instead when ages have already been calculated or when
+you want to retain those ages for further analysis.
+
+```{r categories-from-dates}
+# Synthetic birth dates, classified at a common reporting date.
+births <- as.Date(c("2020-02-29", "2000-01-01", NA))
+categorize_age_from_dates(births, as.Date("2021-02-28"), by = five_year)
+
+# Each birth can instead have its own corresponding event date.
+events <- as.Date(c("2021-03-01", "2020-01-01", "2020-01-01"))
+from_dates <- categorize_age_from_dates(births, events, by = five_year)
+from_ages <- categorize_age(
+  calculate_age(births, events, unit = "year"), by = five_year
+)
+stopifnot(identical(from_dates, from_ages))
+from_dates
+```
+
+Supply the reference date explicitly: it never defaults to today. One shared
+reference date is recycled; corresponding vectors are paired, not expanded to
+every combination. Missing dates produce missing assignments. Year/month ages
+use calendar anniversaries, with `leap_day = "feb28"` available instead of the
+default March 1 anniversary for February 29 births. Date-times follow
+`calculate_age()`'s time-zone and elapsed-time rules.
+
+The grouping definition must be a scheme or interval vector. Unit-bearing
+definitions supply the calculation unit; unitless intervals require an explicit
+`unit`. A conflicting unit is rejected, avoiding approximate calendar conversion.
+Use `output = "interval"` for matched intervals, or `multiple = "first"` or
+`"last"` for deliberate single-assignment overlap resolution. Existing unmatched
+and reversed-date options apply. No new matching or calendar algorithm is used.
+
 ## Units on category factors
 
 The `units` attribute of a `categorize_age()` factor records the original

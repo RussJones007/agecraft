@@ -28,7 +28,7 @@ test_that("phase-two assignments match the committed phase-one results", {
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
   # Explicitly allow the additive release API alongside the migration baseline.
   expect_identical(sort(getNamespaceExports("agecraft")),
-                   sort(c(expected_exports, "has_overlaps")))
+                   sort(c(expected_exports, "has_overlaps", "categorize_age_from_dates")))
 })
 
 test_that("legacy interval records are not identified as assignments", {
