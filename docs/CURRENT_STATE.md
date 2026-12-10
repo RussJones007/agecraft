@@ -18,7 +18,7 @@ records the decisions and assessment for sections 1.1–1.3 in
 `/tmp/agecraft-overlaps-final-check.log` (temporary local artifacts).
 
 Final package check with vignette rebuilding disabled: installed tests and
-examples passed, but the check finished with 1 error, 1 warning and 2 notes.
+examples passed, but R CMD check reported 2 errors, 1 warning and 2 notes.
 Existing reference filenames and generated vignette paths fail portability
 checks; notes concern purrr foreign-function calls and a local compiler flag.
 The full-vignette check built and rebuilt the vignettes successfully but captured

@@ -157,7 +157,7 @@ Validation: regenerated roxygen help and S3 registrations; checked and rendered
 the help topic and ran its extracted examples. The full suite passed 3,885
 assertions with no failures or warnings and one optional mudnester skip.
 The final package check (without vignette rebuilding) passed installed tests and
-examples but reported 1 error, 1 warning and 2 notes: existing nonportable
+examples but reported 2 errors, 1 warning and 2 notes: existing nonportable
 reference filenames/generated vignette paths, purrr foreign-function-call
 diagnostics, and a local compiler flag. Record these for the release-readiness
 audit; this change does not resolve them or establish release readiness.
