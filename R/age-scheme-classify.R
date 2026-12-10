@@ -38,7 +38,7 @@
 #'   outside the scheme's intervals. Even a complete scheme may have unmatched
 #'   inputs outside its declared domain.
 #'
-#'   `getOption("agecraft.classify.unmatched", "allow")` controls present ages
+#'   `getOption("agecraft.classify.unmatched", "warn")` controls present ages
 #'   with no containing category. `"allow"` returns their `"unmatched"` rows
 #'   silently; `"warn"` also issues one warning reporting the number of unmatched
 #'   observations; `"error"` stops. Missing ages retain `"missing"` rows without
@@ -46,6 +46,12 @@
 #'   row. Multiple memberships remain valid and are returned in full. The option
 #'   must be exactly `"allow"`, `"warn"`, or `"error"`; invalid settings error,
 #'   including for empty input.
+#'   Warnings are enabled by default and distinguish outside-domain observations
+#'   from unclassified observations within the domain. Explicit scheme domains
+#'   take precedence over the enclosing interval span. Within-domain numeric
+#'   ages lie in gaps; interval ages may span categories without fitting one.
+#'   Return columns and statuses remain unchanged: multiple rows identify
+#'   multiple memberships, while missing and unmatched retain separate statuses.
 #' @seealso [age_scheme()], [scheme_intervals()]
 #' @examples
 #' g <- age_interval(c(10, 15), c(20, 25), unit = "year")
@@ -79,7 +85,8 @@ classify_age_scheme <- function(ages, scheme,
     }
   }
   aligned <- age_cat_iv_align_units(ages, groups, convert_units, allow_approx)
-  locations <- age_interval_locations(aligned$age, aligned$haystack %||% groups)
+  domain <- age_classification_domain(scheme, ages, convert_units)
+  locations <- age_interval_locations(aligned$age, aligned$haystack %||% groups, domain)
   keep <- !is.na(locations$haystack) & !missing[locations$needles]
   observation <- locations$needles[keep]
   index <- locations$haystack[keep]

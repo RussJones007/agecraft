@@ -60,6 +60,9 @@ test_that("base and vctrs operations require compatible definitions", {
 })
 
 test_that("categorize_age retains labels, definitions and matching policies", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   x <- categorize_age(c(0, 4, 5, 9, 10, NA), by = c(0, 5, 10, Inf), sep = " to ")
   expect_s3_class(x, "age_group")
   expect_identical(as.character(x), c("0 to 4", "0 to 4", "5 to 9", "5 to 9", "10 +", NA))

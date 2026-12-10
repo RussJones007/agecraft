@@ -1,3 +1,36 @@
+# Classification diagnostic breakdowns — 2026-12-10
+
+Completed release-roadmap section 1.6. With maintainer approval, unmatched
+classification now warns by default; `agecraft.classify.unmatched = "allow"`
+opts out and `"error"` retains strict mode. The shared path counts unmatched
+present observations outside versus within the effective domain, respecting
+explicit scheme domains and unit-conversion coordinates. Date-based
+classification retains the scheme when delegating so its explicit domain is
+available. Numeric within-domain failures are gaps; interval-valued failures
+are described as lacking a single containing category. Missing inputs remain
+quiet, and definitions lacking any effective domain are reported separately.
+
+Multiple-match errors count affected observations; overlap resolution and
+all-membership policies, return types/columns, and assignments are unchanged.
+Unmatched conditions expose structured counts. Updated generated help, README,
+scheme vignette, NEWS, API policy, roadmap, and intentional unmatched fixtures.
+New regressions cover default/strict/allow policies, explicit versus inferred
+domains, both conversion directions, date classification, interval containment,
+missing/empty inputs, and multiple-match counts.
+
+Full tests: 4,135 passing assertions, no failures or warnings, one optional
+mudnester skip. Roxygen regeneration and Rd checks succeeded; rendered help and
+the executable scheme vignette's diagnostic example were reviewed. Logs:
+`/tmp/agecraft-diagnostics-final-tests.log`, `/tmp/agecraft-diagnostics-docs.log`,
+`/tmp/agecraft-diagnostics-check.log`.
+
+Package check without vignette rebuilding passed installed tests and examples,
+but still reported 2 errors, 1 warning, and 2 notes from existing filename/path
+portability issues, purrr foreign calls, and a local compiler flag. The scheme
+vignette was rendered separately. Those release blockers remain unresolved.
+
+---
+
 # Direct birth-date classification — 2026-12-10
 
 Implemented `categorize_age_from_dates(birth_date, reference_date, by,

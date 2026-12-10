@@ -37,6 +37,9 @@
 #'   Existing `agecraft.end_before_start` and `agecraft.classify.unmatched`
 #'   options control reversed dates and unmatched ages. Missing date pairs do
 #'   not themselves warn. Scheme construction warnings are not repeated.
+#'   Unmatched ages warn by default, separating outside-domain ages from ages
+#'   in coverage gaps. Set `agecraft.classify.unmatched = "allow"` to opt out
+#'   or `"error"` to require successful classification of all present ages.
 #' @seealso [calculate_age()], [categorize_age()], [age_scheme()], [age_interval()]
 #' @examples
 #' groups <- age_interval(breaks = c(0, 1, 18, Inf), unit = "year")
@@ -79,6 +82,6 @@ categorize_age_from_dates <- function(birth_date, reference_date, by,
   }
   ages <- calculate_age(birth_date, reference_date, unit = unit,
                         output = "age", leap_day = leap_day)
-  categorize_age(ages, by = groups, multiple = multiple,
+  categorize_age(ages, by = by, multiple = multiple,
                  convert_units = "none", output = output)
 }

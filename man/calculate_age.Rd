@@ -125,13 +125,19 @@ This applies to every output format and to the legacy \code{calc_age()} wrapper.
 Invalid date types, incompatible lengths and unsupported arguments still
 error. The option must be exactly \code{"warn"} or \code{"error"}.
 
-For \code{categorize_age()}, \code{getOption("agecraft.classify.unmatched", "allow")}
+For \code{categorize_age()}, \code{getOption("agecraft.classify.unmatched", "warn")}
 controls present observations with no matching category: \code{"allow"} returns
 missing assignments silently, \code{"warn"} also issues one warning with their
 count, and \code{"error"} stops. Missing input ages are excluded from this count.
 Interval observations need full containment. This policy also applies to
 \code{\link[=age_cat_iv]{age_cat_iv()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}}. Multiple-match resolution is
 still controlled separately by \code{multiple}.
+Warnings are enabled by default and distinguish observations outside the
+effective domain from unclassified observations within it. Explicit scheme
+domains are respected; other definitions use their enclosing span. Numeric
+ages within the domain are in gaps. Interval observations can instead span
+adjacent categories without fitting a single category. Empty definitions
+have no effective domain. The same rules apply to \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}}.
 
 By default the result is an \code{\link[=age]{age()}} vector retaining fractional precision
 while displaying completed whole units. Use \code{as.numeric()} to extract its

@@ -285,11 +285,36 @@ present-but-unmatched ages have separate statuses and one placeholder row each.
 The `group` column contains matched intervals in the scheme's original units.
 Interval-valued observations match only if fully contained in a category.
 
-`getOption("agecraft.classify.unmatched", "allow")` controls diagnostics for
+`getOption("agecraft.classify.unmatched", "warn")` controls diagnostics for
 present observations without a match in this table and in `categorize_age()`
-and `age_cat_iv()`. Use `options(agecraft.classify.unmatched = "warn")` for one
-warning per call with their count, or `"error"` to stop. Missing inputs are
+and `age_cat_iv()`. The default gives one warning per call with their count;
+use `options(agecraft.classify.unmatched = "allow")` to opt out or `"error"`
+for strict classification. Missing inputs are
 excluded, and overlapping memberships are not unmatched observations.
+
+Warnings distinguish ages outside the effective domain from unclassified ages
+within it. A declared scheme domain is used when supplied; otherwise the
+enclosing interval span is inferred. For numeric ages, within-domain failures
+are coverage gaps. Interval observations can also cross adjacent categories
+without fitting any single category, even when coverage is complete.
+
+```{r classification-diagnostic-breakdown}
+diagnostic_bands <- age_interval(c(10, 20), c(15, 25), unit = "year")
+names(diagnostic_bands) <- c("First", "Second")
+diagnostic_scheme <- age_scheme(
+  diagnostic_bands, "diagnostics", "Illustrative incomplete definition",
+  domain = c(0, 30), warn_incomplete = FALSE
+)
+# 5 and 17 are in gaps in the explicit domain; 30 is outside [0,30).
+# The missing observation does not contribute to the warning.
+classify_age_scheme(age(c(5, 12, 17, 30, NA)), diagnostic_scheme)
+```
+
+The warning controls reporting, not assignments. The table still identifies
+`matched`, `missing`, and `unmatched` observations. Multiple memberships have
+multiple matched rows; single-assignment classification errors by default when
+an age matches more than one category. Strict unmatched handling already exists
+through the option above, so no separate strict argument is needed.
 
 `categorize_age()` continues to error on multiple matches by default. An explicit
 `multiple = "first"` or `"last"` selects one match in sorted interval order.

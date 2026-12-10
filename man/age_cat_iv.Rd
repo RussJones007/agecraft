@@ -56,13 +56,16 @@ entirely inside a category. Use \code{\link[=categorize_age]{categorize_age()}} 
 also accepts age schemes and retains category definitions in its output.
 }
 \details{
-\code{getOption("agecraft.classify.unmatched", "allow")} controls present ages
+\code{getOption("agecraft.classify.unmatched", "warn")} controls present ages
 with no matching category. \code{"allow"} returns missing assignments silently;
 \code{"warn"} also issues one warning per call reporting their count; \code{"error"}
 stops. Missing input ages are excluded. Interval ages require full
 containment, so partial overlap alone is unmatched. Multiple matches are
 governed separately by \code{multiple}. The option must be exactly \code{"allow"},
 \code{"warn"}, or \code{"error"}; invalid settings error, including for empty input.
+The default warning separates observations outside the interval span from
+unclassified observations within it. Interval inputs can span categories
+without fitting one; such failures are not necessarily gaps in coverage.
 }
 \examples{
 # categorize each age into an age group

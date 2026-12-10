@@ -46,8 +46,16 @@ display. TRUE shows fractions without changing storage or classification.
 control multiple memberships and unresolved ordering. Explicit arguments
 override these session defaults.
 
-`agecraft.classify.unmatched` defaults to `"allow"`. `"warn"` reports one count
-of present unmatched observations per classification call; `"error"` stops.
+`agecraft.classify.unmatched` defaults to `"warn"`. One warning per call
+reports unmatched observations outside the effective domain and within it.
+`"allow"` opts out; `"error"` provides strict classification. This deliberately
+changes the previous quiet default. Numeric within-domain failures are coverage
+gaps; interval inputs can also span categories without fitting any one category.
+Explicit scheme domains are respected in the chosen comparison coordinates;
+otherwise the interval span supplies the domain. Empty definitions have no
+effective domain and are reported separately. Unmatched conditions expose
+`counts` (outside_domain, within_domain, no_domain); multiple-match errors expose
+the number of affected observations through `count`.
 This applies to `categorize_age()`, `age_cat_iv()` and `classify_age_scheme()`.
 Missing input is excluded; interval input requires full containment. Multiple
 matches remain governed by existing policies. Unset options retain their

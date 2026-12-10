@@ -159,6 +159,8 @@ test_that(
 test_that(
   "age_cat_iv validates age and age_interval unit compatibility",
   {
+    previous <- options(agecraft.classify.unmatched = "allow")
+    on.exit(options(previous), add = TRUE)
     grp_year <- as_age_interval(c(0, 5, 10, Inf), unit = "year")
     grp_day <- as_age_interval(c(0, 5, 10, Inf), unit = "day")
 
@@ -176,6 +178,9 @@ test_that(
 )
 
 test_that("unitless groups inherit age units without rescaling boundaries", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- as_age_interval(c(0, 5, 10, Inf))
   expected <- age_cat_iv(c(0, 5, 10, NA, -1), groups)
   for (mode in c("age_to_group", "group_to_age", "none")) {

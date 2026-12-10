@@ -18,6 +18,9 @@ test_that("the documented 11-second conversion can classify differently by direc
 })
 
 test_that("same-unit classification retains exact half-open boundaries without tolerance", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   step <- 2^-49 # One representable step on either side of 11.
   g <- age_interval(c(0, 11), c(11, Inf), unit = "second")
   names(g) <- c("Under eleven", "Eleven or more")

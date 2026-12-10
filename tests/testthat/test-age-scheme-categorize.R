@@ -1,4 +1,7 @@
 test_that("scheme classification delegates to existing groups", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   g <- age_interval(c(18, 0, 65), c(65, 18, Inf), unit = "year")
   names(g) <- c("Adult", "Child", "Older")
   s <- age_scheme(g, "test", "Test")
@@ -20,6 +23,9 @@ test_that("scheme classification delegates to existing groups", {
 })
 
 test_that("scheme classification retains overlap and conversion policies", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   g <- age_interval(c(0, 2), c(5, 10), unit = "year")
   names(g) <- c("First", "Second")
   s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "overlap", "Overlap", type = "classification")

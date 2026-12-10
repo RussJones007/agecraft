@@ -1,4 +1,7 @@
 test_that("factor and interval outputs preserve assignment and observation order", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(0, 10), c(5, Inf), unit = "year")
   ages <- units::set_units(c(12, 2, 12, NA, 7, 5), "year")
   x <- categorize_age(ages, by = groups, output = "interval")
@@ -12,6 +15,9 @@ test_that("factor and interval outputs preserve assignment and observation order
 })
 
 test_that("advanced matching controls work through the main interface", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(0, 2), c(5, 8))
   expect_error(categorize_age(3, by = groups), "more than one")
   expect_identical(as.character(categorize_age(3, by = groups, multiple = "last", output = "interval")), "2-7")

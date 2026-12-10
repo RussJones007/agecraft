@@ -95,6 +95,9 @@ test_that("explicit age conversions normalize units and guard approximation", {
 })
 
 test_that("classification uses fractional age values and explicit units", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3), unit = "year")
   names(groups) <- c("Neonate", "Infant", "Toddler")
   x <- age(c(0, 0.0769, 0.077, 0.5, 1, 3, NA), "year")

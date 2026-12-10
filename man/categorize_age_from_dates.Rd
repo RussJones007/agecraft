@@ -63,6 +63,9 @@ require POSIXct reference dates. No current-date default is used.
 Existing \code{agecraft.end_before_start} and \code{agecraft.classify.unmatched}
 options control reversed dates and unmatched ages. Missing date pairs do
 not themselves warn. Scheme construction warnings are not repeated.
+Unmatched ages warn by default, separating outside-domain ages from ages
+in coverage gaps. Set \code{agecraft.classify.unmatched = "allow"} to opt out
+or \code{"error"} to require successful classification of all present ages.
 }
 \examples{
 groups <- age_interval(breaks = c(0, 1, 18, Inf), unit = "year")

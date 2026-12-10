@@ -12,6 +12,9 @@ test_that("breaks construct adjacent intervals without an appended boundary", {
 })
 
 test_that("breaks and direct numeric classification agree at boundaries", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   cuts <- c(0, 0.5, 5, 18)
   ages <- c(NA, 0, 0.49, 0.5, 5, 17.9, 18, 25, 5)
   bands <- age_interval(breaks = cuts)

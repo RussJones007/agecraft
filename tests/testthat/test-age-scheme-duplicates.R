@@ -1,4 +1,7 @@
 test_that("duplicate-only classifications retain labels, boundaries and statuses", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   g <- age_interval(c(0, 0), c(5, 5), unit = "year")
   names(g) <- c("Early childhood", "Preschool age")
   s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "duplicates", "Shared range", type = "classification",

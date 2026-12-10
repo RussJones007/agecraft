@@ -34,6 +34,7 @@ not yet been fully assessed against current source, tests, and build results.
 | 1.3 Overlap detection | Implemented: exported generic and validated interval/scheme methods reuse the existing algorithm. | Included in full test and package-check validation. |
 | 1.4 Derived characteristics | Audited: inferred/explicit domains, calculated completeness, overlap, and derived partition checks already exist. | Implemented agreed warnings; retain inferred and explicit domains. |
 | 1.5 Birth-date classification | Implemented: `categorize_age_from_dates()` delegates to existing calculation and matching. | Evaluate optimizations in Phase 2 after reference parity checks. |
+| 1.6 Classification diagnostics | Implemented: unmatched warnings default on, with domain breakdowns and existing strict/allow policies. | Retain output and multiple-membership contracts; validate during release checks. |
 
 Source inspection covered `age_interval()`, its constructor, name accessors,
 and `age_interval_labels()`. A local runtime check confirmed formatted labels
@@ -306,6 +307,44 @@ Provide summarized warnings when nonmissing observations cannot be classified.
 Do not silently assign an arbitrary interval when multiple intervals match. Review the existing classification contract and obtain approval for any new multiple-membership behavior.
 
 Investigate whether an optional strict classification mode is appropriate.
+
+#### Implementation and compatibility — 2026-12-10
+
+The maintainer selected warnings by default: `agecraft.classify.unmatched`
+now defaults to `"warn"`. `"allow"` opts out and `"error"` is the existing
+strict mode; no additional strict argument is needed. This is an intentional
+change from the previous quiet default. Every classification interface,
+including date-based classification, uses the shared diagnostic path.
+
+One warning counts unmatched present observations and separates outside-domain
+ages from unclassified ages within the domain. Explicit scheme domains are
+preserved through date-based classification and translated into the chosen
+comparison coordinates for unit conversion. Otherwise the interval span is
+used. Missing inputs never contribute; empty/missing definitions with no
+effective domain are reported separately. Numeric within-domain failures are
+gaps. Interval observations may span adjacent categories without fitting any
+single category, so their message describes containment failure rather than
+claiming a gap exists.
+
+Multiple-match errors now count affected observations. Default errors,
+explicit first/last selection, and all-membership output remain unchanged.
+The membership table retains matched/missing/unmatched statuses; repeated
+matched rows identify multiple memberships. Return types, columns, category
+assignments, and missing-value behavior are preserved. Unmatched conditions
+carry structured counts for programmatic inspection.
+
+Updated function help, README, NEWS, API policy, and the scheme vignette with
+the default change, opt-out, strict mode, and an explicit-domain breakdown
+example. Intentional unmatched fixtures explicitly select `"allow"`; new
+regressions exercise the real default and detailed diagnostics. The full suite
+passed 4,135 assertions with no failures or warnings and one optional mudnester
+skip. Regenerated help passed Rd checks and rendered text review; the updated
+vignette rendered with executable examples and its diagnostic output was
+inspected. Logs: `/tmp/agecraft-diagnostics-final-tests.log`,
+`/tmp/agecraft-diagnostics-docs.log`, `/tmp/agecraft-diagnostics-check.log`.
+Package check passed installed tests and examples but retained the existing
+2 portability errors, 1 warning, and 2 purrr/compiler notes. Vignette rebuilding
+was disabled in that check; the scheme vignette was rendered separately.
 
 ### Phase 1 acceptance criteria
 

@@ -1,4 +1,7 @@
 test_that("named fractional groups label both classification interfaces", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(1, 0, 0.077), c(3, 0.077, 1), unit = "year")
   names(groups) <- c("Toddler", "Neonate", "Infant")
   ages <- units::set_units(c(0, 0.077, 1, 3, NA, 0.5), "year")

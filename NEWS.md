@@ -1,5 +1,12 @@
 # agecraft 0.1.0
 
+- Unmatched classification now warns by default. Set
+  `options(agecraft.classify.unmatched = "allow")` to opt out, or `"error"`
+  for strict classification. Diagnostics distinguish outside-domain ages from
+  within-domain failures, respect explicit scheme domains and conversion
+  coordinates, and exclude missing inputs. Multiple-match errors count affected
+  observations; membership and output policies are unchanged.
+
 - Add `categorize_age_from_dates()` for birth/reference date pairs and a scheme
   or interval definition. Calculate fractional ages directly in the definition's
   unit, preserving existing leap-day, missingness, overlap, and output policies.

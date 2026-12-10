@@ -41,13 +41,16 @@
 #'   Nonblank group names supply labels; missing or blank names fall back to
 #'   interval labels. Distinct intervals must have unique resulting labels.
 #' @details
-#'   `getOption("agecraft.classify.unmatched", "allow")` controls present ages
+#'   `getOption("agecraft.classify.unmatched", "warn")` controls present ages
 #'   with no matching category. `"allow"` returns missing assignments silently;
 #'   `"warn"` also issues one warning per call reporting their count; `"error"`
 #'   stops. Missing input ages are excluded. Interval ages require full
 #'   containment, so partial overlap alone is unmatched. Multiple matches are
 #'   governed separately by `multiple`. The option must be exactly `"allow"`,
 #'   `"warn"`, or `"error"`; invalid settings error, including for empty input.
+#'   The default warning separates observations outside the interval span from
+#'   unclassified observations within it. Interval inputs can span categories
+#'   without fitting one; such failures are not necessarily gaps in coverage.
 #' @keywords internal
 #' @export
 #'
@@ -197,7 +200,9 @@ age_match_indices <- function(locations, n_needles, multiple = c("error", "first
 
   if(anyDuplicated(locations$needles)) {
     if(multiple == "error") {
-      stop('Age intervals passed in the age argument match more than one group in the intervals argument')
+      count <- length(unique(locations$needles[duplicated(locations$needles)]))
+      rlang::abort(paste0(count, " age observation(s) match more than one group in the intervals argument"),
+                   class = "agecraft_multiple_match_error", count = count)
     }
 
     locations <- locations[order(locations$needles, locations$haystack), , drop = FALSE]
@@ -337,7 +342,7 @@ age_interval_labels <- function(x) {
 }
 
 # Shared matching path for single assignment and all-membership output.
-age_interval_locations <- function(ages, intervals) {
+age_interval_locations <- function(ages, intervals, domain = NULL) {
   locations <- if (inherits(ages, "ivs_iv")) {
     ivs::iv_locate_overlaps(
       ivs::iv(ivs::iv_start(ages), ivs::iv_end(ages)),
@@ -345,6 +350,18 @@ age_interval_locations <- function(ages, intervals) {
   } else {
     ivs::iv_locate_between(as.numeric(ages), intervals)
   }
-  age_check_unmatched(ages, locations)
+  age_check_unmatched(ages, locations, intervals, domain)
   locations
+}
+
+# Express an explicit scheme domain in the same coordinates used for matching.
+# NULL leaves enclosing-span inference to the shared diagnostic helper.
+age_classification_domain <- function(scheme, ages, convert_units) {
+  if (is.null(scheme) || is.null(scheme$domain)) return(NULL)
+  domain <- scheme$domain
+  if (convert_units == "group_to_age") {
+    domain <- age_cat_iv_convert_values(domain, get_unit(scheme$intervals),
+                                        age_cat_iv_age_unit(ages))
+  }
+  domain
 }

@@ -106,7 +106,7 @@ calculate_age(as.Date("2024-01-01"), as.Date("2024-07-02"), output = "numeric")
 Session defaults also control fractional display
 (`agecraft.display.fractional = FALSE`), ambiguous comparison diagnostics
 (`agecraft.compare.ambiguous = "allow"`), and unmatched classification diagnostics
-(`agecraft.classify.unmatched = "allow"`). See the function help Details for
+(`agecraft.classify.unmatched = "warn"`). See the function help Details for
 accepted settings. Explicit `fractional` and `ambiguous` arguments override
 their session defaults.
 

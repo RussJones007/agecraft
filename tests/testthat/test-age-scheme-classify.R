@@ -1,4 +1,7 @@
 test_that("all memberships retain observations and original category indices", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   g <- age_interval(c(15, 10), c(25, 20), unit = "year")
   names(g) <- c("B", "A")
   s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Overlap", type = "classification")
@@ -22,6 +25,9 @@ test_that("all memberships retain observations and original category indices", {
 })
 
 test_that("membership matching respects fractional containment and units", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   g <- age_interval(c(0, 1.5), c(2, 3), unit = "year")
   names(g) <- c("A", "B")
   s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Test", type = "classification")

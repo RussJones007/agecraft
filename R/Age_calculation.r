@@ -23,13 +23,19 @@
 #'   Invalid date types, incompatible lengths and unsupported arguments still
 #'   error. The option must be exactly `"warn"` or `"error"`.
 #'
-#'   For `categorize_age()`, `getOption("agecraft.classify.unmatched", "allow")`
+#'   For `categorize_age()`, `getOption("agecraft.classify.unmatched", "warn")`
 #'   controls present observations with no matching category: `"allow"` returns
 #'   missing assignments silently, `"warn"` also issues one warning with their
 #'   count, and `"error"` stops. Missing input ages are excluded from this count.
 #'   Interval observations need full containment. This policy also applies to
 #'   [age_cat_iv()] and [classify_age_scheme()]. Multiple-match resolution is
 #'   still controlled separately by `multiple`.
+#'   Warnings are enabled by default and distinguish observations outside the
+#'   effective domain from unclassified observations within it. Explicit scheme
+#'   domains are respected; other definitions use their enclosing span. Numeric
+#'   ages within the domain are in gaps. Interval observations can instead span
+#'   adjacent categories without fitting a single category. Empty definitions
+#'   have no effective domain. The same rules apply to [categorize_age_from_dates()].
 #'
 #'   By default the result is an [age()] vector retaining fractional precision
 #'   while displaying completed whole units. Use `as.numeric()` to extract its
@@ -304,7 +310,8 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
     stop("allow_approx must be TRUE or FALSE", call. = FALSE)
   }
-  if (is_age_scheme(by)) by <- scheme_intervals(by)
+  scheme <- if (is_age_scheme(by)) by else NULL
+  if (!is.null(scheme)) by <- scheme_intervals(scheme)
   if (is_age_interval(by)) {
     groups <- sort(by)
   } else {
@@ -327,7 +334,8 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   }
   aligned <- age_cat_iv_align_units(ages, groups, convert_units, allow_approx)
   haystack <- aligned$haystack %||% groups
-  locations <- age_interval_locations(aligned$age, haystack)
+  domain <- age_classification_domain(scheme, ages, convert_units)
+  locations <- age_interval_locations(aligned$age, haystack, domain)
   idx <- age_match_indices(locations, length(ages), multiple)
   if (output == "interval") return(groups[idx])
   ret <- factor(idx, levels = seq_along(groups), labels = age_interval_labels(groups), ordered = TRUE)

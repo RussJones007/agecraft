@@ -1,4 +1,7 @@
 test_that("fractional groups classify exact right-open boundaries", {
+  # These fixtures intentionally exercise unmatched results, not diagnostics.
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3))
   ages <- c(0, 0.076999, 0.077, 0.999, 1, 3, NA)
   expected <- c("[0, 0.077)", "[0, 0.077)", "[0.077, 1)", "[0.077, 1)", "1-2", NA, NA)
