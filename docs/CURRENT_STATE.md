@@ -1,3 +1,17 @@
+# Phase 1 accepted — 2026-12-10
+
+The maintainer accepted completion of release-roadmap sections 1.1–1.6.
+The roadmap now records checked acceptance criteria, the approved behavior and
+API decisions, and explicit deferral of date-boundary/C++ optimization to Phase 2.
+The latest implementation evidence remains 4,135 passing assertions (one optional
+mudnester skip), checked help/examples and scheme vignette, and passing installed
+tests/examples within package check. This closure changes documentation only;
+no new executable validation was run. Existing portability findings and
+purrr/compiler notes remain for release-readiness work. Phase 2 performance
+evaluation is next; completion of Phase 1 does not authorize release submission.
+
+---
+
 # Classification diagnostic breakdowns — 2026-12-10
 
 Completed release-roadmap section 1.6. With maintainer approval, unmatched

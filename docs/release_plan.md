@@ -24,8 +24,10 @@ release readiness or authorize publication or CRAN submission.
 Keep the roadmap and assessment in `docs/release_plan.md`; references below to
 `RELEASE_PLAN.md` mean this file, not a separate root-level document.
 
-The repository audit has started with section 1.1. The remaining roadmap has
-not yet been fully assessed against current source, tests, and build results.
+**Current status — 2026-12-10:** Phase 1 is complete and accepted by the
+maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
+validated as recorded below. Phase 2 performance evaluation is next. Later
+phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
 | --- | --- | --- |
@@ -47,9 +49,11 @@ Formatted labels remain available without assigning names, and classification
 continues to use custom names with formatted-label fallback. No naming behavior
 has been changed during this assessment.
 
-Validation so far: the package loads with version 0.1.0, and the focused runtime
+Initial validation on 2026-12-09: the package loads with version 0.1.0, and the focused runtime
 checks above pass. The full test suite, package check, and release checks have
-not been run for this metadata and assessment update.
+not been run for that initial metadata and assessment update. Subsequent full
+test, documentation, and package-check results are recorded under each section
+and in the Phase 1 acceptance review below.
 
 ## 2. General instructions for Codex
 
@@ -348,10 +352,41 @@ was disabled in that check; the scheme vignette was rendered separately.
 
 ### Phase 1 acceptance criteria
 
-- Outstanding functionality is implemented or explicitly deferred.
-- Existing tests pass.
-- New functionality has comprehensive tests and documentation.
-- Public API changes are reviewed and approved.
+- [x] Outstanding functionality is implemented or explicitly deferred.
+- [x] Existing tests pass.
+- [x] New functionality has comprehensive tests and documentation.
+- [x] Public API changes are reviewed and approved.
+
+**Phase 1 closed with maintainer approval on 2026-12-10.**
+
+Acceptance review:
+
+- 1.1: retain optional interval names and generated fallback category labels,
+  as explicitly selected by the maintainer.
+- 1.2: retain existing concatenation, with additional regression coverage.
+  NA names normalize to blank names; both retain fallback-label behavior.
+- 1.3: exported overlap detection reuses the established algorithm.
+- 1.4: retain inferred and explicit domains and calculated characteristics;
+  add approved overlap and explicit-domain coverage warnings with opt-outs.
+- 1.5: direct date classification delegates to the established fractional-age
+  calculation and classification path. Boundary-shifting and additional C++
+  optimization are explicitly deferred to Phase 2 pending benchmark evidence.
+- 1.6: approved default unmatched warnings distinguish outside-domain and
+  within-domain failures. Existing strict/allow and multiple-match policies
+  remain available without another strict-mode API.
+
+Latest implementation validation: 4,135 passing assertions, no test failures
+or warnings, and one optional mudnester skip. Generated help, relevant examples,
+and the scheme vignette were checked as recorded in section 1.6. Installed
+tests and examples passed package check. This closure reviews those recorded
+results; no new executable checks were run for the closure-only documentation.
+
+Phase 1 completion does not establish release readiness. Phase 7 must resolve
+the recorded package-check portability errors/warning for existing reference
+filenames and generated vignette paths, and assess the purrr foreign-call and
+local compiler-flag notes. General cross-platform checks, documentation audits,
+and release approval remain in their later phases. Phase 3 should revisit the
+documented NA-to-blank concatenation name normalization during its API audit.
 
 ---
 
@@ -845,8 +880,10 @@ Agecraft is ready for its initial CRAN submission when:
 
 ## Immediate next action
 
-Audit the current repository against this roadmap.
+Begin Phase 2 by reviewing existing benchmark infrastructure and establishing
+reproducible timing and allocation baselines for the finalized Phase 1 workflow.
+Use representative vector sizes and compare date-based classification with its
+calculate-then-classify reference before proposing optimization.
 
-Produce a prioritized assessment identifying completed work, outstanding tasks, release blockers, unresolved decisions, and recommended implementation order.
-
-Update `RELEASE_PLAN.md` accordingly and present the assessment to the maintainer before proceeding with implementation.
+Keep later-phase release blockers and unresolved decisions in this roadmap.
+Present benchmark findings before undertaking substantial optimization.
