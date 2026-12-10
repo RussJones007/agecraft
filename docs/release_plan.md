@@ -33,6 +33,7 @@ not yet been fully assessed against current source, tests, and build results.
 | 1.2 Interval concatenation | Reviewed: existing concatenation preserves interval observations, order, custom labels, class, and compatible metadata; missing names normalize to blank names. | Retain implementation; preserve focused regression coverage and review the name-normalization caveat. |
 | 1.3 Overlap detection | Implemented: exported generic and validated interval/scheme methods reuse the existing algorithm. | Included in full test and package-check validation. |
 | 1.4 Derived characteristics | Audited: inferred/explicit domains, calculated completeness, overlap, and derived partition checks already exist. | Implemented agreed warnings; retain inferred and explicit domains. |
+| 1.5 Birth-date classification | Reviewed: calculation and classification kernels exist, but direct date input is rejected. | Review an additive date-based interface before implementation; retain calculate-then-classify as its reference. |
 
 Source inspection covered `age_interval()`, its constructor, name accessors,
 and `age_interval_labels()`. A local runtime check confirmed formatted labels
@@ -248,6 +249,45 @@ Support:
 Investigate an optimized approach for a common reference date in which age interval boundaries are translated into birth-date boundaries.
 
 Ensure direct classification produces results consistent with calculating ages first and subsequently classifying them.
+
+#### Review findings — 2026-12-10
+
+No direct birth-date classification interface exists. `age_cat_iv.Date()`
+explicitly rejects Date input, and the primary classification interfaces accept
+ages or age intervals rather than birth/reference pairs. The current workflow
+is `categorize_age(calculate_age(birth, reference, unit = scheme_unit), by = scheme)`.
+Its fractional age output must be retained; completed numeric or units output
+would discard information needed by fractional cut points.
+
+`calculate_age()` already recycles a shared reference date or accepts paired
+dates; it supports calendar year/month anniversaries, both leap-day policies,
+elapsed-time units, missing values, and the existing reversed-date policy. Its
+calendar engine already uses compiled code with an R fallback. Classification
+already provides group/interval output, exact half-open matching, open upper
+bounds, multiple-match policies, and unmatched-observation controls.
+
+Recommended first implementation: an additive, separately named date-based
+interface delegating to these existing functions. Require an explicit reference
+date for reproducibility; infer calculation units from unit-bearing definitions
+and require an explicit unit for unitless definitions. Preserve existing output,
+overlap, missingness, calendar, and diagnostic policies. Support a scalar date
+or corresponding date vector with existing size rules; a cross-product of people
+and reference dates is a separate feature, not implicit recycling. The public
+name and final signature remain proposed, not implemented APIs.
+
+Do not introduce birth-date boundary shifting or another compiled engine before
+correctness tests and benchmarks justify it. In particular, fractional calendar
+cut points, leap-day anniversaries, month-end rollback, time zones, and exact
+boundary inclusion must agree with calculate-then-classify. Phase 2 is the place
+to evaluate optimization, after establishing this reference implementation.
+
+Review validation: local examples verified common and paired reference dates,
+both leap-day policies, missing births, and direct Date rejection. Existing
+calendar-boundary, calendar-conversion, scheme-classification, and output tests
+passed 263 assertions with no failures, warnings, or skips. Logs:
+`/tmp/agecraft-birth-date-review.log` and
+`/tmp/agecraft-birth-date-review-tests.log`. No production code changed for this
+review; direct birth-date classification remains outstanding for release.
 
 ### 1.6 Classification diagnostics
 

@@ -1,3 +1,21 @@
+# Birth-date classification review — 2026-12-10
+
+Section 1.5 review confirms that direct date classification is outstanding.
+The existing calculate-then-classify workflow already supplies the calendar,
+unit, fractional precision, matching, and diagnostic building blocks. Recommend
+an additive wrapper with explicit reference dates and existing size rules before
+evaluating boundary-shifting optimizations. Proposed interface decisions and
+acceptance concerns are recorded in `docs/release_plan.md`; no new date API or
+production change was made during this review.
+
+Local examples verified common/paired reference dates, missing births, leap-day
+policies, and rejection of direct Date input. Focused calendar/classification
+tests passed 263 assertions with no failures, warnings, or skips. Logs:
+`/tmp/agecraft-birth-date-review.log`,
+`/tmp/agecraft-birth-date-review-tests.log`.
+
+---
+
 # Scheme construction and edit warnings — 2026-12-10
 
 Implemented the maintainer's section 1.4 decisions: retain inferred and explicit
