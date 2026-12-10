@@ -22,7 +22,7 @@ test_that("scheme classification delegates to existing groups", {
 test_that("scheme classification retains overlap and conversion policies", {
   g <- age_interval(c(0, 2), c(5, 10), unit = "year")
   names(g) <- c("First", "Second")
-  s <- age_scheme(g, "overlap", "Overlap", type = "classification")
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "overlap", "Overlap", type = "classification")
   a <- age(c(1, 3, 8, 11, NA), unit = "year")
   expect_error(categorize_age(a, by = s), "multiple|Multiple|match")
   for (multiple in c("first", "last")) {

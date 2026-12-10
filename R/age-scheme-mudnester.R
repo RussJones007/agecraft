@@ -181,7 +181,7 @@ mudnester_convert_row <- function(row, package_version, warn = TRUE) {
   issues <- mudnester_issues(row)
   scheme <- age_scheme(
     groups, id = paste0("mudnester_", row$scheme), name = row$scheme,
-    type = "partition", domain = c(0, Inf),
+    type = "partition", domain = c(0, Inf), warn_incomplete = warn,
     source = optional(row$source), reference = optional(row$source_url),
     verified = FALSE,
     notes = paste0("Imported from mudnester package snapshot ", package_version,

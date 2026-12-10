@@ -30,7 +30,7 @@ test_that("Boolean overlap respects exact half-open endpoints", {
     } else {
       expect_s3_class(age_scheme(g, "p", "Partition"), "age_scheme")
     }
-    expect_s3_class(age_scheme(g, "c", "Classification", type = "classification"),
+    expect_s3_class(age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "c", "Classification", type = "classification"),
                     "age_scheme")
   }
 })
@@ -57,7 +57,7 @@ test_that("sorted overlap agrees with an independent pairwise oracle", {
 
 test_that("coverage and completeness retain exact gaps and infinite domains", {
   g <- coverage_intervals(c(1, 0, 0.5 + 2^-50), c(Inf, 0.5, 1))
-  s <- age_scheme(g, "gapped", "Gapped", domain = c(0, Inf))
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "gapped", "Gapped", domain = c(0, Inf))
   info <- summary(s)
   expect_false(info$covered)
   expect_false(info$overlaps)
@@ -81,7 +81,7 @@ test_that("assessment preserves category order and classification memberships", 
   expect_identical(classify_age_scheme(a, s)$group_index, c(2L, 3L, 1L, NA_integer_))
   expect_identical(categorize_age(a, by = s), categorize_age(a, by = g))
   overlapping <- coverage_intervals(c(1, 0, 0), c(2, 3, 3))
-  s <- age_scheme(overlapping, "overlap", "Overlap", type = "classification",
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlapping, "overlap", "Overlap", type = "classification",
                   domain = c(0, 3))
   expect_true(summary(s)$overlaps)
   expect_true(summary(s)$covered)
@@ -101,7 +101,7 @@ test_that("all four coverage states distinguish partitions from validation polic
   )
   for (case in cases) {
     g <- coverage_intervals(case$start, case$end)
-    s <- age_scheme(g, "states", "Coverage states", type = "classification")
+    s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "states", "Coverage states", type = "classification")
     info <- summary(s)
     expect_identical(info$domain, c(0, 10))
     expect_true(info$domain_inferred)

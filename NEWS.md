@@ -1,5 +1,11 @@
 # agecraft 0.1.0
 
+- Scheme construction now warns about overlaps and incomplete explicit-domain
+  coverage. Use `warn_overlap = FALSE` or `warn_incomplete = FALSE` for
+  intentional conditions; preferences persist through edits. Meaningful edits
+  also warn, while routine validation and inspection remain quiet. Inferred
+  domains do not trigger coverage warnings; partition overlap errors remain.
+
 - Add `has_overlaps()` methods for age intervals and schemes. Adjacent
   right-open intervals do not overlap; duplicate and nested intervals do.
   Missing intervals are ignored. Reuse the existing overlap algorithm for

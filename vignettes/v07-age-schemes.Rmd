@@ -66,6 +66,21 @@ and recalculated after edits. To require full coverage in an analysis, use
 `stopifnot(isTRUE(summary(all_ages)$complete))` after choosing the intended domain.
 The last example would fail that check because outside ages are uncovered.
 
+The explicit all-age domain above produces a warning identifying `[0, 18)` and
+`[65, Inf)` as uncovered. Use `warn_incomplete = FALSE` when these omissions are
+intentional. With `domain = NULL`, Agecraft assumes the supplied outer bounds
+are intentional: internal gaps appear in the summary but do not produce this
+coverage warning. Intervals extending outside an explicit domain still error.
+
+Likewise, an overlapping classification warns by default. Set
+`warn_overlap = FALSE` to acknowledge intentional overlap. The controls are
+independent and default to TRUE. They do not change interval boundaries,
+completeness, or the error for overlaps under `type = "partition"`.
+Their preferences stay with the scheme through edits and serialization.
+Edits warn for changed overlapping bounds or changed gaps in an explicit domain;
+descriptive edits, inspection, and classification remain quiet. These diagnostics
+also leave raw interval construction and concatenation quiet.
+
 `organization` names the issuer of a classification; `source` identifies the
 document, dataset or specification that supplies its definitions. For example,
 an illustrative local definition might record `organization = "Example County
@@ -221,7 +236,7 @@ g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
 names(g) <- c("Example A", "Example B", "Example C")
 overlapping <- age_scheme(
   g, id = "example_overlap", name = "Illustrative overlapping bands",
-  type = "classification", domain = c(10, 25),
+  type = "classification", domain = c(10, 25), warn_overlap = FALSE,
   notes = "Invented example; not an authoritative life-stage definition"
 )
 classify_age_scheme(age(c(12, 17, 24, 30, NA), unit = "year"), overlapping)

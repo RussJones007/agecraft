@@ -1,7 +1,7 @@
 test_that("duplicate-only classifications retain labels, boundaries and statuses", {
   g <- age_interval(c(0, 0), c(5, 5), unit = "year")
   names(g) <- c("Early childhood", "Preschool age")
-  s <- age_scheme(g, "duplicates", "Shared range", type = "classification",
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "duplicates", "Shared range", type = "classification",
                   domain = c(0, 5))
   expect_true(summary(s)$covered)
   values <- c(2, 5, 8, NA_real_)
@@ -30,7 +30,7 @@ test_that("duplicate-only classifications retain labels, boundaries and statuses
 test_that("three identical intervals retain every original semantic category", {
   g <- age_interval(rep(0, 3), rep(5, 3), unit = "year")
   names(g) <- c("Third meaning", "First meaning", "Second meaning")
-  s <- age_scheme(g, "triple", "Three meanings", type = "classification")
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "triple", "Three meanings", type = "classification")
   out <- classify_age_scheme(age(2, unit = "year"), s)
   expect_identical(out$group_index, 1:3)
   expect_identical(out$label, names(g))
@@ -45,7 +45,7 @@ test_that("three identical intervals retain every original semantic category", {
 test_that("duplicate intervals cannot fill uncovered portions of a domain", {
   g <- age_interval(c(0, 0, 3), c(1, 1, 5), unit = "year")
   names(g) <- c("First", "Second", "Later")
-  s <- age_scheme(g, "gap", "Gap", type = "classification",
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "gap", "Gap", type = "classification",
                   domain = c(0, 5))
   info <- summary(s)
   expect_false(info$covered)

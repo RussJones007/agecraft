@@ -132,6 +132,16 @@ will not add methods to the bare ivs class.
 
 ## Age schemes
 
+Scheme construction appends `warn_overlap = TRUE` and `warn_incomplete = TRUE`.
+These logical scalar controls are retained as warning preferences (separate
+from definition/provenance); older objects default to TRUE. Overlapping
+classifications warn, and uncovered ranges in explicit domains warn. Inferred
+domains do not trigger coverage warnings. Changed overlapping bounds and changed
+explicit-domain gaps warn on validated edits, while descriptive edits, inspection,
+classification, and routine validation remain quiet. FALSE opts out of its
+diagnostic; it never bypasses validation. This intentionally changes the previous
+quiet construction/edit defaults. Raw interval operations remain unchanged.
+
 `has_overlaps(x, ...)` is an additive S3 generic with `age_interval` and
 `age_scheme` methods returning one nonmissing logical value. Adjacent right-open
 intervals do not overlap; duplicates and nesting do. Missing intervals are ignored,

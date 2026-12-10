@@ -1,3 +1,33 @@
+# Scheme construction and edit warnings — 2026-12-10
+
+Implemented the maintainer's section 1.4 decisions: retain inferred and explicit
+domains; add `warn_overlap = TRUE` and `warn_incomplete = TRUE` at the end of
+`age_scheme()`. Overlapping classifications warn, as do gaps in explicit intended
+domains. Inferred domains do not produce incomplete-coverage warnings. Independent
+FALSE opt-outs persist through edits and serialization as presentation preferences,
+without extending the scheme's list schema or derivative definition. Legacy
+objects retain default warnings. Invalid flags are rejected.
+
+Changed overlapping bounds and changed explicit-domain gaps warn during edits;
+descriptive edits, classification, inspection, and validation remain quiet.
+Partition overlap and out-of-domain errors remain. Updated roxygen help, API
+policy, release notes, roadmap, scheme vignette, and intentional test fixtures.
+The private mudnester conversion's existing warn control also controls coverage
+diagnostics. The full suite passed 3,972 assertions with no failures or warnings
+and one optional mudnester skip. The scheme vignette rendered with executable
+examples; its warning output and explanatory text were inspected. Generated help
+passed Rd validation and rendered text review. Logs:
+`/tmp/agecraft-coverage-warnings-final-tests.log`,
+`/tmp/agecraft-warning-vignette.log`, `/tmp/agecraft-warning-check.log`.
+
+Package check without vignette rebuilding passed installed tests and examples;
+existing filename/path portability errors and warning remain, along with purrr
+foreign-call and local compiler-flag notes. These are the previously recorded
+release blockers, not a clean release check. The scheme vignette was rendered
+separately as described above.
+
+---
+
 # Derived scheme characteristics audit — 2026-12-10
 
 Release roadmap section 1.4 was checked against existing coverage, summary,

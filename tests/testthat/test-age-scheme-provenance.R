@@ -50,11 +50,11 @@ test_that("nested labels, interval replacements and units are substantive", {
   x <- original
   g <- age_interval(0, 9, unit = "year")
   names(g) <- "Younger"
-  x$intervals <- c(g, original$intervals[2])
+  expect_warning(x$intervals <- c(g, original$intervals[2]), class = "agecraft_incomplete_warning")
   expect_derivative(x, original)
   replacement <- age_interval(0, 8, unit = "year")
   names(replacement) <- "Younger"
-  x$intervals[1] <- replacement
+  expect_warning(x$intervals[1] <- replacement, class = "agecraft_incomplete_warning")
   expect_identical(ivs::iv_end(x$intervals)[1], 8)
   expect_derivative(x, original)
   x <- original
@@ -144,7 +144,7 @@ test_that("batch replacements validate final state and failed edits are atomic",
   expect_error(original$intervals <- unname(partial), "names")
   expect_identical(serialize(original, NULL), saved)
   x <- original
-  x$intervals <- partial
+  expect_warning(x$intervals <- partial, class = "agecraft_incomplete_warning")
   expect_derivative(x, original)
   expect_false(summary(x)$covered)
   saved_candidate <- serialize(x, NULL)

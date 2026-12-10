@@ -45,6 +45,7 @@ age_scheme_update <- function(x, fields, values) {
   candidate <- unclass(candidate)
   candidate$complete <- coverage$covered
   class(candidate) <- class(x)
+  age_scheme_warn(candidate, coverage, previous = x)
   candidate
 }
 

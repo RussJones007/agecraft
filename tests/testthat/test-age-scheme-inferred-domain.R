@@ -16,7 +16,7 @@ test_that("domain inference and explicit coverage preserve distinct intent", {
   expect_true(info$covered)
   expect_length(info$gaps, 0)
   expect_identical(s$intervals, g)
-  wider <- age_scheme(g, "all", "All intended ages", domain = c(0, Inf))
+  wider <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "all", "All intended ages", domain = c(0, Inf))
   expect_false(wider$complete)
   expect_false(summary(wider)$domain_inferred)
   expect_identical(ivs::iv_start(summary(wider)$gaps), c(0, 65))
@@ -29,7 +29,7 @@ test_that("inferred coverage detects gaps independently of overlap", {
   gap <- age_scheme(inferred_groups(c(0, 10), c(5, Inf)), "gap", "Gap")
   expect_false(gap$complete)
   expect_identical(summary(gap)$domain, c(0, Inf))
-  overlap <- age_scheme(inferred_groups(c(10, 15), c(20, 25)),
+  overlap <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, inferred_groups(c(10, 15), c(20, 25)),
                         "overlap", "Overlap", type = "classification")
   expect_true(overlap$complete)
   expect_true(summary(overlap)$overlaps)
@@ -47,14 +47,14 @@ test_that("edits recalculate inferred domains and retain explicit domains", {
   expect_identical(summary(x)$domain, c(0, 10))
   expect_true(x$complete)
   expect_identical(x$derived_from$id, original$id)
-  x$domain <- c(0, 20)
+  expect_warning(x$domain <- c(0, 20), class = "agecraft_incomplete_warning")
   expect_false(x$complete)
   expect_false(summary(x)$domain_inferred)
   x$domain <- NULL
   expect_true(x$complete)
   expect_true(summary(x)$domain_inferred)
   explicit <- age_scheme(g, "explicit", "Explicit", domain = c(0, 20))
-  explicit$intervals <- g[1]
+  expect_warning(explicit$intervals <- g[1], class = "agecraft_incomplete_warning")
   expect_false(explicit$complete)
   expect_identical(summary(explicit)$domain, c(0, 20))
   saved <- serialize(explicit, NULL)

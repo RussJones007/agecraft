@@ -22,7 +22,9 @@ age_scheme(
   reference = NULL,
   version = NULL,
   verified = FALSE,
-  notes = NULL
+  notes = NULL,
+  warn_overlap = TRUE,
+  warn_incomplete = TRUE
 )
 
 is_age_scheme(x)
@@ -79,6 +81,12 @@ an external source. Legacy built-ins are unverified.}
 
 \item{notes}{Optional nonblank character scalar with additional context.}
 
+\item{warn_overlap, warn_incomplete}{Logical scalars, both TRUE by default.
+Warn about overlapping classification intervals, or gaps within an explicit
+domain, respectively. Use FALSE to acknowledge an intentional condition.
+These preferences are retained on the object for subsequent edits and are
+not part of its definition or provenance. Older objects use TRUE defaults.}
+
 \item{x}{An object to identify, validate, or inspect.}
 
 \item{value}{Replacement value; use a list of values for batch \code{[} replacement.}
@@ -114,6 +122,22 @@ to be covered. \code{summary(x)$domain} reports the effective bounds and
 The stored \code{domain} remains NULL for automatic inference. \code{x$complete} is
 calculated at construction and after edits and cannot be assigned directly.
 To require complete coverage, check \code{isTRUE(summary(x)$complete)}.
+}
+\section{Construction and edit warnings}{
+
+\code{domain = NULL} infers the smallest enclosing span. Internal gaps are reported
+by summaries but do not trigger an incomplete-coverage warning. Inference
+cannot detect omitted ages beyond that span. An explicit domain declares
+intended coverage: uncovered ranges trigger a warning unless
+\code{warn_incomplete = FALSE}. Intervals outside an explicit domain still error.
+
+Overlapping classifications warn unless \code{warn_overlap = FALSE}; the
+\code{type = "partition"} policy still rejects overlaps. Both warnings may occur
+for one construction. Edits warn when changed bounds overlap or when an
+explicit domain acquires different uncovered ranges. Descriptive edits,
+printing, summaries, classification, and routine validation remain quiet.
+Warning preferences survive validated edits and serialization. Reconstruct
+with the desired arguments to choose different preferences.
 
 Validation checks the complete stored \code{age_interval} representation, including
 interval fields, bounds, units, category names and the actual \code{below}, \code{sep}
@@ -128,6 +152,7 @@ each name represents a separate category, and \code{\link[=classify_age_scheme]{
 every membership with its original label and category index. Duplicate names
 are invalid in either scheme type.
 }
+
 \section{Overlap, completeness and partitions}{
 
 Non-overlapping intervals share no age values; overlapping intervals share at

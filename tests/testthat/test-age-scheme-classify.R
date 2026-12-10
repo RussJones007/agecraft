@@ -1,7 +1,7 @@
 test_that("all memberships retain observations and original category indices", {
   g <- age_interval(c(15, 10), c(25, 20), unit = "year")
   names(g) <- c("B", "A")
-  s <- age_scheme(g, "test", "Overlap", type = "classification")
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Overlap", type = "classification")
   a <- age(c(12, 17, 30, NA, 20, 10, 25), unit = "year")
   out <- classify_age_scheme(a, s)
   expect_identical(out$observation, c(1L, 2L, 2L, 3L, 4L, 5L, 6L, 7L))
@@ -24,7 +24,7 @@ test_that("all memberships retain observations and original category indices", {
 test_that("membership matching respects fractional containment and units", {
   g <- age_interval(c(0, 1.5), c(2, 3), unit = "year")
   names(g) <- c("A", "B")
-  s <- age_scheme(g, "test", "Test", type = "classification")
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Test", type = "classification")
   intervals <- age_interval(c(1.5, 1, NA), c(2, 2.5, NA), unit = "year")
   out <- classify_age_scheme(intervals, s)
   expect_identical(out$group_index, c(1L, 2L, NA_integer_, NA_integer_))

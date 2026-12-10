@@ -130,7 +130,7 @@ test_that("unmatched policies cover classification interfaces and input types", 
   options(agecraft.classify.unmatched = "error")
   overlap <- age_interval(c(0, 1), c(3, 4), unit = "year")
   names(overlap) <- c("A", "B")
-  s <- age_scheme(overlap, "overlap", "Overlap", type = "classification")
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlap, "overlap", "Overlap", type = "classification")
   expect_equal(nrow(classify_age_scheme(age(2), s)), 2)
   expect_error(categorize_age(age(2), by = overlap), "more than one")
 })

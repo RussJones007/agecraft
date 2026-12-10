@@ -1,7 +1,7 @@
 test_that("scheme inspection preserves provenance and interval coordinates", {
   g <- age_interval(c(0, 5.25), c(5, Inf), unit = "year")
   names(g) <- c("Young", "Older")
-  s <- age_scheme(g, "test", "Example", domain = c(0, Inf),
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Example", domain = c(0, Inf),
                   source = "Example source", reference = "Example citation",
                   version = "2026", verified = TRUE)
   expect_output(print(s), "age_scheme: test")

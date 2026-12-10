@@ -32,6 +32,11 @@
 #' @param version Optional nonblank character scalar identifying the source
 #'   edition or version, not a claim of current authority.
 #' @param notes Optional nonblank character scalar with additional context.
+#' @param warn_overlap,warn_incomplete Logical scalars, both TRUE by default.
+#'   Warn about overlapping classification intervals, or gaps within an explicit
+#'   domain, respectively. Use FALSE to acknowledge an intentional condition.
+#'   These preferences are retained on the object for subsequent edits and are
+#'   not part of its definition or provenance. Older objects use TRUE defaults.
 #' @param verified Logical scalar; TRUE requires source, reference and version.
 #'   This records the caller's verification claim; the constructor cannot verify
 #'   an external source. Legacy built-ins are unverified.
@@ -51,6 +56,20 @@
 #'   The stored `domain` remains NULL for automatic inference. `x$complete` is
 #'   calculated at construction and after edits and cannot be assigned directly.
 #'   To require complete coverage, check `isTRUE(summary(x)$complete)`.
+#' @section Construction and edit warnings:
+#' `domain = NULL` infers the smallest enclosing span. Internal gaps are reported
+#' by summaries but do not trigger an incomplete-coverage warning. Inference
+#' cannot detect omitted ages beyond that span. An explicit domain declares
+#' intended coverage: uncovered ranges trigger a warning unless
+#' `warn_incomplete = FALSE`. Intervals outside an explicit domain still error.
+#'
+#' Overlapping classifications warn unless `warn_overlap = FALSE`; the
+#' `type = "partition"` policy still rejects overlaps. Both warnings may occur
+#' for one construction. Edits warn when changed bounds overlap or when an
+#' explicit domain acquires different uncovered ranges. Descriptive edits,
+#' printing, summaries, classification, and routine validation remain quiet.
+#' Warning preferences survive validated edits and serialization. Reconstruct
+#' with the desired arguments to choose different preferences.
 #'
 #'   Validation checks the complete stored `age_interval` representation, including
 #'   interval fields, bounds, units, category names and the actual `below`, `sep`
@@ -140,7 +159,10 @@
 age_scheme <- function(intervals, id, name, type = c("partition", "classification"),
                        domain = NULL, purpose = NULL,
                        organization = NULL, source = NULL, reference = NULL,
-                       version = NULL, verified = FALSE, notes = NULL) {
+                       version = NULL, verified = FALSE, notes = NULL,
+                       warn_overlap = TRUE, warn_incomplete = TRUE) {
+  age_scheme_check_warning_flag(warn_overlap, "warn_overlap")
+  age_scheme_check_warning_flag(warn_incomplete, "warn_incomplete")
   type <- match.arg(type)
   x <- structure(list(intervals = intervals, id = id, name = name, type = type,
                       domain = domain, complete = NA, purpose = purpose,
@@ -151,6 +173,9 @@ age_scheme <- function(intervals, id, name, type = c("partition", "classificatio
   x <- unclass(x)
   x$complete <- coverage$covered
   class(x) <- "age_scheme"
+  if (!warn_overlap) attr(x, "warn_overlap") <- FALSE
+  if (!warn_incomplete) attr(x, "warn_incomplete") <- FALSE
+  age_scheme_warn(x, coverage)
   x
 }
 
@@ -175,6 +200,10 @@ validate_age_scheme <- function(x) {
 
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
+  for (flag in c("warn_overlap", "warn_incomplete")) {
+    preference <- attr(x, flag, exact = TRUE)
+    if (!is.null(preference)) age_scheme_check_warning_flag(preference, flag)
+  }
   required <- c("intervals", "id", "name", "type", "domain", "complete", "purpose",
                 "organization", "source", "reference", "version", "verified", "notes")
   if (!is_age_scheme(x) || !is.list(x) || !(identical(names(x), required) ||
