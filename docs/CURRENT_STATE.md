@@ -1,3 +1,38 @@
+# Phase 3 architecture/API audit and freeze — 2026-12-10
+
+Reviewed all four class roles, 30 function exports, 104 S3 registrations, and
+three preset names. Retain S3/vctrs ages and ivs intervals, ordered-factor
+assignments with vctrs methods, and composed S3 scheme metadata. No S7 experiment
+or migration was justified. The release API fixture and test now guard exports,
+function/method formals, registrations, class hierarchies, and preset names/values
+for 0.1.0. Intentional surface changes require compatibility review and an
+explicit snapshot update. Parsed R runtime expressions match the Phase 2 commit;
+this task changes documentation, audit tooling, and tests, not behavior.
+
+Documented validated vctrs/dplyr binding, direct data.table metadata loss and
+unit-validation limits, unsupported native interval-record columns, and ordinary
+boundary-table alternatives. Clarified retained numeric-input and converter
+differences, NA-name normalization, and the interval-coercion help title.
+The audit report and inventories are in `docs/phase3_api_audit.md` and
+`docs/audits/phase3-2026-12-10/`.
+
+Downstream coordination remains: installed/checked-out tarr.pop declares
+agecraft >= 0.1.0.9021, above the approved 0.1.0 release; its inspected grouping
+pattern can also mix unitless source labels and explicit target units. Source
+and small matching probes are not a full downstream integration run. No downstream
+source edits or cube operations were performed. Coordinate these items before
+claiming release compatibility; Agecraft's unit contract and version remain.
+
+Full suite: 4,474 passing assertions, no failures/warnings, one optional mudnester
+skip. Installed API snapshot tests and examples pass. Generated help passed Rd
+checks and rendered-text/example review; the scheme vignette rendered with the
+new binding example. Existing package-check portability errors/warning and
+purrr/compiler notes remain. Logs: `/tmp/agecraft-phase3-final-tests.log`,
+`/tmp/agecraft-phase3-docs.log`, `/tmp/agecraft-phase3-release-check.log`.
+Phase 3's Agecraft audit/API freeze is complete; Phase 4 testing/QA is next.
+
+---
+
 # Phase 2 performance evaluation and optimization — 2026-12-10
 
 Completed the release benchmark/evaluation and selected a guarded R fast path

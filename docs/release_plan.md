@@ -27,7 +27,8 @@ Keep the roadmap and assessment in `docs/release_plan.md`; references below to
 **Current status — 2026-12-10:** Phase 1 is complete and accepted by the
 maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
 validated as recorded below. Phase 2 evaluation and the selected optimization
-are complete, with findings recorded for review. Phase 3 is next. Later
+are complete, with findings recorded for review. Phase 3's Agecraft audit and
+API freeze are complete; Phase 4 is next. Later
 phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
@@ -560,10 +561,48 @@ Review interoperability with:
 
 ### Phase 3 acceptance criteria
 
-- The public API is internally consistent.
-- Architectural decisions are documented.
-- Outstanding breaking changes are resolved.
-- The public API is frozen for release preparation.
+- [x] The public API is internally consistent within its documented compatibility contracts.
+- [x] Architectural decisions are documented.
+- [x] No outstanding unapproved breaking changes to Agecraft remain; compatibility differences are retained and documented.
+- [x] The public API is frozen for release preparation.
+
+### Phase 3 results — 2026-12-10
+
+The audit covers the four classes, all 30 function exports, 104 S3 registrations,
+and three names for the same eight-entry preset list. The reviewed fixture
+`tests/testthat/fixtures/release-api-0.1.0.rds` protects exports, function/method
+arguments and default expressions, class hierarchies, registrations, and preset
+names/values. Later surface changes require deliberate compatibility review and
+an explicit fixture update. Existing behavioral tests remain necessary.
+
+Retain S3/vctrs age and ivs interval vectors, ordered-factor assignments with
+vctrs methods, and the composed S3 scheme. No S7 experiment was justified or
+undertaken. No runtime expression, public signature, export, representation,
+or default changed. Legacy wrappers/helpers, numeric-cut converter semantics,
+plain-numeric compatibility behavior, and NA-name normalization remain as
+documented. Corrected the interval-coercion help title and clarified boundaries.
+
+Core table probes preserve metadata in base frames, tibble conversion, and
+tested vctrs/dplyr operations; validated binding rejects incompatible metadata.
+Direct data.table binding can lose category definitions or silently retain the
+first age-unit attribute; raw interval records are not native data.table columns
+in the tested workflow. Help, README, class contracts, and the scheme vignette
+now document these limitations and the validated/flattened representation routes.
+
+Two downstream follow-ups remain for integration/release checks: tarr.pop
+declares a development minimum `agecraft >= 0.1.0.9021`, above the selected
+0.1.0 release, and the inspected grouping source can mix unitless label-derived
+intervals with unit-bearing targets. The unit-matching pattern reproduces an
+existing error; a namespace-load probe is not a full integration certification.
+Coordinate the downstream version and unit-resolution policy before claiming
+release compatibility. No downstream source edits or cube operations were performed.
+
+Full suite: 4,474 passing assertions, no failures or warnings, one optional
+mudnester skip. The snapshot also passes installed-package tests. Generated help
+passed Rd checks, rendered-text review and extracted examples; the scheme
+vignette rendered with executable binding examples. Package check retains the
+existing portability findings and purrr/compiler notes; those are not resolved
+by API freeze. See [the full audit](phase3_api_audit.md) and retained inventories.
 
 ---
 
@@ -924,10 +963,10 @@ Agecraft is ready for its initial CRAN submission when:
 
 ## Immediate next action
 
-Begin Phase 3 with the class-architecture and public API audit, including the
-new date interface, warning preferences, and classification diagnostic default.
-Preserve production S3/ivs architecture and compatibility commitments; an S7
-experiment remains optional and separate from release requirements.
+Begin Phase 4 with an assessment of meaningful test gaps and correctness risks,
+using the frozen API and the Phase 3 interoperability boundaries. Coordinate
+downstream testing with its version/unit follow-ups; preserve production S3/ivs
+architecture and compatibility commitments.
 
 Keep later-phase release blockers and unresolved decisions in this roadmap.
 Present audit findings before undertaking substantial architectural changes.

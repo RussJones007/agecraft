@@ -1,0 +1,5 @@
+"name","storage","classes","inherits_vctrs_vctr"
+"age","double","age/vctrs_vctr/double",TRUE
+"age_interval","list","age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr",TRUE
+"age_group","integer","age_group/ordered/factor",FALSE
+"age_scheme","list","age_scheme",FALSE

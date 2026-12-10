@@ -1,5 +1,11 @@
 # Agecraft architecture
 
+**Release architecture decision — 2026-12-10:** retain the existing S3/vctrs
+age and interval vectors, ordered-factor assignments, and composed S3 scheme
+metadata for 0.1.0. The Phase 3 audit records the export/signature/method inventory,
+tested interoperability boundaries, and release API freeze in
+`phase3_api_audit.md`. No S7 migration or experiment is required for this release.
+
 > Completed naming refactor (2026-11-12): interval vectors use `age_interval`;
 > categorical assignments use `age_group`. See
 > [the migration guide](age_class_naming_migration.md) for compatibility changes.

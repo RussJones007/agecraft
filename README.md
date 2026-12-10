@@ -129,7 +129,7 @@ elapsed_days <- age(c(7, 10.5, 14), unit = "day")
 as_age(elapsed_days, unit = "week")
 ```
 
-Names, units, and fractional precision survive slicing, sorting, repetition, concatenation, and data-frame binding. Combining or comparing age vectors requires matching units. Means, medians, extrema, and rounding retain the class. Numeric offsets use the age's unit; addition of two ages converts the right age to the left age's unit. Negative or infinite results are rejected. Age minus age, numeric minus age, multiplication, division, sums and general transformations remain unsupported.
+Names, units, and fractional precision survive slicing, sorting, repetition, concatenation, and validated vctrs/dplyr data-frame binding. Combining or comparing age vectors requires matching units. Means, medians, extrema, and rounding retain the class. Numeric offsets use the age's unit; addition of two ages converts the right age to the left age's unit. Negative or infinite results are rejected. Age minus age, numeric minus age, multiplication, division, sums and general transformations remain unsupported.
 
 ``` r
 age(25, "year") + 1                 # 26 years
@@ -301,6 +301,12 @@ group_intervals(droplevels(categories[1]))
 ```
 
 Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v05-age-groups.Rmd) for the full contracts.
+
+Direct data.table binding can also strip category definitions or copy a unit
+attribute without validating mixed units. Raw interval record vectors are not
+supported as native data.table columns in the tested workflow; use ordinary
+start/end/unit columns and keep the original intervals or scheme separately.
+Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 

@@ -1,5 +1,9 @@
 # agecraft 0.1.0
 
+- Clarify validated table binding and the metadata limitations of direct
+  data.table binding and native interval record columns. Correct the interval
+  coercion help title to distinguish definitions from age-group assignments.
+
 - Speed up numeric-age matching against disjoint intervals with a sorted
   boundary search and exact exclusive-end checks. Retain ivs matching for
   overlaps, missing definitions, and interval-valued observations. Existing

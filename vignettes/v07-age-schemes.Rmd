@@ -502,3 +502,32 @@ verification claim and any ancestor. Unknown publication years are omitted;
 version strings are not treated as publication dates. A local derivative is
 labelled as adapted from its recorded ancestor. Neither summary nor export
 independently verifies the source.
+
+## Keep definitions intact in table workflows
+
+Use `vctrs::vec_rbind()` or `dplyr::bind_rows()` when combining rows with age
+or category columns. These routes check unit and category-definition compatibility.
+Readable labels alone are not enough to establish that two category columns
+describe the same intervals.
+
+```{r validated-table-binding}
+assignments <- data.frame(id = seq_along(from_dates), category = from_dates)
+combined <- vctrs::vec_rbind(assignments[1, , drop = FALSE],
+                            assignments[-1, , drop = FALSE])
+stopifnot(identical(combined$category, from_dates))
+
+# An ordinary boundary table for tools that cannot store interval records.
+definition_table <- as.data.frame(five_year)[c("label", "start", "end", "unit")]
+head(definition_table)
+```
+
+Base factor row binding can discard category metadata. Direct data.table row
+binding can also strip the `age_group` class and definitions, even for matching
+levels, or copy the first age unit without rejecting incompatible units. Numeric
+age and category subsetting was verified independently of interval record columns;
+this does not make all binding operations safe.
+
+Raw `age_interval` records are not supported as native data.table columns in the
+tested workflow. Use an ordinary boundary table such as `definition_table` and
+retain `five_year` separately. Plain bounds are an inspection representation,
+not an automatic reconstruction of the original interval object or provenance.

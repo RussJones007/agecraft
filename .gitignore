@@ -10,6 +10,7 @@ build/
 docs/*
 !docs/*.md
 !docs/benchmarks/
+!docs/audits/
 *.Rcheck/
 *.tar.gz
 inst/doc/

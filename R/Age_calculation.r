@@ -36,6 +36,10 @@
 #'   ages within the domain are in gaps. Interval observations can instead span
 #'   adjacent categories without fitting a single category. Empty definitions
 #'   have no effective domain. The same rules apply to [categorize_age_from_dates()].
+#'   For compatibility, plain numeric negative or infinite inputs to
+#'   `categorize_age()` are unmatched rather than rejected as invalid ages.
+#'   Construct an [age()] vector to validate values first. The newer
+#'   [classify_age_scheme()] interface rejects present negative/nonfinite inputs.
 #'
 #'   By default the result is an [age()] vector retaining fractional precision
 #'   while displaying completed whole units. Use `as.numeric()` to extract its

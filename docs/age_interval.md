@@ -120,6 +120,8 @@ Calendar ages and elapsed durations are not interchangeable. A scheme that needs
 - Nonblank names become category labels; blank or missing names fall back to formatted interval labels.
 - Distinct intervals must have unique resulting classification labels, to prevent unintended merging.
 - Names **do not** affect interval equality or chronological ordering.
+- Concatenation normalizes NA names to blank names; both use formatted-label
+  fallback. Other custom names are retained under the supported vector contracts.
 - Whole-number intervals use completed-age notation (`1-4`, `85+`); fractional endpoints use explicit right-open notation (`[0, 0.077)`).
 - Display customization uses the `below`, `sep`, and `above` symbols; these are presentation metadata, not interval semantics.
 
@@ -143,6 +145,12 @@ The class implements `vctrs` prototype, restoration, cast, common-type, proxy, e
 These are behavioral contracts to retain when extending `age_interval`. Do not attach scheme-level provenance to individual vector elements or assume that arbitrary interval transformations preserve a source scheme's identity.
 
 ## 7. Classification of ages
+
+For table workflows use vctrs/dplyr binding to validate metadata. The tested
+data.table workflow does not support raw interval record vectors as native
+columns. Use ordinary numeric start/end columns with an explicit unit column,
+and retain the defining interval vector or scheme separately. This tabular
+representation does not automatically restore the interval class.
 
 `categorize_age()` is the primary public classification workflow. It accepts numeric widths, numeric cut points, or an `age_interval` vector as `by`. It sorts groups by interval order. Numeric ages against disjoint, nonmissing definitions use a sorted boundary search with exact exclusive-end checks; overlaps, missing definitions, and interval observations retain `ivs` matching. Both paths retain the same diagnostics and group-index mapping.
 

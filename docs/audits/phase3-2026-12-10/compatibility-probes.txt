@@ -1,0 +1,3 @@
+[1] NA NA NA
+[1] "present ages must be finite and nonnegative"
+[1] "Cannot combine or cast age groups with incompatible units; convert explicitly first"

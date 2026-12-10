@@ -230,6 +230,11 @@ valid_age_interval_symbol <- function(x){
 #' Names follow observations through slicing, sorting, concatenation and casts;
 #' interval set operations discard names because they can create new intervals.
 #' Names do not change interval equality or ordering.
+#' Concatenation normalizes NA names to blank names; both use formatted-label
+#' fallback during classification. Raw interval record vectors are not supported
+#' as native data.table columns. For those workflows, use ordinary start/end/unit
+#' columns and retain the original definition separately; use vctrs/dplyr for
+#' validated binding of interval vector columns.
 #' @return An `age_interval` vector with `length(breaks) - 1` intervals when
 #'   using cut points, or one interval per element of `start` with paired bounds.
 #'   It retains the supplied bounds and one common unit. Use `names()` to

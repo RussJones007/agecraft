@@ -22,10 +22,20 @@ interval algorithms, numerical defaults or scheme provenance rules change.
 
 ## Primary workflow
 
+The 0.1.0 public interface is frozen for release preparation after the Phase 3
+audit. `tests/testthat/fixtures/release-api-0.1.0.rds` records 30 function exports,
+their argument/default expressions, 104 registered S3 methods and their arguments,
+the four class hierarchies, and three preset
+data names/values. The release API test detects accidental changes to this
+surface. Intentional changes require a compatibility review and an explicit
+snapshot update; behavioral changes also require appropriate regression tests.
+This freeze does not authorize publication or claim downstream release readiness.
+
 The main workflow uses `calculate_age()`, `age()`, `as_age()`, `is_age()`,
-`categorize_age()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`,
-`age_auto_unit()`, `compare_age_intervals()`, `age_group()`, `is_age_group()`
-and `group_intervals()`. Registered S3 methods remain
+`categorize_age()`, `categorize_age_from_dates()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`,
+`age_auto_unit()`, `compare_age_intervals()`, `age_group()`, `is_age_group()`,
+`group_intervals()`, `has_overlaps()`, and the scheme constructor, accessors,
+registry, and all-membership interfaces documented below. Registered S3 methods remain
 infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` are exported
 formatting/parsing helpers; use `as.character()` and `as_age_interval()` in new code.
 
@@ -104,6 +114,9 @@ missing names fall back to interval labels. Distinct intervals must have unique
 resulting labels to prevent categories from silently merging. Names do not change
 interval equality or ordering. Vector operations preserve names and units;
 coverage set operations discard names because they may merge or split intervals.
+Concatenation repairs NA names to blank names, as recorded in the Phase 1 review;
+both retain formatted-label fallback. Do not promise byte-identical missing-name
+metadata after concatenation.
 
 Classification uses stored fractional values, regardless of the displayed age.
 `categorize_age()` defaults to ordered-factor output; `output = "interval"`
@@ -127,6 +140,18 @@ conversion with `"none"`. Approximate conversions require `allow_approx = TRUE`.
 `compare_age_intervals()` requires matching units and does not convert implicitly.
 
 ## Compatibility commitments
+
+Use `vctrs::vec_rbind()` or `dplyr::bind_rows()` to validate units and interval
+definitions when combining tables. Base factor binding and direct data.table
+binding are not substitutes for those compatibility checks. The Phase 3 probes
+showed that `data.table::rbindlist()` can retain the first age-unit attribute
+without rejecting mixed units, and can strip age_group class/definitions even
+for matching factor levels. Raw ivs-backed age_interval records are not supported
+as native data.table columns in the tested workflow. Use ordinary start/end/unit
+columns for that representation and retain the original definition separately.
+Numeric age and age_group subsetting was verified in a table without interval
+record columns. This is a scoped interoperability contract, not a guarantee
+that arbitrary third-party operations preserve metadata.
 
 `age_cat()` warns once per session. `calc_age()` and `age.cat()` retain their
 once-per-session messages and direct users to the primary functions. All three

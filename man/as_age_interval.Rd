@@ -9,7 +9,7 @@
 \alias{as_age_interval.double}
 \alias{as_age_interval.ivs_iv}
 \alias{as_age_interval.age_interval}
-\title{Age groups class}
+\title{Convert age interval definitions}
 \usage{
 is_age_interval(x)
 
@@ -61,8 +61,10 @@ as_age_interval() returns an "age_interval" vector with attributes of symbols us
 characters.
 }
 \description{
-Convert integer, double,  character or factor vectors to a "age_interval" vector. The "age_interval" class represents
-age ranges as an numeric interval. The is_age_interval() function tests whether a variable is an "age_interval" vector.
+Convert numeric cut points, character labels, factors, or interval vectors
+to \code{\link[=age_interval]{age_interval()}} definitions. These represent ranges, not categorical
+assignments; use \code{\link[=age_group]{age_group()}} for assignments. \code{is_age_interval()} tests
+class membership and is not a full structural validator.
 }
 \details{
 Combining age_interval vectors preserves their class and unit. Units must match

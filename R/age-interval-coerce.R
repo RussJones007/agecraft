@@ -79,10 +79,12 @@ as.integer.age_interval <- function(x, ...){
   ret
 }
 
-#' Age groups class
+#' Convert age interval definitions
 #'
-#' Convert integer, double,  character or factor vectors to a "age_interval" vector. The "age_interval" class represents
-#' age ranges as an numeric interval. The is_age_interval() function tests whether a variable is an "age_interval" vector.
+#' Convert numeric cut points, character labels, factors, or interval vectors
+#' to [age_interval()] definitions. These represent ranges, not categorical
+#' assignments; use [age_group()] for assignments. `is_age_interval()` tests
+#' class membership and is not a full structural validator.
 #'
 #' @param x for as_age_interval() a character, factor, numeric vector or interval vector [ivs::iv()]. Character based age
 #'   groups,  like " <5, 5-10, 11-15", must have two two numbers separated by: "-", "to", "thru", or, "through". If x is

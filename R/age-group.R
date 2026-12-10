@@ -17,6 +17,9 @@
 #' Use `generics::as.factor()` or `generics::as.ordered()` to discard interval
 #' metadata. Base coercers retain existing factor subclasses. For data-frame
 #' binding, use `vctrs::vec_rbind()`; base binding can discard the metadata.
+#' Direct `data.table::rbindlist()` can strip the subclass and interval definitions
+#' even for matching levels; it does not validate definitions across inputs.
+#' Use validated binding before converting a compatible table.
 #' Original numerical ages and scheme provenance are not stored. The `units`
 #' attribute, when present, describes the original observations; definition
 #' units are available from `group_intervals()`.

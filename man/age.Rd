@@ -63,8 +63,12 @@ label such as \verb{<age-year>}, \verb{<age-month>} or \verb{<age-day>}.
 Names, units and precision survive slicing, sorting, repetition and binding.
 Combining or comparing ages requires matching units; convert explicitly with
 \code{as_age(x, unit = ...)} first. Bare numbers are not implicitly combined with
-ages when concatenating. Means, medians, extrema, absolute values and rounding
-retain the class and unit. Empty or all-missing extrema with \code{na.rm = TRUE}
+ages when concatenating.
+Use \code{vctrs::vec_rbind()} or \code{dplyr::bind_rows()} for validated row binding.
+Direct \code{data.table::rbindlist()} can copy a unit attribute without checking
+whether the input units agree; normalize units and use validated binding first.
+Means, medians, extrema, absolute values and rounding retain the class and
+unit. Empty or all-missing extrema with \code{na.rm = TRUE}
 error because their infinite numeric results are not valid ages. Empty means
 and medians retain missing results.
 }

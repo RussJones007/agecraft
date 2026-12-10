@@ -31,6 +31,9 @@ observation unit. Interval output remains unchanged.
 Base and vctrs slicing, repetition, concatenation and replacement preserve the
 mapping. Use vctrs::vec_rbind for binding: base rbind.data.frame reconstructs
 factors internally and may discard the subclass and metadata.
+Direct data.table row binding can also strip the class and definitions, even
+when the factor levels match, and does not validate differing definitions.
+Use validated vctrs/dplyr binding before converting a compatible table.
 Explicit generics::as.factor/as.ordered conversion drops metadata; base
 as.factor/as.ordered return existing factor subclasses unchanged.
 Arbitrary attr/class mutation bypasses S3 validation and is unsupported.
@@ -45,7 +48,7 @@ abbreviation and `unknown` in the print header.
 categorize_age factor output gains this subclass and intervals metadata. Factor
 codes, readable labels and ordered status remain. Exact class/attribute checks
 and previously permissive factor combinations may require changes. age_cat_iv
-retains its existing output. No interval matching algorithm changes.
+retains its existing output. The naming transition itself did not change interval matching.
 
 ## Reused class name and legacy objects
 
