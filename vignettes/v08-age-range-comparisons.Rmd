@@ -124,8 +124,8 @@ observation. The same reported range therefore receives a missing assignment:
 categorize_age(reported, by = survey_a, output = "interval")
 ```
 
-This present-but-unmatched interval is allowed silently by default. Set
-`options(agecraft.classify.unmatched = "warn")` to flag unmatched observations
+This present-but-unmatched interval produces a warning by default. Set
+`options(agecraft.classify.unmatched = "allow")` to return it silently,
 or `"error"` to stop. Missing input intervals do not trigger that diagnostic.
 
 That result reflects insufficient precision for these categories, rather than

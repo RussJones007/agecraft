@@ -40,5 +40,11 @@ Classify ages using \code{\link[=categorize_age]{categorize_age()}} with its def
 matching controls and factor output.
 }
 \details{
-This compatibility wrapper warns once per session. Use categorize_age().
+This compatibility wrapper warns once per session. Use \code{\link[=categorize_age]{categorize_age()}}.
+}
+\examples{
+age_cat(c(0, 4.9, 5, NA), by = c(0, 5, Inf))
+}
+\seealso{
+\code{\link[=categorize_age]{categorize_age()}} for matching controls and interval output.
 }

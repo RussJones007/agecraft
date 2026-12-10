@@ -2,7 +2,7 @@
 % Please edit documentation in R/Age_calculation.r
 \name{calc_age}
 \alias{calc_age}
-\title{Calculate Age and Age Groups}
+\title{Calculate completed ages with the legacy units output}
 \usage{
 calc_age(
   start,
@@ -11,7 +11,7 @@ calc_age(
 )
 }
 \arguments{
-\item{start}{A Date or POSIXct object e.g., date of birth}
+\item{start}{A Date or POSIXct vector, such as birth dates.}
 
 \item{end}{A Date or POSIXct end time, defaulting to \code{\link[lubridate:now]{lubridate::now()}}.
 When start is Date, end is converted using as.Date(); when start is POSIXct,
@@ -21,96 +21,24 @@ end must also be POSIXct.}
 second.}
 }
 \value{
-A units vector of completed ages (legacy behavior).
+A \code{units} vector of completed ages, with the size obtained by scalar
+recycling \code{start} and \code{end}. Missing pairs return missing ages.
 }
 \description{
-Functions to calculate age and age groups. The calculate_age() function returns the age from start to
-end dates. The age is calculated in years by default, though other time units can be specified. If the end date is
-chronologically before the start date, the affected age is missing and a
-warning is issued by default. The start and end date vectors should be either
-the same length or one vector must have length one for scalar recycling.
-
-The categorize_age() function categorizes ages into age groups as an ordered and labeled factor.
+A compatibility wrapper for \code{calculate_age(output = "units")}. It emits a
+deprecation message once per session; use \code{\link[=calculate_age]{calculate_age()}} for new work.
 }
 \details{
-\code{getOption("agecraft.end_before_start", "warn")} controls reversed date
-pairs. With \code{"warn"}, each affected result is \code{NA} and one warning reports
-the number of entries, for example "Produced NA for 3 entries where \code{end}
-occurs before \code{start}." Set \code{options(agecraft.end_before_start = "error")}
-to stop instead. Existing missing pairs do not contribute to the warning.
-This applies to every output format and to the legacy \code{calc_age()} wrapper.
-Invalid date types, incompatible lengths and unsupported arguments still
-error. The option must be exactly \code{"warn"} or \code{"error"}.
-
-For \code{categorize_age()}, \code{getOption("agecraft.classify.unmatched", "warn")}
-controls present observations with no matching category: \code{"allow"} returns
-missing assignments silently, \code{"warn"} also issues one warning with their
-count, and \code{"error"} stops. Missing input ages are excluded from this count.
-Interval observations need full containment. This policy also applies to
-\code{\link[=age_cat_iv]{age_cat_iv()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}}. Multiple-match resolution is
-still controlled separately by \code{multiple}.
-Warnings are enabled by default and distinguish observations outside the
-effective domain from unclassified observations within it. Explicit scheme
-domains are respected; other definitions use their enclosing span. Numeric
-ages within the domain are in gaps. Interval observations can instead span
-adjacent categories without fitting a single category. Empty definitions
-have no effective domain. The same rules apply to \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}}.
-For compatibility, plain numeric negative or infinite inputs to
-\code{categorize_age()} are unmatched rather than rejected as invalid ages.
-Construct an \code{\link[=age]{age()}} vector to validate values first. The newer
-\code{\link[=classify_age_scheme]{classify_age_scheme()}} interface rejects present negative/nonfinite inputs.
-
-By default the result is an \code{\link[=age]{age()}} vector retaining fractional precision
-while displaying completed whole units. Use \code{as.numeric()} to extract its
-fractional values or \code{as.integer()} for completed units. Explicit conversion
-with \code{\link[=as_age]{as_age()}} guards approximate conversions involving months and years.
-Request output = "units" for the previous completed-unit return format, or
-output = "numeric" for completed ages as plain numbers.
-
-Fractional years are completed birthdays plus the fraction of civil (i.e. calendar) days
-between the previous and next birthdays. Fractional months use calendar
-month anniversaries, rolling back to the final day of shorter months.
-Both anniversaries are anchored to the original start date.
-For POSIXct inputs, calendar calculations use the start time zone and ignore
-time of day; smaller units measure elapsed time, so a daylight-saving day
-may be 23 or 25 hours. Days use 24 hours and weeks use seven such days.
-Missing pairs return NA; empty recyclable inputs return zero-length vectors.
-calc_age() retains its legacy completed-unit units output.
+Years and months use calendar anniversaries; February 29 birthdays
+advance on March 1 in non-leap years. Reversed pairs follow
+\code{getOption("agecraft.end_before_start", "warn")}: warn and return missing
+values, or stop with \code{"error"}. Invalid types or incompatible sizes error.
+Fractions discarded by this interface cannot be recovered by coercion.
 }
 \examples{
- # create 10 random birth dates
- begin <- as.Date("1990-01-01")
- last  <- as.Date("1998-12-31")
-
- set.seed(123)
- birth_days <- seq(begin, last, by = "week") |>
-      sample(size = 10, replace = FALSE)
- birth_days
-
- # Age in years as of Christmas 2025
- age_vec  <- calculate_age(start = birth_days, end = as.Date("2025-12-25"))
- age_vec
-
- # Weeks between July 4th 1959 and 1969
- age_2 <- calculate_age(start = as.Date("1959-07-04"), end = as.Date("1969-07-04"), unit = "week")
- age_2
-
-
- age_2 <- as_age(age_2, "year", allow_approx = TRUE)
- age_2
-
-
-#age_vec <- c(25, 23, 20, 1, 0, 7, 10, 50, 50, 52, 54, 56,34)
-
-#default 10 year age groups
-grp10 <- categorize_age(ages = age_vec)
-grp10
-data.frame(age = age_vec, grp10)
-
-# special age groups with a different age separator
-categorize_age(ages = age_vec,  sep = " to ", by = age_interval_presets$Spec)
-
+calc_age(as.Date("2000-01-01"), as.Date("2025-07-01"))
 }
 \seealso{
-\link{age_interval_presets} for a pre-defined list of age groups that are often used.
+\code{\link[=calculate_age]{calculate_age()}} for fractional ages and alternate leap-day policy;
+\code{\link[=age_auto_unit]{age_auto_unit()}} for automatic completed-age reporting units.
 }

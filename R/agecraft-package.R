@@ -34,7 +34,16 @@
 #' Define ranges with [age_interval()], or convert numeric cutpoints with
 #' [as_age_interval()]. Use [categorize_age()] to assign observations to
 #' categories and [group_intervals()] to inspect the resulting category
-#' definitions.
+#' definitions. [categorize_age_from_dates()] combines calculation and matching
+#' with an explicit reference date. Present unmatched ages warn by default;
+#' `options(agecraft.classify.unmatched = "allow")` opts out.
+#'
+#' @section Guides and citation:
+#' Start with `vignette("v01-getting-started", package = "agecraft")`.
+#' The background guide, `vignette("v00-understanding-age", package = "agecraft")`,
+#' distinguishes cultural counting conventions and measurement limits from the
+#' chronological calculations implemented here. Use `browseVignettes("agecraft")`
+#' for all guides and `citation("agecraft")` for the package citation.
 #'
 #' @section Choose and document a scheme:
 #' Choose boundaries that preserve age-related differences relevant to your

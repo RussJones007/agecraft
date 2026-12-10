@@ -43,6 +43,8 @@
 #'   multiple memberships and unresolved ordering, not crosswalk overlap or
 #'   unmatched classifications. Invalid option values error when the default
 #'   is used, even if the requested operation cannot be ambiguous.
+#' @seealso [age_interval()] for definitions; [classify_age_scheme()] for
+#'   observation membership; [has_overlaps()] for an overlap predicate.
 #' @export
 #' @examples
 #' a <- age_interval(c(0, 18), c(18, 65), unit = "year")

@@ -127,3 +127,7 @@ ag_num <- as_age_interval(num_cuts, sep = " to ", above = " plus")
 ag_num
 
 }
+\seealso{
+\code{\link[=age_interval]{age_interval()}} for exact consecutive cut-point intervals;
+\code{\link[=categorize_age]{categorize_age()}} to classify observations.
+}

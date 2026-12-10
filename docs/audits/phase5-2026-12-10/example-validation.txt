@@ -1,0 +1,6 @@
+README: 15 runnable R blocks completed in sequence; installation and developer command blocks excluded.
+Migration-helper example uses a temporary script and removes it.
+Final generated Rd examples: devtools::run_examples(fresh=TRUE, document=FALSE) completed.
+Expected warnings: deprecation, overlap, incomplete explicit domain, and one unmatched age.
+Two intentional vignette error displays are documented in v07; no unexpected errors in the nine renders.
+Optional mudnester examples remain conditional on package availability.

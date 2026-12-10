@@ -161,6 +161,8 @@ as.integer.age_interval <- function(x, ...){
 #' ag_num <- as_age_interval(num_cuts, sep = " to ", above = " plus")
 #' ag_num
 #'
+#' @seealso [age_interval()] for exact consecutive cut-point intervals;
+#'   [categorize_age()] to classify observations.
 #' @export
 as_age_interval <- function(x = double(), below = "0-", sep = "-", above = "+", unit = NULL) {
   UseMethod("as_age_interval", x)

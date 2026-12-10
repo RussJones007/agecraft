@@ -31,3 +31,9 @@ An \code{age_group} ordered-factor subclass with level-aligned
 \description{
 Use \code{\link[=categorize_age]{categorize_age()}} instead. The legacy wrapper emits a deprecation message.
 }
+\examples{
+age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
+}
+\seealso{
+\code{\link[=categorize_age]{categorize_age()}} for the current interface and matching policies.
+}

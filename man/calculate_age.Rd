@@ -3,7 +3,7 @@
 \name{calculate_age}
 \alias{calculate_age}
 \alias{categorize_age}
-\title{Calculate Age and Age Groups}
+\title{Calculate ages and classify age values}
 \usage{
 calculate_age(
   start,
@@ -27,7 +27,7 @@ categorize_age(
 )
 }
 \arguments{
-\item{start}{A Date or POSIXct object e.g., date of birth}
+\item{start}{A Date or POSIXct vector, such as birth dates.}
 
 \item{end}{A Date or POSIXct end time, defaulting to \code{\link[lubridate:now]{lubridate::now()}}.
 When start is Date, end is converted using as.Date(); when start is POSIXct,
@@ -107,13 +107,11 @@ observation units with \code{"group_to_age"}; the factor attribute always descri
 the original observations. See the age-schemes vignette for a day/hour example.
 }
 \description{
-Functions to calculate age and age groups. The calculate_age() function returns the age from start to
-end dates. The age is calculated in years by default, though other time units can be specified. If the end date is
-chronologically before the start date, the affected age is missing and a
-warning is issued by default. The start and end date vectors should be either
-the same length or one vector must have length one for scalar recycling.
-
-The categorize_age() function categorizes ages into age groups as an ordered and labeled factor.
+\code{calculate_age()} measures age between birth and reference dates, retaining
+fractional precision and an explicit unit by default. \code{categorize_age()}
+assigns existing age values to ordered categories or matched intervals.
+Date vectors use equal lengths or scalar recycling. Reversed date pairs
+produce missing ages and warn by default.
 }
 \details{
 \code{getOption("agecraft.end_before_start", "warn")} controls reversed date
@@ -195,5 +193,7 @@ categorize_age(ages = age_vec,  sep = " to ", by = age_interval_presets$Spec)
 
 }
 \seealso{
-\link{age_interval_presets} for a pre-defined list of age groups that are often used.
+\code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} for direct date classification;
+\code{\link[=age]{age()}} for numeric age values; \code{\link[=age_scheme]{age_scheme()}} for reusable definitions;
+\link{age_interval_presets} for legacy reporting cut points.
 }

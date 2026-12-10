@@ -2,20 +2,35 @@
 % Please edit documentation in R/age-interval-class.R
 \name{valid_age_interval_symbol}
 \alias{valid_age_interval_symbol}
-\title{Check for Valid Symbols}
+\title{Check symbols in completed-age labels}
 \usage{
 valid_age_interval_symbol(x)
 }
 \arguments{
-\item{x}{a character vector representing age groups, like "< 5", "1-4", "85 +"}
+\item{x}{A character vector of completed-age labels, such as \code{"< 5"},
+\code{"5-9"}, or \code{"85+"}. Missing labels are reported as problems.}
 }
 \value{
-TRUE/FALSE
+One logical value. \code{FALSE} carries \code{problems} and \code{locations}
+attributes containing the offending labels and their indices. Empty input
+returns \code{TRUE}.
 }
 \description{
-For a character vector representing age groups, are all of the non-digit symbols valid for an age_interval object.
-Certain symbols are considered valid for the below, sep, and above symbols
+Check whether character labels contain recognized age-range symbols.
+This compatibility helper checks symbols, not full interval validity.
+}
+\details{
+Recognized symbols include \code{-}, \code{<}, \code{>}, \code{+}, \code{to}, \code{thru},
+\code{through}, \code{plus}, \code{above}, \code{all}, and \code{total}, ignoring case. A successful
+symbol check does not establish numeric ordering, nonnegative bounds, or
+valid syntax. Use \code{\link[=as_age_interval]{as_age_interval()}} for validated conversion.
 }
 \examples{
 valid_age_interval_symbol(c("< 5", "5-9", "10+"))
+result <- valid_age_interval_symbol(c("5-9", "unknown", NA_character_))
+attr(result, "locations")
+}
+\seealso{
+\code{\link[=as_age_interval]{as_age_interval()}} to parse complete labels; \code{\link[=age_interval]{age_interval()}}
+to construct intervals directly from numeric bounds.
 }

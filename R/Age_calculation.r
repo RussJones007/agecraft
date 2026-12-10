@@ -3,15 +3,14 @@
 # Functions for calculating and categorizing  ages.
 
 # ==== Function calculate_age ======
-#' Calculate Age and Age Groups
+#' Calculate ages and classify age values
 #'
-#' @description Functions to calculate age and age groups. The calculate_age() function returns the age from start to
-#'   end dates. The age is calculated in years by default, though other time units can be specified. If the end date is
-#'   chronologically before the start date, the affected age is missing and a
-#'   warning is issued by default. The start and end date vectors should be either
-#'   the same length or one vector must have length one for scalar recycling.
-#'
-#'  The categorize_age() function categorizes ages into age groups as an ordered and labeled factor.
+#' @description
+#' `calculate_age()` measures age between birth and reference dates, retaining
+#' fractional precision and an explicit unit by default. `categorize_age()`
+#' assigns existing age values to ordered categories or matched intervals.
+#' Date vectors use equal lengths or scalar recycling. Reversed date pairs
+#' produce missing ages and warn by default.
 #'
 #' @details
 #'   `getOption("agecraft.end_before_start", "warn")` controls reversed date
@@ -58,7 +57,7 @@
 #'   Missing pairs return NA; empty recyclable inputs return zero-length vectors.
 #'   calc_age() retains its legacy completed-unit units output.
 #'
-#' @param start A Date or POSIXct object e.g., date of birth
+#' @param start A Date or POSIXct vector, such as birth dates.
 #' @param end A Date or POSIXct end time, defaulting to [lubridate::now()].
 #'   When start is Date, end is converted using as.Date(); when start is POSIXct,
 #'   end must also be POSIXct.
@@ -70,7 +69,9 @@
 #'
 #' @return For calculate_age(), an age vector by default. With output = "units",
 #'   a completed-age units vector; with output = "numeric", completed ages as doubles.
-#' @seealso [age_interval_presets] for a pre-defined list of age groups that are often used.
+#' @seealso [categorize_age_from_dates()] for direct date classification;
+#'   [age()] for numeric age values; [age_scheme()] for reusable definitions;
+#'   [age_interval_presets] for legacy reporting cut points.
 #' @export
 #' @examples
 #'  # create 10 random birth dates
@@ -158,8 +159,23 @@ calc_month <- function(start, end) {
 }
 
 
-#' @inherit calculate_age
-#' @return A units vector of completed ages (legacy behavior).
+#' Calculate completed ages with the legacy units output
+#'
+#' A compatibility wrapper for `calculate_age(output = "units")`. It emits a
+#' deprecation message once per session; use [calculate_age()] for new work.
+#'
+#' @inheritParams calculate_age
+#' @return A `units` vector of completed ages, with the size obtained by scalar
+#'   recycling `start` and `end`. Missing pairs return missing ages.
+#' @details Years and months use calendar anniversaries; February 29 birthdays
+#'   advance on March 1 in non-leap years. Reversed pairs follow
+#'   `getOption("agecraft.end_before_start", "warn")`: warn and return missing
+#'   values, or stop with `"error"`. Invalid types or incompatible sizes error.
+#'   Fractions discarded by this interface cannot be recovered by coercion.
+#' @seealso [calculate_age()] for fractional ages and alternate leap-day policy;
+#'   [age_auto_unit()] for automatic completed-age reporting units.
+#' @examples
+#' calc_age(as.Date("2000-01-01"), as.Date("2025-07-01"))
 #' @export
 calc_age <- function(start,
                      end = lubridate::now(),
@@ -223,6 +239,9 @@ calc_year <- function(start, end, leap_day = "mar1"){
 #' @param .above.char Suffix for the open-ended upper group.
 #' @return An `age_group` ordered-factor subclass with level-aligned
 #'   `age_interval` definitions available through [group_intervals()].
+#' @seealso [categorize_age()] for the current interface and matching policies.
+#' @examples
+#' age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
 #' @export
 age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
                     .sep = "-", .above.char = " +") {
@@ -427,7 +446,10 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
 #' @return An `age_group` ordered-factor subclass with level-aligned
 #'   `age_interval` definitions available through [group_intervals()].
 #'   Use [categorize_age()] for additional matching controls or interval output.
-#' @details This compatibility wrapper warns once per session. Use categorize_age().
+#' @details This compatibility wrapper warns once per session. Use [categorize_age()].
+#' @seealso [categorize_age()] for matching controls and interval output.
+#' @examples
+#' age_cat(c(0, 4.9, 5, NA), by = c(0, 5, Inf))
 #' @export
 age_cat <- function(ages, lower = 0, upper=70, by = 10,
                     sep = "-", above.char = " +") {

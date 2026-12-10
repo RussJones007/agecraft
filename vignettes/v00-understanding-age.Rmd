@@ -1,0 +1,479 @@
+---
+title: "00. Understanding age: conventions, measurement, and data quality"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+bibliography: age_background_v2.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{00. Understanding age: conventions, measurement, and data quality}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+## Introduction
+
+Age shows up in almost every data set: demography, biology, anthropology,
+economics, public health. Most of us feel we know exactly what it means. But the
+way we understand age, and the way we count it, is shaped in part by the culture
+we live in.
+
+In its chronological sense, age is the span of time between a starting point and
+some event or reference date. A reported age of 40 might mean 40 completed years
+since birth. It might mean a count that started at one and went up at a shared
+New Year. It could be a guess based on someone's social standing, or a number
+given by somebody other than the person it describes. These differences matter
+when you read historical records, compare populations, design a study, or
+explain your findings to an audience.
+
+This vignette looks at age as a cultural convention, as a measurement, and as a
+possibly imprecise observation. It should help you see how different ideas about
+age affect the way data are collected, analyzed, and understood by the people who
+read your results.
+
+The agecraft package is built around chronological age: the time between a
+person's date of birth and the date of a reference event, usually expressed in
+years but also in months, weeks, or other units. Many of the other ideas of age
+described below are not supported by the package today. Some of them may point
+toward future development.
+
+## What does an age value represent?
+
+A number labeled "age" only means something if you know how it was defined. For
+chronological age, that means knowing the starting point, the reference date, the
+time unit, and the counting convention. For any other kind of age, you need to
+know what characteristic was measured and how it was observed. A biological age
+estimate, an initiation cohort, and a completed-year age can all describe the
+same person, yet they do not measure the same thing.
+
+Johfre and Saperstein describe **nine dimensions** of individual age. Their
+framework ties personal characteristics to social interactions, organizations,
+and cultural expectations. They do not suggest replacing every age variable with
+nine separate measurements [@johfre2023, Table 2]. The table below adapts their
+dimensions to show what an analyst may need to tell apart.
+
+| Dimension | Examples of observations | Interpretation |
+|---------------------------|---------------------------|---------------------------|
+| Chronological | Time since birth | Needs a reference date and a counting convention. |
+| Generation | Birth cohort, institutional cohort, generational identity | Places someone in history or in a group, not just in elapsed time. |
+| Physical | Biomarkers, functional capacity, outward appearance | Different measures can capture different parts of aging. |
+| Psychological | Cognitive performance, emotional maturity | Needs a defined task, scale, or assessment. |
+| Life stage | Childhood, retirement, stage in a family transition | Categories depend on context and may be self-assessed. |
+| Responsibility | Family duties, workplace authority, civic rights | Social or institutional position does not always follow from chronological age. |
+| Experience | Tenure, expertise, wisdom | Time spent in an activity and competence are different observations. |
+| Cultural consumption | Clothing preferences, music, activities | Preferences and practices can carry age-related meaning. |
+| Other signifiers | Age associations of names or nicknames | The cues people use to guess an age may differ from the recorded age. |
+
+Consider two people who are both 60. One may be physically fit, newly retired,
+and caring for a grandchild. The other may have a chronic illness, thirty years
+at the same employer, and no family duties at all. They might not even agree on
+whether they count as middle-aged or old. De São José and Timonen take this
+reasoning further with a multilevel framework that links age-related practices to
+social structures and inequality [@saojose2025]. Chronological age is still
+useful. It just can't stand in for every other dimension.
+
+### Biological and subjective age
+
+Biological age estimates combine selected indicators using a particular
+statistical method. Even though they are expressed in years, they are
+model-dependent measurements. A systematic review of 56 studies found a lot of
+variation in methods and biomarkers, with no agreed gold standard
+[@zurbuchen2025]. So an estimate from one method is not interchangeable with an
+estimate from another, and neither one is a corrected date of birth.
+
+Subjective age is how people perceive their own age, and the answer depends on
+the question. Feeling a certain age, identifying with a life stage, and judging
+when old age begins are three different measurements. A study of 13 countries by
+Vargas and colleagues found that people distanced themselves from older age
+groups, with a less pronounced pattern in South Korea [@vargas2024]. Those
+findings describe that study's respondents and measures. They don't show a
+universal psychological mechanism, and they don't mean everyone feels younger as
+they get older.
+
+This matters whenever you interpret a link between age and an outcome.
+Chronological age may be standing in for accumulated exposure, how institutions
+treat people, physical change, or shared historical experience. The association
+by itself won't tell you which of those produced it.
+
+## How cultures count and locate age
+
+### Completed years and birthdays
+
+Under the completed-years convention, a person is zero at birth and gains a year
+on each anniversary of their birth. A child born on 31 December is still zero on
+1 January. Subtracting birth year from the observation year gets you to the
+completed-year age only after you check whether the birthday has already
+happened that year.
+
+The reference event is part of the variable's definition. Age at interview,
+diagnosis, enrollment, and death can all differ for the same person. Calendar
+rules need a stated convention too, for example when someone born on 29 February
+is observed in a non-leap year. More decimal places won't settle a calendar rule
+that nobody specified.
+
+### Historical East Asian age reckoning
+
+Dong and colleagues describe historical Chinese, Japanese, and Korean population
+registers that used *sui*, *sai*, and *se*. In the convention they describe, a
+child is counted as one at birth and gains a year at Lunar New Year. A child born
+two days before the New Year is therefore counted as two after only two days of
+life [@eastasia2015, note 17]. The difference here is a different starting count
+and a different date for the increment. It is not just rounding the same elapsed
+age in another direction.
+
+The authors report that these ages average about 1.5 years above their Western
+comparison measure. For grouped comparisons, they pair categories such as 6–10
+*sui* with Western ages 5–9. That is a practical approximation for those
+historical data, **not an exact conversion rule for individuals**. Unreliable
+birth-date details meant they could not reconstruct Western ages directly in the
+registers they studied [@eastasia2015, note 17].
+
+If you transform ages this way, keep the original values and the original
+convention, write down the approximation you used, and think about how
+uncertainty near the boundaries could change your results. These historical
+descriptions also shouldn't be assumed to fit every modern data set from China,
+Japan, or Korea.
+
+### Winters, event calendars, and collective memory
+
+Historical accounts describe some Arapaho mothers marking their children's ages
+on antlers, one notch per winter. A child's first winter could arrive before the
+first birthday, so a winter count and a completed-year age don't have to agree
+[@hilger1952, p. 87]. This is one documented practice. It isn't a rule shared by
+all Indigenous peoples of North America.
+
+Lakota and Nakota winter counts are related but different. They mark each year
+by a memorable event drawn as a pictograph, and the pictographs support an oral
+history. Tone-Pah-Hote describes years running from one first snowfall to the
+next, and explains how finding a person's birth year in the sequence let people
+count their age [@tonepahhote2004]. Zhang looks at these records as historical
+and archival practices, including how they were copied, interpreted, and
+re-created on changing materials [@zhang2017].
+
+An event calendar can keep events in order without numbering the years the way a
+civil calendar does. To connect one to dates in another calendar, you need
+evidence that links the two sequences. A named birth winter can place someone in
+time without giving an exact day of birth. What matters is the gap between the
+information that was recorded and the precision your comparison needs.
+
+### Age sets, age grades, and generation sets
+
+In some East African societies, age organization determines membership,
+obligations, and authority. Three terms are easy to mix up, so it helps to keep
+them apart:
+
+- An **age set** is a lasting group recruited together, often through
+  initiation. Its members are roughly the same age, but that doesn't mean they
+  share a birth year.
+- An **age grade** is a status or stage that people or sets move through, such as
+  warrior or elder.
+- A **generation set** organizes membership through the relationship between
+  generations. Recruitment can depend on a father's position, not only on the
+  son's chronological age.
+
+Spencer develops the distinction between Maasai sets and grades. Morton compares
+Maasai, Arusha, Nandi, and Kikuyu institutions, and also separates age-set
+organization from generation-set principles, including those described for the
+Oromo *gada* system [@spencer1993; @morton]. Recruitment rules and transitions
+differ across the societies and periods described, so these terms shouldn't be
+read as one universal sequence of age bands.
+
+Institutions like these can create ties across kin groups. Lienard examines how
+Turkana age organization supports cooperation beyond the family. Moscona and Seck
+find different patterns of financial sharing in age-based and kin-based
+societies, including different consumption spillovers from a Kenyan cash-transfer
+program [@lienard2016; @moscona2024]. Findings like these show why an age-set
+variable can carry social information that approximate chronological age does
+not.
+
+When you analyze data like this, keep set membership, grade, and estimated
+chronological age as separate variables if you have them. Turning membership into
+an exact birth year without other evidence gives you more precision than the
+original observation supports.
+
+## Age groups serve a purpose
+
+Counting age and grouping age are two different steps. The counting convention
+decides what value a person gets. The grouping scheme decides which category that
+value falls into. Neither step tells you whether the underlying birth date or
+report is accurate.
+
+For chronological age in years, "ages 5–9" conventionally includes the fifth
+birthday up to, but not including, the tenth: $[5,10)$. The same interval can
+classify fractional elapsed ages as well as completed-year values, as long as
+both use the same age definition and unit. A label like "school age" needs more
+context, because its boundaries differ between education systems and across
+historical periods.
+
+### Choose boundaries for the question
+
+Five-year bands work well for many demographic summaries, but equal widths aren't
+always the right choice. The U.S. Environmental Protection Agency's guidance on
+childhood exposure uses finer divisions early in life, because physiology,
+behavior, diet, and contact with environmental contaminants change quickly
+[@epa2005]. Those are recommendations for that kind of assessment. They aren't a
+universal classification of childhood.
+
+At older ages, an open-ended category such as 65 and over can hide big
+differences in population structure and outcomes. A United Nations review
+documents how much national statistical systems differ in reporting detail and
+terminal categories [@un2004]. If a published table gives only "85+", you can't
+split it into 85–89 and 90+ from the total alone. Going the other way is fine:
+you can combine finer groups when their boundaries, definitions, and coverage
+agree.
+
+Keep the source, edition, purpose, unit, and exact boundaries together with any
+reporting scheme. A familiar label doesn't prove that categories from two data
+sets match.
+
+### Reporting categories and model predictors
+
+Grouping can make a table readable, line it up with published denominators, or
+support a program decision. In a regression model, though, replacing a
+continuous predictor with categories throws away information and assumes a
+particular shape for the relationship with the outcome. A two-group split at 65
+treats people just under and just over the boundary as different, while allowing
+no age gradient inside either group.
+
+Altman and Royston discuss the loss of information, residual confounding, and
+bias that comes from picking cutpoints to get small P values. Bennette and Vickers
+explain why grouping by sample quantiles causes trouble as well: the boundaries
+change from study to study, and categories can hide nonlinear relationships.
+Gupta and colleagues show the same problems in neuro-oncology [@altman2006;
+@bennette2012; @gupta2022].
+
+A reporting table and an etiologic model don't have to use the same
+representation. Continuous age with a justified functional form, such as a spline
+or fractional polynomial, keeps information for modeling, while categories can do
+the job of communication. If a real eligibility threshold is the research
+question, the threshold itself may deserve analysis. Let the question and the
+study design drive the choice, not the convenience of a familiar set of bands.
+
+## When can you trust a reported age?
+
+### Approximation, proxy responses, and age heaping
+
+When people don't know an exact age or birth date, reports tend to pile up at
+ages ending in zero or five. This is called *age heaping*. It creates peaks and
+dips in single-year counts and can distort categories whose boundaries sit near
+the favored digits. It may come from approximation, from what respondents know,
+or from how the data were collected. Its presence alone doesn't mean anyone
+misstated their age on purpose.
+
+The conventional Whipple index for zero-and-five preference compares the counts
+at ages 25, 30, …, 60 with one fifth of all counts from ages 23 through 62:
+
+$$
+W = 100\,\frac{\sum_{a\in\{25,30,\ldots,60\}}N_a}
+                  {\frac{1}{5}\sum_{a=23}^{62}N_a}.
+$$
+
+A value of 100 means no excess at the preferred digits under the index's
+reference assumption, and 500 means everyone in the range reported one of those
+digits. The statistic diagnoses one specific pattern. It doesn't measure every
+kind of age error, and a systematic shift in all birth years could leave little
+digit preference behind.
+
+The Census Bureau's May 2023 analysis reports a national Whipple index of 105.9
+for the 2020 Census DHC, compared with 102.2 for 2010. Among the household
+population, the index was 203.0 for age-only responses and 100.9 once those
+responses were excluded. The analysis links age-only reporting to proxy
+enumeration and limited knowledge of birth dates [@jensen2023]. The contrast
+shows why provenance and collection method matter even where civil registration
+is well established. It doesn't mean every proxy report is wrong.
+
+A low index also doesn't prove that individual ages are correct. Look at the age
+distribution together with the original questions, missing values, imputation
+rules, respondent type, and any documents available. Wider age bands can hide
+visible heaping while still leaving people in the wrong band.
+
+### Record accuracy and living status
+
+Checking an age and confirming that someone is still alive answer different
+questions. A correct birth date on a record that was never closed after death can
+inflate a centenarian count. Perls and colleagues, studying New England, found
+deaths among potential centenarians identified in local censuses, and found
+incorrect recorded birth years among some of the survivors. Birth certificates and
+family information helped establish true ages [@perls1999].
+
+At extreme ages the numbers are small, so each error counts for a lot. Validation
+should tie a person to early-life records, check consistency across documents and
+family histories, and confirm survival on the date being studied. Records copied
+from a single source agreeing with each other is weaker evidence than agreement
+among records that were created separately.
+
+### Cultural knowledge as corroboration: Okinawa
+
+Willcox and colleagues combined documentary and demographic checks in Okinawa.
+They used family registers (*koseki*), resident registers, family information, and
+community knowledge. The animal birth year in the 12-year *Eto* zodiac cycle gave
+them one more cross-check, supported by shared community awareness of age and
+recurring celebrations [@okinawa2008]. Because a zodiac animal comes back every
+12 years, it can't establish an exact birth year on its own.
+
+The study validated a subset making up 8% of the centenarian population and found
+evidence that the registration system it examined was reliable. Those findings
+apply to that population and study period. They don't guarantee every individual
+claim or every later register. The example does show cultural knowledge and
+documents reinforcing each other during validation.
+
+## Age as a time scale in epidemiology
+
+An age value that is well defined and credible still needs a job to do. Age can
+classify events, serve as an adjustment variable, or be the clock that follow-up
+runs on. Each of those uses has its own requirements.
+
+### Baseline age and attained age
+
+Baseline age stays fixed, while attained age keeps changing during follow-up.
+Someone enrolled at 49 and followed until 52 contributes time at several ages. If
+you assign all of that time to the baseline age category, you can misrepresent
+age-specific experience. For grouped rates, the events and their matching
+person-time need compatible age definitions and boundaries.
+
+Korn, Graubard, and Midthune recommend attained age as the underlying time scale
+for the survey follow-up settings they examined [@korn1997]. In a Cox model that
+uses this clock, the baseline hazard can describe the age pattern without
+requiring a particular regression function for age. People enter the risk set at
+their age at enrollment and aren't treated as observed from birth, so the model
+has to handle that delayed entry correctly.
+
+Time since enrollment or treatment can be the better clock when duration since
+that event is central to the question. Pick the time scale that fits your design
+and your scientific question, and handle age, calendar time, and selection into
+follow-up appropriately. Using attained age doesn't remove every source of
+confounding, and it doesn't make a fitted association causal.
+
+### Age, period, and birth cohort
+
+Age places someone in the life course. Period places an observation in
+historical time. Birth cohort groups people by when they were born. A change in
+diagnostic practice can affect people of all ages during one period, while
+early-life exposures can differ between birth cohorts.
+
+On compatible exact time coordinates, the three quantities satisfy
+
+$$
+\text{birth cohort} = \text{calendar period} - \text{age}.
+$$
+
+Because of this, a full age–period–cohort model can't uniquely assign all linear
+trends to the three components unless you add constraints or assumptions. Clayton
+and Schifflers discuss this ambiguity, including *drift*, and ways to present the
+estimable patterns without implying a unique decomposition [@clayton1987a;
+@clayton1987b]. Curvature can be informative, but it doesn't resolve the
+unidentified linear components. Grouped completed ages and periods need extra
+care too, since one cell can contain more than one birth cohort.
+
+Also keep the birth-cohort idea in these models separate from a named generation
+identity or an anthropological generation set. The names sound alike, but the
+membership rules are different.
+
+## Comparing populations with different age structures
+
+Age-specific rates and crude rates answer different questions. A crude rate
+reflects both the rates within each age stratum and how much population-time sits
+in each stratum. Two populations with identical age-specific rates can still have
+different crude rates. Standardization gives you a comparison under a specified
+reference distribution [@stang2025].
+
+### Direct standardization
+
+Direct standardization applies each population's age-specific rates to a common
+set of age weights. If $r_a$ is a population's rate in age stratum $a$ and $w_a$
+is the standard population's proportion in that stratum, then
+
+$$
+R_{\mathrm{direct}} = \sum_a w_a r_a, \qquad \sum_a w_a = 1.
+$$
+
+The result is a hypothetical rate used for comparison. It is not the population's
+observed crude rate. To compare populations you need the same standard,
+compatible strata, and consistent rate units. Changing the standard changes how
+much weight each age gets, and that can change the comparison [@stang2025].
+
+### Indirect standardization
+
+Indirect standardization applies reference age-specific rates to the study
+population's person-time. With study person-time $T_a$, reference rates
+$r_a^{\mathrm{ref}}$, and observed events $O$, the expected events and the
+standardized ratio are
+
+$$
+E = \sum_a T_a r_a^{\mathrm{ref}}, \qquad \mathrm{SMR\ or\ SIR} = O/E.
+$$
+
+The ratio compares observed with expected mortality or incidence under the
+reference rates. It has no units, while a directly standardized quantity is a
+rate. Indirect standardization helps when the study's age-specific rates are too
+unstable to estimate well, but you still need enough population-time and good
+reference rates. Each study population brings its own implicit weights, so SMRs or
+SIRs from different populations shouldn't automatically be compared as if they
+were directly standardized to one common population [@stang2025].
+
+### Align definitions before calculating
+
+Numerators, denominators, reference rates, and weights all have to use compatible
+age definitions. A total for ages 5–14 can't give you separate 5–9 and 10–14
+rates without more information or assumptions. In the same way, terminal
+categories such as 80+, 85+, and 100+ need to be reconciled before you compare
+them. Broad categories can also leave differences in age composition inside each
+stratum.
+
+Standardization deals with one specified difference in composition. It can't fix
+wrong birth dates, mismatched case definitions, incomplete ascertainment, or a
+mix of incompatible counting conventions. When they help explain the burden on the
+population and the standardized comparison, keep the crude and age-specific
+results alongside it.
+
+## What this means for agecraft
+
+The ideas above suggest a sequence of decisions to make before you calculate or
+classify anything:
+
+1.  **Define the observation.** Record the age concept, counting convention,
+    reference event, and unit.
+2.  **Assess the evidence.** Keep the precision of the birth date, the type of
+    respondent, documentary sources, and any imputation or historical conversion
+    assumptions.
+3.  **Choose a representation.** Keep chronological values, biological estimates,
+    subjective reports, and social memberships in separate variables, and keep
+    the original observations when you derive alternatives.
+4.  **Justify the grouping.** Record the boundaries and why you chose them, and
+    check that they are compatible with your denominators and comparison data.
+    Keep continuous values when the model needs them.
+5.  **Match the analysis to the question.** Decide whether age defines strata,
+    enters a model, supplies a follow-up clock, or supports standardization, and
+    explain the assumptions each use requires.
+
+Agecraft calculates chronological ages from dates, represents age values with
+explicit units, and defines intervals that are closed on the left and open on the
+right. An `age_scheme` holds interval definitions, and an `age_group` holds
+categorical assignments together with their interval definitions. These roles keep
+the measured value separate from the classification applied to it. The [age
+workflow](v02-age-workflow.html) covers calculation and grouping, and [scheme
+selection](v06-age_scheme_selection.html) covers choosing and documenting
+boundaries.
+
+A valid interval object tells you the computational boundaries are well formed.
+It doesn't validate a birth record, explain what a cultural category means, or
+show that a reporting scheme suits your study. Keep source and uncertainty
+information with your analytical data, because an age vector or a set of category
+assignments is not a full provenance record. The historical age conversions,
+biological-age models, survival models, and standardization procedures discussed
+here are not implemented in agecraft just because they involve age.
+
+Here is how that might look in practice. Say you are comparing childhood outcomes
+in two historical registers. You would keep the recorded age and its counting
+convention, document an approximate grouped comparison, and test how sensitive the
+results are to uncertain boundaries. If you instead had reliable birth dates, you
+could calculate chronological age at the relevant event and classify it with a
+documented scheme. In both cases, you have to define the observation before you
+can interpret the resulting counts.
+
+## References
+
+::: {#refs}
+:::

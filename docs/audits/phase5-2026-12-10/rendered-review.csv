@@ -1,0 +1,10 @@
+vignette,status,headings,references,intentional_error_displays
+v00-understanding-age.html,passed,25,24,0
+v01-getting-started.html,passed,14,0,0
+v02-age-workflow.html,passed,17,0,0
+v03-classes.html,passed,13,0,0
+v04-age_math_examples.html,passed,13,0,0
+v05-age-groups.html,passed,10,0,0
+v06-age_scheme_selection.html,passed,7,0,0
+v07-age-schemes.html,passed,14,0,2
+v08-age-range-comparisons.html,passed,7,0,0

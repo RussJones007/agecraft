@@ -152,17 +152,27 @@ get_problems <- purrr::attr_getter("problems")
 # internal function to get the locations of invalid entries in character string of age groups.
 get_locations <- purrr::attr_getter(("locations"))
 
-#' Check for Valid Symbols
+#' Check symbols in completed-age labels
 #'
-#' For a character vector representing age groups, are all of the non-digit symbols valid for an age_interval object.
-#' Certain symbols are considered valid for the below, sep, and above symbols
+#' Check whether character labels contain recognized age-range symbols.
+#' This compatibility helper checks symbols, not full interval validity.
 #'
-#' @param x a character vector representing age groups, like "< 5", "1-4", "85 +"
-#'
-#' @return TRUE/FALSE
-#' @export
+#' @param x A character vector of completed-age labels, such as `"< 5"`,
+#'   `"5-9"`, or `"85+"`. Missing labels are reported as problems.
+#' @return One logical value. `FALSE` carries `problems` and `locations`
+#'   attributes containing the offending labels and their indices. Empty input
+#'   returns `TRUE`.
+#' @details Recognized symbols include `-`, `<`, `>`, `+`, `to`, `thru`,
+#'   `through`, `plus`, `above`, `all`, and `total`, ignoring case. A successful
+#'   symbol check does not establish numeric ordering, nonnegative bounds, or
+#'   valid syntax. Use [as_age_interval()] for validated conversion.
+#' @seealso [as_age_interval()] to parse complete labels; [age_interval()]
+#'   to construct intervals directly from numeric bounds.
 #' @examples
 #' valid_age_interval_symbol(c("< 5", "5-9", "10+"))
+#' result <- valid_age_interval_symbol(c("5-9", "unknown", NA_character_))
+#' attr(result, "locations")
+#' @export
 valid_age_interval_symbol <- function(x){
   symbol_regex <- regex("(through|thru|total|to|-|<|>|\\+|all|plus|above|,)", ignore_case = TRUE)
   invalid <- stringr::str_remove_all(x, symbol_regex) |> stringr::str_trim()
@@ -239,6 +249,8 @@ valid_age_interval_symbol <- function(x){
 #'   using cut points, or one interval per element of `start` with paired bounds.
 #'   It retains the supplied bounds and one common unit. Use `names()` to
 #'   assign optional labels and [categorize_age()] to classify observations.
+#' @seealso [as_age_interval()] for label conversion; [age_group()] for assignments;
+#'   [age_scheme()] for reusable definitions; [has_overlaps()] for overlap checks.
 #' @export
 #' @examples
 #' age_interval(breaks = c(0, 5, 18, 65, Inf), unit = "year")

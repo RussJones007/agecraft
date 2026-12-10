@@ -52,6 +52,8 @@
 #'   unclassified observations within it. Interval inputs can span categories
 #'   without fitting one; such failures are not necessarily gaps in coverage.
 #' @keywords internal
+#' @seealso [categorize_age()] for category or interval output;
+#'   [categorize_age_from_dates()] to classify birth/reference date pairs.
 #' @export
 #'
 #' @examples

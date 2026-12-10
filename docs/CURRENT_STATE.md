@@ -1,3 +1,35 @@
+# Phase 5 documentation and vignettes — 2026-12-10
+
+Completed the 30-export help audit and nine-guide review. Added missing help
+contracts/navigation, corrected inherited legacy calc_age() claims and the
+partition/completeness distinction, fixed stale unmatched-warning defaults and
+an inconsistent introductory names/bounds example. Registered the latest
+cultural/measurement background as one canonical package vignette and restored
+its 24-entry bibliography. Targeted source/claim review is recorded separately
+from exhaustive scholarly verification.
+
+All nine guides rendered in fresh R processes with caching disabled and
+unexpected errors treated as failures; internal links and all citations resolve.
+Two intentional v07 error displays remain. Final runnable help examples and
+15 runnable README blocks pass. Updated package help, README, DESCRIPTION
+prose/URLs, NEWS, contribution guidance and the MIT copyright holder. Retained
+the logo and default metadata-based citation. Runtime expressions, public API,
+namespace, dependencies, version 0.1.0 and class representations are unchanged.
+
+Original Quarto drafts, generated assets and the supplied reference collection
+are preserved but excluded from package builds, removing their portability
+errors. Existing purrr foreign-call and local compiler-flag notes remain.
+Package check: 0 errors, 0 warnings and 2 notes, including 4,616 passing assertions
+(one optional mudnester skip), examples and vignette rebuilding. The subsequent
+metadata-only preparation date was validated by reinstalling and checking the
+default citation with warnings treated as errors.
+The full report is `docs/phase5_documentation_report.md`; evidence is under
+`docs/audits/phase5-2026-12-10/`. Phase 6 pkgdown website work is next.
+Downstream coordination, cross-platform release checks, and final release
+readiness remain separate; no website or package release was published.
+
+---
+
 # Phase 4 local testing and QA — 2026-12-10
 
 Completed the local correctness and coverage review for release 0.1.0. The full

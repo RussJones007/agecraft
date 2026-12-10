@@ -29,7 +29,7 @@ maintainer. Sections 1.1–1.6 have been reviewed, implemented where needed, and
 validated as recorded below. Phase 2 evaluation and the selected optimization
 are complete, with findings recorded for review. Phase 3's Agecraft audit and
 API freeze are complete. Phase 4's local testing and QA review is complete;
-Phase 5 is next. Later
+Phase 5 documentation and vignette completion is complete; Phase 6 is next. Later
 phases have not yet been fully assessed against current source and builds.
 
 | Section | Initial finding | Next action |
@@ -754,10 +754,37 @@ Finalize:
 
 ### Phase 5 acceptance criteria
 
-- All documentation builds successfully.
-- All executable examples run successfully.
-- All vignettes build from a clean environment.
-- Documentation is consistent with actual package behavior.
+- [x] All documentation builds successfully.
+- [x] All executable examples run successfully, with documented optional and file-writing exceptions.
+- [x] All nine registered vignettes build in fresh R processes with caching disabled.
+- [x] Documentation is consistent with the reviewed package behavior.
+
+#### Documentation review — 2026-12-10
+
+The [full report](phase5_documentation_report.md) and
+[evidence](audits/phase5-2026-12-10/) record the 30-export help audit, rendered
+guide review, targeted scholarly-source review, and validation. Added missing
+help navigation and formatter/symbol-check contracts; gave `calc_age()` its own
+accurate compatibility help and clarified partition type versus completeness.
+The intro and comparison guides now describe unmatched warnings correctly, and
+the intro's inconsistent names/bounds example is corrected.
+
+Registered a canonical cultural/measurement background vignette from the latest
+draft, restoring all 24 bibliography entries. Preserved the original drafts and
+supplied references while excluding duplicate draft outputs and reference PDFs
+from package builds. Nine guides have distinct roles, resolved internal links,
+and executable examples; the two intentional v07 error displays remain.
+
+Updated README, package help, DESCRIPTION prose/URLs, NEWS, contribution guidance,
+and the MIT copyright-holder placeholder. Retained the existing logo and default
+metadata-based package citation. No runtime expressions, API, namespace,
+dependencies, version, or class representations changed. Final help examples
+and 15 runnable README blocks pass. Phase 6 builds the pkgdown website; no
+publication or CRAN submission is authorized by this documentation review.
+Package check reports 0 errors, 0 warnings and 2 existing purrr/compiler notes;
+installed tests pass 4,616 assertions (one optional mudnester skip), examples
+pass, and all nine vignettes rebuild. The subsequent metadata-only preparation
+date was reinstalled and the default citation checked with warnings as errors.
 
 ---
 

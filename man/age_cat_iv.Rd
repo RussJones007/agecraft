@@ -73,4 +73,8 @@ ages <- c(0L, 82L, 1L, 1L, 93L, 83L, 76L, 57L, 59L, 67L, 0L, 64L, 60L, 0L)
 intervals <- age_cat_iv(age = ages, intervals = age_interval_presets$Yr.10)
 head(intervals, 12)
 }
+\seealso{
+\code{\link[=categorize_age]{categorize_age()}} for category or interval output;
+\code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} to classify birth/reference date pairs.
+}
 \keyword{internal}

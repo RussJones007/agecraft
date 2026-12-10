@@ -2,7 +2,7 @@
 % Please edit documentation in R/age-interval-print.R
 \name{age_interval_to_char}
 \alias{age_interval_to_char}
-\title{Age group into a character vector}
+\title{Format age interval boundaries as labels}
 \usage{
 age_interval_to_char(
   groups,
@@ -13,18 +13,42 @@ age_interval_to_char(
 )
 }
 \arguments{
-\item{groups}{is an iv vector}
+\item{groups}{An \code{age_interval} vector, or an ivs interval vector with numeric
+age boundaries. Missing intervals are allowed.}
 
-\item{sep}{defaults to " - ", but may be "to", "through", and "thru"}
+\item{sep}{A single separator string for whole-number ranges. Defaults to
+the interval's stored separator, with \code{"-"} as fallback.}
 
-\item{above}{defaults to " +" as suffix but may be set to " >"}
+\item{above}{A single suffix string for open-ended whole-number intervals.
+Defaults to the stored symbol, with \code{" +"} as fallback.}
 
-\item{below}{defaults to "0" as in 0-4, can be "< " or "less than" for different way to express the 0 - age group.}
+\item{below}{A single string for intervals starting at zero. A string
+beginning with \code{"<"} displays the exclusive upper boundary; other strings
+retain the ordinary range format. Defaults to the stored symbol.}
 
-\item{all_ages}{defaults to "all", but may be set to "total"}
+\item{all_ages}{A single label for \verb{[0, Inf)}. Defaults to \code{"All"}.}
+}
+\value{
+A character vector of the same length and order as \code{groups}.
+Missing intervals produce \code{NA_character_}. Custom interval names and units
+are not included in these boundary labels.
 }
 \description{
-This is the reverse of as_age_interval().  Function arguments determine the format
-of the decoded character age group. For the encoding scheme see \code{\link[=as_age_interval]{as_age_interval()}} details section.
+Render boundaries using completed-age labels for whole-number intervals and
+explicit right-open notation for fractional intervals. For ordinary display,
+use \code{format()} or \code{as.character()} on an \code{age_interval} vector.
+}
+\details{
+This compatibility helper formats boundaries; it does not validate
+an arbitrary object or reconstruct fractions from completed-age text.
+}
+\examples{
+bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+age_interval_to_char(bands)
+age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
+}
+\seealso{
+\code{\link[=age_interval]{age_interval()}} for construction; \code{\link[=as_age_interval]{as_age_interval()}} for parsing
+supported labels; \code{\link[=categorize_age]{categorize_age()}} for names with boundary-label fallback.
 }
 \keyword{internal}

@@ -100,6 +100,8 @@
 #' boundary example (`vignette("v07-age-schemes", package = "agecraft")`).
 #' @return `age()` and `as_age()` return an age vector. `is_age()` returns a scalar
 #'   logical indicating whether x inherits from age.
+#' @seealso [calculate_age()] for dates; [categorize_age()] for classification;
+#'   [agecraft-classes] for the four class roles.
 #' @export
 #' @examples
 #' x <- age(c(0.02, 0.5, 2.75, NA), unit = "year")

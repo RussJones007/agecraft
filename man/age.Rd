@@ -136,3 +136,7 @@ groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3), unit = "year")
 names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(x, by = groups)
 }
+\seealso{
+\code{\link[=calculate_age]{calculate_age()}} for dates; \code{\link[=categorize_age]{categorize_age()}} for classification;
+\link{agecraft-classes} for the four class roles.
+}

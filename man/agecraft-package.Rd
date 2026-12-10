@@ -41,7 +41,18 @@ time. Use \code{\link[=age]{age()}} to attach a known unit to numeric age values
 Define ranges with \code{\link[=age_interval]{age_interval()}}, or convert numeric cutpoints with
 \code{\link[=as_age_interval]{as_age_interval()}}. Use \code{\link[=categorize_age]{categorize_age()}} to assign observations to
 categories and \code{\link[=group_intervals]{group_intervals()}} to inspect the resulting category
-definitions.
+definitions. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} combines calculation and matching
+with an explicit reference date. Present unmatched ages warn by default;
+\code{options(agecraft.classify.unmatched = "allow")} opts out.
+}
+
+\section{Guides and citation}{
+
+Start with \code{vignette("v01-getting-started", package = "agecraft")}.
+The background guide, \code{vignette("v00-understanding-age", package = "agecraft")},
+distinguishes cultural counting conventions and measurement limits from the
+chronological calculations implemented here. Use \code{browseVignettes("agecraft")}
+for all guides and \code{citation("agecraft")} for the package citation.
 }
 
 \section{Choose and document a scheme}{

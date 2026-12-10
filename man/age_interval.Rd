@@ -93,3 +93,7 @@ groups <- age_interval(breaks = c(0, 0.077, 1, 3), unit = "year")
 names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 }
+\seealso{
+\code{\link[=as_age_interval]{as_age_interval()}} for label conversion; \code{\link[=age_group]{age_group()}} for assignments;
+\code{\link[=age_scheme]{age_scheme()}} for reusable definitions; \code{\link[=has_overlaps]{has_overlaps()}} for overlap checks.
+}

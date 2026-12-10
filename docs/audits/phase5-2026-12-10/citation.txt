@@ -1,0 +1,14 @@
+To cite package ‘agecraft’ in publications use:
+
+  Jones R (2026). _agecraft: Age Calculation and Grouping_. R package
+  version 0.1.0, <https://github.com/RussJones007/agecraft>.
+
+A BibTeX entry for LaTeX users is
+
+  @Manual{,
+    title = {agecraft: Age Calculation and Grouping},
+    author = {Russ Jones},
+    year = {2026},
+    note = {R package version 0.1.0},
+    url = {https://github.com/RussJones007/agecraft},
+  }

@@ -74,3 +74,7 @@ compare_age_intervals(a, b)
 compare_age_intervals(a, b, operation = "membership", membership = "possible")
 compare_age_intervals(a, operation = "width")
 }
+\seealso{
+\code{\link[=age_interval]{age_interval()}} for definitions; \code{\link[=classify_age_scheme]{classify_age_scheme()}} for
+observation membership; \code{\link[=has_overlaps]{has_overlaps()}} for an overlap predicate.
+}

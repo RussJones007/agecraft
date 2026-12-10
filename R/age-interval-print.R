@@ -20,16 +20,33 @@ print.age_interval <- function(x, ...){
 }
 
 # Function from iv age to character age groups ---------------------------------------------------------------
-#' Age group into a character vector
+#' Format age interval boundaries as labels
 #'
-#' This is the reverse of as_age_interval().  Function arguments determine the format
-#' of the decoded character age group. For the encoding scheme see [as_age_interval()] details section.
+#' Render boundaries using completed-age labels for whole-number intervals and
+#' explicit right-open notation for fractional intervals. For ordinary display,
+#' use `format()` or `as.character()` on an `age_interval` vector.
 #'
-#' @param groups is an iv vector
-#' @param sep defaults to " - ", but may be "to", "through", and "thru"
-#' @param above defaults to " +" as suffix but may be set to " >"
-#' @param below defaults to "0" as in 0-4, can be "< " or "less than" for different way to express the 0 - age group.
-#' @param all_ages defaults to "all", but may be set to "total"
+#' @param groups An `age_interval` vector, or an ivs interval vector with numeric
+#'   age boundaries. Missing intervals are allowed.
+#' @param sep A single separator string for whole-number ranges. Defaults to
+#'   the interval's stored separator, with `"-"` as fallback.
+#' @param above A single suffix string for open-ended whole-number intervals.
+#'   Defaults to the stored symbol, with `" +"` as fallback.
+#' @param below A single string for intervals starting at zero. A string
+#'   beginning with `"<"` displays the exclusive upper boundary; other strings
+#'   retain the ordinary range format. Defaults to the stored symbol.
+#' @param all_ages A single label for `[0, Inf)`. Defaults to `"All"`.
+#' @return A character vector of the same length and order as `groups`.
+#'   Missing intervals produce `NA_character_`. Custom interval names and units
+#'   are not included in these boundary labels.
+#' @details This compatibility helper formats boundaries; it does not validate
+#'   an arbitrary object or reconstruct fractions from completed-age text.
+#' @seealso [age_interval()] for construction; [as_age_interval()] for parsing
+#'   supported labels; [categorize_age()] for names with boundary-label fallback.
+#' @examples
+#' bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+#' age_interval_to_char(bands)
+#' age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
 #' @keywords internal
 #' @export
 age_interval_to_char <- function(groups, sep = get_symbols(groups)[["sep"]] %||% "-",

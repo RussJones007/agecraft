@@ -70,9 +70,14 @@ For development in the repository, use `devtools::load_all()`.
 
 | Guide | What it covers |
 |:---|:---|
+| [Understanding age](vignettes/v00-understanding-age.Rmd) | Cultural counting conventions, measurement, data quality, and interpretation |
 | [Getting started](vignettes/v01-getting-started.Rmd) | A beginner workflow: dates, output choices, supplied groups, names, and tables |
 | [Age workflow](vignettes/v02-age-workflow.Rmd) | Quick age calculation and grouping, followed by a documented analysis and frequency table of age groups |
 | [Understanding ages, intervals, groups, and schemes](vignettes/v03-classes.Rmd) | The four main classes and how they work together |
+| [Age calculations and arithmetic](vignettes/v04-age_math_examples.Rmd) | Offsets, conversions, summaries, and comparisons |
+| [Assigned age groups](vignettes/v05-age-groups.Rmd) | Labels, retained definitions, subsetting, and compatible binding |
+| [Choosing age groups](vignettes/v06-age_scheme_selection.Rmd) | Analytical purpose, denominator compatibility, and reporting detail |
+| [Reusable age schemes](vignettes/v07-age-schemes.Rmd) | Coverage, diagnostics, date classification, provenance, and table workflows |
 | [Comparing age intervals](vignettes/v08-age-range-comparisons.Rmd) | Crosswalks, membership, ordering, age gaps, and interval coverage |
 
 After installing with vignettes, use `vignette("v01-getting-started", package = "agecraft")` or `vignette("v03-classes", package = "agecraft")`.
@@ -246,8 +251,10 @@ For targeted preset-reference changes in R scripts, preview the installed helper
 ``` r
 tool <- system.file("tools", "migrate-age-groups.R", package = "agecraft")
 source(tool)
-migrate_age_interval_presets("analysis.R")
-# After reviewing: migrate_age_interval_presets("analysis.R", write = TRUE)
+script <- tempfile(fileext = ".R")
+writeLines("groups <- age.groups$Yr.5", script)
+migrate_age_interval_presets(script) # preview without changing the script
+unlink(script)
 ```
 
 The helper preserves list entry selections, comments, strings, and line endings. Strings, local bindings, member names, and other package namespaces are flagged for review. Writes keep `.bak` backups and refuse to overwrite existing backups. It is a targeted R-script helper; edit R Markdown/Quarto chunks manually.
@@ -260,11 +267,7 @@ devtools::test()
 devtools::check()
 ```
 
-`Rscript scripts/build.r` builds a source archive into `build/`. Version changes and installation are separate steps; see `scripts/release.md`. Optional reference site generation uses `pkgdown::build_site()`. GitHub CI is configured for Linux, macOS, and Windows.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+`Rscript scripts/build.r` builds a source archive into `build/`. Version changes and installation are separate steps; see the [release roadmap](docs/release_plan.md). Optional reference site generation uses `pkgdown::build_site()`. GitHub CI is configured for Linux, macOS, and Windows.
 
 ## Reusable age schemes
 
@@ -310,6 +313,17 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-On this development branch, use `age_interval()` to define age ranges and `age_group` for assigned categories. Schemes and categories expose definitions through `scheme_intervals()` and `group_intervals()`. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
+Use `age_interval()` to define age ranges and `age_group` for assigned categories. Schemes and categories expose definitions through `scheme_intervals()` and `group_intervals()`. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
 
 The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and group methods reject legacy interval records. See the migration guide above.
+
+## Citation, license, and contributions
+
+Use `citation("agecraft")` for a citation generated from the installed package's
+version and author metadata. There is no separate software paper for this
+release. Cite a scheme's original source separately; `toBibtex(scheme)` exports
+its recorded provenance without independently verifying it.
+
+agecraft uses the MIT license; see [LICENSE](LICENSE). For bug reports and
+contributions, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[issue tracker](https://github.com/RussJones007/agecraft/issues).

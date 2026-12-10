@@ -11,3 +11,8 @@
 ^CURRENT_STATE\.md$
 ^API_POLICY\.md$
 ^AGENTS\.md$
+^CONTRIBUTING\.md$
+^vignettes/References$
+^vignettes/age_background_v[23]\.qmd$
+^vignettes/age_background_v[23]_files$
+^vignettes/age_background_v2_source_notes\.txt$

@@ -1,5 +1,9 @@
 # agecraft 0.1.0
 
+- Complete the release documentation audit: register a cultural/measurement
+  background vignette with restored citations, correct introductory examples
+  and diagnostic defaults, expand help navigation, and add contribution guidance.
+
 - Clarify validated table binding and the metadata limitations of direct
   data.table binding and native interval record columns. Correct the interval
   coercion help title to distinguish definitions from age-group assignments.

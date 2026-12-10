@@ -95,7 +95,9 @@ NULL
 #' purpose, provenance and coverage information. It represents a reusable
 #' collection of age definitions, metadata and provenance. It may contain
 #' overlaps and may be complete or incomplete, independently. A partition
-#' requires complete coverage and no overlaps within its effective domain. Its domain
+#' in the mathematical sense requires complete coverage and no overlaps within
+#' its effective domain. The constructor's `type = "partition"` prohibits
+#' overlaps but permits gaps; check `summary(x)$complete` separately. Its domain
 #' can be inferred from the interval span or specified explicitly; completeness
 #' is calculated. Use [age_scheme()] to construct one and [scheme_intervals()]
 #' to retrieve its interval definitions. Schemes and groups contain intervals;

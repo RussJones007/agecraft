@@ -32,17 +32,17 @@ The main functions we will use in this introduction are `calculate_age()` and `c
 
 ## Meet the age class
 
-The `age` class/type tells R what a value represents and how commnly used functions should handle it. In this case the class , represents an age with a time unit. When objects of that class are constructed, it stores a number plus the unit of time like day, week, or year. It is the class that lets R display a calculated age of **2.75 years** as **2**, with the unit in the class header, while keeping the full value.
+An `age` vector stores numeric ages with one common time unit, such as day, week, or year. Its class tells R how to display the values and how supported operations should handle them. It is the class that lets R display a calculated age of **2.75 years** as **2**, with the unit in the class header, while keeping the full value.
 
 An `age` vector can:
 
 - Store fractional ages without discarding their precision.
-- Displays completed whole units, as people usually report their age.
+- Display completed whole units, as people usually report their age.
 - Keep one unit, such as year, month, week, or day, for the entire vector.
 - Retain its unit when you select, sort, or combine observations.
 - Supply its stored fractional values when you classify ages into groups.
 
-Here is a small example, construct an age directly:
+Construct an age directly:
 
 ```{r meet-age}
 example_age <- age(2.75, unit = "year")
@@ -51,7 +51,7 @@ as.numeric(example_age)
 as.integer(example_age)
 ```
 
-The printed age is `2` under a year header, but the stored value is **2.75 years**. `as.numeric()` extracts the whole and fractional value; `as.integer()` extracts the completed whole units. While using `print(age)` diplays 2, it is not changing the underlying value. To display the fractions explicitly, use the format() function like so:
+The printed age is `2` under a year header, but the stored value is **2.75 years**. `as.numeric()` extracts the whole and fractional value; `as.integer()` extracts the completed whole units. Printing `example_age` does not change its stored value. To display fractions explicitly, use `format()`:
 
 ```{r show-fractions}
 format(example_age, fractional = TRUE)
@@ -83,7 +83,7 @@ To calculate ages as of today, supply today's date:
 calculate_age(start = birth_dates, end = Sys.Date())
 ```
 
-You can also omit `end` entirely: `calculate_age(start = birth_dates)` uses the today's date-time by default. Results based on "today" naturally change with every day that the calculate_age() function is run. This example was created on `r format(Sys.Date(), "%m/%d/%Y")` so each calculated age is based on using that date.
+You can also omit `end` entirely: `calculate_age(start = birth_dates)` uses the current date-time by default. Results based on "today" naturally change with every day that the calculate_age() function is run. This example was created on `r format(Sys.Date(), "%m/%d/%Y")` so each calculated age is based on using that date.
 
 ### Age at an event
 
@@ -115,7 +115,7 @@ Incorrect input types and incompatible vector lengths still raise errors.
 
 ### Choose a unit
 
-Use the `unit` argument in the `calculate_age()` function to ask for year, month, week, day, hour, minute, or second. The default is "year". Note that the The argument uses singular names:
+Use the `unit` argument in the `calculate_age()` function to ask for year, month, week, day, hour, minute, or second. The default is "year". Use singular unit names:
 
 ```{r choose-unit}
 calculate_age(birth_dates, reference_date, unit = "month")
@@ -128,7 +128,7 @@ For date-times, calendar years and months use calendar dates in the starting tim
 
 ## Choose what calculate_age returns
 
-`calculate_age()` has an optional `output` argument offers three output formats:
+`calculate_age()` has an optional `output` argument that offers three output formats:
 
 | `output` | Returned object | Values stored |
 |:-----------------------|:-----------------------|:-----------------------|
@@ -171,12 +171,12 @@ table(categories)
 
 ## Make and name your own groups
 
-Suppose you want categories called Infant, Toddler, and Young child. Construct the interval boundaries, then give each interval a name:
+Suppose you want categories called Infant, Toddler, and 3 and older. Construct the interval boundaries, then give each interval a name:
 
 ```{r named-groups}
-child_groups <- age_interval(start = c(0, 1, 3, 7, 19), end = c(1, 3, 6, 18, 50), unit = "year")
+child_groups <- age_interval(breaks = c(0, 1, 3, Inf), unit = "year")
 child_groups
-names(child_groups) <- c("Infant", "Toddler", "Young child")
+names(child_groups) <- c("Infant", "Toddler", "3 and older")
 
 child_category <- categorize_age(ages, by = child_groups)
 child_category
@@ -213,9 +213,9 @@ Classification uses the stored fractions, even when both a neonatal age and an i
 
 Keep groups non-overlapping when each person should belong to one category. An age outside all intervals, or a missing age, returns `NA`. Overlapping matches raise an error by default, helping you spot ambiguous definitions.
 
-To flag present ages outside the intervals, set
-`options(agecraft.classify.unmatched = "warn")` or use `"error"` to stop.
-The default is `"allow"`. Missing input ages are excluded from these diagnostics;
+Present ages outside the intervals warn by default
+(`agecraft.classify.unmatched = "warn"`). Use `"allow"` to return missing
+assignments silently, or `"error"` to stop. Missing input ages are excluded from these diagnostics;
 overlapping matches are still governed by `multiple`.
 
 ## Convert units explicitly
@@ -240,3 +240,11 @@ After conversion, the fractional part is a fraction of the **new** unit. For exa
 ## A workflow to take away
 
 Keep the dates, calculate ages in the unit your analysis needs, and pass the result directly to `categorize_age()`. Supply an existing group definition or create your own intervals and names. The resulting ordered factor is ready for a table, a plot, or the next step in your analysis.
+
+For a one-step workflow from dates to categories, use
+`categorize_age_from_dates(birth_dates, reference_date, by = reporting_groups)`.
+Supply an explicit reference date; the function calculates ages in the
+definition's unit. Continue with the [age workflow](v02-age-workflow.html) to
+validate records and document a frequency table, or the
+[background guide](v00-understanding-age.html) to distinguish counting conventions
+and measurement limits.
