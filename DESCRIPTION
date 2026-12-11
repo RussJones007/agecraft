@@ -32,7 +32,7 @@ Config/testthat/edition: 3
 Depends:
     R (>= 4.1.0)
 Imports:
-    assertthat,
+    checkmate,
     dplyr,
     generics,
     ivs,

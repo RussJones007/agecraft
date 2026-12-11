@@ -1,5 +1,10 @@
 # agecraft 0.1.0
 
+- Replace the validation dependency with checkmate. Date-pair validation in
+  `calculate_age()` accepts the same inputs and runs at the same point. Invalid
+  pairs now produce a checkmate diagnostic naming Date/POSIXct compatibility
+  (`is.Date` / `is.POSIXct`); errors no longer inherit `assertError`.
+
 - Complete the release documentation audit: register a cultural/measurement
   background vignette with restored citations, correct introductory examples
   and diagnostic defaults, expand help navigation, and add contribution guidance.

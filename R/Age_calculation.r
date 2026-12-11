@@ -104,9 +104,10 @@ calculate_age <- function(start,
   output <- match.arg(output)
   leap_day <- match.arg(leap_day)
   if (lubridate::is.Date(start)) end <- as.Date(end)
-  assertthat::assert_that(
+  checkmate::assert_true(
     (lubridate::is.Date(start) && lubridate::is.Date(end)) ||
-      (lubridate::is.POSIXct(start) && lubridate::is.POSIXct(end))
+      (lubridate::is.POSIXct(start) && lubridate::is.POSIXct(end)),
+    .var.name = "Date or POSIXct pair (is.Date / is.POSIXct)"
   )
   dates <- vctrs::vec_recycle_common(start = start, end = end)
   start <- dates$start
