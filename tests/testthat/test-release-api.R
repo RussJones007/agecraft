@@ -28,6 +28,7 @@ test_that("the reviewed 0.1.0 public API remains frozen during release preparati
 
 test_that("table workflows retain class definitions and validate incompatible binding", {
   skip_if_not_installed("tibble")
+  skip_if_not_installed("dplyr")
   a <- age(c(0.5, 7, NA), "year")
   bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
   names(bands) <- c("Preschool", "School", "Adult")

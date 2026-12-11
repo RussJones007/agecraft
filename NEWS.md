@@ -1,5 +1,9 @@
 # agecraft 0.1.0
 
+- Move dplyr from Imports to Suggests and remove unused namespace imports.
+  It remains optional for the workflow vignette and interoperability tests;
+  Agecraft runtime functions do not require it.
+
 - Replace the validation dependency with checkmate. Date-pair validation in
   `calculate_age()` accepts the same inputs and runs at the same point. Invalid
   pairs now produce a checkmate diagnostic naming Date/POSIXct compatibility
