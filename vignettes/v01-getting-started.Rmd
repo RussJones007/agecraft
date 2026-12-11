@@ -17,17 +17,16 @@ library(agecraft)
 ```
 
 Calculating ages from one date to another and categorizing those into defined useful groups is a common data analysis
-task An age is an *interval* of time between a beginning date and some ending date and commonly stated as a whole
-number. For example, a birth date of November 30, 1987 and a latter date of some event like graduation on May 30, 2005
-results in an age of 18.5 years old. Though the age is usually just the whole number - 18 years old.  Using t he
+task. An age is an *interval* of time between a beginning date and some ending date and commonly stated as a whole
+number. For example, a birth date of November 30, 1987 and an ending date at graduation on May 30, 2005 results in an
+age of 18 years. Technically it is 18.5 years, but it is usually stated as just the whole number - 18 .  Using the
 calendar to calculate an age involving birthdays, leap years, time units, and age group boundaries can make the
 calcuation details surprisingly fiddly.
 
-**agecraft** functions are used to calculate an age, create defined age intervals/groups, 0and categorize ages into
-those groups. Those previously mentioned fiddly nuances are brought together in a flexible, vector-based framework to:
-calculate ages, keep track of their time units (think days, weeks, months, and years) , and categorize  them into groups
-so that you can use them in tables and analyses. This getting started introduction walks through a simple workflow using
-ordinary R vectors and data frames.
+**agecraft** provides functions and classes for calculating ages, defining age groups, and assigning ages to those
+groups. It handles those fiddly details in a flexible framework built around vectors, keeping track of whether ages are
+measured in days, weeks, months, or years. It also preserves information about the groups so you can use them in tables
+and analyses. This introduction walks through a simple workflow using ordinary R vectors and data frames.
 
 ## Load the package
 
@@ -41,9 +40,9 @@ The main functions we will use in this introduction are `calculate_age()` and `c
 
 ## Meet the age class
 
-An `age` vector stores numeric ages with one common time unit, such as day, week, month, or year. Its class tells R how
-to display the values and how supported operations should handle them. It is the class that lets R display a calculated
-age of **2.75 years** as **2**, while keeping the full value.
+The `age` class is a type of numeric vector with "ages" that have one common time unit, such as day, week, month, or
+year. The class tells R how to display the values and how supported operations should handle them. It is the class that
+lets R display a calculated age of **2.75 years** as **2**, while keeping the full value.
 
 An `age` vector can:
 
@@ -53,7 +52,7 @@ An `age` vector can:
 - Retain its unit when you select, sort, or combine observations.
 - Supply its stored fractional values when you classify ages into groups.
 
-If you have a vector of numbers representing ages, you can construct a vector of **age** directly:
+If you have a vector of numbers representing ages, you can construct a vector of **age** directly using the `age()` function:
 
 ```{r meet-age}
 # ages as a numeric vector
@@ -65,10 +64,10 @@ as.numeric(example_age)
 as.integer(example_age)
 ```
 
-The printed ages are shown as whole numbers, with the time unit '(year)' and length '[7]' 
-printed above the ages. The stored value maintains the fractionlpart as well. `as.numeric()` extracts the whole and
-fractional value; `as.integer()` extracts the completed whole units. To display the ages as character strings wit the 
-fractional component showing as well uoi can use the use th `format()` function:
+The ages are printed as whole numbers, with the time unit (year) and vector length [7] shown above them. The stored
+values retain their fractional parts. Use `as.numeric()` to extract those values, including the fractional parts, or
+`as.integer()` to extract only the completed whole units. To display the ages as character strings that include the
+fractional parts, you can use he `format()` function with the `fractional` argument set to `TRUE`:
 
 ```{r show-fractions}
 format(example_age, fractional = TRUE)
@@ -82,21 +81,25 @@ The dates used should be actual "Date" or 'POSIXct' (date-time) objects, not ord
 
 ### Age on a reference date
 
-If you wanted to calculate the age for each person who visited a family practice clinic on July 2, 2024, you can do so
+If you wanted to calculate the age for each person who visited a clinic on July 2, 2024, you can do so
 by using the one visit date for the `end` argument in `calculate_age()`.
 
 ```{r reference-date}
 birth_dates <- as.Date(c("2024-01-01", "2022-01-01", "2020-01-01", "2010-01-01", "1985-01-01"))
-reference_date <- as.Date("2024-07-02")
+visit_date <- as.Date("2024-07-02")
 ages <- calculate_age(start = birth_dates, end = reference_date)
 ages
 ```
 
-Notice how the ages areprinted with information of the class `age`, the time unit `year` and length `[7]`.
+Notice how the ages arep rinted with information of the class `age`, the time unit `(year)` and length `[7]`.
 
-One reference date is reused for every birth date. In this case the `end` argument has a length of one and is recycled to the same length as the start dates. The R tidyverse recycling rule convention is used, that is, if either argument has a length of one and the other has a length greater than one, then the single argument will be recycled to the same size as the larger length argument. Otherwise the length of both arguments must be the same.
+One reference date was used for every birth date. In this case the `end` argument has a length of one and is recycled
+to the same length as the start dates. The R tidyverse recycling rule convention is used, that is, if either argument
+has a length of one and the other has a length greater than one, then the single argument will be recycled to the same
+size as the larger length argument. Otherwise the length of both arguments must be the same.
 
-The calculate_age() default time unit is **year**.  You can change the time to other scales including day, week,month, hour, etc.  You can read about the other arguments and details fo the function by entering `?calculate_age`.
+The calculate_age() default time unit is **year**.  You can change the time to other scales including day, week,month,
+hour, etc.  You can read about the other arguments and details fo the function by entering `?calculate_age`.
 
 ### Age today
 
@@ -112,50 +115,54 @@ based on "today" naturally change with every day that the calculate_age() functi
 
 ### Age at an event
 
-For age at a visit, enrollment, or another event, give each observation its own event date. The birth dates and event dates should have the same length, or one of the two vectors must have length one as stated in the previous section.
+For age at a visit, enrollment, or another event, give each observation its own event date. The birth dates and event
+dates should have the same length, or one of the two vectors must have length one as stated in the previous section.
 
 ```{r event-dates}
 birth_dates <- as.Date("2001-9-11")
-event_dates <- as.Date(c("2024-02-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01"))
+event_dates <- as.Date(c("2019-09-01", "2019-08-15", "2023-12-09", "2024-04-01", "2024-11-01"))
+names(event_dates) <- c("birthday", "hs_grad", "college_start", "college_grad", "grad_trip", "job")
 ages_at_event <- calculate_age(start = birth_dates, end = event_dates)
 
 data.frame(birth_date = birth_dates, event_date = event_dates,
            age_at_event = ages_at_event)
 ```
 
-An event before its corresponding birth date produces `NA` for that entry and
-a warning is issued reporting the number of affected entries. Valid pairs are
-still calculated. Missing dates also produce `NA`, without contributing to the
-warning count.
+An end date before its corresponding start date is not condiered valid and produces `NA` for that entry. A warning is
+issued reporting the number of entries where the date ordering is invalid. Missing dates also produce `NA`,
+without contributing to the warning count.
 
 ```{r reversed-dates, warning=TRUE}
 calculate_age(as.Date("2024-01-01"),
               as.Date(c("2023-12-31", "2025-01-01", NA)))
 ```
 
-The default is `getOption("agecraft.end_before_start", "warn")`. To stop on
-entries where the end occurs before the start throughout a validation session, set
-`options(agecraft.end_before_start = "error")`; use `"warn"` to restore the
-warning policy. 
-
-Incorrect input types and incompatible vector lengths still raise errors.
+The default is getOption("agecraft.end_before_start", "warn"). Sometimes, you may want to stop when an end date comes
+before its start date so you can check whether the dates were reversed. Set options(agecraft.end_before_start = "error")
+to apply this behavior throughout a validation session. Use options(agecraft.end_before_start = "warn") to restore
+warnings. Incorrect input types and incompatible vector lengths still raise errors.
 
 ### Choose a unit
 
-Use the `unit` argument in the `calculate_age()` function to ask for year, month, week, day, hour, minute, or second. The default is "year". Use singular unit names:
+Use the `unit` argument in the `calculate_age()` function to ask for year, month, week, day, hour, minute, or second.
+The default is "year". Note that a 'singular' unit name is used :
 
 ```{r choose-unit}
 calculate_age(birth_dates, reference_date, unit = "month")
 calculate_age(birth_dates, reference_date, unit = "day")
 ```
 
-Years and months use calendar anniversaries. A fractional year is the number of completed birthdays plus the fraction of days between the previous and next birthdays. In non-leap years, leap birthdays fall on March 1 by default. Use `leap_day = "feb28"` to use February 28. Month anniversaries fall on the last day of a shorter month when necessary.
+Years and months use calendar anniversaries. A fractional year is the number of completed birthdays plus the fraction of
+days between the previous and next birthdays. In non-leap years, leap birthdays fall on March 1 by default. Use
+`leap_day = "feb28"` to use February 28. Month anniversaries fall on the last day of a shorter month when necessary.
 
-For date-times, calendar years and months use calendar dates in the starting time zone and ignore time of day. Smaller units measure elapsed time: a day means 24 hours, so crossing a daylight-saving transition may give a fraction of a day.
+For date-times, calendar years and months use calendar dates in the starting time zone and ignore time of day. A unit of
+'week' or smaller like 'day', 'hour' are measured exactly by elapsed time: a day means 24 hours, so crossing a
+daylight-saving transition may give a fraction of a day.
 
 ## Choose what calculate_age returns
 
-`calculate_age()` has an optional `output` argument that offers three output formats:
+`calculate_age()` has an optional `output` argument that offers three output formats.  
 
 | `output` | Returned object | Values stored |
 |:-----------------------|:-----------------------|:-----------------------|
@@ -167,6 +174,9 @@ For date-times, calendar years and months use calendar dates in the starting tim
 calculate_age(birth_dates, reference_date, output = "age")
 calculate_age(birth_dates, reference_date, output = "units")
 calculate_age(birth_dates, reference_date, output = "numeric")
+
+# Give the whole number of the age and nothing but the whole number
+calculate_age(birth_dates, reference_date, output = "numeric") |> as.integer()
 ```
 
 There is an important distinction between requesting plain numeric output and extracting numbers from an `age` object:
@@ -176,12 +186,13 @@ as.numeric(ages) # fractional values, with the class and unit removed
 as.integer(ages) # completed whole units
 ```
 
-Use the default `age` output when you want to retain fractions for later classification. `output = "units"` preserves the completed-age format as a *units* vector from the
-`units` package.
+Use the default `age` output when you want to retain fractions for later classification. `output = "units"` preserves
+the completed-age format as a *units* vector from the `units` package.
 
 ## Group ages using the supplied definitions
 
-The package includes ready-to-use cut points in the `age_interval_presets` list. Start by looking at their names, then select a definition:
+The package includes ready-to-use cut points in the `age_interval_presets` list. Start by looking at their names, then
+select a definition:
 
 ```{r supplied-groups}
 names(age_interval_presets)
