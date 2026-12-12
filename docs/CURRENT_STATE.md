@@ -1,3 +1,13 @@
+# cli diagnostics migration preparation — 2026-12-11
+
+Started development version 0.1.0.9000 after the local 0.1.0 build.
+The next work audits user-facing conditions and introduces namespace-qualified
+cli diagnostics while retaining checkmate validation, public signatures,
+condition metadata, and calculation/classification semantics. Implementation
+and verification are pending; the preparation commit changes no runtime code.
+
+---
+
 # Local build and installation — 2026-12-10
 
 Built source and Linux x86-64 binary archives for version 0.1.0 from revision

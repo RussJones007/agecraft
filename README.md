@@ -19,6 +19,14 @@ Use `help("agecraft-classes", package = "agecraft")` for an overview of the four
 classes, or `help("age_group-class", package = "agecraft")` for category
 assignments and their associated interval definitions.
 
+## Development work
+
+Version 0.1.0.9000 begins a migration to clearer errors, warnings, and messages
+using cli. The planned work adds actionable argument and value information,
+retains checkmate validation, and preserves age calculations, interval boundaries,
+and classification policies. See [current development status](docs/CURRENT_STATE.md)
+for implementation and verification progress.
+
 ## Start with dates, finish with named categories
 
 ``` r
