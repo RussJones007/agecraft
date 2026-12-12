@@ -1,0 +1,9 @@
+Source commit: 95c3066dd36f25a1c1107cf98ba25213f45d414e
+Command: Rscript -e 'devtools::test()'
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 69.4 s
+
+── Skipped tests (1) ───────────────────────────────────────────────────────────
+• {mudnester} is not installed (1): 'test-mudnester.R:103:3'
+
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 5327 ]

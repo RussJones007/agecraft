@@ -1,0 +1,6 @@
+All 898 measurement rows and the finished environment were saved.
+A trailing parse error occurred afterward because the runner was edited while Rscript was streaming the source.
+The completed timing expressions were unaffected. The final source parses; a separate smoke run verifies normal completion.
+Mixed-unit classification category-count metadata was corrected from 20 to 3; timed expressions were unchanged.
+The source now records that count correctly.
+Smoke verification: final runner completed 126 measurements, three iterations per row, exit status 0.

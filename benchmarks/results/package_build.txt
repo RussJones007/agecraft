@@ -1,0 +1,11 @@
+* checking for file ‘/home/russ/R/Projects/agecraft/DESCRIPTION’ ... OK
+* preparing ‘agecraft’:
+* checking DESCRIPTION meta-information ... OK
+* cleaning src
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘agecraft_0.1.0.9003.tar.gz’
+
+
+Archive inspected with Python tarfile: no benchmarks/ entries.
+Build used --no-build-vignettes --no-manual; this is not R CMD check.

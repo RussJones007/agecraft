@@ -1,0 +1,66 @@
+# Measure Agecraft performance
+
+Run these development scripts from the repository root with `bench`, `pkgload` and `pkgbuild`
+installed. They load the local package before timing and do not install dependencies.
+The runner cleans local compiled artifacts and rebuilds with `debug = FALSE`
+before loading; compilation is excluded from timing. This prevents stale `-O0`
+development objects from distorting results. Actual build output is saved.
+The entire directory is excluded from source packages by `.Rbuildignore`.
+
+```sh
+Rscript benchmarks/validate_benchmarks.R
+Rscript benchmarks/run_benchmarks.R
+Rscript benchmarks/benchmark_reporting_scheme.R
+Rscript benchmarks/render_results.R
+Rscript benchmarks/profile_workflows.R
+```
+
+The default run uses 100–1,000,000 observations and 5–1,000 categories, with five
+measured iterations after three warmups. Two scaling axes vary observations at
+20 categories and categories at 10,000 observations. This avoids an unnecessary
+full Cartesian grid. Equal and unequal widths, gaps, overlaps, nesting, sorted
+observations, exact boundaries, missing observations and an open upper bound are
+included. A supplementary run uses illustrative infant/preschool/school/adult/older-adult bands, without claiming an official source. The age suite measures all seven units, scalar/vector reference dates
+and both leap-day policies. Conversion timings include elapsed and explicit
+approximate calendar conversions. Fixtures are synthetic; they do not assert
+clinical applicability.
+
+Override configuration through comma-separated environment variables:
+
+```sh
+AGECRAFT_BENCH_N=100,1000 AGECRAFT_BENCH_K=5,20 \
+  AGECRAFT_BENCH_ITERATIONS=10 AGECRAFT_BENCH_SCENARIOS=equal,gaps \
+  AGECRAFT_BENCH_OUT=benchmarks/results/local Rscript benchmarks/run_benchmarks.R
+```
+
+Ten million observations are opt-in (`AGECRAFT_BENCH_N=10000000`); allow several
+GiB of working memory. Dense overlap/nesting cases with `n*k > 1e6` are skipped,
+and all-membership output is also capped at that product. Pairwise comparison
+APIs are measured on definition vectors and emit up to `k^2` rows. They do not
+scale with the displayed observation count. Validation/metadata rows depend on
+category count; construction rows depend on observations. Some rows deliberately
+repeat across scenarios to expose the impact of definitions.
+
+`results/<run>/measurements.csv` stores median, quartiles, extrema, throughput,
+R-visible allocated bytes, GC counts/rate and measured iterations. Environment
+RDS/text files record source commit, dirty status, seed, configuration, hardware,
+R, compiler and dependency versions. Preserve these files together. Allocation
+counts are cumulative per evaluation, not peak resident memory; native C++ heap
+allocation and process peak memory are not measured. GC is included in timing.
+Small timings and five-iteration estimates should be repeated before decisions.
+The runner checkpoints completed fixtures; an incomplete run has no `finished`
+field in its environment RDS. The final text summary is refreshed on completion.
+
+`validate_benchmarks.R` checks locations against an independent exact half-open
+predicate and date classification against the staged public workflow. Benchmarks
+use `check = FALSE` because different operations return different representations.
+These fixture checks do not establish correctness of any future optimization.
+
+`profile_workflows.R` records sampled R stacks and a separate allocation trace.
+Its 10 ms samples attribute native work to `.Call`, not individual C++ statements.
+Run profiling separately from benchmarking. Keep CPU load low and compare the same
+machine, compiler, inputs and package versions. No timing thresholds belong in CI.
+
+The approval-gated production proposal and measured baseline are in `reports/`.
+The baseline test summary is saved alongside the measurements. No production
+optimization has been implemented in these milestones.

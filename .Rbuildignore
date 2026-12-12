@@ -16,3 +16,4 @@
 ^vignettes/age_background_v[23]\.qmd$
 ^vignettes/age_background_v[23]_files$
 ^vignettes/age_background_v2_source_notes\.txt$
+^benchmarks$

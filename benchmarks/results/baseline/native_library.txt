@@ -1,0 +1,3 @@
+Optimized local unstripped src/agecraft.so: 1166152 bytes
+SHA256: d88c9d20677daa347e7b4ab31fe27bf8f8d07641497d3b3738fd2b90957c4e59
+Not an installed stripped-library size. No production size change in this milestone.
