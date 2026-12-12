@@ -4,7 +4,7 @@ interval_scheme_assess <- function(x) UseMethod("interval_scheme_assess")
 interval_scheme_assess.agecraft_scheme <- function(x) age_scheme_assess(x)
 
 interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
-                                        validate_domain, overlaps) {
+                                        validate_domain, overlaps, category_labels = names) {
   for (flag in c("warn_overlap", "warn_incomplete")) {
     preference <- attr(x, flag, exact = TRUE)
     if (!is.null(preference)) age_scheme_check_warning_flag(preference, flag)
@@ -61,7 +61,7 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
   }
   g <- x$intervals
   validate_intervals(g)
-  labels <- attr(g, "group_names", exact = TRUE)
+  labels <- category_labels(g)
   if (is.null(labels) || length(labels) != length(g) || anyNA(labels) ||
       any(!nzchar(trimws(labels))) || anyDuplicated(labels)) {
     age_abort("intervals require unique nonblank names")
@@ -75,4 +75,17 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
     age_abort("complete does not agree with domain coverage")
   }
   coverage
+}
+
+# Compare keys only after explicit dispatch on the original coordinate class.
+# Specialized keys must retain types; no shared numeric conversion is permitted.
+interval_scheme_definition <- function(x, data = x) {
+  list(coordinate_class = class(x)[1L],
+       definition = interval_scheme_definition_key(x, data))
+}
+interval_scheme_definition_key <- function(x, data) {
+  UseMethod("interval_scheme_definition_key")
+}
+interval_scheme_definition_key.agecraft_scheme <- function(x, data) {
+  age_scheme_definition(data)
 }

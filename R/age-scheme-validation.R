@@ -27,7 +27,7 @@ age_scheme_check_warning_flag <- function(value, name) {
 }
 
 # Diagnostics belong to construction/edits, never to routine validation.
-age_scheme_warn <- function(x, coverage, previous = NULL) {
+age_scheme_warn <- function(x, coverage, previous = NULL, previous_coverage = NULL) {
   overlap_enabled <- !identical(attr(x, "warn_overlap", exact = TRUE), FALSE)
   incomplete_enabled <- !identical(attr(x, "warn_incomplete", exact = TRUE), FALSE)
   changed_intervals <- is.null(previous) ||
@@ -38,8 +38,9 @@ age_scheme_warn <- function(x, coverage, previous = NULL) {
                        "Use warn_overlap = FALSE for intentional overlap."),
                 class = "agecraft_overlap_warning")
   }
-  previous_coverage <- if (is.null(previous)) NULL else
-    age_scheme_coverage(previous$intervals, previous$domain)
+  if (!is.null(previous) && is.null(previous_coverage)) {
+    previous_coverage <- interval_scheme_assess(previous)
+  }
   changed_gaps <- is.null(previous) || is.null(previous$domain) ||
     !identical(coverage$gaps, previous_coverage$gaps)
   if (incomplete_enabled && !coverage$domain_inferred && !coverage$covered && changed_gaps) {

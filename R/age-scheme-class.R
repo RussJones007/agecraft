@@ -204,7 +204,8 @@ validate_age_scheme <- function(x) {
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
   interval_scheme_assess_impl(x, is_age_scheme, age_scheme_validate_intervals,
-                              age_scheme_validate_domain, age_interval_has_overlaps)
+                              age_scheme_validate_domain, age_interval_has_overlaps,
+                              function(g) attr(g, "group_names", exact = TRUE))
 }
 
 # Coordinate-specific checks retain their original ordering and diagnostics.

@@ -11,7 +11,11 @@ age_scheme_definition <- function(x) {
 # All public replacement forms commit one fully validated candidate. Raw list
 # writes avoid recursive dispatch and preserve NULL-valued schema fields.
 age_scheme_update <- function(x, fields, values) {
-  validate_age_scheme(x)
+  interval_scheme_update(x, fields, values)
+}
+
+interval_scheme_update <- function(x, fields, values) {
+  previous_coverage <- interval_scheme_assess(x)
   if ("complete" %in% fields) {
     age_abort("complete is calculated from intervals and domain and cannot be assigned")
   }
@@ -24,7 +28,8 @@ age_scheme_update <- function(x, fields, values) {
   candidate[fields] <- values
   if (identical(candidate, before)) return(x)
   if (!"derived_from" %in% names(candidate)) candidate["derived_from"] <- list(NULL)
-  substantive <- !identical(age_scheme_definition(before), age_scheme_definition(candidate))
+  substantive <- !identical(interval_scheme_definition(x, before),
+                             interval_scheme_definition(x, candidate))
   identity_fields <- c("id", "version", "source", "organization", "reference")
   source_changed <- !identical(before[identity_fields], candidate[identity_fields])
   if (substantive || source_changed) {
@@ -41,11 +46,12 @@ age_scheme_update <- function(x, fields, values) {
   }
   candidate$complete <- NA
   class(candidate) <- class(x)
-  coverage <- age_scheme_assess(candidate)
+  coverage <- interval_scheme_assess(candidate)
   candidate <- unclass(candidate)
   candidate$complete <- coverage$covered
   class(candidate) <- class(x)
-  age_scheme_warn(candidate, coverage, previous = x)
+  age_scheme_warn(candidate, coverage, previous = x,
+                  previous_coverage = previous_coverage)
   candidate
 }
 
