@@ -1,16 +1,16 @@
 test_that("scheme formatting is concise and does not imply authority or coverage", {
   for (unit in c("day", "week", "month", "year")) {
-    for (type in c("partition", "classification")) {
+    for (allow_overlap in c(FALSE, TRUE)) {
       g <- age_interval(c(0, 5), c(5, 10), unit = unit)
       names(g) <- c("Young", "Older")
-      s <- age_scheme(g, "example", "Example", type = type,
+      s <- age_scheme(g, "example", "Example", allow_overlap = allow_overlap,
                       domain = c(0, 20), warn_incomplete = FALSE)
       saved <- serialize(s, NULL)
       text <- format(s)
       expect_type(text, "character")
       expect_length(text, 1)
       expect_match(text, "2 intervals")
-      expect_match(text, paste0("type=", type), fixed = TRUE)
+      expect_match(text, paste0("allow_overlap=", allow_overlap), fixed = TRUE)
       expect_match(text, unit, fixed = TRUE)
       expect_false(grepl("verified|complete|official", text))
       expect_identical(serialize(s, NULL), saved)
@@ -18,9 +18,9 @@ test_that("scheme formatting is concise and does not imply authority or coverage
   }
   g <- age_interval(c(0, 2), c(5, Inf), unit = "year")
   names(g) <- c("Young", "Older")
-  s <- age_scheme(g, "test", "Test", type = "classification", warn_overlap = FALSE,
+  s <- age_scheme(g, "test", "Test", allow_overlap = TRUE, warn_overlap = FALSE,
                   source = "Source", reference = "Reference", version = "2026", verified = TRUE)
-  expect_match(format(s), "type=classification", fixed = TRUE)
+  expect_match(format(s), "allow_overlap=TRUE", fixed = TRUE)
   s$name <- paste0("Long\n", strrep("title ", 30))
   expect_false(grepl("\n", format(s)))
   expect_lt(nchar(format(s)), 130)

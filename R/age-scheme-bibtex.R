@@ -26,7 +26,13 @@
 #' @importFrom utils toBibtex
 #' @export
 toBibtex.agecraft_scheme <- function(object, ...) {
-  validate_age_scheme(object)
+  toBibtex.agecraft_interval_scheme(object, ...)
+}
+
+#' @rdname toBibtex.agecraft_scheme
+#' @export
+toBibtex.agecraft_interval_scheme <- function(object, ...) {
+  interval_scheme_assess(object)
   known <- function(x) x %||% "unknown"
   note <- c(paste0("Scheme ID: ", object$id),
             paste0("Source: ", known(object$source)),

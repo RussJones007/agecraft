@@ -1,3 +1,12 @@
+## Current overlap and summary contract — 2026-12-12
+
+`allow_overlap` is a nonmissing logical scalar, default FALSE. `domain` is the
+assessment range and `complete` is the calculated no-gaps result. Summaries use
+`complete` alone, with no `covered` alias. New calls and named edits do not accept
+`type`; saved development schemes can still be read and are converted on edits.
+Sections describing the original design below are historical where explicitly
+marked proposed; this contract and API_POLICY.md govern the current interface.
+
 > Current formal S3 identifiers (2026-12-12): `agecraft_age`,
 > `agecraft_interval`, `agecraft_group`, `agecraft_scheme`. Constructors and
 > predicates retain their public names. See [the naming policy](API_POLICY.md)
@@ -5,11 +14,33 @@
 
 # Age schemes in `agecraft`
 
+## Shared scheme architecture — 2026-12-12
+
+New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
+The concrete class remains first. The parent describes a scalar, documented
+interval classification system: nonempty valid definitions in one coordinate
+domain, unique labels, identity, source metadata, first ancestry, classification
+policy, and effective-domain coverage. It supplies citation, overlap inspection,
+and atomic validated replacement. It does not supply interval arithmetic.
+
+Age validation, units, numeric domains, definition keys, formatting, extraction,
+and classification remain concrete responsibilities. Schemes still contain an
+ivs-backed interval vector and retain their existing list schema and attributes.
+Interval and assignment inheritance are unchanged. Older schemes lacking the
+parent retain concrete forwarding methods. Inspection never adds a parent;
+replacement retains the input class, while reconstruction with age_scheme()
+adds the parent. Forward reading of pre-change objects is tested; older package
+versions are not guaranteed to support every newly constructed object.
+
+See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
+private extension contracts, method ownership, evidence and deferred decisions.
+
+
 ## Shared inspection — 2026-12-11
 
 Use age_intervals() for validated definitions and units() for their symbolic
 coordinate unit. Retain the scheme for full provenance. scheme_intervals() remains
-compatible. format() provides one concise title/ID/count/unit/type description;
+compatible. format() provides one concise title/ID/count/unit/overlap-permission description;
 it does not assert complete coverage or external verification. Existing print,
 summary, data-frame and citation methods retain their separate responsibilities.
 
@@ -49,7 +80,7 @@ age values / age vectors
        |     `-- unit
        |-- identifier and descriptive metadata
        |-- purpose and provenance
-       `-- partition / classification rules
+       `-- overlap permission and coverage assessment
 ```
 
 `agecraft_scheme` uses **composition**, not inheritance from `agecraft_interval`. The existing `age_interval()` constructor, interval comparisons, names, formatting, and `vctrs` methods remain the foundation. A scheme should expose its underlying intervals through a documented accessor such as `groups()` or `scheme_intervals()` (final naming TBD).
@@ -63,7 +94,7 @@ Each scheme should include the following information. Some fields are required f
 | `id` | Stable machine-readable identifier, e.g. `legacy_ili` | Required; unique within a registry |
 | `name` | Human-readable title | Required |
 | `intervals` | Named `agecraft_interval` vector | Required; retains `ivs` interval semantics |
-| `type` | `partition` or `classification` | Required |
+| `allow_overlap` | Whether overlapping intervals are permitted | Logical; defaults to FALSE |
 | `unit` | Unit for all interval endpoints | Taken from/consistent with `intervals` |
 | `domain` | Intended age range or population | NULL infers the interval span; explicit bounds override |
 | `complete` | Whether groups cover the effective domain | Calculated, read-only |
@@ -81,27 +112,17 @@ Each scheme should include the following information. Some fields are required f
 
 **Missingness:** The underlying `agecraft_interval` class supports missing intervals; the scheme constructor should normally reject missing category intervals, since a reference scheme with undefined cut points is not usable.
 
-## 5. Two kinds of schemes
+## 5. Overlap permission and completeness
 
-### 5.1 `age_partition`
+One scheme class supports both overlap policies through logical `allow_overlap`:
+FALSE rejects overlapping categories; TRUE permits them. Gaps are allowed in
+either case. `warn_overlap` controls warnings separately from permission.
 
-A **partition** has mutually exclusive intervals. Examples include five-year demographic bands and many surveillance reporting categories.
-
-- No overlapping intervals.
-- Gaps may be allowed, but must be detectable and described; a *complete* partition must cover its declared domain without gaps.
-- A value in the domain maps to **at most one** group, and to **exactly one** group when the partition is complete and the age is valid.
-- Suitable for additive counts and rates **only when the source data and target intervals are compatible**.
-
-### 5.2 `age_classification`
-
-A **classification** permits overlaps, and possibly gaps. Examples include WHO's overlapping adolescent/youth/young-person terms and certain developmental life stages.
-
-- An age may belong to zero, one, or several groups.
-- The API must not silently choose one match or silently count overlapping memberships as mutually exclusive categories.
-- Classification should offer an explicit *all-matches* result; a one-label/factor result should require nonoverlap or an explicit conflict-resolution policy.
-- Overlapping categories cannot be summed to obtain a population total without a separate deduplication rule.
-
-**Class design option:** Use `agecraft_scheme` as the shared base S3 class with `age_partition` and `age_classification` subclasses. The constructor can select the subclass based on `type`; validation enforces the corresponding rules. This is a proposal, not an existing implementation.
+`domain` supplies the effective assessment range, explicitly or by inference.
+`complete` is calculated from gaps in that range. A mathematical partition has
+complete coverage and no overlaps; it is a derived property, not a policy name
+or a separate subclass. `summary(scheme)` exposes `complete`, `overlaps`, `gaps`
+and effective `domain`; there is no duplicate `covered` field.
 
 ## 6. Proposed public API
 
@@ -121,7 +142,7 @@ s <- age_scheme(
   intervals = g,
   id = "example_surveillance",
   name = "Example surveillance age bands",
-  type = "partition",
+  allow_overlap = FALSE,
   purpose = "Illustrative reporting example",
   domain = c(0, Inf)
 )
@@ -143,7 +164,7 @@ The cut points above are **illustrative**, not a claim about the current officia
 
 **Classification output:** For a partition, retain the existing ordered-factor behavior of `categorize_age()` where practical. For an overlapping classification, define a separate explicit multiple-membership representation (for example, a list-column or long table) rather than silently forcing a factor.
 
-**Conversions:** Preserve `as.data.frame.agecraft_scheme()` and `print.agecraft_scheme()` as useful S3 integrations. `summary.agecraft_scheme()` should report type, unit, number of groups, domain, gaps, overlaps, source/version, and verification status. Consider `format()` and `[` methods only if they have clear semantics.
+**Conversions:** Preserve `as.data.frame.agecraft_scheme()` and `print.agecraft_scheme()` as useful S3 integrations. `summary.agecraft_scheme()` should report overlap permission, unit, number of groups, domain, gaps, overlaps, source/version, and verification status. Consider `format()` and `[` methods only if they have clear semantics.
 
 ## 7. Built-in registry
 
@@ -241,7 +262,7 @@ For exported constructors and accessors, use roxygen2 `@param`, `@return`, `@exa
 
 The following should be settled before implementation rather than assumed:
 
-1. Whether `age_partition` and `age_classification` are separate subclasses or one class with a validated `type` field.
+1. Whether `age_partition` and `age_classification` are separate subclasses or one class with a validated logical `allow_overlap` field.
 2. Whether `age_scheme()` is strictly a constructor, with `get_age_scheme()` reserved for registry lookup (recommended), and the final accessor name for the underlying `agecraft_interval`.
 3. Whether the registry stores serialized scheme objects, constructor functions, or compact source definitions.
 4. The multiple-membership output format for overlapping classifications.
@@ -256,7 +277,7 @@ The following should be settled before implementation rather than assumed:
 ## 15. Initial implementation contract — implemented 2026-11-10
 
 The implementation follows `age_scheme_implementation_plan.md`. Use one S3
-`agecraft_scheme` class with a validated `type` field, without partition/classification
+`agecraft_scheme` class with a validated logical `allow_overlap` field, without partition/classification
 subclasses. The constructor requires named, nonempty `agecraft_interval` intervals with
 an explicit supported time unit. Category names must be nonblank and unique.
 `scheme_intervals()` accesses intervals; `is_age_scheme()` identifies the class;

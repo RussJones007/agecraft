@@ -38,7 +38,7 @@ has_overlaps.agecraft_interval <- function(x, ...) {
 #' @export
 has_overlaps.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
-  has_overlaps(scheme_intervals(x))
+  has_overlaps.agecraft_interval_scheme(x, ...)
 }
 
 # Shared kernel for already validated intervals, including scheme assessment.
@@ -52,4 +52,11 @@ age_interval_has_overlaps <- function(x) {
   if (n < 2L) return(FALSE)
   index <- order(starts)
   any(starts[index][-1L] < cummax(ends[index])[-n])
+}
+
+#' @rdname has_overlaps
+#' @export
+has_overlaps.agecraft_interval_scheme <- function(x, ...) {
+  rlang::check_dots_empty()
+  interval_scheme_assess(x)$overlaps
 }

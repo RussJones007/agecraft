@@ -8,8 +8,8 @@
 #' @param x An `agecraft_scheme`.
 #' @param ... Reserved for future methods; must be empty.
 #' @return A character scalar containing a title (at most 60 characters), ID,
-#'   category count, unit and type policy. Newlines and tabs in titles become
-#'   spaces. The type is the stored validation policy, not a claim of complete
+#'   category count, unit and overlap permission. Newlines and tabs in titles become
+#'   spaces. Overlap permission is a validation policy, not a claim of complete
 #'   coverage. Formatting validates without changing identity, provenance or
 #'   verification, and does not certify external sources. It is not serialization.
 #' @examples
@@ -18,9 +18,10 @@
 #' @exportS3Method
 format.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
+  x <- interval_scheme_current(x)
   validate_age_scheme(x)
   title <- gsub("[\r\n\t]+", " ", x$name)
   if (nchar(title) > 60L) title <- paste0(substr(title, 1L, 57L), "...")
   paste0(title, " [", x$id, "; ", length(x$intervals), " intervals; ",
-         get_unit(x$intervals), "; type=", x$type, "]")
+         get_unit(x$intervals), "; allow_overlap=", x$allow_overlap, "]")
 }

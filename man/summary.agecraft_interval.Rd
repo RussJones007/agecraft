@@ -45,7 +45,7 @@ of measured ages or completeness against an external population domain.
 This class-specific method replaces the inherited three-element
 numeric summary with an accessible list. The names Min, Max and Unique_n
 remain available, but numeric indexing/coercion of the old result may need
-adaptation. Bare \code{ivs_iv} summary behavior is unchanged. Use
+adaptation. Bare \code{ivs_iv} summaries use dependency/base methods. Use
 \code{summary(scheme)} to assess completeness against a declared domain.
 }
 \examples{

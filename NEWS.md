@@ -1,4 +1,38 @@
-# agecraft 0.1.0.9004 (development version)
+# agecraft 0.1.0.9005 (development version)
+
+## Scheme overlap permission and completeness
+
+* Replace `type = "partition"` with `allow_overlap = FALSE` (the default),
+  and `type = "classification"` with `allow_overlap = TRUE`. The new constructor
+  argument, scheme field and registry column are logical; NA is rejected.
+  Gaps are allowed independently. No `type` argument alias is retained.
+* Scheme summaries report calculated `complete`; the duplicate `covered` field
+  is removed. Use `summary(scheme)$complete` in existing code.
+* Saved development schemes with the old `type` field remain readable without
+  inspection changing them. Validated edits write the new policy field; schema
+  conversion alone does not create derivative ancestry.
+
+## Bare interval inspection
+
+* Removed Agecraft's `as.character.ivs_iv()` and `summary.ivs_iv()` methods.
+  Ordinary ivs objects use dependency/base behavior; with the current
+  dependencies, bare `as.character()` and `summary()` are unsupported. Use
+  `format()` to inspect their boundaries. Code relying on the former output may
+  need adaptation. Agecraft interval character labels and coverage summaries
+  retain their class-specific methods. The removed summary could misrepresent
+  a unique-interval count as a Date for Date-backed intervals.
+
+## Shared interval scheme architecture
+
+* New age schemes inherit from `agecraft_interval_scheme` after
+  `agecraft_scheme`. Citation, overlap inspection and validated replacement
+  share parent methods. Stored fields, public signatures, interval and group
+  classes, classification, units and provenance rules are preserved.
+* Older schemes without the parent retain concrete method compatibility;
+  inspection does not upgrade them and edits preserve their class vector.
+
+
+# agecraft 0.1.0.9004
 
 ## Performance benchmarking and optimization
 

@@ -45,7 +45,7 @@ purpose, provenance and coverage information. It represents a reusable
 collection of age definitions, metadata and provenance. It may contain
 overlaps and may be complete or incomplete, independently. A partition
 in the mathematical sense requires complete coverage and no overlaps within
-its effective domain. The constructor's \code{type = "partition"} prohibits
+its effective domain. The constructor's \code{allow_overlap = FALSE} prohibits
 overlaps but permits gaps; check \code{summary(x)$complete} separately. Its domain
 can be inferred from the interval span or specified explicitly; completeness
 is calculated. Use \code{\link[=age_scheme]{age_scheme()}} to construct one and \code{\link[=age_intervals]{age_intervals()}}

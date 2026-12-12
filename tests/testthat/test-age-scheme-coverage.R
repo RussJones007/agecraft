@@ -26,11 +26,11 @@ test_that("Boolean overlap respects exact half-open endpoints", {
     expect_identical(assessment$covered, length(assessment$gaps) == 0L)
     expect_identical(g, before)
     if (case[[3]]) {
-      expect_error(age_scheme(g, "p", "Partition"), "partition intervals must not overlap")
+      expect_error(age_scheme(g, "p", "Partition"), "intervals must not overlap when allow_overlap is FALSE")
     } else {
       expect_s3_class(age_scheme(g, "p", "Partition"), "agecraft_scheme")
     }
-    expect_s3_class(age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "c", "Classification", type = "classification"),
+    expect_s3_class(age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "c", "Classification", allow_overlap = TRUE),
                     "agecraft_scheme")
   }
 })
@@ -59,14 +59,14 @@ test_that("coverage and completeness retain exact gaps and infinite domains", {
   g <- coverage_intervals(c(1, 0, 0.5 + 2^-50), c(Inf, 0.5, 1))
   s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "gapped", "Gapped", domain = c(0, Inf))
   info <- summary(s)
-  expect_false(info$covered)
+  expect_false(info$complete)
   expect_false(info$overlaps)
   expect_identical(ivs::iv_start(info$gaps), 0.5)
   expect_identical(ivs::iv_end(info$gaps), 0.5 + 2^-50)
   expect_false(s$complete)
   adjacent <- coverage_intervals(c(1, 0), c(Inf, 1))
   complete <- age_scheme(adjacent, "complete", "Complete", domain = c(0, Inf))
-  expect_true(summary(complete)$covered)
+  expect_true(summary(complete)$complete)
   expect_length(summary(complete)$gaps, 0)
   expect_error(age_scheme(adjacent, "wrong", "Wrong", domain = c(0, 2)),
                "intervals must lie within domain")
@@ -81,10 +81,10 @@ test_that("assessment preserves category order and classification memberships", 
   expect_identical(classify_age_scheme(a, s)$group_index, c(2L, 3L, 1L, NA_integer_))
   expect_identical(categorize_age(a, by = s), categorize_age(a, by = g))
   overlapping <- coverage_intervals(c(1, 0, 0), c(2, 3, 3))
-  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlapping, "overlap", "Overlap", type = "classification",
+  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlapping, "overlap", "Overlap", allow_overlap = TRUE,
                   domain = c(0, 3))
   expect_true(summary(s)$overlaps)
-  expect_true(summary(s)$covered)
+  expect_true(summary(s)$complete)
   expect_identical(classify_age_scheme(age(1, unit = "year"), s)$group_index, 1:3)
   expect_identical(scheme_intervals(s), overlapping)
   result <- withVisible(validate_age_scheme(s))
@@ -101,12 +101,12 @@ test_that("all four coverage states distinguish partitions from validation polic
   )
   for (case in cases) {
     g <- coverage_intervals(case$start, case$end)
-    s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "states", "Coverage states", type = "classification")
+    s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "states", "Coverage states", allow_overlap = TRUE)
     info <- summary(s)
     expect_identical(info$domain, c(0, 10))
     expect_true(info$domain_inferred)
     expect_identical(info$complete, case$complete)
-    expect_identical(info$covered, case$complete)
+    expect_identical(info$complete, case$complete)
     expect_identical(info$overlaps, case$overlaps)
     expect_identical(has_overlaps(s), case$overlaps)
     expect_identical(info$complete && !info$overlaps,
@@ -124,11 +124,11 @@ test_that("summary performs one coverage assessment while validating", {
   g <- coverage_intervals(c(0, 1), c(1, 2))
   s <- age_scheme(g, "summary", "Summary", domain = c(0, 2))
   calls <- 0L
-  original <- agecraft:::age_scheme_coverage
-  local_mocked_bindings(age_scheme_coverage = function(...) {
+  original <- agecraft:::interval_scheme_coverage
+  local_mocked_bindings(interval_scheme_coverage = function(...) {
     calls <<- calls + 1L
     original(...)
   }, .package = "agecraft")
-  expect_true(summary(s)$covered)
+  expect_true(summary(s)$complete)
   expect_identical(calls, 1L)
 })

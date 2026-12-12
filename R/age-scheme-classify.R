@@ -57,7 +57,7 @@
 #' g <- age_interval(c(10, 15), c(20, 25), unit = "year")
 #' names(g) <- c("Group A", "Group B")
 #' s <- age_scheme(g, "overlap_example", "Illustrative overlap",
-#'                 type = "classification")
+#'                 allow_overlap = TRUE)
 #' classify_age_scheme(age(c(12, 17, 30, NA), unit = "year"), s)
 #' @export
 classify_age_scheme <- function(ages, scheme,

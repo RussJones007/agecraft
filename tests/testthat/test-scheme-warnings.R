@@ -6,9 +6,9 @@ warning_groups <- function(start = c(0, 4), end = c(6, 10)) {
 
 test_that("construction warns independently and permits intentional opt-outs", {
   g <- warning_groups()
-  expect_warning(s <- age_scheme(g, "x", "X", type = "classification"),
+  expect_warning(s <- age_scheme(g, "x", "X", allow_overlap = TRUE),
                  class = "agecraft_overlap_warning")
-  expect_no_warning(age_scheme(g, "x", "X", type = "classification", warn_overlap = FALSE))
+  expect_no_warning(age_scheme(g, "x", "X", allow_overlap = TRUE, warn_overlap = FALSE))
   expect_error(age_scheme(g, "x", "X", warn_overlap = FALSE), "must not overlap")
   adult <- warning_groups(c(18, 40), c(40, 65))
   expect_no_warning(age_scheme(adult, "x", "X"))
@@ -18,7 +18,7 @@ test_that("construction warns independently and permits intentional opt-outs", {
   expect_error(age_scheme(adult, "x", "X", domain = c(20, 60), warn_incomplete = FALSE),
                "within domain")
   seen <- character()
-  withCallingHandlers(age_scheme(g, "x", "X", type = "classification", domain = c(0, Inf)),
+  withCallingHandlers(age_scheme(g, "x", "X", allow_overlap = TRUE, domain = c(0, Inf)),
     warning = function(w) {
       seen <<- c(seen, class(w)[1])
       invokeRestart("muffleWarning")
@@ -35,7 +35,7 @@ test_that("construction warns independently and permits intentional opt-outs", {
 
 test_that("diagnostics belong to meaningful edits and preferences survive", {
   g <- warning_groups(c(0, 5), c(5, 10))
-  s <- age_scheme(g, "x", "X", type = "classification", domain = c(0, 10))
+  s <- age_scheme(g, "x", "X", allow_overlap = TRUE, domain = c(0, 10))
   expect_warning(s$intervals <- warning_groups(), class = "agecraft_overlap_warning")
   expect_no_warning(s$notes <- "Descriptive edit")
   expect_no_warning(s$intervals <- s$intervals)
@@ -47,7 +47,7 @@ test_that("diagnostics belong to meaningful edits and preferences survive", {
   expect_warning(s$intervals <- warning_groups(c(0, 6), c(5, 10)),
                  class = "agecraft_incomplete_warning")
   expect_no_warning(s$notes <- "Still intentionally incomplete")
-  quiet <- age_scheme(g, "quiet", "Quiet", type = "classification",
+  quiet <- age_scheme(g, "quiet", "Quiet", allow_overlap = TRUE,
                        domain = c(0, Inf), warn_overlap = FALSE, warn_incomplete = FALSE)
   quiet <- unserialize(serialize(quiet, NULL))
   expect_no_warning(quiet$intervals <- warning_groups())

@@ -3,7 +3,7 @@
 ## Package-prefixed S3 class naming — 2026-12-12
 
 All Agecraft-owned formal S3 class identifiers must begin with `agecraft_`.
-Keep the suffix concise and avoid redundant terminology. The four domain classes
+Keep the suffix concise and avoid redundant terminology. The four concrete domain classes
 are `agecraft_age`, `agecraft_interval`, `agecraft_group` and `agecraft_scheme`.
 Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
 `agecraft_summary_scheme`. Existing condition classes already use the prefix.
@@ -11,7 +11,7 @@ Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
 Public constructors, predicates, coercions, accessors and generics retain their
 concise names, such as `age_interval()` and `is_age_interval()`. S3 method
 implementations use the actual formal class identifier. Inheritance from external
-classes must be intentional and documented; no common parent or old class alias
+classes must be intentional and documented; the scheme parent `agecraft_interval_scheme` is intentional; no old class alias
 is introduced. User-facing type labels may differ from formal class identifiers.
 Encourage public predicates rather than hard-coded class strings.
 
@@ -60,7 +60,7 @@ If documents disagree, **do not silently choose a new behavior**. Preserve the c
 - Preserve the S3 `agecraft_age`, `agecraft_interval` and ordered-factor `agecraft_group` classes
   and their contracts. `agecraft_interval` is an `ivs`-based interval vector; do not replace it with a plain data frame or lower/upper cut-point list.
 - Follow the established `vctrs` proxy, prototype, casting, restoration, slicing, and concatenation behavior. Test class and metadata retention after vector operations.
-- Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` beyond existing compatibility registrations without an explicit design decision.
+- Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` without an explicit design decision; the former bare inspection registrations have been removed.
 - Use validated constructors rather than setting class or internal record fields ad hoc. Keep internal helpers private unless a public use case justifies export.
 - Handle length-zero vectors, missing values, and incompatible types deliberately.
 - `agecraft_scheme` is a metadata-bearing S3 object **containing** an `agecraft_interval` vector, not inheriting from `agecraft_interval` and not attached to every observation. Consult `docs/age_scheme.md` section 15 for implemented constructors, registry accessors, and validation contracts.

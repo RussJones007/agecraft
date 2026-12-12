@@ -86,7 +86,7 @@ print.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3
 #' @details This class-specific method replaces the inherited three-element
 #'   numeric summary with an accessible list. The names Min, Max and Unique_n
 #'   remain available, but numeric indexing/coercion of the old result may need
-#'   adaptation. Bare `ivs_iv` summary behavior is unchanged. Use
+#'   adaptation. Bare `ivs_iv` summaries use dependency/base methods. Use
 #'   `summary(scheme)` to assess completeness against a declared domain.
 #' @seealso [age_intervals()], [has_overlaps()], [age_scheme()]
 #' @examples

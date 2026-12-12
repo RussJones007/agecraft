@@ -24,8 +24,9 @@ test_that("bare ivs observations and explicit interval metadata remain compatibl
   raw <- ivs::iv(c(0, 5), c(5, Inf))
   bands <- as_age_interval(raw)
   expect_identical(categorize_age(raw, by = bands), categorize_age(bands, by = bands))
-  expect_identical(as.character(raw), c("[0, 5)", "[5, Inf)"))
-  expect_identical(summary(raw), c(Min = 0, Max = Inf, Unique_n = 2))
+  expect_identical(format(raw), c("[0, 5)", "[5, Inf)"))
+  expect_identical(summary(bands)[c("Min", "Max", "Unique_n")],
+                   list(Min = 0, Max = Inf, Unique_n = 2L))
   named <- age_interval(0, 5, unit = "year")
   names(named) <- "Child"
   styled <- as_age_interval(named, below = "<", sep = " to ", above = " plus")

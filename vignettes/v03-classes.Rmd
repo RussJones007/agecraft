@@ -19,7 +19,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(agecraft)
 ```
 
-The `agecraft` package defines four classes for working with ages, age
+The `agecraft` package defines four concrete classes for working with ages, age
 intervals, assigned age groups, and documented grouping schemes. Age is
 an important characteristic in many analyses. We use individual ages to
 understand observations, then often group them to summarize data, compare
@@ -44,6 +44,12 @@ Formal class identifiers carry the package prefix; constructor names remain
 `age()`, `age_interval()`, `age_group()` and `age_scheme()`. Use the public
 `is_age()`, `is_age_interval()`, `is_age_group()` and `is_age_scheme()`
 predicates to identify these objects.
+
+New age schemes also inherit from `agecraft_interval_scheme`, which supplies
+shared citation, overlap inspection and validated replacement. The concrete
+age scheme retains its age validation, units and classification behavior.
+Schemes remain single metadata lists containing intervals; they do not inherit
+interval-vector behavior. Older saved schemes lacking the parent remain supported.
 
 Think of these four classes as a small set of tools for the craft of working
 with ages. Each has a distinct job, and they fit together:
@@ -366,7 +372,7 @@ visit_scheme <- age_scheme(
   intervals = bands,
   id = "example_visit_bands",
   name = "Illustrative visit reporting bands",
-  type = "partition",
+  allow_overlap = FALSE,
   domain = c(0, Inf),
   purpose = "Demonstrate age classes using fictional visits"
 )
@@ -375,7 +381,7 @@ age_intervals(visit_scheme)
 ```
 
 This object contains the named `agecraft_interval` vector. It also contains
-its ID, name, purpose, partition/classification type, optional explicit domain,
+its ID, name, purpose, overlap permission, optional explicit domain,
 calculated completeness, and provenance fields such as source, reference,
 organization, version, and verification status. Information that is
 unknown can remain unspecified. The scheme does not contain the visit
@@ -437,12 +443,14 @@ the analysis. Use `notes` to explain a deliberate adaptation, and consult the
 
 ### Validation expresses the intended classification
 
-A `partition` prohibits overlapping categories. Completeness is calculated
+`allow_overlap = FALSE` rejects overlapping categories; TRUE permits them.
+Completeness is calculated
 against the inferred interval span or an explicit `domain`, independently of
 overlap. With `domain = c(0, Inf)`, `summary(scheme)$complete` reports whether all
 ages are covered. Without an explicit domain, `domain_inferred` in the summary
 is TRUE; coverage outside the interval span cannot be assessed. A
-`classification` may permit overlapping memberships and still be complete.
+scheme with `allow_overlap = TRUE` may have overlapping memberships and still
+be complete.
 
 These checks establish properties of the definition. They do not
 establish that its categories are appropriate for a reporting system or

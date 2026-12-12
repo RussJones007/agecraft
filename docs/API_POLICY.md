@@ -1,9 +1,45 @@
+## Approved pre-CRAN scheme policy simplification — 2026-12-12
+
+`age_scheme(..., allow_overlap = FALSE)` replaces the former character `type`
+argument and stored field. Only a nonmissing logical scalar is accepted. FALSE
+rejects overlaps; TRUE permits them. Both permit gaps. `domain` controls the
+assessment range and `complete` remains calculated. Scheme summaries expose
+`complete` alone; `covered` is removed. Registry rows also use `allow_overlap`.
+New calls must replace `type = "partition"` with `allow_overlap = FALSE`, and
+`type = "classification"` with `allow_overlap = TRUE`. There is no argument alias.
+Saved development objects with the old field remain readable without mutation;
+validated edits convert the policy field to the new schema without creating
+ancestry merely for that conversion. Earlier historical audit inventories describe
+the API before this separately approved change.
+
 # Public API policy
+
+## Shared scheme architecture — 2026-12-12
+
+New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
+The concrete class remains first. The parent describes a scalar, documented
+interval classification system: nonempty valid definitions in one coordinate
+domain, unique labels, identity, source metadata, first ancestry, classification
+policy, and effective-domain coverage. It supplies citation, overlap inspection,
+and atomic validated replacement. It does not supply interval arithmetic.
+
+Age validation, units, numeric domains, definition keys, formatting, extraction,
+and classification remain concrete responsibilities. Schemes still contain an
+ivs-backed interval vector and retain their existing list schema and attributes.
+Interval and assignment inheritance are unchanged. Older schemes lacking the
+parent retain concrete forwarding methods. Inspection never adds a parent;
+replacement retains the input class, while reconstruction with age_scheme()
+adds the parent. Forward reading of pre-change objects is tested; older package
+versions are not guaranteed to support every newly constructed object.
+
+See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
+private extension contracts, method ownership, evidence and deferred decisions.
+
 
 ## Package-prefixed S3 class naming — 2026-12-12
 
 All Agecraft-owned formal S3 class identifiers must begin with `agecraft_`.
-Keep the suffix concise and avoid redundant terminology. The four domain classes
+Keep the suffix concise and avoid redundant terminology. The four concrete domain classes
 are `agecraft_age`, `agecraft_interval`, `agecraft_group` and `agecraft_scheme`.
 Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
 `agecraft_summary_scheme`. Existing condition classes already use the prefix.
@@ -11,8 +47,8 @@ Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
 Public constructors, predicates, coercions, accessors and generics retain their
 concise names, such as `age_interval()` and `is_age_interval()`. S3 method
 implementations use the actual formal class identifier. Inheritance from external
-classes must be intentional and documented; no common parent or old class alias
-is introduced. User-facing type labels may differ from formal class identifiers.
+classes must be intentional and documented. The scheme parent
+`agecraft_interval_scheme` is intentional; no old class alias is introduced. User-facing type labels may differ from formal class identifiers.
 Encourage public predicates rather than hard-coded class strings.
 
 The [vctrs S3 vector vignette](https://vctrs.r-lib.org/articles/s3-vector.html)
@@ -77,7 +113,7 @@ field names remain, but numeric indexing/coercion may require changes. Bare ivs
 compatibility summaries are unchanged. Neither interval summary nor type labels
 infer an external domain; scheme completeness remains separate.
 
-format(age_scheme) returns one title/ID/count/unit/type string, truncating titles
+format(age_scheme) returns one title/ID/count/unit/overlap-permission string, truncating titles
 to 60 characters and replacing line breaks/tabs. It does not claim completeness
 or source verification. Existing scheme print/summary output remains unchanged.
 New summary/format methods reject unused dots. Existing dots contracts and
@@ -264,9 +300,13 @@ remain available through the next non-development release. `age.groups` remains
 a compatibility alias for `age_interval_presets` through that release. Removal
 requires a later announced breaking release; no removal date is set.
 
-The existing `as.character.ivs_iv()` and `summary.ivs_iv()` registrations are
-retained for compatibility. New features operate on `agecraft_interval` explicitly and
-will not add methods to the bare ivs class.
+Agecraft does not register `as.character()` or `summary()` methods for bare
+`ivs_iv` objects. Their behavior is supplied by ivs, vctrs and base R; those
+dependencies may not implement these operations for bare intervals. Use
+`format()` to inspect bare interval boundaries. Agecraft specializes its own
+`agecraft_interval` class for age labels and coverage summaries. Removal of the
+former bare-ivs registrations is an approved pre-CRAN compatibility change;
+callers relying on their output must adapt.
 
 ## Age schemes
 
@@ -305,14 +345,15 @@ change `agecraft_interval` equality or vector semantics. It requires nonempty na
 intervals with an explicit supported time unit. Validation checks the complete
 stored `agecraft_interval` representation, including actual display symbols, interval
 fields and category metadata, without repair or default substitution. Custom
-scalar-string display symbols remain valid. Partitions prohibit overlaps;
+scalar-string display symbols remain valid. `allow_overlap = FALSE` prohibits overlaps;
 coverage is independently calculated against the right-open domain. NULL (the
 default) infers the interval span using `ivs::iv_span()`; an explicit numeric
 domain declares intended coverage and must contain every interval. The stored
 NULL retains inference after edits. Summaries expose effective `domain` bounds
 and `domain_inferred`. `complete` is no longer a constructor argument or editable
 field: new objects and replacements calculate it from uncovered domain intervals.
-`summary(x)$complete` and `$covered` report the same calculated result.
+`summary(x)$complete` reports the calculated result; the duplicate `$covered`
+summary field has been removed.
 Inference detects internal gaps but cannot detect omitted outside ages.
 
 This intentionally removes the constructor's completeness assertion. Remove
@@ -324,8 +365,8 @@ without inferring historical ancestry. Existing explicit completeness claims
 must still agree with coverage. Organization identifies the original issuer;
 source identifies its document, dataset or specification.
 
-Identical intervals overlap and are invalid in partitions. Classifications permit
-identical intervals with distinct labels as separate semantic categories. Every
+Identical intervals overlap and are invalid when `allow_overlap = FALSE`.
+`allow_overlap = TRUE` permits identical intervals with distinct labels as separate semantic categories. Every
 scheme requires unique, nonblank category labels, independently of interval
 equality; bare `agecraft_interval` vectors retain their more permissive naming rules.
 Duplicates do not extend coverage or fill gaps. The all-membership table preserves
@@ -347,7 +388,7 @@ The initial registry contains eight legacy schemes with year units and stable
 legacy numeric lists and aliases retain their existing behavior. Verification
 metadata records a caller's claim, not external validation by the constructor.
 Ordinary `$<-`, `[[<-` and `[<-` edits now validate the completed candidate and
-track derivatives. Bounds, units, ordered labels, category order, type and domain
+track derivatives. Bounds, units, ordered labels, category order, overlap permission and domain
 changes capture first ancestry in protected `derived_from`,
 assign a local `_derived` ID and clear current verification/version. Title,
 purpose, notes and cosmetic symbols preserve status. Identical definition

@@ -13,7 +13,8 @@ unvalidated symbols. summary(x) returns a list of counts, Min/Max/Unique_n, unit
 overlaps, internal gaps and open-ended status. Gaps are relative to the enclosing
 present span, never an inferred population domain. Empty/all-missing inputs have
 NA extrema and no internal gaps. This replaces the old numeric summary only for
-age_interval; bare ivs compatibility remains unchanged.
+age_interval. Bare ivs inspection uses dependency/base behavior; use format()
+for bare interval display.
 
 
 
@@ -211,8 +212,8 @@ unit-bearing schemes are now available through `get_age_scheme()` and
 `inst/extdata/age-group-provenance.csv`. They are not verified current standards.
 
 The S3 `agecraft_scheme` contains the existing interval vector plus identity, purpose,
-provenance, and validation policy. It distinguishes partitions from potentially
-overlapping classifications. Completeness is separately checked against a domain.
+provenance, and validation policy. Logical allow_overlap selects whether overlaps are permitted. Completeness is
+calculated independently against a domain.
 `categorize_age()` now accepts a scheme through its `by` argument without changing
 existing defaults. `classify_age_scheme()` returns all memberships explicitly.
 See `docs/age_scheme.md` section 15 for the implemented contract.

@@ -1,4 +1,70 @@
-# Development version 0.1.0.9004 — 2026-12-12
+# Development version 0.1.0.9005 — 2026-12-12
+
+## Completed integration validation — 2026-12-12
+
+Version 0.1.0.9005: full development and installed test suites each passed
+6,065 assertions, zero failures/warnings, and one optional mudnester skip.
+R CMD check completed with 0 errors, 0 warnings and the two existing
+purrr_eval/compiler-flag notes. Examples and all nine vignette rebuilds passed.
+[Cross-platform CI](https://github.com/RussJones007/agecraft/actions/runs/49033606278)
+passed Linux release/devel/oldrel-1, macOS release and Windows release on 372144b.
+The full run identified and resolved one historical-fixture constructor call;
+its old type policy is normalized before reconstruction without changing its
+behavioral assertions. S7 remains discussion only; no migration was introduced.
+The maintainer has authorized integration into main with no new barriers.
+
+## Logical overlap permission — 2026-12-12
+
+Replaced the constructor argument, stored field and registry column `type` with
+logical `allow_overlap = FALSE`. TRUE permits overlaps; NA/nonlogical values
+are rejected. `complete` stays calculated; scheme summaries no longer expose
+`covered`. Saved development `type` schemas are interpreted without mutating
+inspection inputs, and real validated edits write the new field without
+creating ancestry just for the schema conversion. Documentation and vignettes
+use the new names. The batch has been committed and the maintainer has now
+authorized full checks, cross-platform CI and merge if no barriers arise. Focused validation
+passed 2,728 assertions, with no failures/warnings and one optional skip. All
+eight built-in presets match the updated schema and recorded definitions.
+
+## Approved removal of bare-ivs inspection methods — 2026-12-12
+
+Removed the two bare-ivs methods formerly in R/utils.r. Age-specific methods
+remain independent. Bare intervals use dependency/base inspection behavior;
+format() displays their boundaries. This follows separate maintainer approval
+after the shared scheme refactor. Validation results are recorded in the
+shared scheme implementation report's follow-up section. Development and
+installed tests each passed 5,930 assertions with one optional skip; package
+check passed with 0 errors, 0 warnings and the two existing notes, including
+examples and all nine vignette rebuilds.
+
+## Shared scheme architecture — 2026-12-12
+
+Validation: 5,930 development and installed-test assertions passed, with one
+optional mudnester skip. Package check: 0 errors, 0 warnings, the two existing
+purrr/compiler notes; examples and all nine vignette rebuilds passed.
+[Cross-platform CI](https://github.com/RussJones007/agecraft/actions/runs/49017443383)
+passed Linux release/devel/oldrel-1, macOS release and Windows release on ff35c32.
+Implementation remains on architecture/shared-scheme, pending review and merge.
+
+New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
+The concrete class remains first. The parent describes a scalar, documented
+interval classification system: nonempty valid definitions in one coordinate
+domain, unique labels, identity, source metadata, first ancestry, classification
+policy, and effective-domain coverage. It supplies citation, overlap inspection,
+and atomic validated replacement. It does not supply interval arithmetic.
+
+Age validation, units, numeric domains, definition keys, formatting, extraction,
+and classification remain concrete responsibilities. Schemes still contain an
+ivs-backed interval vector and retain their existing list schema and attributes.
+Interval and assignment inheritance are unchanged. Older schemes lacking the
+parent retain concrete forwarding methods. Inspection never adds a parent;
+replacement retains the input class, while reconstruction with age_scheme()
+adds the parent. Forward reading of pre-change objects is tested; older package
+versions are not guaranteed to support every newly constructed object.
+
+See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
+private extension contracts, method ownership, evidence and deferred decisions.
+
 
 Merged the completed `benchmarking` work into `main` after maintainer approval.
 The version/date metadata and NEWS summary identify this integration separately

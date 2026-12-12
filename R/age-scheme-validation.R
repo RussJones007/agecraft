@@ -1,9 +1,15 @@
 # Compare sorted coordinates exactly for overlap; retain ivs for domain gaps.
 age_scheme_coverage <- function(groups, domain) {
+  interval_scheme_coverage(groups, domain, age_interval_has_overlaps)
+}
+
+# The caller validates coordinates and supplies its specialized overlap worker.
+# ivs span/set operations retain endpoint types, including Date.
+interval_scheme_coverage <- function(groups, domain, overlap_worker) {
   starts <- ivs::iv_start(groups)
   ends <- ivs::iv_end(groups)
   bare <- ivs::iv(starts, ends)
-  overlaps <- age_interval_has_overlaps(groups)
+  overlaps <- overlap_worker(groups)
   inferred <- is.null(domain)
   if (inferred) {
     span <- ivs::iv_span(bare)
@@ -21,7 +27,7 @@ age_scheme_check_warning_flag <- function(value, name) {
 }
 
 # Diagnostics belong to construction/edits, never to routine validation.
-age_scheme_warn <- function(x, coverage, previous = NULL) {
+age_scheme_warn <- function(x, coverage, previous = NULL, previous_coverage = NULL) {
   overlap_enabled <- !identical(attr(x, "warn_overlap", exact = TRUE), FALSE)
   incomplete_enabled <- !identical(attr(x, "warn_incomplete", exact = TRUE), FALSE)
   changed_intervals <- is.null(previous) ||
@@ -32,8 +38,9 @@ age_scheme_warn <- function(x, coverage, previous = NULL) {
                        "Use warn_overlap = FALSE for intentional overlap."),
                 class = "agecraft_overlap_warning")
   }
-  previous_coverage <- if (is.null(previous)) NULL else
-    age_scheme_coverage(previous$intervals, previous$domain)
+  if (!is.null(previous) && is.null(previous_coverage)) {
+    previous_coverage <- interval_scheme_assess(previous)
+  }
   changed_gaps <- is.null(previous) || is.null(previous$domain) ||
     !identical(coverage$gaps, previous_coverage$gaps)
   if (incomplete_enabled && !coverage$domain_inferred && !coverage$covered && changed_gaps) {

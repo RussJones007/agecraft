@@ -11,7 +11,7 @@ test_that("constructors use package-prefixed classes and preserve external paren
     age = c("agecraft_age", "vctrs_vctr", "double"),
     interval = c("agecraft_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr"),
     group = c("agecraft_group", "ordered", "factor"),
-    scheme = "agecraft_scheme"
+    scheme = c("agecraft_scheme", "agecraft_interval_scheme")
   )
   expect_identical(lapply(objects, class), expected)
   predicates <- list(is_age, is_age_interval, is_age_group, is_age_scheme)

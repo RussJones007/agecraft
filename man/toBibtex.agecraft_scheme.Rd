@@ -2,9 +2,12 @@
 % Please edit documentation in R/age-scheme-bibtex.R
 \name{toBibtex.agecraft_scheme}
 \alias{toBibtex.agecraft_scheme}
+\alias{toBibtex.agecraft_interval_scheme}
 \title{Export an age scheme as BibTeX}
 \usage{
 \method{toBibtex}{agecraft_scheme}(object, ...)
+
+\method{toBibtex}{agecraft_interval_scheme}(object, ...)
 }
 \arguments{
 \item{object}{An \code{agecraft_scheme}, validated before export.}

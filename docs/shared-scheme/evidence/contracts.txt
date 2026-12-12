@@ -1,0 +1,8 @@
+⠧ |         98 | shared-scheme                                                  
+⠏ |        120 | shared-scheme                                                  
+✔ |        127 | shared-scheme
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 25.4 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2113 ]

@@ -28,7 +28,7 @@ run_pair <- function(n, k, scenario, unit = "year", iterations = 10L,
   f <- benchmark_fixture(n, k, scenario)
   attr(f$groups, "unit") <- unit
   f$scheme <- age_scheme(f$groups, "fused-benchmark", "Fused benchmark",
-    type = if (scenario %in% c("overlap", "nested")) "classification" else "partition",
+    allow_overlap = scenario %in% c("overlap", "nested"),
     warn_overlap = FALSE, warn_incomplete = FALSE)
   if (vector_reference) f$reference <- f$reference + rep(0:365, length.out = n)
   before <- function() suppressWarnings(reference(f$births, f$reference, f$scheme, multiple = "first", output = output))

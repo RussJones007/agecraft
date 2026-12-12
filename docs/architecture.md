@@ -5,6 +5,28 @@
 
 # Agecraft architecture
 
+## Shared scheme architecture — 2026-12-12
+
+New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
+The concrete class remains first. The parent describes a scalar, documented
+interval classification system: nonempty valid definitions in one coordinate
+domain, unique labels, identity, source metadata, first ancestry, classification
+policy, and effective-domain coverage. It supplies citation, overlap inspection,
+and atomic validated replacement. It does not supply interval arithmetic.
+
+Age validation, units, numeric domains, definition keys, formatting, extraction,
+and classification remain concrete responsibilities. Schemes still contain an
+ivs-backed interval vector and retain their existing list schema and attributes.
+Interval and assignment inheritance are unchanged. Older schemes lacking the
+parent retain concrete forwarding methods. Inspection never adds a parent;
+replacement retains the input class, while reconstruction with age_scheme()
+adds the parent. Forward reading of pre-change objects is tested; older package
+versions are not guaranteed to support every newly constructed object.
+
+See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
+private extension contracts, method ownership, evidence and deferred decisions.
+
+
 ## Calendar date classification performance — 2026-12-12
 
 Date classification uses a fused native calendar/index loop for disjoint present
@@ -142,8 +164,8 @@ unit-bearing `agecraft_interval` vector. `is_age_scheme()`, `validate_age_scheme
 data-frame inspection expose its identity, bounds, unit, provenance, coverage,
 gaps, and overlaps. Metadata is stored once per definition, not per observation.
 
-A validated `type` distinguishes nonoverlapping partitions from classifications
-that may overlap. A NULL domain infers the enclosing interval span with `ivs`;
+A logical `allow_overlap` defaults to FALSE to reject overlaps; TRUE permits
+them. This is independent of completeness. A NULL domain infers the enclosing interval span with `ivs`;
 an explicit domain declares intended coverage. Completeness is calculated from
 domain gaps and is read-only. Summaries expose effective bounds and whether they
 were inferred; inference cannot detect omitted ages outside the span. Category names
@@ -181,7 +203,7 @@ Agecraft defines intervals and classification semantics; `tarr.pop` owns HDF5-ba
 
 `API_POLICY.md` identifies the primary public workflow as `calculate_age()`, `age()`, `as_age()`, `is_age()`, `categorize_age()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`, `age_auto_unit()`, and `compare_age_intervals()`. S3 registrations are supporting infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` remain exported for compatibility but are not preferred for new usage.
 
-The deprecated `age_cat()`, `calc_age()`, `age.cat()` and the `age.groups` alias must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. Existing `as.character.ivs_iv()` and `summary.ivs_iv()` registrations are retained; do not extend bare `ivs` with new scheme methods.
+The deprecated `age_cat()`, `calc_age()`, `age.cat()` and the `age.groups` alias must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. The separately approved bare `as.character.ivs_iv()` and `summary.ivs_iv()` registrations have been removed. Use dependency/base behavior for bare intervals and `format()` for their display; specialize Agecraft classes for domain behavior.
 
 Scheme implementation should be additive and must not silently change `calculate_age()` output defaults, age precision, group equality, label behavior, overlap errors, or unit conversion rules. Document any proposed API change before coding.
 

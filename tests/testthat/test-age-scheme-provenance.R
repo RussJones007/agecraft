@@ -65,7 +65,7 @@ test_that("nested labels, interval replacements and units are substantive", {
   x$intervals <- x$intervals[2:1]
   expect_derivative(x, original)
   x <- original
-  x$type <- "classification"
+  x$allow_overlap <- TRUE
   expect_derivative(x, original)
   x <- original
   x$domain <- c(0, Inf) # identical domain
@@ -146,7 +146,7 @@ test_that("batch replacements validate final state and failed edits are atomic",
   x <- original
   expect_warning(x$intervals <- partial, class = "agecraft_incomplete_warning")
   expect_derivative(x, original)
-  expect_false(summary(x)$covered)
+  expect_false(summary(x)$complete)
   saved_candidate <- serialize(x, NULL)
   expect_error(x$intervals <- unname(x$intervals), "names")
   expect_error(x[[c("intervals", "start")]] <- 0, "recursive")
