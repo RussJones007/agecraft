@@ -16,7 +16,7 @@ test_that("phase-two assignments match the committed phase-one results", {
   old$intervals <- rebuild(old$intervals)
   old$matched <- rebuild(old$matched)
   old$ages <- age(unclass(old$ages), unit = attr(old$ages, "unit"))
-  fields <- unclass(old$scheme)
+  fields <- interval_scheme_current(unclass(old$scheme))
   fields$intervals <- old$intervals
   fields$complete <- NULL # Constructor calculates coverage.
   fields$derived_from <- NULL
