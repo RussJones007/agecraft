@@ -87,3 +87,12 @@ The search-only experiment compares native binary/linear search with checked bas
 to this excluded directory. It does not replace the ordinary public classifier.
 Source hashes, compilation output, hardware and session details accompany the
 paired results. Run benchmarks without concurrent tests, checks or profiling.
+
+## Compare unit-conversion workflows
+
+Run `Rscript benchmarks/benchmark_unit_conversion.R` with development package
+`testthat` available. It compares the worker at `21ab4e4` with the current worker
+inside unchanged public functions. Reference namespace bindings are installed
+outside timed expressions and restored after each measurement. The million-row
+reference uses three iterations because it is slow; smaller sizes use ten.
+The earlier R-only prototype is retained for the feasibility record.

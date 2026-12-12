@@ -52,6 +52,16 @@ age_convert_values <- function(values, from_unit, to_unit) {
   from_unit <- normalize_age_unit(from_unit)
   to_unit <- normalize_age_unit(to_unit)
   if(identical(from_unit, to_unit)) return(as.numeric(values))
+  supported <- c("second", "minute", "hour", "day", "week", "month", "year")
+  if (length(values) > 1L && from_unit %in% supported && to_unit %in% supported) {
+    # Keep the dependency's scale and multiply in the same operand order as
+    # UDUNITS. No fixed calendar lengths or persistent conversion cache.
+    probe <- units::set_units(c(0, 1), from_unit, mode = "standard")
+    probe <- as.numeric(units::set_units(probe, to_unit, mode = "standard"))
+    if (isTRUE(probe[1L] == 0) && is.finite(probe[2L]) && probe[2L] > 0) {
+      return(probe[2L] * as.numeric(values))
+    }
+  }
   x <- units::set_units(as.numeric(values), from_unit, mode = "standard")
   x <- units::set_units(x, to_unit, mode = "standard")
   as.numeric(x)

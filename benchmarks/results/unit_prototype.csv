@@ -1,0 +1,3 @@
+"suite","operation","n","k","scenario","median_seconds","q25_seconds","q75_seconds","min_seconds","max_seconds","iterations_per_second","allocated_bytes","gc_per_second","iterations","garbage_collections"
+"unit_prototype","existing",100000,NA,"day/hour",1.13811640196946,1.05756815950735,1.2109564357379,1.02135082695168,1.22990272589959,0.883747498836644,4248864,7.51185374011147,10,85
+"unit_prototype","prototype",100000,NA,"day/hour",0.00123616907512769,0.000861115317093208,0.00126570663996972,0.00079489906784147,0.00130125100258738,913.082173588788,800048,0,10,0

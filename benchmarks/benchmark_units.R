@@ -1,7 +1,12 @@
 benchmark_units <- function(f, n, k, scenario, measure) {
   days <- age(f$values, "day")
+  offsets <- age(f$values, "hour")
   hours <- age_interval(breaks = c(0, 24, 240, Inf), unit = "hour")
   list(
+    measure("arithmetic", "same_unit_addition", n, k, scenario,
+      function() days + days),
+    measure("arithmetic", "elapsed_unit_addition", n, k, scenario,
+      function() days + offsets),
     measure("units", "days_to_hours", n, k, scenario,
       function() as_age(days, "hour")),
     measure("units", "years_to_months_approx", n, k, scenario,
