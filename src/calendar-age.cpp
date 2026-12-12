@@ -1,6 +1,8 @@
 #include <Rcpp.h>
 #include <date.h>
 #include <cmath>
+#include <algorithm>
+#include <climits>
 
 namespace {
 
@@ -24,6 +26,35 @@ bool supports_day_count(double day) {
     day <= last.time_since_epoch().count() && day == std::trunc(day);
 }
 
+// One scalar arithmetic path for standalone ages and fused classification.
+double calendar_age_value(double birth_day, double reference_day,
+                          bool yearly, bool fractional, bool march_first) {
+  const date::months step{yearly ? 12 : 1};
+  const bool roll_to_first = yearly && march_first;
+  const date::year_month_day birth{
+    date::sys_days{date::days{static_cast<int>(birth_day)}}
+  };
+  const date::sys_days reference_date{date::days{static_cast<int>(reference_day)}};
+  const date::year_month_day reference{reference_date};
+  const auto birth_month = birth.year() / birth.month();
+  auto last_month = reference.year() / (yearly ? birth.month() : reference.month());
+  auto last_birthday = anniversary(last_month, birth.day(), roll_to_first);
+  if (reference_date < last_birthday) {
+    last_month -= step;
+    last_birthday = anniversary(last_month, birth.day(), roll_to_first);
+  }
+
+  const int completed = (last_month - birth_month).count() / step.count();
+  double age = completed;
+  if (fractional && reference_date != last_birthday) {
+    const auto next_birthday = anniversary(last_month + step, birth.day(), roll_to_first);
+    const double elapsed = (reference_date - last_birthday).count();
+    const double span = (next_birthday - last_birthday).count();
+    age += elapsed / span;
+  }
+  return age;
+}
+
 } // namespace
 
 // [[Rcpp::export(rng = false)]]
@@ -34,8 +65,6 @@ SEXP calendar_age_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end,
     Rcpp::stop("calendar_age_cpp requires equal-length date vectors");
   }
 
-  const date::months step{yearly ? 12 : 1};
-  const bool roll_to_first = yearly && march_first;
   Rcpp::NumericVector ages(Rcpp::no_init(size));
 
   for (R_xlen_t i = 0; i < size; ++i) {
@@ -52,27 +81,45 @@ SEXP calendar_age_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end,
       return R_NilValue;
     }
 
-    const date::year_month_day birth{
-      date::sys_days{date::days{static_cast<int>(birth_day)}}
-    };
-    const date::sys_days reference_date{date::days{static_cast<int>(reference_day)}};
-    const date::year_month_day reference{reference_date};
-    const auto birth_month = birth.year() / birth.month();
-    auto last_month = reference.year() / (yearly ? birth.month() : reference.month());
-    auto last_birthday = anniversary(last_month, birth.day(), roll_to_first);
-    if (reference_date < last_birthday) {
-      last_month -= step;
-      last_birthday = anniversary(last_month, birth.day(), roll_to_first);
-    }
-
-    const int completed = (last_month - birth_month).count() / step.count();
-    ages[i] = completed;
-    if (fractional && reference_date != last_birthday) {
-      const auto next_birthday = anniversary(last_month + step, birth.day(), roll_to_first);
-      const double elapsed = (reference_date - last_birthday).count();
-      const double span = (next_birthday - last_birthday).count();
-      ages[i] += elapsed / span;
-    }
+    ages[i] = calendar_age_value(birth_day, reference_day, yearly,
+                                 fractional, march_first);
   }
   return ages;
+}
+
+// [[Rcpp::export(rng = false)]]
+SEXP calendar_classify_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end,
+                           bool yearly, bool march_first,
+                           Rcpp::NumericVector starts, Rcpp::NumericVector ends,
+                           bool allow_unmatched = true) {
+  const R_xlen_t size = start.size();
+  if (end.size() != size || starts.size() != ends.size()) {
+    Rcpp::stop("calendar_classify_cpp requires equal-length paired vectors");
+  }
+  const R_xlen_t groups = starts.size();
+  if (groups > INT_MAX) return R_NilValue;
+  Rcpp::IntegerVector indices(Rcpp::no_init(size));
+  bool unmatched = false;
+  for (R_xlen_t i = 0; i < size; ++i) {
+    if (i % 65536 == 0) Rcpp::checkUserInterrupt();
+    const double birth_day = start[i];
+    const double reference_day = end[i];
+    indices[i] = NA_INTEGER;
+    if (std::isnan(birth_day) || std::isnan(reference_day)) continue;
+    if (!supports_day_count(birth_day) || !supports_day_count(reference_day)) {
+      return R_NilValue;
+    }
+    const double age = calendar_age_value(birth_day, reference_day, yearly,
+                                          true, march_first);
+    const auto upper = std::upper_bound(starts.begin(), starts.end(), age);
+    const R_xlen_t index = upper - starts.begin();
+    if (index > 0 && age < ends[index - 1]) {
+      indices[i] = static_cast<int>(index);
+    } else {
+      if (!allow_unmatched) return R_NilValue;
+      unmatched = true;
+    }
+  }
+  return Rcpp::List::create(Rcpp::Named("indices") = indices,
+                            Rcpp::Named("unmatched") = unmatched);
 }

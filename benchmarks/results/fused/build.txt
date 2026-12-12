@@ -1,0 +1,12 @@
+── R CMD INSTALL ───────────────────────────────────────────────────────────────
+* installing *source* package ‘agecraft’ ...
+** this is package ‘agecraft’ version ‘0.1.0.9003’
+** using staged installation
+** libs
+using C++ compiler: ‘x86_64-linux-gnu-g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+x86_64-linux-gnu-g++ -std=gnu++20 -I"/usr/share/R/include" -DNDEBUG  -I'/usr/lib/R/site-library/Rcpp/include' -I'/usr/lib/R/site-library/RcppDate/include'     -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-I9avsV/r-base-4.6.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-I9avsV/r-base-4.6.2=/usr/src/r-base-4.6.2-2.2404.0 -Wdate-time -D_FORTIFY_SOURCE=3  -Wall -pedantic  -c RcppExports.cpp -o RcppExports.o
+x86_64-linux-gnu-g++ -std=gnu++20 -I"/usr/share/R/include" -DNDEBUG  -I'/usr/lib/R/site-library/Rcpp/include' -I'/usr/lib/R/site-library/RcppDate/include'     -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-I9avsV/r-base-4.6.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-I9avsV/r-base-4.6.2=/usr/src/r-base-4.6.2-2.2404.0 -Wdate-time -D_FORTIFY_SOURCE=3  -Wall -pedantic  -c calendar-age.cpp -o calendar-age.o
+x86_64-linux-gnu-g++ -std=gnu++20 -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -o agecraft.so RcppExports.o calendar-age.o -L/usr/lib/R/lib -lR
+installing to /tmp/RtmpQAyKvI/devtools_install_27035379e845c/00LOCK-agecraft/00new/agecraft/libs
+** checking absolute paths in shared objects and dynamic libraries
+* DONE (agecraft)

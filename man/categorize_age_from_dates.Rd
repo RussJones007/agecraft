@@ -30,7 +30,7 @@ agree with the definition after alias normalization. No unit conversion
 or approximation is performed.}
 
 \item{leap_day}{Yearly anniversary policy for February 29 births:
-\code{"mar1"} (default) or \code{"feb28"}. Passed to \code{\link[=calculate_age]{calculate_age()}}.}
+\code{"mar1"} (default) or \code{"feb28"}. Applies to completed and fractional years.}
 
 \item{multiple}{Policy for ages matching multiple intervals: error (default),
 or select the first or last in sorted interval order. See \code{\link[=categorize_age]{categorize_age()}}.}
@@ -51,7 +51,7 @@ to its intervals. Use this when dates are available and only category
 assignments are needed. Use \code{\link[=categorize_age]{categorize_age()}} when ages are already known.
 }
 \details{
-Delegates to \code{calculate_age(..., output = "age")}, then
+Results follow \code{calculate_age(..., output = "age")}, then
 \code{categorize_age(..., convert_units = "none")}. Fractional precision and
 exact left-closed, right-open interval boundaries are preserved.
 

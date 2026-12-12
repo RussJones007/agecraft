@@ -64,3 +64,26 @@ machine, compiler, inputs and package versions. No timing thresholds belong in C
 The approval-gated production proposal and measured baseline are in `reports/`.
 The baseline test summary is saved alongside the measurements. No production
 optimization has been implemented in these milestones.
+
+## Compare the fused calendar engine
+
+```sh
+AGECRAFT_FUSED_LARGE=true Rscript benchmarks/benchmark_fused.R
+Rscript benchmarks/benchmark_search.R
+Rscript benchmarks/render_fused_results.R
+```
+
+The paired run loads the pre-optimization date wrapper from Git commit `bc98382`
+into an isolated environment using the current equivalent standalone calendar
+kernel. This isolates fusion and result construction without loading two versions
+of one package namespace. Complete objects must agree before timing. Ten measured
+iterations follow three warmups; ten million observations are opt-in and use three
+iterations to bound runtime. Interval output, vector reference dates and diagnostic
+fallback have separate rows. Warnings are suppressed identically in both timed
+functions; generation and correctness comparisons remain outside measurements.
+
+The search-only experiment compares native binary/linear search with checked base
+`findInterval()` on already calculated ages; its temporary C++ source is confined
+to this excluded directory. It does not replace the ordinary public classifier.
+Source hashes, compilation output, hardware and session details accompany the
+paired results. Run benchmarks without concurrent tests, checks or profiling.

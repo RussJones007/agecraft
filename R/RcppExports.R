@@ -5,3 +5,7 @@ calendar_age_cpp <- function(start, end, yearly, fractional, march_first) {
     .Call(`_agecraft_calendar_age_cpp`, start, end, yearly, fractional, march_first)
 }
 
+calendar_classify_cpp <- function(start, end, yearly, march_first, starts, ends, allow_unmatched = TRUE) {
+    .Call(`_agecraft_calendar_classify_cpp`, start, end, yearly, march_first, starts, ends, allow_unmatched)
+}
+

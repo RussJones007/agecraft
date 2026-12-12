@@ -1,0 +1,8 @@
+Full development tests before final guard: 5675 passed, 0 failures/warnings, 1 optional skip.
+Final focused tests: 350 passed, 0 failures/warnings/skips.
+Final installed full suite: 5677 passed, 0 failures/warnings, 1 optional mudnester skip.
+Final devtools::check(document=FALSE): 0 errors, 0 warnings, 2 existing notes.
+Notes: purrr_eval native-symbol inspection; host -mno-omit-leaf-frame-pointer flag.
+Examples and all nine vignette rebuilds passed.
+Paired benchmarks: 52 measurements, 10 iterations except 10-million-row cases (3).
+Independent search comparisons: 15 measurements, 10 iterations.

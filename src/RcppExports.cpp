@@ -24,9 +24,26 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calendar_classify_cpp
+SEXP calendar_classify_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end, bool yearly, bool march_first, Rcpp::NumericVector starts, Rcpp::NumericVector ends, bool allow_unmatched);
+RcppExport SEXP _agecraft_calendar_classify_cpp(SEXP startSEXP, SEXP endSEXP, SEXP yearlySEXP, SEXP march_firstSEXP, SEXP startsSEXP, SEXP endsSEXP, SEXP allow_unmatchedSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type start(startSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type end(endSEXP);
+    Rcpp::traits::input_parameter< bool >::type yearly(yearlySEXP);
+    Rcpp::traits::input_parameter< bool >::type march_first(march_firstSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type starts(startsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type ends(endsSEXP);
+    Rcpp::traits::input_parameter< bool >::type allow_unmatched(allow_unmatchedSEXP);
+    rcpp_result_gen = Rcpp::wrap(calendar_classify_cpp(start, end, yearly, march_first, starts, ends, allow_unmatched));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_agecraft_calendar_age_cpp", (DL_FUNC) &_agecraft_calendar_age_cpp, 5},
+    {"_agecraft_calendar_classify_cpp", (DL_FUNC) &_agecraft_calendar_classify_cpp, 7},
     {NULL, NULL, 0}
 };
 

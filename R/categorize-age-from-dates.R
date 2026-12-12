@@ -15,7 +15,7 @@
 #'   agree with the definition after alias normalization. No unit conversion
 #'   or approximation is performed.
 #' @param leap_day Yearly anniversary policy for February 29 births:
-#'   `"mar1"` (default) or `"feb28"`. Passed to [calculate_age()].
+#'   `"mar1"` (default) or `"feb28"`. Applies to completed and fractional years.
 #' @param multiple Policy for ages matching multiple intervals: error (default),
 #'   or select the first or last in sorted interval order. See [categorize_age()].
 #' @param output `"factor"` (default) for categorical assignments or `"interval"`
@@ -25,7 +25,7 @@
 #'   Missing dates and unmatched ages produce missing assignments. Empty date
 #'   pairs produce an empty result with the grouping definition retained for
 #'   factor output. Dates and calculated ages are not stored in the result.
-#' @details Delegates to `calculate_age(..., output = "age")`, then
+#' @details Results follow `calculate_age(..., output = "age")`, then
 #'   `categorize_age(..., convert_units = "none")`. Fractional precision and
 #'   exact left-closed, right-open interval boundaries are preserved.
 #'
@@ -80,8 +80,50 @@ categorize_age_from_dates <- function(birth_date, reference_date, by,
   if (!is.null(definition_unit) && !identical(unit, definition_unit)) {
     age_abort("unit must match the grouping definition; calculate directly in its unit")
   }
+  if (unit %in% c("year", "month")) {
+    result <- age_try_calendar_classification(birth_date, reference_date, groups,
+                                               unit, leap_day, output)
+    if (!is.null(result)) return(result)
+  }
   ages <- calculate_age(birth_date, reference_date, unit = unit,
                         output = "age", leap_day = leap_day)
   categorize_age(ages, by = by, multiple = multiple,
                  convert_units = "none", output = output)
+}
+
+# Return NULL to use the staged public path for unsupported cases/diagnostics.
+# Definitions have already passed the public boundary's structural validation.
+age_try_calendar_classification <- function(start, end, groups, unit, leap_day, output) {
+  if (!length(groups) || anyNA(groups) || age_interval_has_overlaps(groups)) return(NULL)
+  groups <- sort(groups)
+  starts <- ivs::iv_start(groups)
+  ends <- ivs::iv_end(groups)
+  allow_unmatched <- identical(getOption("agecraft.classify.unmatched", "warn"), "allow")
+  # Potential diagnostics use the reference path before allocating date masks.
+  # Under warn/error, only complete coverage of all nonnegative ages is fused.
+  if (!allow_unmatched &&
+      (starts[1L] != 0 || is.finite(ends[length(ends)]) ||
+       any(starts[-1L] != ends[-length(ends)]))) return(NULL)
+  if (lubridate::is.Date(start)) end <- as.Date(end)
+  if (!((lubridate::is.Date(start) && lubridate::is.Date(end)) ||
+        (lubridate::is.POSIXct(start) && lubridate::is.POSIXct(end)))) return(NULL)
+  if (!is.null(dim(start)) || !is.null(dim(end))) return(NULL)
+  if (length(start) != length(end) && length(start) != 1L && length(end) != 1L) return(NULL)
+  dates <- vctrs::vec_recycle_common(start = start, end = end)
+  start <- dates$start
+  end <- dates$end
+  # Emit reversed-date diagnostics only through calculate_age(), exactly once.
+  get_option("agecraft.end_before_start", "warn", c("warn", "error"))
+  if (any(!is.na(start) & !is.na(end) & end < start)) return(NULL)
+  if (is.null(get_unit(groups))) attr(groups, "unit") <- unit
+  result <- calendar_classify_cpp(as_civil_date(start),
+    as_civil_date(end, tz = lubridate::tz(start)), unit == "year", leap_day == "mar1",
+    starts, ends, allow_unmatched = allow_unmatched)
+  if (is.null(result)) return(NULL)
+  policy <- get_option("agecraft.classify.unmatched", "warn", c("allow", "warn", "error"))
+  # The staged path preserves existing domain/gap counts, sample indices, and calls.
+  if (result$unmatched && policy != "allow") return(NULL)
+  if (output == "interval") return(groups[result$indices])
+  labels <- age_interval_labels(groups)
+  new_age_group(result$indices, groups, labels, units = unit)
 }
