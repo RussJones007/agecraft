@@ -2,6 +2,13 @@
 
 ## Shared scheme architecture — 2026-12-12
 
+Validation: 5,930 development and installed-test assertions passed, with one
+optional mudnester skip. Package check: 0 errors, 0 warnings, the two existing
+purrr/compiler notes; examples and all nine vignette rebuilds passed.
+[Cross-platform CI](https://github.com/RussJones007/agecraft/actions/runs/49017443383)
+passed Linux release/devel/oldrel-1, macOS release and Windows release on ff35c32.
+Implementation remains on architecture/shared-scheme, pending review and merge.
+
 New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
 The concrete class remains first. The parent describes a scalar, documented
 interval classification system: nonempty valid definitions in one coordinate

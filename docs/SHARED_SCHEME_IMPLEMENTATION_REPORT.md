@@ -291,9 +291,10 @@ requirements; this change does not revive obsolete class tags.
 3. 8c07fd3 — atomic transactions, typed keys and citation.
 4. b71295c — parent class, methods and legacy dispatch.
 5. 9bc19d1 — reusable contracts, serialization/type safety and benchmark evidence.
-6. Documentation/report milestone — commit titled "Document shared scheme architecture and final validation".
+6. ff35c32 — documentation/report and final local validation.
+7. Final CI evidence — commit titled "Record successful cross-platform shared scheme validation".
 
-Package check and cross-platform CI results follow after completion.
+Package check and cross-platform CI results are recorded below.
 
 Local `devtools::check(document = FALSE)` completed with **0 errors, 0 warnings,
 2 existing notes**: purrr_eval foreign-call registration and the local
@@ -307,7 +308,21 @@ rebuilds passed. Evidence: [check log](shared-scheme/evidence/R-CMD-check.log),
 Final prose additions to the class overview and scheme guide were also rendered
 independently; executable examples were unchanged. `git diff --check` passed.
 
-Cross-platform workflow will be dispatched against the documentation milestone
-commit after branch publication. It covers Linux release/devel/oldrel-1, macOS
-release and Windows release. No merge or policy/bare-ivs change is authorized by
-this verification step.
+Cross-platform CI completed successfully against documentation milestone commit
+`ff35c32f6bda66c44f89ee069c573a2ab7c726df`:
+
+| Platform | Result |
+| --- | --- |
+| Linux release | Passed |
+| Linux devel | Passed |
+| Linux oldrel-1 | Passed |
+| macOS release | Passed |
+| Windows release | Passed |
+
+[Workflow run](https://github.com/RussJones007/agecraft/actions/runs/49017443383);
+[job evidence](shared-scheme/evidence/ci.json). The subsequent commit titled
+"Record successful cross-platform shared scheme validation" changes only report,
+status and evidence files. Production source, NAMESPACE, tests and vignettes are
+identical to the CI-tested revision. No merge or policy/bare-ivs change occurred.
+All six implementation milestones and final CI verification are complete;
+maintainer review and merge approval remain outstanding.
