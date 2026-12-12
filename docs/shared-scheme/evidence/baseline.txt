@@ -1,0 +1,15 @@
+$commit
+[1] "389fe0a37263a05ccd81f33b17ae801825c011bf"
+
+$classes
+$classes$scheme
+[1] "agecraft_scheme"
+
+$classes$interval
+[1] "agecraft_interval" "ivs_iv"            "vctrs_rcrd"       
+[4] "vctrs_vctr"       
+
+$classes$group
+[1] "agecraft_group" "ordered"        "factor"        
+
+
