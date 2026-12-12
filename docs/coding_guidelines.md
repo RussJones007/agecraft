@@ -122,3 +122,39 @@ For each task:
 7. **Summarize** changed files, compatibility effects, remaining decisions, and any unrun checks.
 
 Do not silently alter public defaults, rename exports, rewrite legacy data, invent source provenance, or implement unrelated features. If a design choice remains open, describe the alternatives and request a decision instead of embedding an arbitrary choice in code.
+
+## 12. Diagnostics
+
+Use private `age_abort()` / `age_warn()` for literal diagnostic text; these
+call namespace-qualified `cli::cli_abort()` / `cli::cli_warn()`. Supply one main
+problem, an optional `problem` bullet (`x`), and a `remedy` bullet (`i`). Keep
+messages concise and actionable. Interpolate user values through variables,
+never as cli templates; braces in labels or unit expressions are literal data.
+For direct cli calls, use inline `.arg`, `.val`, `.cls`, `.fn` and `.code`
+formatting where helpful. Bound offending indices and sample values with
+`age_problem_values()` and construct diagnostic details only on failure.
+
+Errors stop invalid operations. Warnings flag consequential nonfatal outcomes
+under the established policy. Informational messages are reserved for existing
+explicit notices; ordinary successful calculations and package loading stay
+quiet. Preserve the existing overlap, incomplete-coverage and unmatched policies.
+
+checkmate determines input validity using its compiled checks. Retain informative
+assertions; when more context is needed, use one `check_*()` or `test_*()` result
+and report failure through cli. Do not validate the same input twice or replace
+checkmate with a second validation framework.
+
+New general conditions inherit from `agecraft_error` / `agecraft_warning`.
+Useful domain errors use `agecraft_error_invalid_age`,
+`agecraft_error_invalid_interval`, or `agecraft_error_unit_conversion`.
+Retain existing unmatched/multiple-match and scheme warning classes and their
+`counts` / `count` fields. These existing classes keep their original names.
+The private call helper identifies the outermost package entry point on failure.
+Leave dependency-owned errors intact to preserve their classes and context.
+
+Test classes, essential content, offending indices, call attribution, retained
+metadata and quiet successful paths. Check colour-free ASCII output. Prefer
+these tests to exact rendered strings; snapshots are optional for representative
+formatting, not a replacement for behavioral tests. Condition text, printed
+layout and the change from simpleError/simpleWarning to rlang conditions are
+compatibility considerations; callers should use documented condition classes.

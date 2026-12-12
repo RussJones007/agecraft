@@ -113,7 +113,7 @@
 #' categorize_age(x, by = groups)
 age <- function(x = double(), unit = "year") {
   if (is.object(x) || !is.null(dim(x)) || !(is.double(x) || is.integer(x))) {
-    stop("x must be a plain numeric vector; use as_age() for conversion", call. = FALSE)
+    age_abort("x must be a plain numeric vector; use as_age() for conversion")
   }
   new_age(vctrs::vec_cast(x, double()), unit)
 }
@@ -123,7 +123,10 @@ new_age <- function(x = double(), unit = "year") {
   x <- vctrs::vec_data(x)
   unit <- validate_age_unit(unit)
   if (any(!is.na(x) & (!is.finite(x) | x < 0))) {
-    stop("Ages must be nonnegative and finite, or missing", call. = FALSE)
+    age_abort("Ages must be nonnegative and finite, or missing",
+              class = "agecraft_error_invalid_age", arg = "x",
+              problem = age_problem_values(which(!is.na(x) & (!is.finite(x) | x < 0)), x),
+              remedy = "Correct these values or use NA for unknown ages.")
   }
   vctrs::new_vctr(x, unit = unit, class = "age", inherit_base_type = TRUE)
 }
@@ -136,14 +139,14 @@ is_age <- function(x) inherits(x, "age")
 #' @export
 as_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
-    stop("allow_approx must be TRUE or FALSE", call. = FALSE)
+    age_abort("allow_approx must be TRUE or FALSE")
   }
   UseMethod("as_age")
 }
 
 #' @exportS3Method
 as_age.default <- function(x, unit = NULL, allow_approx = FALSE, ...) {
-  stop("Cannot convert this object to age; supply numeric ages or time units", call. = FALSE)
+  age_abort("Cannot convert this object to age; supply numeric ages or time units")
 }
 
 #' @exportS3Method
@@ -158,12 +161,14 @@ as_age.age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   source <- attr(x, "unit")
   if (identical(source, target)) return(x)
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
-    stop("allow_approx must be TRUE or FALSE", call. = FALSE)
+    age_abort("allow_approx must be TRUE or FALSE")
   }
   if (age_cat_iv_is_approx_conversion(source, target) && !allow_approx) {
-    stop(paste("Age unit conversion is approximate. Calendar month and year coordinates",
+    age_abort(paste("Age unit conversion is approximate. Calendar month and year coordinates",
                "cannot generally be converted exactly without the original dates.",
-               "Set allow_approx = TRUE to use numerical unit conversion."), call. = FALSE)
+               "Set allow_approx = TRUE to use numerical unit conversion."),
+              class = "agecraft_error_unit_conversion",
+              remedy = "For exact calendar ages, calculate from the original dates in the target unit.")
   }
   values <- age_cat_iv_convert_values(as.numeric(x), source, target)
   names(values) <- names(x)
@@ -181,7 +186,7 @@ as_age.units <- function(x, unit = NULL, allow_approx = FALSE, ...) {
 #' @exportS3Method
 format.age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   if (!is.logical(fractional) || length(fractional) != 1L || is.na(fractional)) {
-    stop("fractional must be TRUE or FALSE", call. = FALSE)
+    age_abort("fractional must be TRUE or FALSE")
   }
 
   values <- vctrs::vec_data(x)
@@ -238,7 +243,9 @@ vec_restore.age <- function(x, to, ...) new_age(x, attr(to, "unit"))
 
 age_common_unit <- function(x, y) {
   if (!identical(attr(x, "unit"), attr(y, "unit"))) {
-    stop("Ages have incompatible units; convert explicitly with as_age()", call. = FALSE)
+    age_abort("Ages have incompatible units; convert explicitly with as_age()",
+              class = "agecraft_error_unit_conversion",
+              problem = paste0("Left unit: ", attr(x, "unit"), "; right unit: ", attr(y, "unit"), "."))
   }
   attr(x, "unit")
 }
@@ -272,7 +279,7 @@ vec_math.age <- function(.fn, .x, ...) {
   summaries <- c("mean", "min", "max", "range", "abs", "signif", "round",
                  "floor", "ceiling", "trunc")
   if (!.fn %in% c(predicates, summaries)) {
-    stop("This mathematical operation is not defined for ages; use as.numeric() explicitly", call. = FALSE)
+    age_abort("This mathematical operation is not defined for ages; use as.numeric() explicitly")
   }
   out <- vctrs::vec_math_base(.fn, .x, ...)
   if (.fn %in% predicates) out else new_age(out, attr(.x, "unit"))

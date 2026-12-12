@@ -208,25 +208,24 @@ age_scheme_assess <- function(x) {
                 "organization", "source", "reference", "version", "verified", "notes")
   if (!is_age_scheme(x) || !is.list(x) || !(identical(names(x), required) ||
         identical(names(x), c(required, "derived_from")))) {
-    stop("x must be an age_scheme with all required fields", call. = FALSE)
+    age_abort("x must be an age_scheme with all required fields")
   }
   ancestry <- x$derived_from
   if (!is.null(ancestry)) {
     if (!is.list(ancestry) || is.object(ancestry) ||
         !identical(names(ancestry), c("id", "version", "source", "organization", "reference"))) {
-      stop("derived_from must contain id, version, source, organization and reference", call. = FALSE)
+      age_abort("derived_from must contain id, version, source, organization and reference")
     }
     for (field in names(ancestry)) {
       value <- ancestry[[field]]
       if (field != "id" && is.null(value)) next
       if (!is.character(value) || length(value) != 1L || is.na(value) ||
           !nzchar(trimws(value))) {
-        stop("derived_from ", field, " must be a nonblank character scalar or optional NULL",
-             call. = FALSE)
+        age_abort("derived_from ", field, " must be a nonblank character scalar or optional NULL")
       }
     }
     if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", ancestry$id) || identical(x$id, ancestry$id)) {
-      stop("a derivative requires a valid ancestor id distinct from its current id", call. = FALSE)
+      age_abort("a derivative requires a valid ancestor id distinct from its current id")
     }
   }
   for (field in c("id", "name", "type", "purpose", "organization", "source",
@@ -236,62 +235,62 @@ age_scheme_assess <- function(x) {
     if (optional && is.null(value)) next
     if (!is.character(value) || length(value) != 1L || is.na(value) ||
         !nzchar(trimws(value))) {
-      stop(field, " must be a nonblank character scalar", call. = FALSE)
+      age_abort(field, " must be a nonblank character scalar")
     }
   }
   if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", x$id)) {
-    stop("id must start with a letter and contain letters, digits, _ or -", call. = FALSE)
+    age_abort("id must start with a letter and contain letters, digits, _ or -")
   }
   if (!x$type %in% c("partition", "classification")) {
-    stop("type must be partition or classification", call. = FALSE)
+    age_abort("type must be partition or classification")
   }
   if (!is.logical(x$complete) || length(x$complete) != 1L) {
-    stop("complete must be TRUE, FALSE or NA", call. = FALSE)
+    age_abort("complete must be TRUE, FALSE or NA")
   }
   if (!is.logical(x$verified) || length(x$verified) != 1L || is.na(x$verified)) {
-    stop("verified must be TRUE or FALSE", call. = FALSE)
+    age_abort("verified must be TRUE or FALSE")
   }
   if (x$verified && any(vapply(x[c("source", "reference", "version")],
                                is.null, logical(1)))) {
-    stop("verified schemes require source, reference and version", call. = FALSE)
+    age_abort("verified schemes require source, reference and version")
   }
   g <- x$intervals
   if (!is_age_interval(g)) {
-    stop("intervals must be a nonempty age_interval vector", call. = FALSE)
+    age_abort("intervals must be a nonempty age_interval vector")
   }
   validate_age_interval(g)
   if (!length(g)) {
-    stop("intervals must be a nonempty age_interval vector", call. = FALSE)
+    age_abort("intervals must be a nonempty age_interval vector")
   }
   unit <- get_unit(g)
   if (!is.character(unit) || length(unit) != 1L || is.na(unit) ||
       !unit %in% c("second", "minute", "hour", "day", "week", "month", "year")) {
-    stop("intervals require an explicit supported time unit", call. = FALSE)
+    age_abort("intervals require an explicit supported time unit")
   }
   if (anyNA(ivs::iv_start(g)) || anyNA(ivs::iv_end(g))) {
-    stop("intervals cannot contain missing intervals", call. = FALSE)
+    age_abort("intervals cannot contain missing intervals")
   }
   labels <- attr(g, "group_names", exact = TRUE)
   if (is.null(labels) || length(labels) != length(g) || anyNA(labels) ||
       any(!nzchar(trimws(labels))) || anyDuplicated(labels)) {
-    stop("intervals require unique nonblank names", call. = FALSE)
+    age_abort("intervals require unique nonblank names")
   }
   if (!is.null(x$domain)) {
     d <- x$domain
     if (!is.numeric(d) || is.object(d) || length(d) != 2L || anyNA(d) ||
         !is.finite(d[1]) || d[1] < 0 || d[2] <= d[1]) {
-      stop("domain must be two numeric bounds with 0 <= start < end", call. = FALSE)
+      age_abort("domain must be two numeric bounds with 0 <= start < end")
     }
     if (any(ivs::iv_start(g) < d[1] | ivs::iv_end(g) > d[2])) {
-      stop("intervals must lie within domain", call. = FALSE)
+      age_abort("intervals must lie within domain")
     }
   }
   coverage <- age_scheme_coverage(g, x$domain)
   if (x$type == "partition" && coverage$overlaps) {
-    stop("partition intervals must not overlap", call. = FALSE)
+    age_abort("partition intervals must not overlap")
   }
   if (!is.na(x$complete) && x$complete != coverage$covered) {
-    stop("complete does not agree with domain coverage", call. = FALSE)
+    age_abort("complete does not agree with domain coverage")
   }
   coverage
 }

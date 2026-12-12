@@ -1,3 +1,13 @@
+# agecraft (development version)
+
+* Use cli for package-owned errors, warnings and existing informational notices.
+  Invalid age values and interval bounds, reversed date pairs and classification
+  failures include bounded offending indices and corrective guidance. Existing
+  condition metadata, validation rules and calculation policies are retained.
+* Add condition classes for invalid ages, invalid intervals and guarded unit
+  conversions. Exact text/layout and simpleError/simpleWarning inheritance change;
+  existing classification and scheme condition classes remain available.
+
 # agecraft 0.1.0
 
 - Move dplyr from Imports to Suggests and remove unused namespace imports.

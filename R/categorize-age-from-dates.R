@@ -61,24 +61,24 @@ categorize_age_from_dates <- function(birth_date, reference_date, by,
   output <- match.arg(output)
   if (!(inherits(birth_date, "Date") || inherits(birth_date, "POSIXct")) ||
       !(inherits(reference_date, "Date") || inherits(reference_date, "POSIXct"))) {
-    stop("birth_date and reference_date must be Date or POSIXct vectors", call. = FALSE)
+    age_abort("birth_date and reference_date must be Date or POSIXct vectors")
   }
   groups <- if (is_age_scheme(by)) scheme_intervals(by) else by
   if (!is_age_interval(groups)) {
-    stop("by must be an age_scheme or age_interval", call. = FALSE)
+    age_abort("by must be an age_scheme or age_interval")
   }
   validate_age_interval(groups)
   definition_unit <- get_unit(groups)
   if (is.null(unit)) unit <- definition_unit
   if (!is.character(unit) || length(unit) != 1L || is.na(unit)) {
-    stop("Supply one supported unit when intervals are unitless", call. = FALSE)
+    age_abort("Supply one supported unit when intervals are unitless")
   }
   unit <- normalize_age_unit(unit)
   if (!unit %in% c("year", "month", "week", "day", "hour", "minute", "second")) {
-    stop("unit must be a supported simple time unit", call. = FALSE)
+    age_abort("unit must be a supported simple time unit")
   }
   if (!is.null(definition_unit) && !identical(unit, definition_unit)) {
-    stop("unit must match the grouping definition; calculate directly in its unit", call. = FALSE)
+    age_abort("unit must match the grouping definition; calculate directly in its unit")
   }
   ages <- calculate_age(birth_date, reference_date, unit = unit,
                         output = "age", leap_day = leap_day)

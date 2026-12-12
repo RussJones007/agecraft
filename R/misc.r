@@ -65,14 +65,14 @@
 
 show_message_once <- function(list_item, msg) {
   if (isTRUE(.msg_once_list[[list_item]])) return(invisible(NULL))
-  message(msg)
+  age_inform(msg)
   .msg_once_list[[list_item]] <- TRUE
   invisible(NULL)
 }
 
 warn_deprecated_once <- function(id, text) {
   if (isTRUE(.msg_once_list[[id]])) return(invisible(NULL))
-  warning(text, call. = FALSE)
+  age_warn(text)
   .msg_once_list[[id]] <- TRUE
   invisible(NULL)
 }

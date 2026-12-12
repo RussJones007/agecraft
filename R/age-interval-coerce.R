@@ -8,7 +8,7 @@ age_interval_common_unit <- function(x, y) {
   x_unit <- normalize_age_unit(get_unit(x))
   y_unit <- normalize_age_unit(get_unit(y))
   if (!identical(x_unit, y_unit)) {
-    stop("Cannot combine or cast age groups with incompatible units; convert explicitly first", call. = FALSE)
+    age_abort("Cannot combine or cast age groups with incompatible units; convert explicitly first")
   }
   x_unit
 }
@@ -41,7 +41,7 @@ vec_cast.age_interval.age_interval <- function(x, to, ...) {
 
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.age_interval.double <- function(x, y, ...) {
-  stop("Convert numeric cut points with as_age_interval() before combining", call. = FALSE)
+  age_abort("Convert numeric cut points with as_age_interval() before combining")
 }
 
 #' @exportS3Method vctrs::vec_ptype2
@@ -51,7 +51,7 @@ vec_ptype2.double.age_interval <- function(x, y, ...) {
 
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.age_interval.ivs_iv <- function(x, y, ...) {
-  stop("Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()", call. = FALSE)
+  age_abort("Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()")
 }
 
 #' @exportS3Method vctrs::vec_ptype2
@@ -182,13 +182,16 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
 
   grammar <- "^(?:[0-9]+|< *[0-9]+|[0-9]+ *[-] *[0-9]+|[0-9]+ *(?:through|thru|to) *[0-9]+|[0-9]+ *(?:plus|above|>|\\+)|all(?: ages)?|total)$"
   if (any(!is.na(x) & !str_detect(x, grammar))) {
-    stop("These age groups in x are malformed: use nonnegative whole numbers and supported symbols", call. = FALSE)
+    age_abort("These age groups in x are malformed: use nonnegative whole numbers and supported symbols",
+              class = "agecraft_error_invalid_interval",
+              problem = age_problem_values(which(!is.na(x) & !str_detect(x, grammar)), x),
+              remedy = 'Use labels such as "0-4", "5+", or construct fractional bounds with age_interval().')
   }
   # check that the correct symbols are present
   valid_syms <- valid_age_interval_symbol(x[!is.na(x)])
   if(isFALSE(valid_syms)){
     msg <- paste0('These age groups in x are malformed: "', get_problems(valid_syms), '"')
-    stop(msg)
+    age_abort(msg)
   }
   rm(valid_syms)
 
@@ -227,7 +230,7 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
     ndx <- c(which(st_ndx), which(en_ndx)) |> unique() |> sort()
     err_age_intervals <- x[ndx] |> paste(collapse = ", ") |> unique()
     msg <- paste0("Unrecognized groups in x: ", err_age_intervals)
-    stop(msg)
+    age_abort(msg)
   }
 
   inclusive <- !is.na(x) & !str_detect(x, "^<")
@@ -250,13 +253,13 @@ as_age_interval.integer <- function(x, below = "0-", sep = "-", above = "+", uni
 #' @exportS3Method as_age_interval double
 as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above = "+", unit = NULL) {
   if (anyNA(x) || any(x < 0)) {
-    stop("Numeric cut points must be nonmissing, nonnegative numbers (or final Inf)", call. = FALSE)
+    age_abort("Numeric cut points must be nonmissing, nonnegative numbers (or final Inf)")
   }
   if (is.unsorted(x, strictly = TRUE)) {
-    stop("Numeric cut points must be strictly increasing", call. = FALSE)
+    age_abort("Numeric cut points must be strictly increasing")
   }
   if (length(x) == 1L && is.infinite(x)) {
-    stop("Inf requires a finite preceding cut point", call. = FALSE)
+    age_abort("Inf requires a finite preceding cut point")
   }
   start <- x
   end <- if (length(x)) c(x[-1L], utils::tail(x, 1L) + 1) else double()
@@ -271,7 +274,7 @@ as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above 
   valid_syms <- valid_age_interval_symbol(unlist(syms))
   if(isFALSE(valid_syms)){
     msg <- paste0('These age groups in x are malformed: "', get_problems(valid_syms), '"')
-    stop(msg)
+    age_abort(msg)
   }
   rm(valid_syms)
 
@@ -295,7 +298,7 @@ as_age_interval.age_interval <- function(x, below = "0-", sep = "-", above = "+"
   if (!missing(above)) symbols$above <- above
   if (missing(unit)) unit <- get_unit(x)
   if (!identical(normalize_age_unit(unit), get_unit(x)) && !is.null(get_unit(x))) {
-    stop("Changing age units requires explicit conversion first", call. = FALSE)
+    age_abort("Changing age units requires explicit conversion first")
   }
   ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), symbols, unit)
   names(ret) <- names(x)

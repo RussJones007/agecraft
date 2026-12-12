@@ -86,7 +86,7 @@ by using the one visit date for the `end` argument in `calculate_age()`.
 
 ```{r reference-date}
 birth_dates <- as.Date(c("2024-01-01", "2022-01-01", "2020-01-01", "2010-01-01", "1985-01-01"))
-visit_date <- as.Date("2024-07-02")
+reference_date <- as.Date("2024-07-02")
 ages <- calculate_age(start = birth_dates, end = reference_date)
 ages
 ```
@@ -119,12 +119,12 @@ For age at a visit, enrollment, or another event, give each observation its own 
 dates should have the same length, or one of the two vectors must have length one as stated in the previous section.
 
 ```{r event-dates}
-birth_dates <- as.Date("2001-9-11")
+event_birth_date <- as.Date("2001-09-11")
 event_dates <- as.Date(c("2019-09-01", "2019-08-15", "2023-12-09", "2024-04-01", "2024-11-01"))
-names(event_dates) <- c("birthday", "hs_grad", "college_start", "college_grad", "grad_trip", "job")
-ages_at_event <- calculate_age(start = birth_dates, end = event_dates)
+names(event_dates) <- c("hs_grad", "college_start", "college_grad", "grad_trip", "job")
+ages_at_event <- calculate_age(start = event_birth_date, end = event_dates)
 
-data.frame(birth_date = birth_dates, event_date = event_dates,
+data.frame(birth_date = event_birth_date, event_date = event_dates,
            age_at_event = ages_at_event)
 ```
 

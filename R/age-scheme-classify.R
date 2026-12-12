@@ -67,10 +67,10 @@ classify_age_scheme <- function(ages, scheme,
   convert_units <- match.arg(convert_units)
   if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
       !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
-    stop("ages must be numeric or an interval vector", call. = FALSE)
+    age_abort("ages must be numeric or an interval vector")
   }
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
-    stop("allow_approx must be TRUE or FALSE", call. = FALSE)
+    age_abort("allow_approx must be TRUE or FALSE")
   }
   if (inherits(ages, "ivs_iv")) {
     new_age_interval(ivs::iv_start(ages), ivs::iv_end(ages))
@@ -81,7 +81,7 @@ classify_age_scheme <- function(ages, scheme,
     values <- as.numeric(ages)
     missing <- is.na(values)
     if (any(!missing & (!is.finite(values) | values < 0))) {
-      stop("present ages must be finite and nonnegative", call. = FALSE)
+      age_abort("present ages must be finite and nonnegative")
     }
   }
   aligned <- age_cat_iv_align_units(ages, groups, convert_units, allow_approx)

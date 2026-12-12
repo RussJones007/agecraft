@@ -21,10 +21,12 @@ assignments and their associated interval definitions.
 
 ## Development work
 
-Version 0.1.0.9000 begins a migration to clearer errors, warnings, and messages
-using cli. The planned work adds actionable argument and value information,
-retains checkmate validation, and preserves age calculations, interval boundaries,
-and classification policies. See [current development status](docs/CURRENT_STATE.md)
+Version 0.1.0.9000 uses cli for package diagnostics. Invalid ages, interval
+bounds, reversed date pairs, and classification failures include representative
+indices and corrective guidance. Validation rules, age calculations, interval
+boundaries, and classification policies are preserved. Existing classification
+and scheme condition classes remain available; exact message text and layout
+may change. See [current development status](docs/CURRENT_STATE.md)
 for implementation and verification progress.
 
 ## Start with dates, finish with named categories

@@ -40,7 +40,7 @@ list_age_schemes <- function() {
 get_age_scheme <- function(id) {
   info <- age_scheme_registry_info()
   if (!is.character(id) || length(id) != 1L || is.na(id) || !id %in% info$id) {
-    stop("Unknown scheme id; use list_age_schemes() for available identifiers", call. = FALSE)
+    age_abort("Unknown scheme id; use list_age_schemes() for available identifiers")
   }
   row <- info[match(id, info$id), , drop = FALSE]
   presets <- new.env(parent = emptyenv())

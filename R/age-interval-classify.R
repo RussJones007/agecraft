@@ -72,7 +72,7 @@ age_cat_iv <- function(age, intervals,
 age_cat_iv_haystack <- function(intervals) {
   if(is.numeric(intervals)) intervals <- as_age_interval(intervals)
   if(!is_age_interval(intervals)) {
-    stop('Argument: "intervals" must be numeric cut points or an age_interval vector')
+    age_abort('Argument: "intervals" must be numeric cut points or an age_interval vector')
   }
   sort(intervals)
 }
@@ -95,14 +95,13 @@ normalize_age_unit <- function(x) {
 # must not be reduced to their first numerator or their net dimension.
 validate_age_unit <- function(unit) {
   if (!is.character(unit) || length(unit) != 1L || is.na(unit)) {
-    stop("unit must be one time-unit string identifying a supported simple time unit",
-         call. = FALSE)
+    age_abort("unit must be one time-unit string identifying a supported simple time unit")
   }
   normalized <- normalize_age_unit(unit)
   if (!normalized %in% c("second", "minute", "hour", "day", "week", "month", "year")) {
-    stop("Unsupported age unit '", unit,
+    age_abort("Unsupported age unit '", unit,
          "': an age must have a supported simple time unit ",
-         "(second, minute, hour, day, week, month, or year)", call. = FALSE)
+         "(second, minute, hour, day, week, month, or year)")
   }
   normalized
 }
@@ -156,20 +155,27 @@ age_cat_iv_align_units <- function(age, intervals,
     return(list(age = age, intervals = intervals))
   }
   if(is.null(age_unit) || is.null(group_unit)) {
-    stop('Age and intervals units are not compatible: one has units and the other does not')
+    age_abort('Age and intervals units are not compatible: one has units and the other does not',
+              class = "agecraft_error_unit_conversion",
+              remedy = "Assign known observation units with age(x, unit = ...) before classifying.")
   }
   if(identical(age_unit, group_unit)) return(list(age = age, intervals = intervals))
 
   if(convert_units == "none") {
-    stop('Age and intervals units are not compatible')
+    age_abort('Age and intervals units are not compatible',
+              class = "agecraft_error_unit_conversion",
+              problem = paste0("Age unit: ", age_unit, "; interval unit: ", group_unit, "."),
+              remedy = "Convert explicitly or select a convert_units direction.")
   }
 
   from_unit <- if(convert_units == "age_to_group") age_unit else group_unit
   to_unit <- if(convert_units == "age_to_group") group_unit else age_unit
   if(age_cat_iv_is_approx_conversion(from_unit, to_unit) && !isTRUE(allow_approx)) {
-    stop(paste("Age unit conversion is approximate. Calendar month and year coordinates",
+    age_abort(paste("Age unit conversion is approximate. Calendar month and year coordinates",
                "cannot generally be converted exactly without the original dates.",
-               "Set allow_approx = TRUE to use numerical unit conversion."), call. = FALSE)
+               "Set allow_approx = TRUE to use numerical unit conversion."),
+              class = "agecraft_error_unit_conversion",
+              remedy = "For exact calendar ages, calculate from the original dates in the target unit.")
   }
 
   if(convert_units == "age_to_group") {
@@ -203,8 +209,10 @@ age_match_indices <- function(locations, n_needles, multiple = c("error", "first
   if(anyDuplicated(locations$needles)) {
     if(multiple == "error") {
       count <- length(unique(locations$needles[duplicated(locations$needles)]))
-      rlang::abort(paste0(count, " age observation(s) match more than one group in the intervals argument"),
-                   class = "agecraft_multiple_match_error", count = count)
+      age_abort(paste0(count, " age observation(s) match more than one group in the intervals argument"),
+                   class = "agecraft_multiple_match_error", count = count,
+                   problem = age_problem_values(unique(locations$needles[duplicated(locations$needles)])),
+                   remedy = 'Choose multiple = "first" or "last", or use classify_age_scheme() for all memberships.')
     }
 
     locations <- locations[order(locations$needles, locations$haystack), , drop = FALSE]
@@ -233,7 +241,7 @@ age_cat_iv.default <- function(age, intervals,
                                multiple = c("error", "first", "last"),
                                convert_units = c("age_to_group", "group_to_age", "none"),
                                allow_approx = FALSE){
-  stop('Argument: "age" must be numeric or an interval/age_interval vector')
+  age_abort('Argument: "age" must be numeric or an interval/age_interval vector')
 }
 
 #' @exportS3Method
@@ -313,7 +321,7 @@ age_cat_iv.POSIXct <- function(age, intervals,
                                multiple = c("error", "first", "last"),
                                convert_units = c("age_to_group", "group_to_age", "none"),
                                allow_approx = FALSE){
-  stop('Argument: "age" as POSIXct is not supported for age_cat_iv()')
+  age_abort('Argument: "age" as POSIXct is not supported for age_cat_iv()')
 }
 
 #' @exportS3Method
@@ -321,7 +329,7 @@ age_cat_iv.Date <- function(age, intervals,
                             multiple = c("error", "first", "last"),
                             convert_units = c("age_to_group", "group_to_age", "none"),
                             allow_approx = FALSE){
-  stop('Argument: "age" as Date is not supported for age_cat_iv()')
+  age_abort('Argument: "age" as Date is not supported for age_cat_iv()')
 }
 
 # Classification labels are separate from the interval's character rendering.
@@ -338,7 +346,7 @@ age_interval_labels <- function(x) {
   definitions <- unique(data.frame(start = ivs::iv_start(x)[present],
                                    end = ivs::iv_end(x)[present], label = labels[present]))
   if (anyDuplicated(definitions$label)) {
-    stop("Distinct age intervals must have unique factor labels", call. = FALSE)
+    age_abort("Distinct age intervals must have unique factor labels")
   }
   labels
 }

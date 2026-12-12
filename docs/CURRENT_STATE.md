@@ -1,3 +1,38 @@
+# cli diagnostics migration — 2026-12-11
+
+Development version 0.1.0.9000 adds cli to Imports and routes package-owned
+errors, warnings and existing notices through private literal-safe helpers.
+Invalid age values and interval bounds, reversed date pairs, unmatched ages and
+multiple matches include bounded offending indices or values and remedies.
+Existing classification/scheme condition classes and count metadata remain;
+new invalid-age, invalid-interval and unit-conversion classes share an
+agecraft_error parent. Public calls are attributed to package entry points.
+
+Validation predicates, checkmate's date-class assertion, vctrs/ivs representations,
+calendar/leap-day rules, conversion safeguards and overlap/gap/unmatched policies
+are preserved. Dependency-owned conditions and the internal native equal-length
+assertion remain unchanged. Message text/layout and simpleError/simpleWarning
+inheritance change; callers matching exact text/classes may need adaptation.
+
+The baseline inventory and trigger/treatment decisions are in
+`cli_diagnostic_inventory.md`; contributor conventions are in
+`coding_guidelines.md` section 12. README and NEWS summarize the changes.
+The introductory vignette had two pre-existing execution failures (a mismatched
+reference-date variable and six event names for five dates); these are corrected,
+and event examples no longer overwrite the original birth-date sample.
+
+Validation: devtools::test() passes 4,674 assertions with zero failures/warnings
+and one optional installed-mudnester skip. The 25 focused diagnostic assertions
+cover classes, literal braces, bounded indices/values, public calls, metadata,
+ASCII/no-colour output and quiet successful computations. The introductory
+vignette renders separately. devtools::check() rebuilds all nine vignettes and
+passes installed tests/examples with 0 errors, 0 warnings and 2 existing notes
+(purrr foreign-call registration and the local compiler flag). Logs are
+`/tmp/agecraft-cli-tests-complete.log` and `/tmp/agecraft-cli-check-verified.log`.
+No public signatures or exports changed; no release or remote push is performed.
+
+---
+
 # cli diagnostics migration preparation — 2026-12-11
 
 Started development version 0.1.0.9000 after the local 0.1.0 build.

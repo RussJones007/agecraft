@@ -21,7 +21,7 @@ vec_arith.age.numeric <- function(op, x, y, ...) {
     vctrs::stop_incompatible_op(op, x, y)
   }
   if (any(!is.na(y) & !is.finite(y))) {
-    stop("Age offsets must be finite or missing", call. = FALSE)
+    age_abort("Age offsets must be finite or missing")
   }
   new_age(vctrs::vec_arith_base(op, x, y), attr(x, "unit"))
 }

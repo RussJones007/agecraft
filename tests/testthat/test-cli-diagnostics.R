@@ -1,0 +1,47 @@
+test_that("invalid age diagnostics identify bounded indices and the public call", {
+  e <- tryCatch(age(c(NA, -1, Inf)), error = identity)
+  expect_s3_class(e, "agecraft_error_invalid_age")
+  expect_s3_class(e, "agecraft_error")
+  expect_match(conditionMessage(e), "`x`", fixed = TRUE)
+  expect_match(conditionMessage(e), "Indices: 2, 3")
+  expect_match(conditionMessage(e), "values: -1, Inf")
+  expect_match(conditionMessage(e), "Correct these values")
+  expect_identical(e$call[[1]], quote(age))
+  e <- tryCatch(age(rep(-1, 100)), error = identity)
+  expect_match(conditionMessage(e), "95 more")
+  expect_lt(nchar(conditionMessage(e)), 600)
+})
+
+test_that("interval diagnostics retain bounds and literal user text", {
+  e <- tryCatch(age_interval(c(0, 5), c(1, 5)), error = identity)
+  expect_s3_class(e, "agecraft_error_invalid_interval")
+  expect_match(conditionMessage(e), "[5, 5)", fixed = TRUE)
+  expect_identical(e$call[[1]], quote(age_interval))
+  expect_error(as_age_interval("{stop('must not evaluate')}"), "malformed")
+  expect_error(age(1, "{unit}"), "{unit}", fixed = TRUE)
+})
+
+test_that("classification retains condition metadata and actionable indices", {
+  old <- options(agecraft.classify.unmatched = "error")
+  on.exit(options(old), add = TRUE)
+  groups <- age_interval(breaks = c(0, 5), unit = "year")
+  e <- tryCatch(categorize_age(age(c(1, 6)), by = groups), error = identity)
+  expect_s3_class(e, "agecraft_unmatched_error")
+  expect_identical(unname(e$counts), c(1L, 0L, 0L))
+  expect_match(conditionMessage(e), "Indices: 2")
+  expect_identical(e$call[[1]], quote(categorize_age))
+  expect_error(as_age(age(1), "day"), class = "agecraft_error_unit_conversion")
+})
+
+test_that("successful operations are quiet with ASCII and no colour", {
+  old <- options(cli.unicode = FALSE, cli.num_colors = 1L,
+                 agecraft.classify.unmatched = "warn")
+  on.exit(options(old), add = TRUE)
+  expect_silent(age(c(0, 2, NA)))
+  expect_silent(groups <- age_interval(breaks = c(0, 5), unit = "year"))
+  expect_silent(categorize_age(age(c(1, NA)), by = groups))
+  expect_silent(calculate_age(as.Date("2000-01-01"), as.Date("2001-01-01")))
+  e <- tryCatch(age(-1), error = identity)
+  expect_false(grepl("\033", conditionMessage(e), fixed = TRUE))
+  expect_true(all(utf8ToInt(conditionMessage(e)) < 128L))
+})

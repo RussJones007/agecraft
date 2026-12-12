@@ -58,21 +58,32 @@ new_age_interval <- function(start = double(),
   if (!is.list(symbols) || length(symbols) != 3L ||
       !setequal(names(symbols), c("below", "sep", "above")) ||
       !all(vapply(symbols, function(x) is.character(x) && length(x) == 1L && !is.na(x), logical(1)))) {
-    stop("`symbols` must contain scalar strings named below, sep, and above", call. = FALSE)
+    age_abort("`symbols` must contain scalar strings named below, sep, and above")
   }
   if (!is.null(unit) && (!is.character(unit) || length(unit) != 1L || is.na(unit) || !nzchar(trimws(unit)))) {
-    stop("`unit` must be NULL or a nonempty scalar string", call. = FALSE)
+    age_abort("`unit` must be NULL or a nonempty scalar string")
   }
   if (any(xor(is.na(start), is.na(end)))) {
-    stop("Missing intervals must have both endpoints missing", call. = FALSE)
+    age_abort("Missing intervals must have both endpoints missing",
+              class = "agecraft_error_invalid_interval",
+              problem = age_problem_values(which(xor(is.na(start), is.na(end)))),
+              remedy = "Supply both bounds, or set both bounds to NA.")
   }
   present <- !is.na(start)
   if (any(!is.finite(start[present]) | start[present] < 0) ||
       any(end[present] == -Inf | end[present] < 0)) {
-    stop("Age endpoints must be nonnegative; only `end` may be Inf", call. = FALSE)
+    age_abort("Age endpoints must be nonnegative; only `end` may be Inf",
+              class = "agecraft_error_invalid_interval",
+              problem = age_problem_values(which(present &
+                (!is.finite(start) | start < 0 | end < 0))),
+              remedy = "Use finite nonnegative starts and nonnegative ends; Inf is allowed only for end.")
   }
   if (any(start[present] >= end[present])) {
-    stop("Each interval must have start < end", call. = FALSE)
+    age_abort("Each interval must have start < end",
+              class = "agecraft_error_invalid_interval",
+              problem = age_problem_values(which(present & start >= end),
+                paste0("[", start, ", ", end, ")")),
+              remedy = "Use a lower start and a strictly greater end; the end is excluded.")
   }
   ivs::new_iv(start, end, class = "age_interval", symbols = symbols,
               unit = normalize_age_unit(unit))
@@ -85,19 +96,18 @@ validate_age_interval <- function(x) {
   required_classes <- c("age_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr")
   if (!identical(class(x)[class(x) %in% required_classes], required_classes) ||
       !is.list(x) || !is.null(dim(x))) {
-    stop("Invalid age_interval structure: expected an ivs/vctrs interval record", call. = FALSE)
+    age_abort("Invalid age_interval structure: expected an ivs/vctrs interval record")
   }
   fields <- unclass(x)
   if (!identical(names(fields), c("start", "end"))) {
-    stop("Invalid age_interval fields: expected start and end", call. = FALSE)
+    age_abort("Invalid age_interval fields: expected start and end")
   }
   plain_double <- function(value) {
     is.double(value) && !is.object(value) && is.null(dim(value))
   }
   if (!plain_double(fields$start) || !plain_double(fields$end) ||
       length(fields$start) != length(fields$end)) {
-    stop("Invalid age_interval endpoints: start and end must be equal-length double vectors",
-         call. = FALSE)
+    age_abort("Invalid age_interval endpoints: start and end must be equal-length double vectors")
   }
   new_age_interval(fields$start, fields$end,
                 symbols = attr(x, "symbols", exact = TRUE),
@@ -105,8 +115,7 @@ validate_age_interval <- function(x) {
   labels <- attr(x, "group_names", exact = TRUE)
   if (!is.null(labels) && (!is.character(labels) || !is.null(dim(labels)) ||
                            length(labels) != length(fields$start))) {
-    stop("Invalid age_interval group_names: expected one character name per interval",
-         call. = FALSE)
+    age_abort("Invalid age_interval group_names: expected one character name per interval")
   }
   invisible(x)
 }
@@ -268,15 +277,14 @@ age_interval <- function(start = double(), end = double(), unit = NULL,
                       below = "0-", sep = "-", above = "+", breaks = NULL) {
   if (!is.null(breaks)) {
     if (!missing(start) || !missing(end)) {
-      stop("Supply `breaks` without `start` or `end`", call. = FALSE)
+      age_abort("Supply `breaks` without `start` or `end`")
     }
     if (!is.numeric(breaks) || is.object(breaks) || !is.null(dim(breaks)) ||
         length(breaks) < 2L || anyNA(breaks) || any(breaks < 0) ||
         is.unsorted(breaks, strictly = TRUE) ||
         any(!is.finite(utils::head(breaks, -1L)))) {
-      stop(paste("`breaks` must contain at least two strictly increasing,",
-                 "nonmissing, nonnegative numeric cut points; only the final cut may be Inf"),
-           call. = FALSE)
+      age_abort(paste("`breaks` must contain at least two strictly increasing,",
+                 "nonmissing, nonnegative numeric cut points; only the final cut may be Inf"))
     }
     start <- utils::head(breaks, -1L)
     end <- utils::tail(breaks, -1L)
@@ -294,7 +302,7 @@ names.age_interval <- function(x) attr(x, "group_names")
 `names<-.age_interval` <- function(x, value) {
   if (!is.null(value)) {
     value <- as.character(value)
-    if (length(value) > length(x)) stop("Too many group names", call. = FALSE)
+    if (length(value) > length(x)) age_abort("Too many group names")
     length(value) <- length(x)
   }
   attr(x, "group_names") <- value

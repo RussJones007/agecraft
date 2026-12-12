@@ -329,10 +329,10 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   convert_units <- match.arg(convert_units)
   if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
       !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
-    stop("ages must be numeric or an interval vector", call. = FALSE)
+    age_abort("ages must be numeric or an interval vector")
   }
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
-    stop("allow_approx must be TRUE or FALSE", call. = FALSE)
+    age_abort("allow_approx must be TRUE or FALSE")
   }
   scheme <- if (is_age_scheme(by)) by else NULL
   if (!is.null(scheme)) by <- scheme_intervals(scheme)
@@ -340,13 +340,13 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
     groups <- sort(by)
   } else {
     if (!is.numeric(by) || !length(by) || anyNA(by)) {
-      stop("by must be a positive width, numeric cut points, or an age_interval", call. = FALSE)
+      age_abort("by must be a positive width, numeric cut points, or an age_interval")
     }
     if (length(by) == 1L) {
       if (!is.finite(by) || by <= 0 || length(lower) != 1L || length(upper) != 1L ||
           !is.numeric(lower) || !is.numeric(upper) || is.na(lower) || is.na(upper) ||
           !is.finite(lower) || !is.finite(upper) || lower < 0 || upper < lower) {
-        stop("Use a positive finite width and finite bounds with 0 <= lower <= upper", call. = FALSE)
+        age_abort("Use a positive finite width and finite bounds with 0 <= lower <= upper")
       }
       cuts <- c(seq(lower, upper, by = by), Inf)
     } else cuts <- by
@@ -410,11 +410,11 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
   if (!is.character(allowed_units) || !length(allowed_units) || anyNA(allowed_units) ||
       any(!allowed_units %in% c("day", "week", "month", "year")) ||
       !"day" %in% allowed_units) {
-    stop("allowed_units must contain day and optionally week, month, year", call. = FALSE)
+    age_abort("allowed_units must contain day and optionally week, month, year")
   }
   if (!(inherits(birth, "Date") || inherits(birth, "POSIXct")) ||
       !(inherits(event, "Date") || inherits(event, "POSIXct"))) {
-    stop("birth and event must be Date or POSIXct vectors", call. = FALSE)
+    age_abort("birth and event must be Date or POSIXct vectors")
   }
   dates <- vctrs::vec_recycle_common(birth = as_civil_date(birth), event = as_civil_date(event))
   dates$event <- age_end_before_start(dates$birth, dates$event)

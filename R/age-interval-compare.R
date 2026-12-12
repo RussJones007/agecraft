@@ -61,16 +61,16 @@ compare_age_intervals <- function(x, y = NULL,
   operation <- match.arg(operation)
   membership <- match.arg(membership)
   ambiguous <- match.arg(ambiguous, c("allow", "warn", "error"))
-  if (!is_age_interval(x)) stop("x must be an age_interval vector", call. = FALSE)
+  if (!is_age_interval(x)) age_abort("x must be an age_interval vector")
   if (!is.logical(keep_empty) || length(keep_empty) != 1L || is.na(keep_empty)) {
-    stop("keep_empty must be TRUE or FALSE", call. = FALSE)
+    age_abort("keep_empty must be TRUE or FALSE")
   }
   if (operation == "width") {
     width <- ivs::iv_end(x) - ivs::iv_start(x)
     if (!is.null(get_unit(x))) width <- units::set_units(width, get_unit(x), mode = "standard")
     return(width)
   }
-  if (!is_age_interval(y)) stop("y must be an age_interval vector", call. = FALSE)
+  if (!is_age_interval(y)) age_abort("y must be an age_interval vector")
   age_interval_common_unit(x, y)
   if (operation %in% c("intersection", "union", "difference")) {
     fun <- switch(operation, intersection = ivs::iv_set_intersect,
@@ -111,7 +111,7 @@ compare_age_intervals <- function(x, y = NULL,
   }
   if (issue && ambiguous != "allow") {
     text <- if (operation == "membership") "Some ages match multiple groups" else "Some age orders are unresolved"
-    if (ambiguous == "error") stop(text, call. = FALSE) else warning(text, call. = FALSE)
+    if (ambiguous == "error") age_abort(text) else age_warn(text)
   }
   rownames(out) <- NULL
   out

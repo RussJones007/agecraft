@@ -10,7 +10,7 @@ get_option <- function(name, default, choices = NULL) {
   if (!valid) {
     expected <- if (is.null(choices)) "TRUE or FALSE" else
       paste(sprintf('"%s"', choices), collapse = ", ")
-    stop("Option `", name, "` must be ", expected, ".", call. = FALSE)
+    age_abort("Option `", name, "` must be ", expected, ".")
   }
   value
 }
@@ -28,8 +28,11 @@ age_end_before_start <- function(start, end) {
                        "Produced NA for %d entry where `end` occurs before `start`.",
                        "Produced NA for %d entries where `end` occurs before `start`."), count)
     }
-    if (policy == "error") stop(text, call. = FALSE)
-    warning(text, call. = FALSE)
+    problem <- age_problem_values(which(reversed))
+    remedy <- "Correct the date pairs; missing input dates are allowed."
+    if (policy == "error") age_abort(text, problem = problem, remedy = remedy,
+                                     class = "agecraft_error_invalid_age")
+    age_warn(text, problem = problem, remedy = remedy)
     end[reversed] <- NA
   }
   end
@@ -78,8 +81,13 @@ age_check_unmatched <- function(ages, locations, intervals, domain = NULL) {
                              "%d non-missing age observation has no matching category.",
                              "%d non-missing age observations have no matching category."), count)
     text <- paste(text, detail)
-    if (policy == "error") rlang::abort(text, class = "agecraft_unmatched_error", counts = counts)
-    rlang::warn(text, class = "agecraft_unmatched_warning", counts = counts)
+    problem <- age_problem_values(unmatched)
+    remedy <- paste("Review the category bounds and units; set",
+                    "options(agecraft.classify.unmatched = \"allow\") for intentional unmatched values.")
+    if (policy == "error") age_abort(text, class = "agecraft_unmatched_error", counts = counts,
+                                     problem = problem, remedy = remedy)
+    age_warn(text, class = "agecraft_unmatched_warning", counts = counts,
+             problem = problem, remedy = remedy)
   }
   invisible(NULL)
 }

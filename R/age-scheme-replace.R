@@ -13,11 +13,11 @@ age_scheme_definition <- function(x) {
 age_scheme_update <- function(x, fields, values) {
   validate_age_scheme(x)
   if ("complete" %in% fields) {
-    stop("complete is calculated from intervals and domain and cannot be assigned", call. = FALSE)
+    age_abort("complete is calculated from intervals and domain and cannot be assigned")
   }
   editable <- setdiff(names(x), c("derived_from", "complete"))
   if (anyNA(fields) || any(!fields %in% editable) || anyDuplicated(fields)) {
-    stop("Replace known scheme fields exactly once; derived_from is protected", call. = FALSE)
+    age_abort("Replace known scheme fields exactly once; derived_from is protected")
   }
   before <- unclass(x)
   candidate <- before
@@ -63,16 +63,16 @@ age_scheme_update <- function(x, fields, values) {
 `[[<-.age_scheme` <- function(x, ..., value) {
   indices <- list(...)
   if (length(indices) != 1L || length(indices[[1]]) != 1L || is.list(indices[[1]])) {
-    stop("Use one exact scheme field; recursive [[<- indices are not supported", call. = FALSE)
+    age_abort("Use one exact scheme field; recursive [[<- indices are not supported")
   }
   index <- indices[[1]]
   if (is.numeric(index)) {
     if (is.na(index) || !is.finite(index) || index != trunc(index) || index < 1 || index > length(x)) {
-      stop("Invalid scheme field position", call. = FALSE)
+      age_abort("Invalid scheme field position")
     }
     index <- names(x)[index]
   }
-  if (!is.character(index)) stop("Use an exact field name or position", call. = FALSE)
+  if (!is.character(index)) age_abort("Use an exact field name or position")
   age_scheme_update(x, index, list(value))
 }
 
@@ -80,23 +80,23 @@ age_scheme_update <- function(x, fields, values) {
 #' @param i Fields to replace, using exact names, numeric positions or logical indices.
 #' @export
 `[<-.age_scheme` <- function(x, i, ..., value) {
-  if (length(list(...))) stop("Scheme replacement has one field dimension", call. = FALSE)
+  if (length(list(...))) age_abort("Scheme replacement has one field dimension")
   positions <- stats::setNames(seq_along(x), names(x))
   if (!missing(i)) {
     if (!(is.character(i) || is.numeric(i) || is.logical(i)) ||
         (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))) {
-      stop("Invalid scheme field indices", call. = FALSE)
+      age_abort("Invalid scheme field indices")
     }
     positions <- positions[i]
   }
-  if (anyNA(positions)) stop("Unknown or missing scheme field indices", call. = FALSE)
+  if (anyNA(positions)) age_abort("Unknown or missing scheme field indices")
   fields <- names(x)[unname(positions)]
   if (is_age_interval(value) || is_age_scheme(value)) {
-    stop("Use a list of replacement values, such as list(new_groups)", call. = FALSE)
+    age_abort("Use a list of replacement values, such as list(new_groups)")
   }
   values <- if (is.null(value)) rep(list(NULL), length(fields)) else as.list(value)
   if (length(values) != length(fields)) {
-    stop("Supply one replacement value per selected scheme field", call. = FALSE)
+    age_abort("Supply one replacement value per selected scheme field")
   }
   age_scheme_update(x, fields, values)
 }

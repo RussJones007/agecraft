@@ -46,13 +46,13 @@
 #' @export
 import_mudnester_scheme <- function(id) {
   if (!is.character(id) || length(id) != 1L || is.na(id) || !nzchar(id)) {
-    stop("`id` must be one exact mudnester scheme identifier.", call. = FALSE)
+    age_abort("`id` must be one exact mudnester scheme identifier.")
   }
   snapshot <- mudnester_snapshot()
   index <- match(id, snapshot$data$scheme)
   if (is.na(index)) {
-    stop("Unknown mudnester scheme ID: ", id,
-         ". Inspect mudnester_catalogue() for exact identifiers.", call. = FALSE)
+    age_abort("Unknown mudnester scheme ID: ", id,
+         ". Inspect mudnester_catalogue() for exact identifiers.")
   }
   mudnester_convert_row(snapshot$data[index, , drop = FALSE], snapshot$version)
 }
@@ -68,13 +68,12 @@ mudnester_available <- function() requireNamespace("mudnester", quietly = TRUE)
 
 mudnester_snapshot <- function() {
   if (!mudnester_available()) {
-    stop("Install the optional package with install.packages(\"mudnester\") to import its catalogue.",
-         call. = FALSE)
+    age_abort("Install the optional package with install.packages(\"mudnester\") to import its catalogue.")
   }
   env <- new.env(parent = emptyenv())
   utils::data("age_schemes", package = "mudnester", envir = env)
   if (!exists("age_schemes", envir = env, inherits = FALSE)) {
-    stop("Installed mudnester does not provide the public age_schemes dataset.", call. = FALSE)
+    age_abort("Installed mudnester does not provide the public age_schemes dataset.")
   }
   data <- get("age_schemes", envir = env, inherits = FALSE)
   mudnester_validate_schema(data)
@@ -85,8 +84,7 @@ mudnester_validate_schema <- function(data) {
   required <- c("scheme", "family", "focus_tags", "source", "source_url",
                 "last_checked", "is_illustrative", "breaks", "labels",
                 "age_unit", "n_bands")
-  fail <- function() stop("Unsupported mudnester catalogue schema; expected public age_schemes columns and types.",
-                          call. = FALSE)
+  fail <- function() age_abort("Unsupported mudnester catalogue schema; expected public age_schemes columns and types.")
   if (!is.data.frame(data) || anyDuplicated(names(data)) ||
       !all(required %in% names(data))) fail()
   for (field in c("scheme", "source", "source_url")) {
@@ -107,28 +105,27 @@ mudnester_validate_schema <- function(data) {
 
 mudnester_validate_row <- function(row) {
   mudnester_validate_schema(row)
-  if (nrow(row) != 1L) stop("Expected one mudnester catalogue row.", call. = FALSE)
+  if (nrow(row) != 1L) age_abort("Expected one mudnester catalogue row.")
   breaks <- row$breaks[[1L]]
   labels <- row$labels[[1L]]
   if (!is.numeric(breaks) || !is.null(dim(breaks)) || length(breaks) < 2L ||
       anyNA(breaks) || any(breaks < 0) ||
       any(!is.finite(utils::head(breaks, -1L))) || any(diff(breaks) <= 0)) {
-    stop("mudnester breaks must be nonmissing, nonnegative and strictly increasing; only the final break may be Inf.",
-         call. = FALSE)
+    age_abort("mudnester breaks must be nonmissing, nonnegative and strictly increasing; only the final break may be Inf.")
   }
   if (!is.character(labels) || !is.null(dim(labels)) ||
       length(labels) != length(breaks) - 1L || anyNA(labels) ||
       any(!nzchar(trimws(labels))) || anyDuplicated(labels)) {
-    stop("mudnester labels must be unique, nonblank and match the number of intervals.", call. = FALSE)
+    age_abort("mudnester labels must be unique, nonblank and match the number of intervals.")
   }
   if (is.na(row$n_bands) || !is.finite(row$n_bands) || row$n_bands != length(labels)) {
-    stop("mudnester n_bands is inconsistent with breaks and labels.", call. = FALSE)
+    age_abort("mudnester n_bands is inconsistent with breaks and labels.")
   }
   if (!as.character(row$age_unit) %in% c("years", "days")) {
-    stop("Unsupported mudnester age_unit; only years and days are supported.", call. = FALSE)
+    age_abort("Unsupported mudnester age_unit; only years and days are supported.")
   }
   if (!is.character(row$focus_tags[[1L]]) || anyNA(row$focus_tags[[1L]])) {
-    stop("mudnester focus_tags must contain character vectors without missing tags.", call. = FALSE)
+    age_abort("mudnester focus_tags must contain character vectors without missing tags.")
   }
   invisible(row)
 }
@@ -188,6 +185,6 @@ mudnester_convert_row <- function(row, package_version, warn = TRUE) {
                    "; external guidance edition unknown. Catalogue copyright 2026 Nicolas Smoll, Sunshine Coast Hospital and Health Service (MIT). ",
                    paste(issues, collapse = " "))
   )
-  if (warn) warning(paste(issues, collapse = " "), call. = FALSE)
+  if (warn) age_warn(paste(issues, collapse = " "))
   scheme
 }
