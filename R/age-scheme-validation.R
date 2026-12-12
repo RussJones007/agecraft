@@ -1,9 +1,15 @@
 # Compare sorted coordinates exactly for overlap; retain ivs for domain gaps.
 age_scheme_coverage <- function(groups, domain) {
+  interval_scheme_coverage(groups, domain, age_interval_has_overlaps)
+}
+
+# The caller validates coordinates and supplies its specialized overlap worker.
+# ivs span/set operations retain endpoint types, including Date.
+interval_scheme_coverage <- function(groups, domain, overlap_worker) {
   starts <- ivs::iv_start(groups)
   ends <- ivs::iv_end(groups)
   bare <- ivs::iv(starts, ends)
-  overlaps <- age_interval_has_overlaps(groups)
+  overlaps <- overlap_worker(groups)
   inferred <- is.null(domain)
   if (inferred) {
     span <- ivs::iv_span(bare)

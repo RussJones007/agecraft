@@ -203,61 +203,12 @@ validate_age_scheme <- function(x) {
 
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
-  for (flag in c("warn_overlap", "warn_incomplete")) {
-    preference <- attr(x, flag, exact = TRUE)
-    if (!is.null(preference)) age_scheme_check_warning_flag(preference, flag)
-  }
-  required <- c("intervals", "id", "name", "type", "domain", "complete", "purpose",
-                "organization", "source", "reference", "version", "verified", "notes")
-  if (!is_age_scheme(x) || !is.list(x) || !(identical(names(x), required) ||
-        identical(names(x), c(required, "derived_from")))) {
-    age_abort("x must be an age_scheme with all required fields")
-  }
-  ancestry <- x$derived_from
-  if (!is.null(ancestry)) {
-    if (!is.list(ancestry) || is.object(ancestry) ||
-        !identical(names(ancestry), c("id", "version", "source", "organization", "reference"))) {
-      age_abort("derived_from must contain id, version, source, organization and reference")
-    }
-    for (field in names(ancestry)) {
-      value <- ancestry[[field]]
-      if (field != "id" && is.null(value)) next
-      if (!is.character(value) || length(value) != 1L || is.na(value) ||
-          !nzchar(trimws(value))) {
-        age_abort("derived_from ", field, " must be a nonblank character scalar or optional NULL")
-      }
-    }
-    if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", ancestry$id) || identical(x$id, ancestry$id)) {
-      age_abort("a derivative requires a valid ancestor id distinct from its current id")
-    }
-  }
-  for (field in c("id", "name", "type", "purpose", "organization", "source",
-                  "reference", "version", "notes")) {
-    value <- x[[field]]
-    optional <- !field %in% c("id", "name", "type")
-    if (optional && is.null(value)) next
-    if (!is.character(value) || length(value) != 1L || is.na(value) ||
-        !nzchar(trimws(value))) {
-      age_abort(field, " must be a nonblank character scalar")
-    }
-  }
-  if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", x$id)) {
-    age_abort("id must start with a letter and contain letters, digits, _ or -")
-  }
-  if (!x$type %in% c("partition", "classification")) {
-    age_abort("type must be partition or classification")
-  }
-  if (!is.logical(x$complete) || length(x$complete) != 1L) {
-    age_abort("complete must be TRUE, FALSE or NA")
-  }
-  if (!is.logical(x$verified) || length(x$verified) != 1L || is.na(x$verified)) {
-    age_abort("verified must be TRUE or FALSE")
-  }
-  if (x$verified && any(vapply(x[c("source", "reference", "version")],
-                               is.null, logical(1)))) {
-    age_abort("verified schemes require source, reference and version")
-  }
-  g <- x$intervals
+  interval_scheme_assess_impl(x, is_age_scheme, age_scheme_validate_intervals,
+                              age_scheme_validate_domain, age_interval_has_overlaps)
+}
+
+# Coordinate-specific checks retain their original ordering and diagnostics.
+age_scheme_validate_intervals <- function(g) {
   if (!is_age_interval(g)) {
     age_abort("intervals must be a nonempty age_interval vector")
   }
@@ -273,13 +224,10 @@ age_scheme_assess <- function(x) {
   if (anyNA(ivs::iv_start(g)) || anyNA(ivs::iv_end(g))) {
     age_abort("intervals cannot contain missing intervals")
   }
-  labels <- attr(g, "group_names", exact = TRUE)
-  if (is.null(labels) || length(labels) != length(g) || anyNA(labels) ||
-      any(!nzchar(trimws(labels))) || anyDuplicated(labels)) {
-    age_abort("intervals require unique nonblank names")
-  }
-  if (!is.null(x$domain)) {
-    d <- x$domain
+  invisible(g)
+}
+
+age_scheme_validate_domain <- function(g, d) {
     if (!is.numeric(d) || is.object(d) || length(d) != 2L || anyNA(d) ||
         !is.finite(d[1]) || d[1] < 0 || d[2] <= d[1]) {
       age_abort("domain must be two numeric bounds with 0 <= start < end")
@@ -287,13 +235,5 @@ age_scheme_assess <- function(x) {
     if (any(ivs::iv_start(g) < d[1] | ivs::iv_end(g) > d[2])) {
       age_abort("intervals must lie within domain")
     }
-  }
-  coverage <- age_scheme_coverage(g, x$domain)
-  if (x$type == "partition" && coverage$overlaps) {
-    age_abort("partition intervals must not overlap")
-  }
-  if (!is.na(x$complete) && x$complete != coverage$covered) {
-    age_abort("complete does not agree with domain coverage")
-  }
-  coverage
+  invisible(d)
 }

@@ -124,8 +124,8 @@ test_that("summary performs one coverage assessment while validating", {
   g <- coverage_intervals(c(0, 1), c(1, 2))
   s <- age_scheme(g, "summary", "Summary", domain = c(0, 2))
   calls <- 0L
-  original <- agecraft:::age_scheme_coverage
-  local_mocked_bindings(age_scheme_coverage = function(...) {
+  original <- agecraft:::interval_scheme_coverage
+  local_mocked_bindings(interval_scheme_coverage = function(...) {
     calls <<- calls + 1L
     original(...)
   }, .package = "agecraft")
