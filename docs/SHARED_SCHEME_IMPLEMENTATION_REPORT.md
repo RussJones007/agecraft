@@ -404,3 +404,27 @@ syntax; vignette rendering and package builds/checks remain deferred until after
 the batch commit. The changes are recorded in the commit titled
 "Replace scheme type with logical overlap permission". No push is included in
 this batch-commit step.
+
+
+## Batch completion summary and release validation
+
+The maintainer authorized the complete checks and merge after review of the
+accumulated changes. The implementation batch consists of:
+
+* Shared agecraft_interval_scheme behavior for assessment, typed coverage,
+  citation, overlap inspection and atomic provenance-aware replacement.
+* Separately approved removal of bare-ivs character/summary registrations.
+* Logical allow_overlap in place of type, with complete as the sole public
+  scheme-summary completeness result and retained reading of saved schemas.
+* Updated constructors, registry, all eight preset checks, documentation,
+  vignettes, API fixtures and behavioral contracts.
+
+All implementation work is already committed through f680f32. The working tree
+was clean before this summary. Discussion of S7 1.0/1.0.1 has not authorized or
+introduced a migration, dependency change, or prototype. S3 remains the scheme
+implementation and R >= 4.1 remains the package requirement.
+
+The next separate commit increments the development version to 0.1.0.9005.
+The branch will then be pushed and full development tests, source-package checks,
+installed tests, examples, vignette builds and the existing five-platform CI
+matrix will run. Results will be recorded before the authorized merge into main.
