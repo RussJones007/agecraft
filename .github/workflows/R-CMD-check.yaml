@@ -22,6 +22,12 @@ jobs:
       R_KEEP_PKG_SOURCE: yes
     steps:
       - uses: actions/checkout@v6
+        # Windows validates even excluded index paths. Limit this override to
+        # checkout; the invalid development PDF paths are never materialized.
+        env:
+          GIT_CONFIG_COUNT: ${{ runner.os == 'Windows' && '1' || '0' }}
+          GIT_CONFIG_KEY_0: core.protectNTFS
+          GIT_CONFIG_VALUE_0: 'false'
         with:
           # Development reference PDFs are excluded from the source package;
           # several have colon-containing names that Windows cannot check out.
