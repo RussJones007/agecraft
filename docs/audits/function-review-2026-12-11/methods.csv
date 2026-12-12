@@ -1,0 +1,748 @@
+generic,class,method,signature,source,direct_implementation,historical_executed,review
+$<-,age_scheme,$<-.age_scheme,"function (x, name, value) ",R/age-scheme-replace.R,"`$<-.age_scheme` <- function(x, name, value) {
+    age_scheme_update(x, name, list(value))
+}",TRUE,Retain validated transactional editing and derivative ancestry; computed complete and ancestry are protected.
+Ops,age_group,Ops.age_group,"function (e1, e2) ",R/age-group.R,"Ops.age_group <- function(e1, e2) {
+    reject_legacy_age_group(e1)
+    if (!missing(e2)) 
+        reject_legacy_age_group(e2)
+    if (is_age_group(e1) && is_age_group(e2)) 
+        age_group_common(e1, e2)
+    else if (is.factor(e1) && is.factor(e2)) {
+        age_abort(""Convert explicitly before comparing categories with ordinary factors"")
+    }
+    NextMethod()
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+[,age_group,[.age_group,"function (x, i, ..., drop = FALSE) ",R/age-group.R,"`[.age_group` <- function(x, i, ..., drop = FALSE) {
+    validate_age_group(x)
+    out <- NextMethod(""["", drop = FALSE)
+    attr(out, ""intervals"") <- attr(x, ""intervals"", exact = TRUE)
+    attr(out, ""units"") <- attr(x, ""units"", exact = TRUE)
+    if (drop) 
+        out <- droplevels(out)
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+[<-,age_group,[<-.age_group,"function (x, i, ..., value) ",R/age-group.R,"`[<-.age_group` <- function(x, i, ..., value) {
+    validate_age_group(x)
+    if (is_age_group(value)) {
+        age_group_common(x, value)
+        value <- as.character(value)
+    }
+    if (any(!is.na(value) & !as.character(value) %in% levels(x))) {
+        age_abort(""Replacement must use existing category labels"")
+    }
+    out <- NextMethod(""[<-"")
+    validate_age_group(out)
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+[<-,age_scheme,[<-.age_scheme,"function (x, i, ..., value) ",R/age-scheme-replace.R,"`[<-.age_scheme` <- function(x, i, ..., value) {
+    if (length(list(...))) 
+        age_abort(""Scheme replacement has one field dimension"")
+    positions <- stats::setNames(seq_along(x), names(x))
+    if (!missing(i)) {
+        if (!(is.character(i) || is.numeric(i) || is.logical(i)) || 
+            (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))) {
+            age_abort(""Invalid scheme field indices"")
+        }
+        positions <- positions[i]
+    }
+    if (anyNA(positions)) 
+        age_abort(""Unknown or missing scheme field indices"")
+    fields <- names(x)[unname(positions)]
+    if (is_age_interval(value) || is_age_scheme(value)) {
+        age_abort(""Use a list of replacement values, such as list(new_groups)"")
+    }
+    values <- if (is.null(value)) 
+        rep(list(NULL), length(fields))
+    else as.list(value)
+    if (length(values) != length(fields)) {
+        age_abort(""Supply one replacement value per selected scheme field"")
+    }
+    age_scheme_update(x, fields, values)
+}",TRUE,Retain validated transactional editing and derivative ancestry; computed complete and ancestry are protected.
+[[,age_group,[[.age_group,"function (x, ...) ",R/age-group.R,"`[[.age_group` <- function(x, ...) x[..., drop = FALSE]",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+[[<-,age_group,[[<-.age_group,"function (x, i, ..., value) ",R/age-group.R,"`[[<-.age_group` <- function(x, i, ..., value) {
+    x[i] <- value
+    x
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+[[<-,age_scheme,[[<-.age_scheme,"function (x, ..., value) ",R/age-scheme-replace.R,"`[[<-.age_scheme` <- function(x, ..., value) {
+    indices <- list(...)
+    if (length(indices) != 1L || length(indices[[1]]) != 1L || 
+        is.list(indices[[1]])) {
+        age_abort(""Use one exact scheme field; recursive [[<- indices are not supported"")
+    }
+    index <- indices[[1]]
+    if (is.numeric(index)) {
+        if (is.na(index) || !is.finite(index) || index != trunc(index) || 
+            index < 1 || index > length(x)) {
+            age_abort(""Invalid scheme field position"")
+        }
+        index <- names(x)[index]
+    }
+    if (!is.character(index)) 
+        age_abort(""Use an exact field name or position"")
+    age_scheme_update(x, index, list(value))
+}",TRUE,Retain validated transactional editing and derivative ancestry; computed complete and ancestry are protected.
+age_cat_iv,Date,age_cat_iv.Date,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.Date <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_abort(""Argument: \""age\"" as Date is not supported for age_cat_iv()"")
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,POSIXct,age_cat_iv.POSIXct,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.POSIXct <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_abort(""Argument: \""age\"" as POSIXct is not supported for age_cat_iv()"")
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,age,age_cat_iv.age,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-class.R,"age_cat_iv.age <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_cat_iv.numeric(age, intervals, multiple, convert_units, 
+        allow_approx)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,age_interval,age_cat_iv.age_interval,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.age_interval <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    intervals <- age_cat_iv_haystack(intervals)
+    aligned <- age_cat_iv_align_units(age = age, intervals = intervals, 
+        convert_units = convert_units, allow_approx = allow_approx)
+    age <- aligned$age
+    intervals <- aligned$intervals
+    haystack <- aligned$haystack %||% intervals
+    locations <- age_interval_locations(age, haystack)
+    age_cat_iv_to_factor(locations = locations, intervals = intervals, 
+        n_needles = length(age), multiple = multiple)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,default,age_cat_iv.default,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.default <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_abort(""Argument: \""age\"" must be numeric or an interval/age_interval vector"")
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,double,age_cat_iv.double,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.double <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_cat_iv.numeric(age = age, intervals = intervals, multiple = multiple, 
+        convert_units = convert_units, allow_approx = allow_approx)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,integer,age_cat_iv.integer,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.integer <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_cat_iv.numeric(age = age, intervals = intervals, multiple = multiple, 
+        convert_units = convert_units, allow_approx = allow_approx)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,ivs_iv,age_cat_iv.ivs_iv,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.ivs_iv <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    age_cat_iv.age_interval(age = age, intervals = intervals, 
+        multiple = multiple, convert_units = convert_units, allow_approx = allow_approx)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,numeric,age_cat_iv.numeric,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.numeric <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    intervals <- age_cat_iv_haystack(intervals)
+    aligned <- age_cat_iv_align_units(age = age, intervals = intervals, 
+        convert_units = convert_units, allow_approx = allow_approx)
+    age <- aligned$age
+    intervals <- aligned$intervals
+    locations <- age_interval_locations(age, aligned$haystack %||% 
+        intervals)
+    age_cat_iv_to_factor(locations = locations, intervals = intervals, 
+        n_needles = length(age), multiple = multiple)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+age_cat_iv,units,age_cat_iv.units,"function (age, intervals, multiple = c(""error"", ""first"", ""last""),      convert_units = c(""age_to_group"", ""group_to_age"", ""none""),      allow_approx = FALSE) ",R/age-interval-classify.R,"age_cat_iv.units <- function(age, intervals, multiple = c(""error"", 
+    ""first"", ""last""), convert_units = c(""age_to_group"", ""group_to_age"", 
+    ""none""), allow_approx = FALSE) {
+    intervals <- age_cat_iv_haystack(intervals)
+    aligned <- age_cat_iv_align_units(age = age, intervals = intervals, 
+        convert_units = convert_units, allow_approx = allow_approx)
+    age <- aligned$age
+    intervals <- aligned$intervals
+    locations <- age_interval_locations(age, aligned$haystack %||% 
+        intervals)
+    age_cat_iv_to_factor(locations = locations, intervals = intervals, 
+        n_needles = length(age), multiple = multiple)
+}",TRUE,Retain lower-level dispatch compatibility. Numeric/age/units and interval paths share matching; Date/POSIXct/default reject. Do not make bare factor output equivalent to age_group.
+as.character,age,as.character.age,"function (x, ..., fractional = get_option(""agecraft.display.fractional"",      FALSE)) ",R/age-class.R,"as.character.age <- function(x, ..., fractional = get_option(""agecraft.display.fractional"", 
+    FALSE)) {
+    format(x, ..., fractional = fractional)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.character,age_group,as.character.age_group,"function (x, ...) ",R/age-group.R,"as.character.age_group <- function(x, ...) {
+    validate_age_group(x)
+    NextMethod(""as.character"")
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+as.character,age_interval,as.character.age_interval,"function (x, ...) ",R/age-interval-print.R,"as.character.age_interval <- function(x, ...) {
+    syms <- get_symbols(x)
+    if (!rlang::is_empty(x)) 
+        age_interval_to_char(x, sep = syms$sep, above = syms$above, 
+            below = syms$below)
+    else character(0)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.character,ivs_iv,as.character.ivs_iv,"function (x, ...) ",R/utils.r,"as.character.ivs_iv <- function(x, ...) {
+    paste0(""["", iv_start(x), "", "", iv_end(x), "")"")
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.data.frame,age_scheme,as.data.frame.age_scheme,"function (x, row.names = NULL, optional = FALSE, ...) ",R/age-scheme-methods.R,"as.data.frame.age_scheme <- function(x, row.names = NULL, optional = FALSE, 
+    ...) {
+    validate_age_scheme(x)
+    g <- x$intervals
+    out <- data.frame(scheme_id = x$id, group_index = seq_along(g), 
+        label = names(g), start = ivs::iv_start(g), end = ivs::iv_end(g), 
+        unit = get_unit(g), row.names = row.names, optional = optional, 
+        stringsAsFactors = FALSE)
+    attr(out, ""scheme_metadata"") <- x[setdiff(names(x), ""intervals"")]
+    out
+}",TRUE,Fix recommended: optional is passed as a data column. Keep group rows plus separate scheme metadata; no automatic round trip.
+as.double,age,as.double.age,"function (x, ...) ",R/age-class.R,"as.double.age <- function(x, ...) as.double(vctrs::vec_data(x))",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.factor,age_group,as.factor.age_group,"function (x, ...) ",R/age-group.R,"as.factor.age_group <- function(x, ...) {
+    validate_age_group(x)
+    out <- factor(as.character(x), levels = levels(x))
+    names(out) <- names(x)
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+as.factor,age_interval,as.factor.age_interval,"function (x, ...) ",R/age-interval-print.R,"as.factor.age_interval <- function(x, ...) {
+    factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))))
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.integer,age,as.integer.age,"function (x, ...) ",R/age-class.R,"as.integer.age <- function(x, ...) as.integer(vctrs::vec_data(x))",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as.integer,age_group,as.integer.age_group,"function (x, ...) ",R/age-group.R,"as.integer.age_group <- function(x, ...) {
+    validate_age_group(x)
+    NextMethod(""as.integer"")
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+as.integer,age_interval,as.integer.age_interval,"function (x, ...) ",R/age-interval-coerce.R,"as.integer.age_interval <- function(x, ...) {
+    ret <- trunc(iv_start(x))
+    if (is.double(ret)) 
+        ret <- as.integer(ret)
+    ret
+}",TRUE,"Retain compatibility, document lossy lower-bound truncation; it is neither interval width nor a recoverable original age."
+as.ordered,age_group,as.ordered.age_group,"function (x, ...) ",R/age-group.R,"as.ordered.age_group <- function(x, ...) {
+    out <- as.factor.age_group(x)
+    class(out) <- c(""ordered"", ""factor"")
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+as.ordered,age_interval,as.ordered.age_interval,"function (x, ...) ",R/age-interval-print.R,"as.ordered.age_interval <- function(x, ...) {
+    factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))), 
+        ordered = TRUE)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+as_age,age,as_age.age,"function (x, unit = NULL, allow_approx = FALSE, ...) ",R/age-class.R,"as_age.age <- function(x, unit = NULL, allow_approx = FALSE, 
+    ...) {
+    if (is.null(unit)) 
+        return(x)
+    target <- attr(new_age(unit = unit), ""unit"")
+    source <- attr(x, ""unit"")
+    if (identical(source, target)) 
+        return(x)
+    if (!is.logical(allow_approx) || length(allow_approx) != 
+        1L || is.na(allow_approx)) {
+        age_abort(""allow_approx must be TRUE or FALSE"")
+    }
+    if (age_cat_iv_is_approx_conversion(source, target) && !allow_approx) {
+        age_abort(paste(""Age unit conversion is approximate. Calendar month and year coordinates"", 
+            ""cannot generally be converted exactly without the original dates."", 
+            ""Set allow_approx = TRUE to use numerical unit conversion.""), 
+            class = ""agecraft_error_unit_conversion"", remedy = ""For exact calendar ages, calculate from the original dates in the target unit."")
+    }
+    values <- age_cat_iv_convert_values(as.numeric(x), source, 
+        target)
+    names(values) <- names(x)
+    new_age(values, target)
+}",TRUE,"Retain coercion and approximation safeguards; numeric construction defaults to year, unit-bearing inputs retain/convert units."
+as_age,default,as_age.default,"function (x, unit = NULL, allow_approx = FALSE, ...) ",R/age-class.R,"as_age.default <- function(x, unit = NULL, allow_approx = FALSE, 
+    ...) {
+    age_abort(""Cannot convert this object to age; supply numeric ages or time units"")
+}",TRUE,"Retain coercion and approximation safeguards; numeric construction defaults to year, unit-bearing inputs retain/convert units."
+as_age,numeric,as_age.numeric,"function (x, unit = NULL, allow_approx = FALSE, ...) ",R/age-class.R,"as_age.numeric <- function(x, unit = NULL, allow_approx = FALSE, 
+    ...) {
+    age(x, unit = unit %||% ""year"")
+}",TRUE,"Retain coercion and approximation safeguards; numeric construction defaults to year, unit-bearing inputs retain/convert units."
+as_age,units,as_age.units,"function (x, unit = NULL, allow_approx = FALSE, ...) ",R/age-class.R,"as_age.units <- function(x, unit = NULL, allow_approx = FALSE, 
+    ...) {
+    source <- age_units_unit(x)
+    out <- new_age(stats::setNames(as.numeric(x), names(x)), 
+        source)
+    as_age(out, unit = unit, allow_approx = allow_approx)
+}",TRUE,"Retain coercion and approximation safeguards; numeric construction defaults to year, unit-bearing inputs retain/convert units."
+as_age_interval,age_interval,as_age_interval.age_interval,"function (x, below = ""0-"", sep = ""-"", above = ""+"", unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.age_interval <- function(x, below = ""0-"", sep = ""-"", 
+    above = ""+"", unit = NULL) {
+    symbols <- get_symbols(x)
+    if (!missing(below)) 
+        symbols$below <- below
+    if (!missing(sep)) 
+        symbols$sep <- sep
+    if (!missing(above)) 
+        symbols$above <- above
+    if (missing(unit)) 
+        unit <- get_unit(x)
+    if (!identical(normalize_age_unit(unit), get_unit(x)) && 
+        !is.null(get_unit(x))) {
+        age_abort(""Changing age units requires explicit conversion first"")
+    }
+    ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), 
+        symbols, unit)
+    names(ret) <- names(x)
+    ret
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+as_age_interval,character,as_age_interval.character,"function (x, below = ""0-"", sep = ""-"", above = ""+"", unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.character <- function(x, below = ""0-"", sep = ""-"", 
+    above = ""+"", unit = NULL) {
+    x <- str_to_lower(str_trim(x, side = ""both""))
+    grammar <- ""^(?:[0-9]+|< *[0-9]+|[0-9]+ *[-] *[0-9]+|[0-9]+ *(?:through|thru|to) *[0-9]+|[0-9]+ *(?:plus|above|>|\\+)|all(?: ages)?|total)$""
+    if (any(!is.na(x) & !str_detect(x, grammar))) {
+        age_abort(""These age groups in x are malformed: use nonnegative whole numbers and supported symbols"", 
+            class = ""agecraft_error_invalid_interval"", problem = age_problem_values(which(!is.na(x) & 
+                !str_detect(x, grammar)), x), remedy = ""Use labels such as \""0-4\"", \""5+\"", or construct fractional bounds with age_interval()."")
+    }
+    valid_syms <- valid_age_interval_symbol(x[!is.na(x)])
+    if (isFALSE(valid_syms)) {
+        msg <- paste0(""These age groups in x are malformed: \"""", 
+            get_problems(valid_syms), ""\"""")
+        age_abort(msg)
+    }
+    rm(valid_syms)
+    symbols <- list(below = character(), sep = character(), above = character())
+    get_symbol <- compose(~if (length(.)) 
+        .[1]
+    else NULL, stats::na.omit, ~stringr::str_extract(string = x, 
+        pattern = .x))
+    below_str <- ""^(< ?|0 ?-?)""
+    symbols$below <- get_symbol(pattern = below_str) %||% below
+    separator_str <- "" ?(-|to|thru|through) ?""
+    symbols$sep <- get_symbol(separator_str) %||% sep
+    above_str <- "" ?(plus|\\+|>|above)""
+    symbols$above <- get_symbol(above_str) %||% above
+    starts <- as.double(str_replace(str_extract(x, regex(""^(<|\\d{1,7}|all|total)"", 
+        ignore_case = TRUE)), pattern = regex(""(all|total|<|-)"", 
+        ignore_case = TRUE), replacement = ""0""))
+    ends <- as.double(str_replace(str_extract(x, regex(""(>|\\d{1,7}|all( ages)?|total|\\+|plus|above)$"", 
+        ignore_case = TRUE)), pattern = regex(""(all( ages)?|total|>|\\+|plus|above)"", 
+        ignore_case = TRUE), replacement = ""Inf""))
+    st_ndx <- !is.na(x) & is.na(starts)
+    en_ndx <- !is.na(x) & is.na(ends)
+    if (any(st_ndx | en_ndx)) {
+        ndx <- sort(unique(c(which(st_ndx), which(en_ndx))))
+        err_age_intervals <- unique(paste(x[ndx], collapse = "", ""))
+        msg <- paste0(""Unrecognized groups in x: "", err_age_intervals)
+        age_abort(msg)
+    }
+    inclusive <- !is.na(x) & !str_detect(x, ""^<"")
+    ends[inclusive] <- ends[inclusive] + 1
+    ret <- new_age_interval(starts, ends, symbols, unit = unit)
+    return(ret)
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+as_age_interval,double,as_age_interval.double,"function (x = double(), below = ""0-"", sep = ""-"", above = ""+"",      unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.double <- function(x = double(), below = ""0-"", 
+    sep = ""-"", above = ""+"", unit = NULL) {
+    if (anyNA(x) || any(x < 0)) {
+        age_abort(""Numeric cut points must be nonmissing, nonnegative numbers (or final Inf)"")
+    }
+    if (is.unsorted(x, strictly = TRUE)) {
+        age_abort(""Numeric cut points must be strictly increasing"")
+    }
+    if (length(x) == 1L && is.infinite(x)) {
+        age_abort(""Inf requires a finite preceding cut point"")
+    }
+    start <- x
+    end <- if (length(x)) 
+        c(x[-1L], utils::tail(x, 1L) + 1)
+    else double()
+    if (length(x) && is.infinite(utils::tail(x, 1L))) {
+        start <- utils::head(start, -1L)
+        end <- utils::head(end, -1L)
+    }
+    syms <- list(below = below, sep = sep, above = above)
+    valid_syms <- valid_age_interval_symbol(unlist(syms))
+    if (isFALSE(valid_syms)) {
+        msg <- paste0(""These age groups in x are malformed: \"""", 
+            get_problems(valid_syms), ""\"""")
+        age_abort(msg)
+    }
+    rm(valid_syms)
+    new_age_interval(start = start, end = end, symbols = syms, 
+        unit = unit)
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+as_age_interval,factor,as_age_interval.factor,"function (x, below = ""0-"", sep = ""-"", above = ""+"", unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.factor <- function(x, below = ""0-"", sep = ""-"", 
+    above = ""+"", unit = NULL) {
+    as_age_interval.character(as.character(x), below = below, 
+        sep = sep, above = above, unit = unit)
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+as_age_interval,integer,as_age_interval.integer,"function (x, below = ""0-"", sep = ""-"", above = ""+"", unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.integer <- function(x, below = ""0-"", sep = ""-"", 
+    above = ""+"", unit = NULL) {
+    x <- as.double(x)
+    as_age_interval.double(x, below, sep, above, unit = unit)
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+as_age_interval,ivs_iv,as_age_interval.ivs_iv,"function (x, below = ""0-"", sep = ""-"", above = ""+"", unit = NULL) ",R/age-interval-coerce.R,"as_age_interval.ivs_iv <- function(x, below = ""0-"", sep = ""-"", 
+    above = ""+"", unit = NULL) {
+    syms <- list(below = below, sep = sep, above = above)
+    unit <- unit %||% attr(x, ""unit"")
+    new_age_interval(ivs::iv_start(x), ivs::iv_end(x), syms, 
+        unit = unit)
+}",TRUE,Retain explicit coercion semantics; finite numeric terminal rule and character completed-age grammar differ from breaks construction.
+c,age_group,c.age_group,"function (..., recursive = FALSE) ",R/age-group.R,"c.age_group <- function(..., recursive = FALSE) {
+    xs <- list(...)
+    invisible(lapply(xs, reject_legacy_age_group))
+    if (!all(vapply(xs, is_age_group, logical(1)))) {
+        age_abort(""Convert explicitly before mixing age_group with other types"")
+    }
+    ptype <- Reduce(age_group_common, xs)
+    codes <- do.call(c, lapply(xs, function(x) {
+        out <- as.integer(x)
+        names(out) <- names(x)
+        out
+    }))
+    out <- new_age_group(codes, group_intervals(ptype), levels(ptype), 
+        attr(ptype, ""units""))
+    names(out) <- names(codes)
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+droplevels,age_group,droplevels.age_group,"function (x, exclude = NA, ...) ",R/age-group.R,"droplevels.age_group <- function(x, exclude = NA, ...) {
+    validate_age_group(x)
+    if (!identical(exclude, NA)) {
+        age_abort(""age_group only supports exclude = NA; missing values are not categories"")
+    }
+    used <- seq_along(levels(x)) %in% as.integer(x)
+    out <- new_age_group(match(as.integer(x), which(used)), group_intervals(x)[used], 
+        levels(x)[used], attr(x, ""units"", exact = TRUE))
+    names(out) <- names(x)
+    out
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+format,age,format.age,"function (x, ..., fractional = get_option(""agecraft.display.fractional"",      FALSE)) ",R/age-class.R,"format.age <- function(x, ..., fractional = get_option(""agecraft.display.fractional"", 
+    FALSE)) {
+    if (!is.logical(fractional) || length(fractional) != 1L || 
+        is.na(fractional)) {
+        age_abort(""fractional must be TRUE or FALSE"")
+    }
+    values <- vctrs::vec_data(x)
+    if (!fractional) 
+        values <- floor(values)
+    out <- format(values, trim = TRUE, ...)
+    out[is.na(values)] <- NA_character_
+    names(out) <- names(x)
+    out
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+format,age_group,format.age_group,"function (x, ...) ",R/age-group.R,"format.age_group <- function(x, ...) {
+    validate_age_group(x)
+    NextMethod(""format"")
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+format,age_interval,format.age_interval,"function (x, ...) ",R/age-interval-print.R,"format.age_interval <- function(x, ...) {
+    as.character.age_interval(x)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+has_overlaps,age_interval,has_overlaps.age_interval,"function (x, ...) ",R/age-interval-overlaps.R,"has_overlaps.age_interval <- function(x, ...) {
+    rlang::check_dots_empty()
+    validate_age_interval(x)
+    age_interval_has_overlaps(x)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+has_overlaps,age_scheme,has_overlaps.age_scheme,"function (x, ...) ",R/age-interval-overlaps.R,"has_overlaps.age_scheme <- function(x, ...) {
+    rlang::check_dots_empty()
+    has_overlaps(scheme_intervals(x))
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+iv_restore,age_interval,iv_restore.age_interval,"function (x, to, ...) ",R/age-interval-class.R,"iv_restore.age_interval <- function(x, to, ...) {
+    ret <- new_age_interval(start = field(x, ""start""), end = field(x, 
+        ""end""), symbols = get_symbols(to), unit = get_unit(to))
+    return(ret)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+levels<-,age_group,levels<-.age_group,"function (x, value) ",R/age-group.R,"`levels<-.age_group` <- function(x, value) {
+    validate_age_group(x)
+    if (!is.character(value) || length(value) != nlevels(x) || 
+        anyNA(value) || anyDuplicated(value) || any(!nzchar(trimws(value))) || 
+        (!identical(value, levels(x)) && setequal(value, levels(x)))) {
+        age_abort(""Use unique nonblank labels without reordering or merging categories"")
+    }
+    g <- group_intervals(x)
+    attr(x, ""levels"") <- value
+    names(g) <- value
+    attr(x, ""intervals"") <- g
+    x
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+median,age,median.age,"function (x, na.rm = FALSE, ...) ",R/age-arithmetic.R,"median.age <- function(x, na.rm = FALSE, ...) {
+    new_age(stats::median(vctrs::vec_data(x), na.rm = na.rm, 
+        ...), attr(x, ""unit""))
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+names,age_interval,names.age_interval,function (x) ,R/age-interval-class.R,"names.age_interval <- function(x) attr(x, ""group_names"")",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+names<-,age_interval,names<-.age_interval,"function (x, value) ",R/age-interval-class.R,"`names<-.age_interval` <- function(x, value) {
+    if (!is.null(value)) {
+        value <- as.character(value)
+        if (length(value) > length(x)) 
+            age_abort(""Too many group names"")
+        length(value) <- length(x)
+    }
+    attr(x, ""group_names"") <- value
+    x
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+print,age_group,print.age_group,"function (x, ...) ",R/age-group.R,"print.age_group <- function(x, ...) {
+    validate_age_group(x)
+    unit <- attr(attr(x, ""intervals"", exact = TRUE), ""unit"", 
+        exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unknown""
+    cat(sprintf(""<age_group (%s) [%d]>\n"", unit, length(x)))
+    print(as.ordered.age_group(x), ...)
+    invisible(x)
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+print,age_interval,print.age_interval,"function (x, ...) ",R/age-interval-print.R,"print.age_interval <- function(x, ...) {
+    unit <- get_unit(x)
+    if (is.null(unit)) 
+        unit <- ""unknown""
+    cat(sprintf(""<age_interval (%s) [%d]>\n"", unit, length(x)))
+    out <- format.age_interval(x, ...)
+    print(out, quote = FALSE)
+    invisible(x)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+print,age_scheme,print.age_scheme,"function (x, ...) ",R/age-scheme-methods.R,"print.age_scheme <- function(x, ...) {
+    validate_age_scheme(x)
+    cat(""<age_scheme:"", x$id, "">"", x$name, ""\n"")
+    cat(""Type:"", x$type, ""| Unit:"", get_unit(x$intervals), ""| Groups:"", 
+        length(x$intervals), ""| Verified:"", x$verified, ""\n"")
+    if (!is.null(x$derived_from)) {
+        cat(""Derived from:"", x$derived_from$id, ""| Source version:"", 
+            x$derived_from$version %||% ""unknown"", ""\n"")
+    }
+    print(x$intervals)
+    invisible(x)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+print,summary_age_scheme,print.summary_age_scheme,"function (x, ...) ",R/age-scheme-methods.R,"print.summary_age_scheme <- function(x, ...) {
+    cat(""<age_scheme summary:"", x$id, "">"", x$name, ""\n"")
+    fields <- c(""type"", ""unit"", ""n_groups"", ""domain"", ""domain_inferred"", 
+        ""complete"", ""covered"", ""overlaps"", ""purpose"", ""organization"", 
+        ""source"", ""reference"", ""version"", ""verified"", ""notes"")
+    for (field in fields) {
+        value <- x[[field]]
+        text <- if (is.null(value) || anyNA(value)) 
+            ""unknown""
+        else paste(value, collapse = "", "")
+        cat(field, "": "", text, ""\n"", sep = """")
+    }
+    cat(""Uncovered domain intervals:\n"")
+    if (is.null(x$gaps)) 
+        cat(""unknown\n"")
+    else print(x$gaps)
+    if (!is.null(x$derived_from)) {
+        cat(""Derived from:\n"")
+        print(x$derived_from)
+    }
+    invisible(x)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+relevel,age_group,relevel.age_group,"function (x, ref, ...) ",R/age-group.R,"relevel.age_group <- function(x, ref, ...) {
+    validate_age_group(x)
+    age_abort(""Category levels must remain chronological; convert to an ordinary factor for display ordering"")
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+reorder,age_group,reorder.age_group,"function (x, ...) ",R/age-group.R,"reorder.age_group <- function(x, ...) {
+    validate_age_group(x)
+    age_abort(""Category levels must remain chronological; convert to an ordinary factor for display ordering"")
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+rep,age_group,rep.age_group,"function (x, ...) ",R/age-group.R,"rep.age_group <- function(x, ...) {
+    validate_age_group(x)
+    idx <- rep(seq_along(x), ...)
+    x[idx]
+}",TRUE,"Retain factor mapping validation, chronological levels and compatible definitions. Base versus generics coercers dispatch differently; see class review."
+summary,age_scheme,summary.age_scheme,"function (object, ...) ",R/age-scheme-methods.R,"summary.age_scheme <- function(object, ...) {
+    coverage <- age_scheme_assess(object)
+    out <- c(object[setdiff(names(object), ""intervals"")], list(unit = get_unit(object$intervals), 
+        n_groups = length(object$intervals), overlaps = coverage$overlaps, 
+        gaps = coverage$gaps, covered = coverage$covered))
+    out$domain <- coverage$domain
+    out$complete <- coverage$covered
+    out$domain_inferred <- coverage$domain_inferred
+    class(out) <- ""summary_age_scheme""
+    out
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+summary,ivs_iv,summary.ivs_iv,"function (object, ...) ",R/utils.r,"summary.ivs_iv <- function(object, ...) {
+    start <- iv_start(min(object))
+    end <- iv_end(max(object))
+    unique_n <- length(unique(object))
+    c(Min = start, Max = end, Unique_n = unique_n)
+}",TRUE,"Compatibility method on external class: retain under policy, avoid further bare-ivs extensions; new age-specific summary would be clearer."
+toBibtex,age_scheme,toBibtex.age_scheme,"function (object, ...) ",R/age-scheme-bibtex.R,"toBibtex.age_scheme <- function(object, ...) {
+    validate_age_scheme(object)
+    known <- function(x) x %||% ""unknown""
+    note <- c(paste0(""Scheme ID: "", object$id), paste0(""Source: "", 
+        known(object$source)), paste0(""Reference: "", known(object$reference)), 
+        paste0(""Version: "", known(object$version)), paste0(""Source verification claimed: "", 
+            object$verified))
+    for (field in c(""purpose"", ""notes"")) {
+        if (!is.null(object[[field]])) {
+            note <- c(note, paste0(field, "": "", object[[field]]))
+        }
+    }
+    if (!is.null(object$derived_from)) {
+        ancestor <- object$derived_from
+        note <- c(note, paste0(""Adapted from scheme: "", ancestor$id))
+        for (field in c(""version"", ""source"", ""organization"", 
+            ""reference"")) {
+            note <- c(note, paste0(""Ancestor "", field, "": "", 
+                known(ancestor[[field]])))
+        }
+    }
+    published <- c(object$organization, object$source)
+    reference <- object$reference
+    url <- if (!is.null(reference) && grepl(""^https?://"", reference)) 
+        reference
+    entry <- utils::bibentry(bibtype = ""Misc"", key = object$id, 
+        title = object$name, howpublished = if (length(published)) 
+            paste(published, collapse = "": ""), url = url, note = paste(note, 
+            collapse = ""; ""))
+    utils::toBibtex(entry, ...)
+}",TRUE,"Retain established generic interface; class-specific display, coercion or analytical restrictions are intentional. See class matrix and observed probes."
+vec_arith,age,vec_arith.age,"function (op, x, y, ...) ",R/age-arithmetic.R,"vec_arith.age <- function(op, x, y, ...) UseMethod(""vec_arith.age"", 
+    y)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_arith.age,age,vec_arith.age.age,"function (op, x, y, ...) ",R/age-arithmetic.R,"vec_arith.age.age <- function(op, x, y, ...) {
+    if (op != ""+"") 
+        vctrs::stop_incompatible_op(op, x, y)
+    y <- as_age(y, unit = attr(x, ""unit""))
+    new_age(vctrs::vec_arith_base(op, x, y), attr(x, ""unit""))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_arith.age,default,vec_arith.age.default,"function (op, x, y, ...) ",R/age-arithmetic.R,"vec_arith.age.default <- function(op, x, y, ...) {
+    vctrs::stop_incompatible_op(op, x, y)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_arith.age,numeric,vec_arith.age.numeric,"function (op, x, y, ...) ",R/age-arithmetic.R,"vec_arith.age.numeric <- function(op, x, y, ...) {
+    if (!op %in% c(""+"", ""-"") || is.object(y) || !is.null(dim(y))) {
+        vctrs::stop_incompatible_op(op, x, y)
+    }
+    if (any(!is.na(y) & !is.finite(y))) {
+        age_abort(""Age offsets must be finite or missing"")
+    }
+    new_age(vctrs::vec_arith_base(op, x, y), attr(x, ""unit""))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_arith.numeric,age,vec_arith.numeric.age,"function (op, x, y, ...) ",R/age-arithmetic.R,"vec_arith.numeric.age <- function(op, x, y, ...) {
+    if (op != ""+"") 
+        vctrs::stop_incompatible_op(op, x, y)
+    vec_arith.age.numeric(op, y, x, ...)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,age.age,vec_cast.age.age,"function (x, to, ...) ",R/age-class.R,"vec_cast.age.age <- function(x, to, ...) {
+    new_age(vctrs::vec_data(x), age_common_unit(x, to))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,age_group.age_group,vec_cast.age_group.age_group,"function (x, to, ...) ",R/age-group.R,"vec_cast.age_group.age_group <- function(x, to, ...) {
+    age_group_common(x, to)
+    codes <- as.integer(x)
+    names(codes) <- names(x)
+    vec_restore.age_group(codes, to)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,age_interval.age_interval,vec_cast.age_interval.age_interval,"function (x, to, ...) ",R/age-interval-coerce.R,"vec_cast.age_interval.age_interval <- function(x, to, ...) {
+    age_interval_common_unit(x, to)
+    ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), 
+        get_symbols(to), unit = get_unit(to))
+    names(ret) <- names(x)
+    ret
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,age_interval.ivs_iv,vec_cast.age_interval.ivs_iv,"function (x, to, ...) ",R/age-interval-coerce.R,"vec_cast.age_interval.ivs_iv <- function(x, to, ...) {
+    ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), 
+        get_symbols(to), unit = get_unit(to))
+    names(ret) <- names(x)
+    ret
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,double.age,vec_cast.double.age,"function (x, to, ...) ",R/age-class.R,"vec_cast.double.age <- function(x, to, ...) vctrs::vec_data(x)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_cast,ivs_iv.age_interval,vec_cast.ivs_iv.age_interval,"function (x, to, ...) ",R/age-interval-coerce.R,"vec_cast.ivs_iv.age_interval <- function(x, to, ...) {
+    ivs::iv(as.double(ivs::iv_start(x)), as.double(ivs::iv_end(x)))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_math,age,vec_math.age,"function (.fn, .x, ...) ",R/age-class.R,"vec_math.age <- function(.fn, .x, ...) {
+    predicates <- c(""is.nan"", ""is.finite"", ""is.infinite"", ""any"", 
+        ""all"", ""anyNA"")
+    summaries <- c(""mean"", ""min"", ""max"", ""range"", ""abs"", ""signif"", 
+        ""round"", ""floor"", ""ceiling"", ""trunc"")
+    if (!.fn %in% c(predicates, summaries)) {
+        age_abort(""This mathematical operation is not defined for ages; use as.numeric() explicitly"")
+    }
+    out <- vctrs::vec_math_base(.fn, .x, ...)
+    if (.fn %in% predicates) 
+        out
+    else new_age(out, attr(.x, ""unit""))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_proxy,age_group,vec_proxy.age_group,"function (x, ...) ",R/age-group.R,"vec_proxy.age_group <- function(x, ...) {
+    validate_age_group(x)
+    out <- as.integer(x)
+    names(out) <- names(x)
+    out
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_proxy,age_interval,vec_proxy.age_interval,"function (x, ...) ",R/age-interval-class.R,"vec_proxy.age_interval <- function(x, ...) {
+    fields <- unclass(x)
+    vctrs::new_data_frame(list(start = fields[[""start""]], end = fields[[""end""]], 
+        .group_names = names(x) %||% rep(NA_character_, length(fields[[""start""]])), 
+        .group_named = rep(!is.null(names(x)), length(fields[[""start""]]))))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_proxy_compare,age_interval,vec_proxy_compare.age_interval,"function (x, ...) ",R/age-interval-class.R,"vec_proxy_compare.age_interval <- function(x, ...) vec_proxy_equal.age_interval(x)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_proxy_equal,age_interval,vec_proxy_equal.age_interval,"function (x, ...) ",R/age-interval-class.R,"vec_proxy_equal.age_interval <- function(x, ...) {
+    fields <- unclass(x)
+    vctrs::new_data_frame(list(start = fields[[""start""]], end = fields[[""end""]]))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype,age_group,vec_ptype.age_group,"function (x, ...) ",R/age-group.R,"vec_ptype.age_group <- function(x, ...) {
+    validate_age_group(x)
+    x[0]
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype,age_interval,vec_ptype.age_interval,"function (x, ...) ",R/age-interval-coerce.R,"vec_ptype.age_interval <- function(x, ...) {
+    new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age.age,vec_ptype2.age.age,"function (x, y, ...) ",R/age-class.R,"vec_ptype2.age.age <- function(x, y, ...) new_age(unit = age_common_unit(x, 
+    y))",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_group.age_group,vec_ptype2.age_group.age_group,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.age_group.age_group <- function(x, y, ...) age_group_common(x, 
+    y)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_group.character,vec_ptype2.age_group.character,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.age_group.character <- function(x, y, ...) vec_ptype2.age_group.factor(x, 
+    y, ...)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_group.factor,vec_ptype2.age_group.factor,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.age_group.factor <- function(x, y, ...) {
+    reject_legacy_age_group(x)
+    age_abort(""Convert explicitly before mixing age_group with other types"")
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_group.ordered,vec_ptype2.age_group.ordered,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.age_group.ordered <- function(x, y, ...) vec_ptype2.age_group.factor(x, 
+    y, ...)",FALSE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_interval.age_interval,vec_ptype2.age_interval.age_interval,"function (x, y, ...) ",R/age-interval-coerce.R,"vec_ptype2.age_interval.age_interval <- function(x, y, ...) {
+    unit <- age_interval_common_unit(x, y)
+    symbols <- if (identical(get_symbols(x), get_symbols(y))) 
+        get_symbols(x)
+    else list(below = ""0-"", sep = ""-"", above = ""+"")
+    new_age_interval(symbols = symbols, unit = unit)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_interval.double,vec_ptype2.age_interval.double,"function (x, y, ...) ",R/age-interval-coerce.R,"vec_ptype2.age_interval.double <- function(x, y, ...) {
+    age_abort(""Convert numeric cut points with as_age_interval() before combining"")
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,age_interval.ivs_iv,vec_ptype2.age_interval.ivs_iv,"function (x, y, ...) ",R/age-interval-coerce.R,"vec_ptype2.age_interval.ivs_iv <- function(x, y, ...) {
+    age_abort(""Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()"")
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,character.age_group,vec_ptype2.character.age_group,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.character.age_group <- function(x, y, ...) vec_ptype2.age_group.factor(y, 
+    x, ...)",FALSE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,double.age_interval,vec_ptype2.double.age_interval,"function (x, y, ...) ",R/age-interval-coerce.R,"vec_ptype2.double.age_interval <- function(x, y, ...) {
+    vec_ptype2.age_interval.double(y, x, ...)
+}",FALSE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,factor.age_group,vec_ptype2.factor.age_group,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.factor.age_group <- function(x, y, ...) vec_ptype2.age_group.factor(y, 
+    x, ...)",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,ivs_iv.age_interval,vec_ptype2.ivs_iv.age_interval,"function (x, y, ...) ",R/age-interval-coerce.R,"vec_ptype2.ivs_iv.age_interval <- function(x, y, ...) {
+    vec_ptype2.age_interval.ivs_iv(y, x, ...)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype2,ordered.age_group,vec_ptype2.ordered.age_group,"function (x, y, ...) ",R/age-group.R,"vec_ptype2.ordered.age_group <- function(x, y, ...) vec_ptype2.age_group.factor(y, 
+    x, ...)",FALSE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_abbr,age,vec_ptype_abbr.age,"function (x, ...) ",R/age-class.R,"vec_ptype_abbr.age <- function(x, ...) paste0(""age-"", attr(x, 
+    ""unit""))",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_abbr,age_group,vec_ptype_abbr.age_group,"function (x, ...) ",R/age-group.R,"vec_ptype_abbr.age_group <- function(x, ...) {
+    unit <- attr(group_intervals(x), ""unit"", exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unk""
+    paste0(""aGrp-"", unit)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_abbr,age_interval,vec_ptype_abbr.age_interval,"function (x, ...) ",R/age-interval-class.R,"vec_ptype_abbr.age_interval <- function(x, ...) {
+    ""aInt""
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_finalise,age_interval,vec_ptype_finalise.age_interval,"function (x, ...) ",R/age-interval-coerce.R,"vec_ptype_finalise.age_interval <- function(x, ...) {
+    new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_full,age,vec_ptype_full.age,"function (x, ...) ",R/age-class.R,"vec_ptype_full.age <- function(x, ...) paste0(""age ("", attr(x, 
+    ""unit""), "")"")",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_full,age_group,vec_ptype_full.age_group,"function (x, ...) ",R/age-group.R,"vec_ptype_full.age_group <- function(x, ...) {
+    unit <- attr(group_intervals(x), ""unit"", exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unspecified""
+    paste0(""age_group ["", unit, ""]"")
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_ptype_full,age_interval,vec_ptype_full.age_interval,"function (x, ...) ",R/age-interval-class.R,"vec_ptype_full.age_interval <- function(x, ...) {
+    unit <- get_unit(x)
+    if (is.null(unit)) 
+        ""age_interval""
+    else paste0(""age_interval ["", unit, ""]"")
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_restore,age,vec_restore.age,"function (x, to, ...) ",R/age-class.R,"vec_restore.age <- function(x, to, ...) new_age(x, attr(to, ""unit""))",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_restore,age_group,vec_restore.age_group,"function (x, to, ...) ",R/age-group.R,"vec_restore.age_group <- function(x, to, ...) {
+    reject_legacy_age_group(x)
+    out <- new_age_group(x, group_intervals(to), levels(to), 
+        attr(to, ""units""))
+    names(out) <- names(x)
+    validate_age_group(out)
+    out
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.
+vec_restore,age_interval,vec_restore.age_interval,"function (x, to, ...) ",R/age-interval-class.R,"vec_restore.age_interval <- function(x, to, ...) {
+    ret <- new_age_interval(start = field(x, ""start""), end = field(x, 
+        ""end""), symbols = get_symbols(to), unit = get_unit(to))
+    labels <- x[["".group_names""]]
+    if (!is.null(labels) && any(x[["".group_named""]], na.rm = TRUE)) 
+        attr(ret, ""group_names"") <- labels
+    return(ret)
+}",TRUE,Retain infrastructure; type/proxy/restore policy must preserve coordinates and definition compatibility. No ordinary user export needed.

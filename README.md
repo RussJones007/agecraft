@@ -118,6 +118,12 @@ calculate_age(as.Date("2024-01-01"), as.Date("2024-07-02"), output = "numeric")
 
 `as.numeric(x)` on an age object retains its fractions. It is different from asking `calculate_age()` for `output = "numeric"`, which returns completed ages. Missing date pairs return `NA`; empty recyclable inputs return an empty vector. An end date before its start returns `NA` and triggers one warning per call with the affected count. Set `options(agecraft.end_before_start = "error")` to stop instead; the default is `"warn"`.
 
+Base `as.factor(x)` uses displayed age labels, so distinct fractional ages can
+become one level when their completed ages agree. Use `factor(as.numeric(x))`
+for stored numerical values, or `categorize_age()` for age-band assignments.
+With `output = "interval"`, classification retains units inherited from the
+observations when the supplied interval definitions have no unit.
+
 Session defaults also control fractional display
 (`agecraft.display.fractional = FALSE`), ambiguous comparison diagnostics
 (`agecraft.compare.ambiguous = "allow"`), and unmatched classification diagnostics

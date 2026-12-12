@@ -108,6 +108,15 @@ Month/year conversions now require \code{allow_approx = TRUE}; this also applies
 time-units input, since its calculation basis is not known.
 }
 
+\section{Factor conversion}{
+
+Base \code{as.factor()} and \code{as.ordered()} use character labels, so their levels
+can depend on the fractional-display option. For example, ages 1.2 and 1.8
+both display as \code{"1"} by default and become one factor level. Use
+\code{factor(as.numeric(x))} to distinguish stored numerical values, or
+\code{\link[=categorize_age]{categorize_age()}} to assign ages to interval-defined categories.
+}
+
 \section{Floating-point precision}{
 
 Age values are stored as double-precision numbers. Converting between time

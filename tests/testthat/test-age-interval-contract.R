@@ -57,6 +57,30 @@ test_that("full type includes units and documented plus spelling parses", {
   expect_identical(as.character(as_age_interval("65 plus")), "65 plus")
 })
 
+test_that("character parsing retains complete large numeric boundaries", {
+  labels <- c("12345678+", "12345678-12345679", "12345678",
+              "<12345678", "00012345678 through 00012345679", NA)
+  x <- as_age_interval(labels, unit = "second")
+  expect_identical(ivs::iv_start(x), c(rep(12345678, 3), 0, 12345678, NA))
+  expect_identical(ivs::iv_end(x), c(Inf, 12345680, 12345679, 12345678, 12345680, NA))
+  expect_identical(attr(x, "unit"), "second")
+  expect_identical(as_age_interval(factor(labels), unit = "second"), x)
+  expect_true(valid_age_interval_symbol("12345678"))
+  expect_length(as_age_interval(character()), 0)
+  expect_true(is.na(as_age_interval(NA_character_)))
+  expect_error(as_age_interval("5:9"), class = "agecraft_error_invalid_interval")
+})
+
+test_that("character bounds cannot silently round or overflow double precision", {
+  x <- as_age_interval("9007199254740991")
+  expect_identical(ivs::iv_start(x), 2^53 - 1)
+  expect_identical(ivs::iv_end(x), 2^53)
+  for (label in c("9007199254740992+", "0-9007199254740993",
+                  "<9007199254740992", paste0("1", strrep("0", 400), "+"))) {
+    expect_error(as_age_interval(label), class = "agecraft_error_invalid_interval")
+  }
+})
+
 test_that("temporary unit conversions keep fractional boundaries out of age groups", {
   groups <- as_age_interval(c(0, 5, Inf), unit = "year")
   ages <- units::set_units(c(365, 365 * 8), "day")

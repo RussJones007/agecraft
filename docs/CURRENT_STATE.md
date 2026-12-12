@@ -1,3 +1,64 @@
+# Development version 0.1.0.9001 — 2026-12-11
+
+Incremented the development version after the public API/class-method audit and
+its F4/F2/F1 correctness fixes. NEWS records the audit, numeric-boundary parsing,
+inherited-unit retention, scheme table schema correction, and factor-conversion
+documentation since 0.1.0.9000. Existing full-suite validation is recorded below.
+This baseline is being committed before the separately authorized generic and
+accessor refinement. Refinement implementation will remain uncommitted; no push
+or publication is authorized.
+
+---
+
+# Public API review correctness follow-up — 2026-12-11
+
+Implemented the authorized fixes in order F4, F2, then F1 against development
+version 0.1.0.9000. The original function-review evidence remains a pre-fix
+snapshot at commit 55d9dd2; it should not be interpreted as current behavior.
+
+- F4: character interval parsing consumes complete numeric tokens. Standalone
+  labels no longer have an arbitrary three-digit limit; ranges/open-ended labels
+  no longer truncate endpoints to seven digits. Text values at or above `2^53`
+  are rejected to prevent rounding, end-plus-one collapse or overflow. The stale
+  colon-separator claim is removed; colon input remains unsupported.
+- F2: interval classification output retains inherited observation units for
+  unitless definitions. Explicit definition coordinates remain unchanged in
+  either conversion direction. Regression cases cover age/units/interval inputs,
+  missing and unmatched observations, empty inputs/definitions, date-based
+  classification and preservation of original definitions.
+- F1: scheme data-frame conversion has the six documented group columns;
+  `optional` controls name checking and is no longer an extra data column.
+  Tests protect row names, coordinates, units, provenance metadata and use
+  inside `data.frame()`.
+
+Compatibility implications are recorded in NEWS and API_POLICY: previously
+incorrect long text bounds change, unrepresentable text bounds now error,
+interval results gain previously missing inherited units, and consumers of the
+accidental `optional` column must adjust. Base factor conversion retains its
+existing display-dependent behavior, now explained in help and README.
+Reserved-dot validation and broader API/generic/accessor proposals remain
+deferred. No exports, signatures, defaults, class representations or dependencies
+changed, and the release API snapshot is unchanged.
+
+Roxygen documentation was regenerated. All four affected help topics passed
+Rd checks and their extracted examples executed; rendered text was reviewed.
+`devtools::test()` passes 4,729 assertions with zero failures/warnings and one
+optional installed-mudnester skip (66 seconds), including the unchanged release
+API snapshot. Each of the three focused regression suites failed against its
+pre-fix implementation and passed after the corresponding correction. There
+are 55 additional passing assertions versus the reviewed baseline.
+
+`git diff --check` passes. No full package check or vignette rebuild was run for
+this follow-up. Temporary logs: `/tmp/agecraft-f4-before.log`,
+`/tmp/agecraft-f4-after.log`, `/tmp/agecraft-f2-before.log`,
+`/tmp/agecraft-f2-after.log`, `/tmp/agecraft-f1-before.log`,
+`/tmp/agecraft-f1-after.log`, `/tmp/agecraft-correctness-full-tests.log`,
+`/tmp/agecraft-correctness-document.log`, and
+`/tmp/agecraft-correctness-help.log`.
+No commit, push, package release or external publication was performed.
+
+---
+
 # cli diagnostics migration — 2026-12-11
 
 Development version 0.1.0.9000 adds cli to Imports and routes package-owned

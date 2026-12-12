@@ -82,6 +82,12 @@
 #' age from the original dates directly in the scheme's unit.
 #' Month/year conversions now require `allow_approx = TRUE`; this also applies to
 #' time-units input, since its calculation basis is not known.
+#' @section Factor conversion:
+#' Base `as.factor()` and `as.ordered()` use character labels, so their levels
+#' can depend on the fractional-display option. For example, ages 1.2 and 1.8
+#' both display as `"1"` by default and become one factor level. Use
+#' `factor(as.numeric(x))` to distinguish stored numerical values, or
+#' [categorize_age()] to assign ages to interval-defined categories.
 #' @section Floating-point precision:
 #' Age values are stored as double-precision numbers. Converting between time
 #' units can introduce floating-point rounding, even when the unit relationship

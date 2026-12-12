@@ -185,7 +185,7 @@ get_locations <- purrr::attr_getter(("locations"))
 valid_age_interval_symbol <- function(x){
   symbol_regex <- regex("(through|thru|total|to|-|<|>|\\+|all|plus|above|,)", ignore_case = TRUE)
   invalid <- stringr::str_remove_all(x, symbol_regex) |> stringr::str_trim()
-  malformed <- !(str_detect(x, symbol_regex) | str_detect(x, "^[:digit:]{1,3}$")) | str_detect(invalid, "[:alpha:]")
+  malformed <- !(str_detect(x, symbol_regex) | str_detect(x, "^[0-9]+$")) | str_detect(invalid, "[:alpha:]")
 
   malformed <- is.na(x) | malformed
   if(any(malformed)){

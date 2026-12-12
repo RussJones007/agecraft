@@ -26,7 +26,9 @@ without repair. This does not independently verify external provenance.}
 
 \item{row.names}{Optional row names for the data frame.}
 
-\item{optional}{Logical, passed to \code{\link[=data.frame]{data.frame()}}.}
+\item{optional}{Logical; if TRUE, do not check or repair column names,
+following the \code{\link[=as.data.frame]{as.data.frame()}} convention. The fixed column names are
+already syntactically valid.}
 }
 \value{
 \code{print()} invisibly returns its input. \code{summary()} returns a list

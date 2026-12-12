@@ -1,7 +1,7 @@
 Package: agecraft
 Type: Package
 Title: Age Calculation and Grouping
-Version: 0.1.0.9000
+Version: 0.1.0.9001
 Date: 2026-12-11
 Authors@R: person(
     "Russ", "Jones",

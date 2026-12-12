@@ -28,3 +28,22 @@ test_that("scheme inspection preserves provenance and interval coordinates", {
   expect_error(summary(altered), "names")
   expect_error(as.data.frame(altered), "names")
 })
+
+test_that("scheme data frames contain only documented group columns", {
+  g <- age_interval(breaks = c(0, 5, Inf), unit = "year")
+  names(g) <- c("Young", "Older")
+  s <- age_scheme(g, "table", "Table", source = "Illustrative definition")
+  columns <- c("scheme_id", "group_index", "label", "start", "end", "unit")
+  for (optional in c(FALSE, TRUE)) {
+    out <- as.data.frame(s, row.names = c("first", "second"), optional = optional)
+    expect_identical(names(out), columns)
+    expect_identical(rownames(out), c("first", "second"))
+    expect_identical(out$start, c(0, 5))
+    expect_identical(out$end, c(5, Inf))
+    expect_identical(out$unit, rep("year", 2))
+    expect_identical(attr(out, "scheme_metadata"), s[setdiff(names(s), "intervals")])
+  }
+  wrapped <- data.frame(value = s)
+  expect_identical(names(wrapped), paste0("value.", columns))
+  expect_identical(wrapped$value.label, names(g))
+})

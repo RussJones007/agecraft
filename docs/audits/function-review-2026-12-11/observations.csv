@@ -1,0 +1,526 @@
+probe,expression,class,error,warnings,value
+age:print,print(x),age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:format,format(x),character,{},,"c(one = ""1"", two = ""6"", unknown = NA)"
+age:summary,summary(x),vctrs_error_unimplemented/vctrs_error/rlang_error/error/condition,`summary.age()` not implemented.,,{}
+age:as.character,as.character(x),character,{},,"c(one = ""1"", two = ""6"", unknown = NA)"
+age:as.numeric,as.numeric(x),numeric,{},,"c(1.5, 6, NA)"
+age:as.double,as.double(x),numeric,{},,"c(1.5, 6, NA)"
+age:as.integer,as.integer(x),integer,{},,"c(1L, 6L, NA)"
+age:as.factor,base::as.factor(x),factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""1"", 
+""6""), class = ""factor"")"
+age:as.ordered,base::as.ordered(x),ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""1"", 
+""6""), class = c(""ordered"", ""factor""))"
+age:generic.factor,generics::as.factor(x),vctrs_error_cast/vctrs_error_incompatible_type/vctrs_error_incompatible/vctrs_error/rlang_error/error/condition,Can't convert `x` <age (year)> to <factor<>>.,,{}
+age:generic.ordered,generics::as.ordered(x),vctrs_error_cast/vctrs_error_incompatible_type/vctrs_error_incompatible/vctrs_error/rlang_error/error/condition,Can't convert `x` <age (year)> to <ordered<>>.,,{}
+age:as.data.frame,as.data.frame(x),data.frame,{},,"structure(list(x = structure(c(one = 1.5, two = 6, unknown = NA
+), unit = ""year"", class = c(""age"", ""vctrs_vctr"", ""double""))), row.names = c(NA, 
+-3L), class = ""data.frame"")"
+age:names,names(x),character,{},,"c(""one"", ""two"", ""unknown"")"
+age:units,units(x),simpleError/error/condition,"no applicable method for 'units' applied to an object of class ""c('age', 'vctrs_vctr', 'double')""",,{}
+age:levels,levels(x),NULL,{},,NULL
+age:slice,x[1],age/vctrs_vctr/double,{},,"structure(c(one = 1.5), unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:extract,x[[1]],age/vctrs_vctr/double,{},,"structure(1.5, unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:c,"c(x, x)",age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA, one = 1.5, two = 6, 
+unknown = NA), unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:rep,"rep(x, 2)",age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA, one = 1.5, two = 6, 
+unknown = NA), unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:length,length(x),integer,{},,3L
+age:unique,unique(x),age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:duplicated,duplicated(x),logical,{},,"c(FALSE, FALSE, FALSE)"
+age:anyDuplicated,anyDuplicated(x),logical,{},,FALSE
+age:is.na,is.na(x),logical,{},,"c(FALSE, FALSE, TRUE)"
+age:anyNA,anyNA(x),logical,{},,TRUE
+age:sort,sort(x),age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:order,order(x),integer,{},,1:3
+age:min,"min(x, na.rm = TRUE)",age/vctrs_vctr/double,{},,"structure(1.5, unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:max,"max(x, na.rm = TRUE)",age/vctrs_vctr/double,{},,"structure(6, unit = ""year"", class = c(""age"", ""vctrs_vctr"", ""double""
+))"
+age:mean,"mean(x, na.rm = TRUE)",age/vctrs_vctr/double,{},,"structure(3.75, unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:median,"median(x, na.rm = TRUE)",age/vctrs_vctr/double,{},,"structure(3.75, unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+age:sum,"sum(x, na.rm = TRUE)",agecraft_error/rlang_error/error/condition,"This mathematical operation is not defined for ages; use as.numeric()
+explicitly",,{}
+age:plus,x + 1,age/vctrs_vctr/double,{},,"structure(c(one = 2.5, two = 7, unknown = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:equal,x == x,logical,{},,"c(TRUE, TRUE, NA)"
+age:rds,"identical(x, unserialize(serialize(x, NULL)))",logical,{},,TRUE
+age:data.frame,data.frame(value = x),data.frame,{},,"structure(list(value = structure(c(one = 1.5, two = 6, unknown = NA
+), unit = ""year"", class = c(""age"", ""vctrs_vctr"", ""double""))), class = ""data.frame"", row.names = c(NA, 
+-3L))"
+age:tibble,tibble::tibble(value = x),tbl_df/tbl/data.frame,{},,"structure(list(value = structure(c(one = 1.5, two = 6, unknown = NA
+), unit = ""year"", class = c(""age"", ""vctrs_vctr"", ""double""))), row.names = c(NA, 
+-3L), class = c(""tbl_df"", ""tbl"", ""data.frame""))"
+age:units.replace,"{     y <- x     units(y) <- ""day""     y }",simpleError/error/condition,"no applicable method for 'units<-' applied to an object of class ""c('age', 'vctrs_vctr', 'double')""",,{}
+age:names.replace,"{     y <- x     names(y) <- paste0(""n"", seq_along(y))     y }",age/vctrs_vctr/double,{},,"structure(c(n1 = 1.5, n2 = 6, n3 = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:replace,{     y <- x     y[1] <- x[1]     y },age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age:replace2,{     y <- x     y[[1]] <- x[[1]]     y },age/vctrs_vctr/double,{},,"structure(c(one = 1.5, two = 6, unknown = NA), unit = ""year"", class = c(""age"", 
+""vctrs_vctr"", ""double""))"
+age_interval:print,print(x),age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_interval:format,format(x),character,{},,"c(""0-4"", ""5+"")"
+age_interval:summary,summary(x),numeric,{},,"c(Min = 0, Max = Inf, Unique_n = 2)"
+age_interval:as.character,as.character(x),character,{},,"c(""0-4"", ""5+"")"
+age_interval:as.numeric,as.numeric(x),vctrs_error_cast/vctrs_error_incompatible_type/vctrs_error_incompatible/vctrs_error/rlang_error/error/condition,Can't convert `x` <age_interval [year]> to <double>.,,{}
+age_interval:as.double,as.double(x),vctrs_error_cast/vctrs_error_incompatible_type/vctrs_error_incompatible/vctrs_error/rlang_error/error/condition,Can't convert `x` <age_interval [year]> to <double>.,,{}
+age_interval:as.integer,as.integer(x),integer,{},,"c(0L, 5L)"
+age_interval:as.factor,base::as.factor(x),factor,{},,"structure(1:2, names = c(""Young"", ""Older""), levels = c(""0-4"", 
+""5+""), class = ""factor"")"
+age_interval:as.ordered,base::as.ordered(x),ordered/factor,{},,"structure(1:2, names = c(""Young"", ""Older""), levels = c(""0-4"", 
+""5+""), class = c(""ordered"", ""factor""))"
+age_interval:generic.factor,generics::as.factor(x),factor,{},,"structure(1:2, levels = c(""Young"", ""Older""), class = ""factor"")"
+age_interval:generic.ordered,generics::as.ordered(x),ordered/factor,{},,"structure(1:2, levels = c(""Young"", ""Older""), class = c(""ordered"", 
+""factor""))"
+age_interval:as.data.frame,as.data.frame(x),data.frame,{},,"structure(list(x = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))), row.names = c(NA, -2L), class = ""data.frame"")"
+age_interval:names,names(x),character,{},,"c(""Young"", ""Older"")"
+age_interval:units,units(x),simpleError/error/condition,"no applicable method for 'units' applied to an object of class ""c('age_interval', 'ivs_iv', 'vctrs_rcrd', 'vctrs_vctr')""",,{}
+age_interval:levels,levels(x),NULL,{},,NULL
+age_interval:slice,x[1],age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 0, end = 5), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = ""Young"")"
+age_interval:extract,x[[1]],age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 0, end = 5), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = ""Young"")"
+age_interval:c,"c(x, x)",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5, 0, 5), end = c(5, Inf, 5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"", ""Young"", ""Older""))"
+age_interval:rep,"rep(x, 2)",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5, 0, 5), end = c(5, Inf, 5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"", ""Young"", ""Older""))"
+age_interval:length,length(x),integer,{},,2L
+age_interval:unique,unique(x),age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_interval:duplicated,duplicated(x),logical,{},,"c(FALSE, FALSE)"
+age_interval:anyDuplicated,anyDuplicated(x),logical,{},,FALSE
+age_interval:is.na,is.na(x),logical,{},,"c(FALSE, FALSE)"
+age_interval:anyNA,anyNA(x),logical,{},,FALSE
+age_interval:sort,sort(x),age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_interval:order,order(x),integer,{},,1:2
+age_interval:min,"min(x, na.rm = TRUE)",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 0, end = 5), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = ""Young"")"
+age_interval:max,"max(x, na.rm = TRUE)",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 5, end = Inf), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = ""Older"")"
+age_interval:mean,"mean(x, na.rm = TRUE)",vctrs_error_unsupported/vctrs_error/rlang_error/error/condition,`vec_math.age_interval()` not supported.,,{}
+age_interval:median,"median(x, na.rm = TRUE)",vctrs_error_unimplemented/vctrs_error/rlang_error/error/condition,`median.age_interval()` not implemented.,,{}
+age_interval:sum,"sum(x, na.rm = TRUE)",vctrs_error_unsupported/vctrs_error/rlang_error/error/condition,`vec_math.age_interval()` not supported.,,{}
+age_interval:plus,x + 1,vctrs_error_incompatible_op/vctrs_error_incompatible/vctrs_error/rlang_error/error/condition,<age_interval [year]> + <double> is not permitted,,{}
+age_interval:equal,x == x,logical,{},,"c(TRUE, TRUE)"
+age_interval:rds,"identical(x, unserialize(serialize(x, NULL)))",logical,{},,TRUE
+age_interval:data.frame,data.frame(value = x),data.frame,{},,"structure(list(value = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))), class = ""data.frame"", row.names = c(NA, -2L))"
+age_interval:tibble,tibble::tibble(value = x),tbl_df/tbl/data.frame,{},,"structure(list(value = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))), row.names = c(NA, -2L), class = c(""tbl_df"", ""tbl"", 
+""data.frame""))"
+age_interval:units.replace,"{     y <- x     units(y) <- ""day""     y }",simpleError/error/condition,"no applicable method for 'units<-' applied to an object of class ""c('age_interval', 'ivs_iv', 'vctrs_rcrd', 'vctrs_vctr')""",,{}
+age_interval:names.replace,"{     y <- x     names(y) <- paste0(""n"", seq_along(y))     y }",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""n1"", 
+""n2""))"
+age_interval:replace,{     y <- x     y[1] <- x[1]     y },age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_interval:replace2,{     y <- x     y[[1]] <- x[[1]]     y },age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_group:print,print(x),age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")"
+age_group:format,format(x),character,{},,"c(one = ""Young"", two = ""Older"", unknown = ""NA   "")"
+age_group:summary,summary(x),integer,{},,"c(Young = 1L, Older = 1L, NAs = 1L)"
+age_group:as.character,as.character(x),character,{},,"c(""Young"", ""Older"", NA)"
+age_group:as.numeric,as.numeric(x),numeric,{},,"c(1, 2, NA)"
+age_group:as.double,as.double(x),numeric,{},,"c(1, 2, NA)"
+age_group:as.integer,as.integer(x),integer,{},,"c(1L, 2L, NA)"
+age_group:as.factor,base::as.factor(x),age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")"
+age_group:as.ordered,base::as.ordered(x),age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")"
+age_group:generic.factor,generics::as.factor(x),factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), class = ""factor"")"
+age_group:generic.ordered,generics::as.ordered(x),ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), class = c(""ordered"", ""factor""))"
+age_group:as.data.frame,as.data.frame(x),data.frame,{},,"structure(list(x = structure(c(1L, 2L, NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")), row.names = c(""one"", 
+""two"", ""unknown""), class = ""data.frame"")"
+age_group:names,names(x),character,{},,"c(""one"", ""two"", ""unknown"")"
+age_group:units,units(x),simpleError/error/condition,"no applicable method for 'units' applied to an object of class ""c('age_group', 'ordered', 'factor')""",,{}
+age_group:levels,levels(x),character,{},,"c(""Young"", ""Older"")"
+age_group:slice,x[1],age_group/ordered/factor,{},,"structure(c(one = 1L), levels = c(""Young"", ""Older""), class = c(""age_group"", 
+""ordered"", ""factor""), intervals = structure(list(start = c(0, 
+5), end = c(5, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = ""+""), unit = ""year"", class = c(""age_interval"", ""ivs_iv"", 
+""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", ""Older""
+)), units = ""year"")"
+age_group:extract,x[[1]],age_group/ordered/factor,{},,"structure(c(one = 1L), levels = c(""Young"", ""Older""), class = c(""age_group"", 
+""ordered"", ""factor""), intervals = structure(list(start = c(0, 
+5), end = c(5, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = ""+""), unit = ""year"", class = c(""age_interval"", ""ivs_iv"", 
+""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", ""Older""
+)), units = ""year"")"
+age_group:c,"c(x, x)",age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA, one = 1L, two = 2L, 
+unknown = NA), levels = c(""Young"", ""Older""), intervals = structure(list(
+    start = c(0, 5), end = c(5, Inf)), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), units = ""year"", class = c(""age_group"", ""ordered"", 
+""factor""))"
+age_group:rep,"rep(x, 2)",age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA, one = 1L, two = 2L, 
+unknown = NA), levels = c(""Young"", ""Older""), class = c(""age_group"", 
+""ordered"", ""factor""), intervals = structure(list(start = c(0, 
+5), end = c(5, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = ""+""), unit = ""year"", class = c(""age_interval"", ""ivs_iv"", 
+""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", ""Older""
+)), units = ""year"")"
+age_group:length,length(x),integer,{},,3L
+age_group:unique,unique(x),ordered/factor,{},,"structure(c(1L, 2L, NA), levels = c(""Young"", ""Older""), class = c(""ordered"", 
+""factor""))"
+age_group:duplicated,duplicated(x),logical,{},,"c(FALSE, FALSE, FALSE)"
+age_group:anyDuplicated,anyDuplicated(x),integer,{},,0L
+age_group:is.na,is.na(x),logical,{},,"c(one = FALSE, two = FALSE, unknown = TRUE)"
+age_group:anyNA,anyNA(x),logical,{},,TRUE
+age_group:sort,sort(x),age_group/ordered/factor,{},,"structure(1:2, names = c(""one"", ""two""), levels = c(""Young"", ""Older""
+), class = c(""age_group"", ""ordered"", ""factor""), intervals = structure(list(
+    c(0, 5), c(5, Inf)), names = c(""start"", ""end""), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), units = ""year"")"
+age_group:order,order(x),integer,{},,1:3
+age_group:min,"min(x, na.rm = TRUE)",ordered/factor,{},,"structure(1L, levels = c(""Young"", ""Older""), class = c(""ordered"", 
+""factor""))"
+age_group:max,"max(x, na.rm = TRUE)",ordered/factor,{},,"structure(2L, levels = c(""Young"", ""Older""), class = c(""ordered"", 
+""factor""))"
+age_group:mean,"mean(x, na.rm = TRUE)",numeric,{},argument is not numeric or logical: returning NA,NA_real_
+age_group:median,"median(x, na.rm = TRUE)",simpleError/error/condition,need numeric data,,{}
+age_group:sum,"sum(x, na.rm = TRUE)",simpleError/error/condition,'sum' not defined for ordered factors,,{}
+age_group:plus,x + 1,logical,{},'+' is not meaningful for ordered factors,"c(NA, NA, NA)"
+age_group:equal,x == x,logical,{},,"c(TRUE, TRUE, NA)"
+age_group:rds,"identical(x, unserialize(serialize(x, NULL)))",logical,{},,TRUE
+age_group:data.frame,data.frame(value = x),data.frame,{},,"structure(list(value = structure(c(1L, 2L, NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")), class = ""data.frame"", row.names = c(""one"", 
+""two"", ""unknown""))"
+age_group:tibble,tibble::tibble(value = x),tbl_df/tbl/data.frame,{},,"structure(list(value = structure(c(one = 1L, two = 2L, unknown = NA
+), levels = c(""Young"", ""Older""), intervals = structure(list(start = c(0, 
+5), end = c(5, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = ""+""), unit = ""year"", class = c(""age_interval"", ""ivs_iv"", 
+""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", ""Older""
+)), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")), row.names = c(NA, 
+-3L), class = c(""tbl_df"", ""tbl"", ""data.frame""))"
+age_group:units.replace,"{     y <- x     units(y) <- ""day""     y }",simpleError/error/condition,"no applicable method for 'units<-' applied to an object of class ""c('age_group', 'ordered', 'factor')""",,{}
+age_group:names.replace,"{     y <- x     names(y) <- paste0(""n"", seq_along(y))     y }",age_group/ordered/factor,{},,"structure(c(n1 = 1L, n2 = 2L, n3 = NA), levels = c(""Young"", ""Older""
+), intervals = structure(list(start = c(0, 5), end = c(5, Inf
+)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")"
+age_group:replace,{     y <- x     y[1] <- x[1]     y },age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), units = ""year"", class = c(""age_group"", ""ordered"", 
+""factor""))"
+age_group:replace2,{     y <- x     y[[1]] <- x[[1]]     y },age_group/ordered/factor,{},,"structure(c(one = 1L, two = 2L, unknown = NA), levels = c(""Young"", 
+""Older""), intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), units = ""year"", class = c(""age_group"", ""ordered"", 
+""factor""))"
+age_scheme:print,print(x),age_scheme,{},,"structure(list(intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL), class = ""age_scheme"")"
+age_scheme:format,format(x),character,{},,"c(intervals = ""0, 5, 5, Inf"", id = ""audit"", name = ""Audit"", type = ""partition"", 
+domain = ""NULL"", complete = ""TRUE"", purpose = ""NULL"", organization = ""NULL"", 
+source = ""NULL"", reference = ""NULL"", version = ""NULL"", verified = ""FALSE"", 
+notes = ""NULL"", derived_from = ""NULL"")"
+age_scheme:summary,summary(x),summary_age_scheme,{},,"structure(list(id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = c(0, Inf), complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL, unit = ""year"", n_groups = 2L, 
+    overlaps = FALSE, gaps = structure(list(start = numeric(0), 
+        end = numeric(0)), class = c(""ivs_iv"", ""vctrs_rcrd"", 
+    ""vctrs_vctr"")), covered = TRUE, domain_inferred = TRUE), class = ""summary_age_scheme"")"
+age_scheme:as.character,as.character(x),character,{},,"c(""list(start = c(0, 5), end = c(5, Inf))"", ""audit"", ""Audit"", 
+""partition"", ""NULL"", ""TRUE"", ""NULL"", ""NULL"", ""NULL"", ""NULL"", 
+""NULL"", ""FALSE"", ""NULL"", ""NULL"")"
+age_scheme:as.numeric,as.numeric(x),simpleError/error/condition,'list' object cannot be coerced to type 'double',,{}
+age_scheme:as.double,as.double(x),simpleError/error/condition,'list' object cannot be coerced to type 'double',,{}
+age_scheme:as.integer,as.integer(x),simpleError/error/condition,'list' object cannot be coerced to type 'integer',,{}
+age_scheme:as.factor,base::as.factor(x),simpleError/error/condition,"unimplemented type 'list' in 'orderVector1'
+",,{}
+age_scheme:as.ordered,base::as.ordered(x),simpleError/error/condition,"unimplemented type 'list' in 'orderVector1'
+",,{}
+age_scheme:generic.factor,generics::as.factor(x),simpleError/error/condition,"unimplemented type 'list' in 'orderVector1'
+",,{}
+age_scheme:generic.ordered,generics::as.ordered(x),simpleError/error/condition,"unimplemented type 'list' in 'orderVector1'
+",,{}
+age_scheme:as.data.frame,as.data.frame(x),data.frame,{},,"structure(list(scheme_id = c(""audit"", ""audit""), group_index = 1:2, 
+    label = c(""Young"", ""Older""), start = c(0, 5), end = c(5, 
+    Inf), unit = c(""year"", ""year""), optional = c(FALSE, FALSE
+    )), class = ""data.frame"", row.names = c(NA, -2L), scheme_metadata = list(
+    id = ""audit"", name = ""Audit"", type = ""partition"", domain = NULL, 
+    complete = TRUE, purpose = NULL, organization = NULL, source = NULL, 
+    reference = NULL, version = NULL, verified = FALSE, notes = NULL, 
+    derived_from = NULL))"
+age_scheme:names,names(x),character,{},,"c(""intervals"", ""id"", ""name"", ""type"", ""domain"", ""complete"", ""purpose"", 
+""organization"", ""source"", ""reference"", ""version"", ""verified"", 
+""notes"", ""derived_from"")"
+age_scheme:units,units(x),simpleError/error/condition,"no applicable method for 'units' applied to an object of class ""age_scheme""",,{}
+age_scheme:levels,levels(x),NULL,{},,NULL
+age_scheme:slice,x[1],list,{},,"list(intervals = structure(list(start = c(0, 5), end = c(5, Inf
+)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")))"
+age_scheme:extract,x[[1]],age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older""))"
+age_scheme:c,"c(x, x)",list,{},,"list(intervals = structure(list(start = c(0, 5), end = c(5, Inf
+)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL, intervals = structure(list(
+        start = c(0, 5), end = c(5, Inf)), symbols = list(below = ""0-"", 
+        sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+    ""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+    ""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL)"
+age_scheme:rep,"rep(x, 2)",list,{},,"list(intervals = structure(list(start = c(0, 5), end = c(5, Inf
+)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL, intervals = structure(list(
+        start = c(0, 5), end = c(5, Inf)), symbols = list(below = ""0-"", 
+        sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+    ""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+    ""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL)"
+age_scheme:length,length(x),integer,{},,14L
+age_scheme:unique,unique(x),list,{},,"list(structure(list(start = c(0, 5), end = c(5, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), ""audit"", ""Audit"", ""partition"", NULL, TRUE, FALSE)"
+age_scheme:duplicated,duplicated(x),logical,{},,"c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, 
+TRUE, TRUE, FALSE, TRUE, TRUE)"
+age_scheme:anyDuplicated,anyDuplicated(x),integer,{},,7L
+age_scheme:is.na,is.na(x),logical,{},,"c(intervals = FALSE, id = FALSE, name = FALSE, type = FALSE, 
+domain = FALSE, complete = FALSE, purpose = FALSE, organization = FALSE, 
+source = FALSE, reference = FALSE, version = FALSE, verified = FALSE, 
+notes = FALSE, derived_from = FALSE)"
+age_scheme:anyNA,anyNA(x),logical,{},,FALSE
+age_scheme:sort,sort(x),simpleError/error/condition,"unimplemented type 'list' in 'greater'
+",,{}
+age_scheme:order,order(x),simpleError/error/condition,"unimplemented type 'list' in 'greater'
+",,{}
+age_scheme:min,"min(x, na.rm = TRUE)",simpleError/error/condition,invalid 'type' (list) of argument,,{}
+age_scheme:max,"max(x, na.rm = TRUE)",simpleError/error/condition,invalid 'type' (list) of argument,,{}
+age_scheme:mean,"mean(x, na.rm = TRUE)",numeric,{},argument is not numeric or logical: returning NA,NA_real_
+age_scheme:median,"median(x, na.rm = TRUE)",simpleError/error/condition,'x' must be atomic,,{}
+age_scheme:sum,"sum(x, na.rm = TRUE)",simpleError/error/condition,invalid 'type' (list) of argument,,{}
+age_scheme:plus,x + 1,simpleError/error/condition,non-numeric argument to binary operator,,{}
+age_scheme:equal,x == x,simpleError/error/condition,comparison of these types is not implemented,,{}
+age_scheme:rds,"identical(x, unserialize(serialize(x, NULL)))",logical,{},,TRUE
+age_scheme:data.frame,data.frame(value = x),data.frame,{},,"structure(list(value.scheme_id = c(""audit"", ""audit""), value.group_index = 1:2, 
+    value.label = c(""Young"", ""Older""), value.start = c(0, 5), 
+    value.end = c(5, Inf), value.unit = c(""year"", ""year""), value.optional = c(TRUE, 
+    TRUE)), class = ""data.frame"", row.names = c(NA, -2L))"
+age_scheme:tibble,tibble::tibble(value = x),tibble_error_column_scalar_type/tibble_error/rlang_error/error/condition,"All columns in a tibble must be vectors.
+✖ Column `value` is a `age_scheme` object.",,{}
+age_scheme:units.replace,"{     y <- x     units(y) <- ""day""     y }",simpleError/error/condition,"no applicable method for 'units<-' applied to an object of class ""age_scheme""",,{}
+age_scheme:names.replace,"{     y <- x     names(y) <- paste0(""n"", seq_along(y))     y }",age_scheme,{},,"structure(list(n1 = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), n2 = ""audit"", n3 = ""Audit"", n4 = ""partition"", n5 = NULL, 
+    n6 = TRUE, n7 = NULL, n8 = NULL, n9 = NULL, n10 = NULL, n11 = NULL, 
+    n12 = FALSE, n13 = NULL, n14 = NULL), class = ""age_scheme"")"
+age_scheme:replace,{     y <- x     y[1] <- x[1]     y },age_scheme,{},,"structure(list(intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL), class = ""age_scheme"")"
+age_scheme:replace2,{     y <- x     y[[1]] <- x[[1]]     y },age_scheme,{},,"structure(list(intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL), class = ""age_scheme"")"
+factor.fractional,"base::as.factor(age(c(1.2, 1.8)))",factor,{},,"structure(c(1L, 1L), levels = ""1"", class = ""factor"")"
+scheme.data.frame.columns,names(as.data.frame(s)),character,{},,"c(""scheme_id"", ""group_index"", ""label"", ""start"", ""end"", ""unit"", 
+""optional"")"
+converter.finite,"as_age_interval(c(0, 5, 18))",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = c(0, 5, 18), end = c(5, 18, 19)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""))"
+parser.large.suffix,"as_age_interval(""12345678+"", unit = ""second"")",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 1234567, end = Inf), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""second"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""))"
+parser.large.range,"as_age_interval(""12345678-12345679"", unit = ""second"")",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 1234567, end = 2345680), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""second"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""))"
+parser.large,"as_age_interval(""12345678"")",agecraft_error/rlang_error/error/condition,"These age groups in x are malformed: ""12345678""",,{}
+parser.colon,"as_age_interval(""5:9"")",agecraft_error_invalid_interval/agecraft_error/rlang_error/error/condition,"These age groups in x are malformed: use nonnegative whole numbers and
+supported symbols
+✖ Indices: 1; values: 5:9.
+ℹ Use labels such as ""0-4"", ""5+"", or construct fractional bounds with
+  age_interval().",,{}
+interval.inherit.unit,"categorize_age(age(2, ""day""), by = age_interval(0, 5), output = ""interval"")",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 0, end = 5), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), class = c(""age_interval"", ""ivs_iv"", 
+""vctrs_rcrd"", ""vctrs_vctr""))"
+factor.inherit.unit,"group_intervals(categorize_age(age(2, ""day""), by = age_interval(0,      5)))",age_interval/ivs_iv/vctrs_rcrd/vctrs_vctr,{},,"structure(list(start = 0, end = 5), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""day"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""))"
+as_age.dots,"as_age(2, unti = ""day"")",age/vctrs_vctr/double,{},,"structure(2, unit = ""year"", class = c(""age"", ""vctrs_vctr"", ""double""
+))"
+numeric.names,names(as.numeric(a)),NULL,{},,NULL
+integer.names,names(as.integer(a)),NULL,{},,NULL
+compare.names,"compare_age_intervals(g, g)",data.frame,{},,"structure(list(x_id = 1:2, y_id = 1:2, x_label = c(""0-4"", ""5+""
+), y_label = c(""0-4"", ""5+""), status = c(""overlap"", ""overlap""), 
+    intersection = structure(list(start = c(0, 5), end = c(5, 
+    Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+    ""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""))), row.names = c(NA, 
+-2L), class = ""data.frame"")"
+age_cat_iv,"age_cat_iv(a, g)",ordered/factor,{},,"structure(c(1L, 2L, NA), levels = c(""Young"", ""Older""), class = c(""ordered"", 
+""factor""))"
+legacy.cat,age_cat(1:3),age_group/ordered/factor,{},The age_cat() function is deprecated; use categorize_age() instead.,"structure(c(1L, 1L, 1L), levels = c(""0-9"", ""10-19"", ""20-29"", 
+""30-39"", ""40-49"", ""50-59"", ""60-69"", ""70 +""), intervals = structure(list(
+    start = c(0, 10, 20, 30, 40, 50, 60, 70), end = c(10, 20, 
+    30, 40, 50, 60, 70, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = "" +""), class = c(""age_interval"", ""ivs_iv"", ""vctrs_rcrd"", 
+""vctrs_vctr"")), class = c(""age_group"", ""ordered"", ""factor""))"
+legacy.dotcat,age.cat(1:3),age_group/ordered/factor,{},,"structure(c(1L, 1L, 1L), levels = c(""0-9"", ""10-19"", ""20-29"", 
+""30-39"", ""40-49"", ""50-59"", ""60-69"", ""70 +""), intervals = structure(list(
+    start = c(0, 10, 20, 30, 40, 50, 60, 70), end = c(10, 20, 
+    30, 40, 50, 60, 70, Inf)), symbols = list(below = ""0-"", sep = ""-"", 
+    above = "" +""), class = c(""age_interval"", ""ivs_iv"", ""vctrs_rcrd"", 
+""vctrs_vctr"")), class = c(""age_group"", ""ordered"", ""factor""))"
+legacy.calc,"calc_age(as.Date(""2000-01-01""), as.Date(""2001-01-01""))",units,{},,"structure(1, units = structure(list(numerator = ""year"", denominator = character(0)), class = ""symbolic_units""), class = ""units"")"
+calculation,"calculate_age(as.Date(""2000-01-01""), as.Date(""2001-07-01""))",age/vctrs_vctr/double,{},,"structure(1.4958904109589, unit = ""year"", class = c(""age"", ""vctrs_vctr"", 
+""double""))"
+auto,"age_auto_unit(as.Date(""2000-01-01""), as.Date(""2000-02-01""))",numeric,{},,c(Month = 1)
+from.dates,"categorize_age_from_dates(as.Date(""2000-01-01""), as.Date(""2001-01-01""),      s)",age_group/ordered/factor,{},,"structure(1L, levels = c(""Young"", ""Older""), intervals = structure(list(
+    start = c(0, 5), end = c(5, Inf)), symbols = list(below = ""0-"", 
+    sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), class = c(""age_group"", ""ordered"", ""factor""), units = ""year"")"
+all.members,"classify_age_scheme(a, s)",data.frame,{},,"structure(list(observation = 1:3, scheme_id = c(""audit"", ""audit"", 
+""audit""), group_index = c(1L, 2L, NA), label = c(""Young"", ""Older"", 
+NA), status = c(""matched"", ""matched"", ""missing""), group = structure(list(
+    start = c(0, 5, NA), end = c(5, Inf, NA)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"", NA))), row.names = c(NA, -3L), class = ""data.frame"")"
+get.scheme,"get_age_scheme(""legacy_yr_5"")",age_scheme,{},,"structure(list(intervals = structure(list(start = c(0, 5, 10, 
+15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70), end = c(5, 10, 
+15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, Inf)), symbols = list(
+    below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""0-4"", 
+""5-9"", ""10-14"", ""15-19"", ""20-24"", ""25-29"", ""30-34"", ""35-39"", 
+""40-44"", ""45-49"", ""50-54"", ""55-59"", ""60-64"", ""65-69"", ""70+"")), 
+    id = ""legacy_yr_5"", name = ""Legacy five-year reporting bands"", 
+    type = ""partition"", domain = c(0, Inf), complete = TRUE, 
+    purpose = ""General five-year reporting bands"", organization = NULL, 
+    source = ""Algorithmic sequence in original rage data-generation script"", 
+    reference = ""agecraft: extdata/age-group-provenance.csv"", 
+    version = ""rage 0.1.0.9009"", verified = FALSE, notes = ""Legacy definition; external source edition: Not recorded"", 
+    derived_from = NULL), class = ""age_scheme"")"
+list.scheme,list_age_schemes(),data.frame,{},,"structure(list(id = c(""legacy_ili"", ""legacy_imm"", ""legacy_yr_5"", 
+""legacy_yr_10"", ""legacy_spec"", ""legacy_annual"", ""legacy_school"", 
+""legacy_covid""), name = c(""Legacy influenza-like-illness bands"", 
+""Legacy immunization bands"", ""Legacy five-year reporting bands"", 
+""Legacy ten-year reporting bands"", ""Legacy special reporting bands"", 
+""Legacy annual-report bands"", ""Legacy school reporting bands"", 
+""Legacy COVID-19 reporting bands""), preset = c(""ILI"", ""IMM"", 
+""Yr.5"", ""Yr.10"", ""Spec"", ""Annual"", ""School"", ""Covid""), type = c(""partition"", 
+""partition"", ""partition"", ""partition"", ""partition"", ""partition"", 
+""partition"", ""partition""), unit = c(""year"", ""year"", ""year"", ""year"", 
+""year"", ""year"", ""year"", ""year""), source = c(""Original rage documentation attributes to ESSENCE/CDC ILI; official edition not recorded"", 
+""Original rage data-generation script; external specification not recorded"", 
+""Algorithmic sequence in original rage data-generation script"", 
+""Algorithmic sequence in original rage data-generation script"", 
+""Original rage data-generation script; external specification not recorded"", 
+""Original rage documentation; jurisdiction/report edition not recorded"", 
+""Original rage data-generation script; external specification not recorded"", 
+""Original rage data-generation script; external specification not recorded""
+), version = c(""rage 0.1.0.9009"", ""rage 0.1.0.9009"", ""rage 0.1.0.9009"", 
+""rage 0.1.0.9009"", ""rage 0.1.0.9009"", ""rage 0.1.0.9009"", ""rage 0.1.0.9009"", 
+""rage 0.1.0.9009""), verified = c(FALSE, FALSE, FALSE, FALSE, 
+FALSE, FALSE, FALSE, FALSE), purpose = c(""Legacy influenza-like-illness surveillance reporting"", 
+""Legacy immunization reporting"", ""General five-year reporting bands"", 
+""General ten-year reporting bands"", ""Legacy special reporting groups"", 
+""Legacy annual disease reporting"", ""Legacy school-age reporting"", 
+""Legacy COVID-19 reporting""), reference = c(""agecraft: extdata/age-group-provenance.csv"", 
+""agecraft: extdata/age-group-provenance.csv"", ""agecraft: extdata/age-group-provenance.csv"", 
+""agecraft: extdata/age-group-provenance.csv"", ""agecraft: extdata/age-group-provenance.csv"", 
+""agecraft: extdata/age-group-provenance.csv"", ""agecraft: extdata/age-group-provenance.csv"", 
+""agecraft: extdata/age-group-provenance.csv"")), class = ""data.frame"", row.names = c(NA, 
+-8L))"
+validate,validate_age_scheme(s),age_scheme,{},,"structure(list(intervals = structure(list(start = c(0, 5), end = c(5, 
+Inf)), symbols = list(below = ""0-"", sep = ""-"", above = ""+""), unit = ""year"", class = c(""age_interval"", 
+""ivs_iv"", ""vctrs_rcrd"", ""vctrs_vctr""), group_names = c(""Young"", 
+""Older"")), id = ""audit"", name = ""Audit"", type = ""partition"", 
+    domain = NULL, complete = TRUE, purpose = NULL, organization = NULL, 
+    source = NULL, reference = NULL, version = NULL, verified = FALSE, 
+    notes = NULL, derived_from = NULL), class = ""age_scheme"")"
+symbols,"valid_age_interval_symbol(c(""1-5"", NA))",logical,{},,"structure(FALSE, problems = NA_character_, locations = 2L)"
+helper,age_interval_to_char(g),character,{},,"c(""0-4"", ""5+"")"
+import,"import_mudnester_scheme(""unknown"")",agecraft_error/rlang_error/error/condition,"Install the optional package with install.packages(""mudnester"") to
+import its catalogue.",,{}
+catalogue,mudnester_catalogue(),agecraft_error/rlang_error/error/condition,"Install the optional package with install.packages(""mudnester"") to
+import its catalogue.",,{}
+predicates,"c(is_age(a), is_age_group(k), is_age_interval(g), is_age_scheme(s))",logical,{},,"c(TRUE, TRUE, TRUE, TRUE)"
+overlaps,has_overlaps(g),logical,{},,FALSE

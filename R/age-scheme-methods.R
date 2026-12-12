@@ -25,7 +25,9 @@
 #'   to be FALSE, regardless of the stored `type` validation policy. See
 #'   [age_scheme()] for explicit and inferred domain rules.
 #' @param row.names Optional row names for the data frame.
-#' @param optional Logical, passed to [data.frame()].
+#' @param optional Logical; if TRUE, do not check or repair column names,
+#'   following the [as.data.frame()] convention. The fixed column names are
+#'   already syntactically valid.
 #' @name age_scheme_methods
 #' @examples
 #' g <- age_interval(c(0, 10), c(5, 20), unit = "year")
@@ -95,7 +97,7 @@ as.data.frame.age_scheme <- function(x, row.names = NULL, optional = FALSE, ...)
   out <- data.frame(scheme_id = x$id, group_index = seq_along(g),
                     label = names(g), start = ivs::iv_start(g),
                     end = ivs::iv_end(g), unit = get_unit(g),
-                    row.names = row.names, optional = optional,
+                    row.names = row.names, check.names = !optional,
                     stringsAsFactors = FALSE)
   attr(out, "scheme_metadata") <- x[setdiff(names(x), "intervals")]
   out

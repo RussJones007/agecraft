@@ -279,7 +279,10 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #'   vector; "numeric" returns completed ages as plain doubles; "units" returns
 #'   completed ages with units, preserving the previous format.
 #'   For categorize_age(): "factor" (default) returns an `age_group` ordered factor; "interval" returns
-#'   the matched age_interval per observation, in the original group units. Both
+#'   the matched age_interval per observation, in the original group units.
+#'   Unitless definitions inherit the observation unit in either output format;
+#'   explicitly unit-bearing definitions retain their original coordinates even
+#'   when matching converts boundaries to observation units. Both
 #'   preserve input order, repeats and missing/unmatched observations. Interval
 #'   inputs match only when completely contained in a group. Named groups use
 #'   their nonblank names as factor labels; other groups use interval labels.
@@ -361,7 +364,7 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   domain <- age_classification_domain(scheme, ages, convert_units)
   locations <- age_interval_locations(aligned$age, haystack, domain)
   idx <- age_match_indices(locations, length(ages), multiple)
-  if (output == "interval") return(groups[idx])
+  if (output == "interval") return(aligned$intervals[idx])
   ret <- factor(idx, levels = seq_along(groups), labels = age_interval_labels(groups), ordered = TRUE)
   definitions <- aligned$intervals[match(levels(ret), age_interval_labels(groups))]
   ret <- age_group(as.character(ret), definitions)

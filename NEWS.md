@@ -1,4 +1,26 @@
-# agecraft (development version)
+# agecraft 0.1.0.9001 (development version)
+
+* Complete the function-by-function review of 30 exports and 104 registered
+  S3 methods. Record class behavior, interoperability boundaries, compatibility
+  implications and generic-integration recommendations under docs/.
+* Correct character interval parsing to retain complete numeric boundaries,
+  including single-age labels longer than three digits. Values in character
+  labels must be below `2^53` to preserve exact whole-age boundaries; larger
+  values now error instead of being truncated, rounded or becoming infinite.
+  Colon-separated labels remain unsupported; the help no longer advertises them.
+* Preserve inherited observation units in `categorize_age(output = "interval")`
+  when supplied intervals have no unit. Explicit definition units and coordinates
+  remain unchanged, including with `convert_units = "group_to_age"`. Code that
+  expected unitless output from unit-bearing observations must account for the
+  retained unit.
+* Remove the unintended `optional` column from scheme data-frame conversion.
+  `optional` controls column-name checking rather than becoming table data.
+  Consumers of the previous seven-column schema must use the six documented
+  group columns. Scheme metadata remains attached separately.
+* Explain that base factor conversion of ages uses displayed labels and can
+  merge distinct fractional values; use `factor(as.numeric(x))` for stored values.
+
+# agecraft 0.1.0.9000
 
 * Use cli for package-owned errors, warnings and existing informational notices.
   Invalid age values and interval bounds, reversed date pairs and classification

@@ -122,13 +122,18 @@ as.integer.age_interval <- function(x, ...){
 #' interpreted.
 #'
 #' To convert from a character or factor vector to age_interval, the strings must be formatted using specific symbols to
-#' show the age ranges. Those symbols are '-', ':', to',  'through', or 'thru'. The exception are single ages that are
+#' show the age ranges. Those symbols are '-', 'to', 'through', or 'thru'. The exception are single ages that are
 #' made into an age group of one year.  The as_age_interval() function also recognizes the prefix '<' to create a range of
 #' ages from 0 up to but not including the given age. For example '< 5' would be all numbers below 5 but not including
 #' 5. The Ages grouped above an age are recognized by the use of suffixes; '+', 'plus', 'above', and '>'.  These mean
 #' the age stated plus all ages greater are included in the group. So, '80+' would be 80 and all greater ages. Two
 #' special key words in the character vector can be used: 'all' and 'total', which are encoded as `[0, Inf)` and means all
 #' ages.
+#' Numeric values in character labels must be less than `2^53`, so that each
+#' whole age and the exclusive boundary one unit above it are exactly
+#' representable as doubles. Larger values error rather than rounding or
+#' becoming an unintended open-ended interval. Numeric bounds can be supplied
+#' directly with [age_interval()] when completed-age text is inappropriate.
 #'
 #' For new definitions from numeric cut points, use
 #' `age_interval(breaks = cuts)`: each consecutive pair defines one interval.
@@ -187,6 +192,16 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
               problem = age_problem_values(which(!is.na(x) & !str_detect(x, grammar)), x),
               remedy = 'Use labels such as "0-4", "5+", or construct fractional bounds with age_interval().')
   }
+  # Whole-number labels must retain both their values and the end + 1 boundary.
+  too_large <- vapply(stringr::str_extract_all(x, "[0-9]+"), function(tokens) {
+    any(as.double(tokens) >= 2^53, na.rm = TRUE)
+  }, logical(1))
+  if (any(too_large)) {
+    age_abort("Numeric values in character age labels must be less than 2^53",
+              class = "agecraft_error_invalid_interval",
+              problem = age_problem_values(which(too_large), x),
+              remedy = "Use smaller whole-age labels or supply numeric bounds with age_interval().")
+  }
   # check that the correct symbols are present
   valid_syms <- valid_age_interval_symbol(x[!is.na(x)])
   if(isFALSE(valid_syms)){
@@ -216,10 +231,10 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
   symbols$above <- get_symbol(above_str) %||% above
 
   # get starts and ends. If special symbols/strings are present then replace them
-  starts <- str_extract(x, regex("^(<|\\d{1,7}|all|total)", ignore_case = TRUE)) |>
+  starts <- str_extract(x, regex("^(<|[0-9]+|all|total)", ignore_case = TRUE)) |>
     str_replace(pattern = regex("(all|total|<|-)", ignore_case = TRUE), replacement = "0") |>
     as.double()
-  ends <- str_extract(x, regex("(>|\\d{1,7}|all( ages)?|total|\\+|plus|above)$", ignore_case = TRUE)) |>
+  ends <- str_extract(x, regex("(>|[0-9]+|all( ages)?|total|\\+|plus|above)$", ignore_case = TRUE)) |>
     str_replace(pattern = regex("(all( ages)?|total|>|\\+|plus|above)", ignore_case = TRUE), replacement = "Inf") |>
     as.double()
 

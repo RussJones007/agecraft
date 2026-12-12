@@ -20,6 +20,31 @@ interval algorithms, numerical defaults or scheme provenance rules change.
 
 # Public interface and compatibility
 
+## Correctness follow-up — 2026-12-11
+
+Character interval labels retain complete nonnegative integer tokens, including
+standalone ages longer than three digits. Numeric values in text must be below
+`2^53`, preserving both whole-age values and their exclusive end-plus-one bounds
+as doubles. Larger tokens error rather than truncating or overflowing; this
+corrects formerly accepted erroneous boundaries. Colon separators remain
+unsupported. Numeric endpoint construction retains its existing contract.
+
+`categorize_age(output = "interval")` retains the observation unit inherited by
+unitless definitions, matching factor-output definition metadata. Explicitly
+unit-bearing definitions retain original coordinates in both conversion
+directions. This intentionally changes previously unitless result metadata.
+
+Scheme data-frame inspection returns the six documented columns: `scheme_id`,
+`group_index`, `label`, `start`, `end`, and `unit`. The accidental `optional`
+column is removed; the argument controls name checking under the base generic
+convention. Code depending on that extra column needs adjustment.
+
+Exports, signatures, defaults and class representations are unchanged. The
+release API fixture therefore needs no update. Base age-to-factor conversion
+retains display-based labeling; exact-value factors require explicit numeric
+extraction. Reserved-dot validation and broader generic/accessor changes remain
+deferred.
+
 ## Primary workflow
 
 The 0.1.0 public interface is frozen for release preparation after the Phase 3

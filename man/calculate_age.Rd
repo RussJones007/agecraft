@@ -40,7 +40,10 @@ second.}
 vector; "numeric" returns completed ages as plain doubles; "units" returns
 completed ages with units, preserving the previous format.
 For categorize_age(): "factor" (default) returns an \code{age_group} ordered factor; "interval" returns
-the matched age_interval per observation, in the original group units. Both
+the matched age_interval per observation, in the original group units.
+Unitless definitions inherit the observation unit in either output format;
+explicitly unit-bearing definitions retain their original coordinates even
+when matching converts boundaries to observation units. Both
 preserve input order, repeats and missing/unmatched observations. Interval
 inputs match only when completely contained in a group. Named groups use
 their nonblank names as factor labels; other groups use interval labels.}

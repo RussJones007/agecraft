@@ -30,3 +30,42 @@ test_that("advanced matching controls work through the main interface", {
   expect_error(categorize_age(days, by = age_interval(0, 1, unit = "year")), "approximate")
   expect_error(categorize_age(c(1, 2), by = weeks), "one has units")
 })
+
+test_that("interval output retains units inherited from observations", {
+  previous <- options(agecraft.classify.unmatched = "allow")
+  on.exit(options(previous), add = TRUE)
+  groups <- age_interval(c(0, 5), c(5, 10))
+  names(groups) <- c("Young", "Older")
+  inputs <- list(age(c(2, 7, NA, 12), "day"),
+                 units::set_units(c(2, 7, NA, 12), "day"),
+                 age_interval(c(1, 6, NA, 11), c(3, 8, NA, 13), unit = "day"))
+  for (ages in inputs) {
+    for (direction in c("age_to_group", "group_to_age", "none")) {
+      out <- categorize_age(ages, by = groups, convert_units = direction,
+                            output = "interval")
+      expected <- as_age_interval(groups, unit = "day")[c(1, 2, NA, NA)]
+      expect_identical(out, expected)
+      assigned <- categorize_age(ages, by = groups, convert_units = direction)
+      expect_identical(group_intervals(assigned), as_age_interval(groups, unit = "day"))
+    }
+    expect_identical(attr(categorize_age(ages[0], by = groups,
+                                       output = "interval"), "unit"), "day")
+  }
+  expect_null(attr(groups, "unit"))
+  expect_null(attr(categorize_age(c(2, 7), by = groups, output = "interval"), "unit"))
+  expect_identical(attr(categorize_age(age(2, "day"), by = age_interval(),
+                                     output = "interval"), "unit"), "day")
+  dated <- categorize_age_from_dates(as.Date("2000-01-01"), as.Date("2000-01-03"),
+                                    by = groups, unit = "day", output = "interval")
+  expect_identical(dated, as_age_interval(groups, unit = "day")[1])
+})
+
+test_that("converted matching retains explicit definition coordinates in interval output", {
+  groups <- age_interval(breaks = c(0, 1, Inf), unit = "week")
+  names(groups) <- c("First week", "Later")
+  ages <- age(c(2, 8, NA), "day")
+  for (direction in c("age_to_group", "group_to_age")) {
+    expect_identical(categorize_age(ages, by = groups, convert_units = direction,
+                                   output = "interval"), groups[c(1, 2, NA)])
+  }
+})

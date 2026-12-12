@@ -90,13 +90,18 @@ with 5 and ending with 10. However, the underneath encoding is a right open inte
 interpreted.
 
 To convert from a character or factor vector to age_interval, the strings must be formatted using specific symbols to
-show the age ranges. Those symbols are '-', ':', to',  'through', or 'thru'. The exception are single ages that are
+show the age ranges. Those symbols are '-', 'to', 'through', or 'thru'. The exception are single ages that are
 made into an age group of one year.  The as_age_interval() function also recognizes the prefix '<' to create a range of
 ages from 0 up to but not including the given age. For example '< 5' would be all numbers below 5 but not including
 5. The Ages grouped above an age are recognized by the use of suffixes; '+', 'plus', 'above', and '>'.  These mean
 the age stated plus all ages greater are included in the group. So, '80+' would be 80 and all greater ages. Two
 special key words in the character vector can be used: 'all' and 'total', which are encoded as \verb{[0, Inf)} and means all
 ages.
+Numeric values in character labels must be less than \code{2^53}, so that each
+whole age and the exclusive boundary one unit above it are exactly
+representable as doubles. Larger values error rather than rounding or
+becoming an unintended open-ended interval. Numeric bounds can be supplied
+directly with \code{\link[=age_interval]{age_interval()}} when completed-age text is inappropriate.
 
 For new definitions from numeric cut points, use
 \code{age_interval(breaks = cuts)}: each consecutive pair defines one interval.
