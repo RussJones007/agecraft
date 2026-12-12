@@ -1,4 +1,4 @@
-# agecraft 0.1.0.9004 (development version)
+# agecraft 0.1.0.9005 (development version)
 
 ## Scheme overlap permission and completeness
 
@@ -31,6 +31,8 @@
 * Older schemes without the parent retain concrete method compatibility;
   inspection does not upgrade them and edits preserve their class vector.
 
+
+# agecraft 0.1.0.9004
 
 ## Performance benchmarking and optimization
 

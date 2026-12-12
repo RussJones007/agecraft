@@ -1,4 +1,4 @@
-# Development version 0.1.0.9004 — 2026-12-12
+# Development version 0.1.0.9005 — 2026-12-12
 
 ## Logical overlap permission — 2026-12-12
 
@@ -8,8 +8,8 @@ are rejected. `complete` stays calculated; scheme summaries no longer expose
 `covered`. Saved development `type` schemas are interpreted without mutating
 inspection inputs, and real validated edits write the new field without
 creating ancestry just for the schema conversion. Documentation and vignettes
-use the new names. Package builds, full checks and cross-platform CI are deferred until after
-the batch commit at the maintainer's request. Focused validation
+use the new names. The batch has been committed and the maintainer has now
+authorized full checks, cross-platform CI and merge if no barriers arise. Focused validation
 passed 2,728 assertions, with no failures/warnings and one optional skip. All
 eight built-in presets match the updated schema and recorded definitions.
 
