@@ -4,8 +4,26 @@ legacy_interval <- function() {
 
 test_that("phase-two assignments match the committed phase-one results", {
   old <- readRDS(test_path("fixtures", "age-class-naming", "phase1.rds"))
+  # Rebuild historical inputs through constructors; keep the fixture unchanged.
+  rebuild <- function(g) {
+    fields <- unclass(g)
+    symbols <- attr(g, "symbols")
+    out <- age_interval(fields$start, fields$end, unit = attr(g, "unit"),
+                        below = symbols$below, sep = symbols$sep, above = symbols$above)
+    names(out) <- attr(g, "group_names")
+    out
+  }
+  old$intervals <- rebuild(old$intervals)
+  old$matched <- rebuild(old$matched)
+  old$ages <- age(unclass(old$ages), unit = attr(old$ages, "unit"))
+  fields <- unclass(old$scheme)
+  fields$intervals <- old$intervals
+  fields$complete <- NULL # Constructor calculates coverage.
+  fields$derived_from <- NULL
+  old$memberships$group <- rebuild(old$memberships$group)
+  old$scheme <- do.call(age_scheme, fields)
   x <- categorize_age(old$ages, by = old$scheme)
-  expect_identical(class(x), c("age_group", "ordered", "factor"))
+  expect_identical(class(x), c("agecraft_group", "ordered", "factor"))
   expect_true(is_age_group(x))
   expect_false(is_age_interval(x))
   expect_identical(as.character(x), old$labels)
@@ -20,9 +38,10 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(group_intervals(droplevels(x)), old$intervals[1:3])
   expect_identical(as.character(c(x, x)), rep(old$labels, 2))
   expect_identical(as.character(vctrs::vec_c(x, x)), rep(old$labels, 2))
-  # Unclass only for comparison: production objects must use constructors.
-  expected <- old$assignments
-  attr(expected, "class") <- c("age_group", "ordered", "factor")
+  # Explicitly reconstruct the captured assignment representation.
+  expected <- age_group(old$labels, old$intervals)
+  names(expected) <- old$names
+  attr(expected, "units") <- old$units
   expect_identical(x, expected)
   expected_exports <- sort(sub("category_intervals", "group_intervals",
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
@@ -43,48 +62,17 @@ test_that("legacy interval records are not identified as assignments", {
   expect_true(is_age_group(x[0]))
   expect_true(is_age_group(x[NA_integer_]))
   expect_false(is_age_interval(old))
-  expect_identical(class(g), c("age_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr"))
+  expect_identical(class(g), c("agecraft_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr"))
 })
 
-test_that("factor operations reject old intervals with migration guidance", {
+test_that("old interval tags do not register current assignment methods", {
   old <- legacy_interval()
   original <- serialize(old, NULL)
-  x <- age_group("0-4", age_interval(0, 5))
-  operations <- list(
-    print = function() print(old),
-    format = function() format(old),
-    character = function() as.character(old),
-    integer = function() as.integer(old),
-    factor = function() generics::as.factor(old),
-    ordered = function() generics::as.ordered(old),
-    constructor = function() age_group(old, age_interval(0, 5)),
-    definitions = function() group_intervals(old),
-    subset = function() old[1],
-    element = function() old[[1]],
-    repetition = function() rep(old, 0),
-    empty_subset = function() old[FALSE],
-    drop = function() droplevels(old),
-    concatenate = function() c(old, old),
-    mixed_concatenate = function() c(x, old),
-    comparison_left = function() old == x,
-    comparison_right = function() x == old,
-    proxy = function() vctrs::vec_proxy(old),
-    ptype = function() vctrs::vec_ptype2(old, x),
-    reverse_ptype = function() vctrs::vec_ptype2(x, old),
-    cast = function() vctrs::vec_cast(old, x),
-    reverse_cast = function() vctrs::vec_cast(x, old),
-    mixed_factor = function() vctrs::vec_ptype2(old, factor("a")),
-    type_full = function() vctrs::vec_ptype_full(old),
-    type_abbr = function() vctrs::vec_ptype_abbr(old),
-    reorder = function() stats::reorder(old, 1:3),
-    relevel = function() stats::relevel(old, "a"),
-    replace = function() { y <- old; y[1] <- "0-4" },
-    replace_element = function() { y <- old; y[[1]] <- "0-4" },
-    replace_levels = function() { y <- old; levels(y) <- c("a", "b", "c") }
-  )
-  for (op in names(operations)) {
-    expect_error(operations[[op]](), "Legacy age_group interval object: rebuild it with age_interval", info = op)
-  }
+  expect_error(age_group(old, age_interval(0, 5)), "Legacy age_group interval object")
+  expect_error(group_intervals(old), "Legacy age_group interval object")
+  methods <- getNamespaceInfo("agecraft", "S3methods")
+  expect_false(any(methods[, 2] == "age_group"))
+  expect_false(is_age_group(old))
   expect_identical(serialize(old, NULL), original)
 })
 

@@ -52,7 +52,7 @@ x + c(0.5, 1, 2)
 # Ages: 2.75, 6.75, 12.5 years
 ```
 
-Results retain the `age` class and unit. A scalar offset applies to every
+Results retain the `agecraft_age` class and unit. A scalar offset applies to every
 element; otherwise, vector lengths must match.
 
 ## 3. Add ages with compatible units

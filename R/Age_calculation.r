@@ -238,8 +238,8 @@ calc_year <- function(start, end, leap_day = "mar1"){
 #' @param .by Group width or numeric cut points.
 #' @param .sep Separator used in labels.
 #' @param .above.char Suffix for the open-ended upper group.
-#' @return An `age_group` ordered-factor subclass with level-aligned
-#'   `age_interval` definitions available through [group_intervals()].
+#' @return An `agecraft_group` ordered-factor subclass with level-aligned
+#'   `agecraft_interval` definitions available through [group_intervals()].
 #' @seealso [categorize_age()] for the current interface and matching policies.
 #' @examples
 #' age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
@@ -254,7 +254,7 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
                  sep = .sep, above.char = .above.char)
 }
 
-#' @param ages A numeric, `age`, `units`, or interval vector. `units` observations
+#' @param ages A numeric, `agecraft_age`, `units`, or interval vector. `units` observations
 #'   must already have a supported simple time unit or alias: second, minute,
 #'   hour, day, week, month or year. Compound, squared, inverse, dimensionless
 #'   and non-time quantities are rejected before conversion or matching, including
@@ -278,7 +278,7 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #' @param output For calculate_age(): "age" (default) retains fractions in an age
 #'   vector; "numeric" returns completed ages as plain doubles; "units" returns
 #'   completed ages with units, preserving the previous format.
-#'   For categorize_age(): "factor" (default) returns an `age_group` ordered factor; "interval" returns
+#'   For categorize_age(): "factor" (default) returns an `agecraft_group` ordered factor; "interval" returns
 #'   the matched age_interval per observation, in the original group units.
 #'   Unitless definitions inherit the observation unit in either output format;
 #'   explicitly unit-bearing definitions retain their original coordinates even
@@ -305,7 +305,7 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #'   categories, not numerical ages. This attribute is not a complete or durable
 #'   provenance record; ordinary factor operations may discard it. Retain the
 #'   grouping definition or use `group_intervals()` for boundaries and units, or request
-#'   `output = "interval"` to return matched `age_interval` intervals in that
+#'   `output = "interval"` to return matched `agecraft_interval` intervals in that
 #'   definition's units. Comparisons use group units with `"age_to_group"` and
 #'   observation units with `"group_to_age"`; the factor attribute always describes
 #'   the original observations. See the age-schemes vignette for a day/hour example.
@@ -445,8 +445,8 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
 #' @title Classify ages into ordered groups (deprecated)
 #' @description Classify ages using [categorize_age()] with its default
 #'   matching controls and factor output.
-#' @return An `age_group` ordered-factor subclass with level-aligned
-#'   `age_interval` definitions available through [group_intervals()].
+#' @return An `agecraft_group` ordered-factor subclass with level-aligned
+#'   `agecraft_interval` definitions available through [group_intervals()].
 #'   Use [categorize_age()] for additional matching controls or interval output.
 #' @details This compatibility wrapper warns once per session. Use [categorize_age()].
 #' @seealso [categorize_age()] for matching controls and interval output.

@@ -29,7 +29,7 @@ test_that("scheme overlap detection agrees with its interval collection", {
     expect_error(has_overlaps(scheme, unused = TRUE), "empty")
     invalid <- unclass(scheme)
     invalid$intervals <- "invalid"
-    class(invalid) <- "age_scheme"
+    class(invalid) <- "agecraft_scheme"
     expect_error(has_overlaps(invalid), "age_interval")
   }
 })

@@ -70,7 +70,7 @@ test_that("legacy unknown coverage remains readable and is calculated on inspect
   legacy <- unclass(age_scheme(g, "legacy", "Legacy"))
   legacy$complete <- NA
   legacy$derived_from <- NULL
-  class(legacy) <- "age_scheme"
+  class(legacy) <- "agecraft_scheme"
   saved <- serialize(legacy, NULL)
   expect_identical(validate_age_scheme(legacy), legacy)
   expect_false(summary(legacy)$complete)
@@ -81,6 +81,6 @@ test_that("legacy unknown coverage remains readable and is calculated on inspect
   expect_null(legacy$derived_from)
   malformed <- unclass(legacy)
   malformed$complete <- TRUE
-  class(malformed) <- "age_scheme"
+  class(malformed) <- "agecraft_scheme"
   expect_error(validate_age_scheme(malformed), "coverage")
 })

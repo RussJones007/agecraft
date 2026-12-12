@@ -450,7 +450,7 @@ classify anything:
 
 Agecraft calculates chronological ages from dates, represents age values with
 explicit units, and defines intervals that are closed on the left and open on the
-right. An `age_scheme` holds interval definitions, and an `age_group` holds
+right. An `agecraft_scheme` holds interval definitions, and an `agecraft_group` holds
 categorical assignments together with their interval definitions. These roles keep
 the measured value separate from the classification applied to it. The [age
 workflow](v02-age-workflow.html) covers calculation and grouping, and [scheme

@@ -4,7 +4,7 @@ test_that("age summary uses fractions and standard quantile algorithms", {
   for (type in c(1, 7, 8, 9)) {
     out <- summary(x, quantile.type = type)
     expected <- as.numeric(summary.default(as.numeric(x), quantile.type = type))[1:6]
-    expect_s3_class(out, "summary_age")
+    expect_s3_class(out, "agecraft_summary_age")
     expect_equal(unname(out$statistics), expected)
     expect_identical(out$unit, "year")
     expect_identical(out$n, 5L)
@@ -36,7 +36,7 @@ test_that("age summary handles empty missing and extreme finite values in all un
       else expect_true(all(is.finite(out$statistics)))
     }
   }
-  expect_true(is.function(getS3method("summary", "age")))
+  expect_true(is.function(getS3method("summary", "agecraft_age")))
 })
 
 test_that("age summaries accept the standard data-frame forwarding arguments", {

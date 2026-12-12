@@ -40,19 +40,24 @@ from your data. Its class lets R apply appropriate rules for printing,
 comparing, and other supported operations. You can use these objects in
 an analysis without needing to write classes yourself.
 
+Formal class identifiers carry the package prefix; constructor names remain
+`age()`, `age_interval()`, `age_group()` and `age_scheme()`. Use the public
+`is_age()`, `is_age_interval()`, `is_age_group()` and `is_age_scheme()`
+predicates to identify these objects.
+
 Think of these four classes as a small set of tools for the craft of working
 with ages. Each has a distinct job, and they fit together:
 
-- **`age`** holds individual age values with fractional precision and a
+- **`agecraft_age`** holds individual age values with fractional precision and a
   shared time unit. It lets you report completed years while retaining
   the detail needed for finer age boundaries.
-- **`age_interval`** defines age ranges with explicit boundaries and an
+- **`agecraft_interval`** defines age ranges with explicit boundaries and an
   optional unit and names. It makes the definitions used for grouping
   available for inspection and reuse.
-- **`age_scheme`** contains named, unit-bearing intervals together with
+- **`agecraft_scheme`** contains named, unit-bearing intervals together with
   their purpose and recorded source and provenance. It helps you document
   why a definition was used and share it across analyses.
-- **`age_group`** holds the categories assigned to observations, together
+- **`agecraft_group`** holds the categories assigned to observations, together
   with the interval definition for each category. It connects each
   assignment to its meaning when you summarize or compare groups.
 
@@ -82,7 +87,7 @@ visits
 
 ## The age class: values with a unit
 
-An `age` vector has the numeric ages with fractional precision and a time unit attached. Each element represents an age
+An `agecraft_age` vector has the numeric ages with fractional precision and a time unit attached. Each element represents an age
 value; the entire vector shares one unit, such as year, week, or day. Values in the vector are non-negative; missing
 values are allowed and denoted with the usual R `<NA>`.
 
@@ -222,9 +227,9 @@ fixed ratio. Conversions involving calendar months or years require
 classification matters, calculate ages in days directly from those
 dates.
 
-## The age_interval class: ranges with boundaries
+## Age intervals: ranges with boundaries
 
-An age_interval vector represents age ranges that can be used to group observed ages. You can use it to define reporting
+An age interval vector represents age ranges that can be used to group observed ages. You can use it to define reporting
 categories or describe an uncertain age when only a range is known. Each element has a lower and an upper bound. All
 intervals are **left-closed and right-open**: they include the lower bound but exclude the upper bound. An age belongs
 to an interval when:
@@ -276,7 +281,7 @@ An interval vector may have gaps or overlaps. Its class alone does not promise t
 range. A unit of `NULL` means the unit is unspecified. For this guide, both the visit observations and the interval
 definitions explicitly use years so their time units are directly comparable.
 
-## The age_group class: assignments with their definitions
+## Age groups: assignments with their definitions
 
 We have age observations and interval/group definitions. Classifying the
 observations connects them:
@@ -288,7 +293,7 @@ class(visits$group)
 table(visits$group, useNA = "ifany")
 ```
 
-The result is an `age_group`, with classes `age_group`, `ordered`, and
+The result is an `agecraft_group`, with classes `agecraft_group`, `ordered`, and
 `factor`. Each element is one observation's category assignment. Both
 infants belong to "Under 1"; the child exactly five belongs to "5 and
 older". The missing birth date produces a missing age and assignment. An
@@ -297,7 +302,7 @@ not  covered by one of the defined intervals.
 
 ### What an assignment retains
 
-Like an ordered factor, an `age_group` contains integer category codes and readable levels. It also retains one interval
+Like an ordered factor, an `agecraft_group` contains integer category codes and readable levels. It also retains one interval
 definition per level, available through `age_intervals()`:
 
 ```{r inspect-groups}
@@ -306,9 +311,9 @@ as.integer(visits$group)
 age_intervals(visits$group)
 ```
 
-The codes identify categories; they are not ages. The age_interval definitions have three elements, while the
+The codes identify categories; they are not ages. The age interval definitions have three elements, while the
 ages-assignment vector has five, one per visit. Category levels follow interval order. The original exact ages and
-scheme provenance are not stored in an `age_group`. Keep the age column when later calculations or new boundaries may
+scheme provenance are not stored in an `agecraft_group`. Keep the age column when later calculations or new boundaries may
 require it.
 
 Subsetting preserves unused categories and their definitions. Remove them explicitly when a reduced set is wanted:
@@ -335,11 +340,11 @@ matched
 length(matched)
 ```
 
-This is an `age_interval` vector with one element per visit, including
+This is an `agecraft_interval` vector with one element per visit, including
 repeated and missing intervals. It represents the matched ranges rather
 than factor codes with a shared level definition.
 
-## The age_scheme class: a reusable definition with context
+## Age schemes: a reusable definition with context
 
 Age groups are analytical choices. Their boundaries determine which
 age-related differences remain visible and which are combined into a
@@ -348,7 +353,7 @@ analysis question, supports reliable estimates, and permits the intended compari
 Published boundaries need to be assessed against the available observations
 and population denominators.
 
-An `age_scheme` brings interval definitions together with their origin and
+An `agecraft_scheme` brings interval definitions together with their origin and
 intended use. Provenance records the source and history, including versions
 and adaptations. Purpose and rationale explain what the scheme is intended
 to describe and why the boundaries were chosen. For a worked comparison
@@ -369,14 +374,14 @@ visit_scheme
 age_intervals(visit_scheme)
 ```
 
-This object contains the named `age_interval` vector. It also contains
+This object contains the named `agecraft_interval` vector. It also contains
 its ID, name, purpose, partition/classification type, optional explicit domain,
 calculated completeness, and provenance fields such as source, reference,
 organization, version, and verification status. Information that is
 unknown can remain unspecified. The scheme does not contain the visit
 records or their assignments.
 
-A scheme *contains* an age_interval vector.
+A scheme *contains* an age interval vector.
 Its intervals supply boundaries, labels, and units, while the scheme
 supplies context and rules. The `age_intervals()` function retrieves the
 definitions, and `summary()` reports coverage and provenance.
@@ -412,7 +417,7 @@ childhood_scheme$reference
 
 Each data-frame row describes one interval. Its `start` and `end` columns are in the reported `unit`; the final `Inf`
 denotes the top open-ended group. The `scheme_metadata` attribute carries the scheme's remaining metadata. For routine
-interval operations such as categorizing ages, use the `age_intervals()` function to retrive the age_interval vector.
+interval operations such as categorizing ages, use the `age_intervals()` function to retrive the age interval vector.
 
 | Concept | Supported representation or inspection |
 | --- | --- |
@@ -421,7 +426,7 @@ interval operations such as categorizing ages, use the `age_intervals()` functio
 | Intended use and rationale | `x$purpose` and `x$notes`; there is no separate rationale or adaptation field. |
 | Domain and completeness | `x$domain` stores NULL for inference or explicit bounds; `summary(x)` reports effective bounds, `domain_inferred`, gaps and calculated completeness. |
 | Verification and ancestry | `x$verified` records the caller's claim; `x$derived_from` records ancestry after a tracked substantive edit. |
-| Assigned observations | `categorize_age(ages, by = x)` returns an `age_group`; retain `x` separately for its provenance. |
+| Assigned observations | `categorize_age(ages, by = x)` returns an `agecraft_group`; retain `x` separately for its provenance. |
 
 This example leaves the source edition unspecified and verification false.
 Attribution alone does not certify that the pattern suits a new question.
@@ -462,22 +467,22 @@ memberships cannot be summed as mutually exclusive population groups.
 
 ## Choosing what to retain
 
-In the visit example, the dates allow recalculation, the `age` column
-preserves precise values with units, and the `age_group` column supports
+In the visit example, the dates allow recalculation, the `agecraft_age` column
+preserves precise values with units, and the `agecraft_group` column supports
 category tables while keeping the category bounds retrievable. The
-separate `age_scheme` records the reusable definition and its context.
+separate `agecraft_scheme` records the reusable definition and its context.
 
 | Your next task | Object to retain |
 |:-----------------------------------|:-----------------------------------|
-| Calculate or compare individual ages | Original dates and an `age` vector |
-| Inspect or compare age ranges | An `age_interval` vector |
-| Tabulate assigned categories and retrieve their bounds | An `age_group` vector |
-| Reuse or document a classification definition | An `age_scheme` object |
+| Calculate or compare individual ages | Original dates and an `agecraft_age` vector |
+| Inspect or compare age ranges | An `agecraft_interval` vector |
+| Tabulate assigned categories and retrieve their bounds | An `agecraft_group` vector |
+| Reuse or document a classification definition | An `agecraft_scheme` object |
 
 Other familiar R classes appear at the boundaries: `Date` and `POSIXct`
 supply dates and times; `units` vectors carry time quantities; ordinary
 factors carry labels; and data frames hold observations or membership
-tables. A scheme summary uses the supporting `summary_age_scheme` class
+tables. A scheme summary uses the supporting `agecraft_summary_scheme` class
 for readable printing. These support the four roles above without
 replacing them.
 

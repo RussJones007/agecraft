@@ -12,16 +12,16 @@
 #' See [agecraft-classes] for a class overview and an example connecting them,
 #' and [age_group class][age_group-class] for the structure of categorical assignments.
 #'
-#' * **`age`** represents age values with fractional precision and an explicit
+#' * **`agecraft_age`** represents age values with fractional precision and an explicit
 #'   time unit. Printed values show completed units while the stored values
 #'   retain their fractional detail.
-#' * **`age_interval`** represents a collection of age ranges. Each interval
+#' * **`agecraft_interval`** represents a collection of age ranges. Each interval
 #'   includes its lower bound and excludes its upper bound: `[lower, upper)`.
 #'   For example, ages 1–4 years are represented by `[1, 5)`.
-#' * **`age_group`** represents the categories assigned to observations after
+#' * **`agecraft_group`** represents the categories assigned to observations after
 #'   classification. It is an ordered-factor subclass that retains the
 #'   interval definition associated with each category.
-#' * **`age_scheme`** contains named age intervals together with their purpose,
+#' * **`agecraft_scheme`** contains named age intervals together with their purpose,
 #'   source information, and validation rules. It records a reusable
 #'   classification definition separately from the observations classified
 #'   with it.

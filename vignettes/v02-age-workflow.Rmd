@@ -49,11 +49,11 @@ visits <- tibble(
 visits
 ```
 
-The ages are 4, 5, 24, and 65 completed years. The tibble shows the `age`
+The ages are 4, 5, 24, and 65 completed years. The tibble shows the `agecraft_age`
 class and year unit beneath the `age_at_visit` column name; `age_years` is an
 ordinary integer column. `as.integer()` explicitly keeps
 the age in completed years only. That is sufficient for the whole-year cut points below;
-keep the default `age` result when fractions or unit metadata will matter later.
+keep the default `agecraft_age` result when fractions or unit metadata will matter later.
 
 ### Categorize with a preset or your own cut points
 
@@ -81,7 +81,7 @@ These intervals are `[0, 18)`, `[18, 65)`, and `[65, Inf)`: the lower boundary
 is included, and the upper boundary is excluded. Someone exactly 65 belongs
 to the final group. `Inf` gives the last group no finite upper limit.
 
-If you want to name and reuse those intervals, make an `age_interval` vector:
+If you want to name and reuse those intervals, make an `agecraft_interval` vector:
 
 ```{r quick-named-intervals}
 broad_intervals <- age_interval(breaks = c(0, 18, 65, Inf), unit = "year")
@@ -92,7 +92,7 @@ visits |> select(age_at_visit, broad_group)
 ```
 
 Here we use the original `age_at_visit` column, which already carries its year
-unit and stored fractions. Its unit matches the interval definition. `categorize_age()` returns an `age_group`
+unit and stored fractions. Its unit matches the interval definition. `categorize_age()` returns an `agecraft_group`
 with ordered categories and their interval definitions. This completes a quick
 calculate–define–categorize workflow. The following section carries those same
 steps into an analysis where precision, missing data, and documentation matter.
@@ -218,7 +218,7 @@ records |>
   )
 ```
 
-E01 is just short of five at onset; E02 is exactly five. The `age` display uses
+E01 is just short of five at onset; E02 is exactly five. The `agecraft_age` display uses
 completed years, while the stored values keep that distinction. Rounding here
 is only for inspection; pass the original ages to classification.
 
@@ -247,8 +247,8 @@ a fixed number of days per month or an exact conversion from fractional years.
 
 The quick example used `age_interval_presets$Yr.5`, a numeric vector of cut
 points. Numeric presets use the ages' unit; they do not carry their own unit or
-source metadata. An `age_interval` adds explicit bounds, a unit, and optional
-category names. An `age_scheme` contains those intervals together with their
+source metadata. An `agecraft_interval` adds explicit bounds, a unit, and optional
+category names. An `agecraft_scheme` contains those intervals together with their
 purpose and provenance.
 
 The registry offers scheme versions of the historical presets:
@@ -272,9 +272,9 @@ will instead document our own illustrative boundaries and the reason for them.
 
 ### Document reusable age groups with an age scheme
 
-An `age_scheme` contains named age intervals together with descriptive metadata
+An `agecraft_scheme` contains named age intervals together with descriptive metadata
 and provenance. Use `age_scheme()` when a definition needs to be reused or
-explained beyond the current calculation. For the `age_scheme` class model, see [The age_scheme
+explained beyond the current calculation. For the `agecraft_scheme` class model, see [The age_scheme
 class](v03-classes.html#the-age_scheme-class-a-reusable-definition-with-context).
 
 A saved scheme lets later reports reuse the same intervals, labels and unit,
@@ -321,7 +321,7 @@ stopifnot(isTRUE(coverage$complete), !coverage$overlaps)
 ```
 The domain (ages covered) is explicitly `[0, Inf)` years, completeness is TRUE,
 and overlaps are FALSE: these age groups form a partition of that domain. An
-explicit domain makes our intended coverage part of the check. The `age_scheme`
+explicit domain makes our intended coverage part of the check. The `agecraft_scheme`
 constructor with `type = "partition"` rejects interval overlap but permits gaps,
 so the completeness check still matters.
 
@@ -367,7 +367,7 @@ only seven of the ten input records contribute.
 
 ### Build a frequency table of age groups
 
-The `age_group` result retains all defined levels, including age groups with no
+The `agecraft_group` result retains all defined levels, including age groups with no
 observations. `count(..., .drop = FALSE)` therefore includes the empty 45–64 age
 group. A zero means no included episodes in that age group; it does not mean the
 definition was absent.

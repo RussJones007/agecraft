@@ -34,12 +34,12 @@ test_that("definition accessor validates without broadening compatibility wrappe
   expect_error(age_intervals(bad), "symbols")
   s <- unclass(age_scheme(g, "test", "Test"))
   attr(s$intervals, "symbols") <- NULL
-  class(s) <- "age_scheme"
+  class(s) <- "agecraft_scheme"
   expect_error(age_intervals(s), "symbols")
   group <- age_group("All", g)
   attr(group, "intervals") <- NULL
   expect_error(age_intervals(group))
-  for (cl in c("default", "age_interval", "age_group", "age_scheme")) {
+  for (cl in c("default", "agecraft_interval", "agecraft_group", "agecraft_scheme")) {
     expect_true(is.function(getS3method("age_intervals", cl)))
   }
   # Existing factor-based coercion remains conversion of labels, not extraction.

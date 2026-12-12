@@ -28,10 +28,10 @@ test_that("Boolean overlap respects exact half-open endpoints", {
     if (case[[3]]) {
       expect_error(age_scheme(g, "p", "Partition"), "partition intervals must not overlap")
     } else {
-      expect_s3_class(age_scheme(g, "p", "Partition"), "age_scheme")
+      expect_s3_class(age_scheme(g, "p", "Partition"), "agecraft_scheme")
     }
     expect_s3_class(age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "c", "Classification", type = "classification"),
-                    "age_scheme")
+                    "agecraft_scheme")
   }
 })
 

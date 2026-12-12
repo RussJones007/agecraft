@@ -1,7 +1,7 @@
 test_that("categories retain definitions and ordinary factor display", {
   g <- age_interval(c(0, 5, 10), c(5, 10, Inf), sep = " to ")
   x <- age_group(c("5 to 9", NA, "0 to 4"), g)
-  expect_s3_class(x, "age_group")
+  expect_s3_class(x, "agecraft_group")
   expect_true(is.ordered(x))
   expect_identical(as.character(x), c("5 to 9", NA, "0 to 4"))
   expect_identical(group_intervals(x), g)
@@ -56,7 +56,7 @@ test_that("base and vctrs operations require compatible definitions", {
   changed <- age_interval(c(0, 6), c(6, Inf))
   names(changed) <- levels(x)
   expect_error(c(x, age_group("0-4", changed)), "must match")
-  expect_s3_class(vctrs::vec_rbind(data.frame(a = x), data.frame(a = x))$a, "age_group")
+  expect_s3_class(vctrs::vec_rbind(data.frame(a = x), data.frame(a = x))$a, "agecraft_group")
 })
 
 test_that("categorize_age retains labels, definitions and matching policies", {
@@ -64,7 +64,7 @@ test_that("categorize_age retains labels, definitions and matching policies", {
   previous <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(previous), add = TRUE)
   x <- categorize_age(c(0, 4, 5, 9, 10, NA), by = c(0, 5, 10, Inf), sep = " to ")
-  expect_s3_class(x, "age_group")
+  expect_s3_class(x, "agecraft_group")
   expect_identical(as.character(x), c("0 to 4", "0 to 4", "5 to 9", "5 to 9", "10 +", NA))
   expect_identical(ivs::iv_start(group_intervals(x)), c(0, 5, 10))
   expect_identical(levels(x[1]), levels(x))

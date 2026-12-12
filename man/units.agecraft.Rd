@@ -2,22 +2,22 @@
 % Please edit documentation in R/age-units.R
 \name{units.agecraft}
 \alias{units.agecraft}
-\alias{units.age}
-\alias{units.age_interval}
-\alias{units.age_group}
-\alias{units.age_scheme}
+\alias{units.agecraft_age}
+\alias{units.agecraft_interval}
+\alias{units.agecraft_group}
+\alias{units.agecraft_scheme}
 \title{Inspect the units of ages and interval definitions}
 \usage{
-\method{units}{age}(x)
+\method{units}{agecraft_age}(x)
 
-\method{units}{age_interval}(x)
+\method{units}{agecraft_interval}(x)
 
-\method{units}{age_group}(x)
+\method{units}{agecraft_group}(x)
 
-\method{units}{age_scheme}(x)
+\method{units}{agecraft_scheme}(x)
 }
 \arguments{
-\item{x}{An \code{age}, \code{age_interval}, \code{age_group}, or \code{age_scheme} object.}
+\item{x}{An \code{agecraft_age}, \code{agecraft_interval}, \code{agecraft_group}, or \code{agecraft_scheme} object.}
 }
 \value{
 A \code{symbolic_units} object from the units package, or \code{NULL} for

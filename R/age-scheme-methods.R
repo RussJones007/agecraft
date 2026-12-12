@@ -1,12 +1,12 @@
 #' Inspect an age scheme
 #'
-#' @param x,object An `age_scheme`, or for printing a summary, the result of
+#' @param x,object An `agecraft_scheme`, or for printing a summary, the result of
 #'   `summary()` on a scheme. Inspection first validates the complete stored
 #'   interval representation, including display metadata; malformed objects error
 #'   without repair. This does not independently verify external provenance.
 #' @param ... Additional arguments, currently unused.
 #' @return `print()` invisibly returns its input. `summary()` returns a list
-#'   of class `summary_age_scheme`, with a readable print method,
+#'   of class `agecraft_summary_scheme`, with a readable print method,
 #'   containing identity, unit, group count, calculated completeness, observed
 #'   coverage, overlap flag, uncovered domain intervals, and provenance.
 #'   `as.data.frame()` returns one row per group, with labels, numeric bounds,
@@ -39,7 +39,7 @@ NULL
 
 #' @rdname age_scheme_methods
 #' @export
-print.age_scheme <- function(x, ...) {
+print.agecraft_scheme <- function(x, ...) {
   validate_age_scheme(x)
   cat("<age_scheme:", x$id, ">", x$name, "\n")
   cat("Type:", x$type, "| Unit:", get_unit(x$intervals), "| Groups:",
@@ -54,7 +54,7 @@ print.age_scheme <- function(x, ...) {
 
 #' @rdname age_scheme_methods
 #' @export
-summary.age_scheme <- function(object, ...) {
+summary.agecraft_scheme <- function(object, ...) {
   coverage <- age_scheme_assess(object)
   out <- c(object[setdiff(names(object), "intervals")],
     list(unit = get_unit(object$intervals), n_groups = length(object$intervals),
@@ -63,13 +63,13 @@ summary.age_scheme <- function(object, ...) {
   out$domain <- coverage$domain
   out$complete <- coverage$covered
   out$domain_inferred <- coverage$domain_inferred
-  class(out) <- "summary_age_scheme"
+  class(out) <- "agecraft_summary_scheme"
   out
 }
 
 #' @rdname age_scheme_methods
 #' @export
-print.summary_age_scheme <- function(x, ...) {
+print.agecraft_summary_scheme <- function(x, ...) {
   cat("<age_scheme summary:", x$id, ">", x$name, "\n")
   fields <- c("type", "unit", "n_groups", "domain", "domain_inferred", "complete", "covered",
               "overlaps", "purpose", "organization", "source", "reference",
@@ -91,7 +91,7 @@ print.summary_age_scheme <- function(x, ...) {
 
 #' @rdname age_scheme_methods
 #' @export
-as.data.frame.age_scheme <- function(x, row.names = NULL, optional = FALSE, ...) {
+as.data.frame.agecraft_scheme <- function(x, row.names = NULL, optional = FALSE, ...) {
   validate_age_scheme(x)
   g <- x$intervals
   out <- data.frame(scheme_id = x$id, group_index = seq_along(g),

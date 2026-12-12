@@ -172,7 +172,7 @@ test_that("serialization, legacy schema and classification remain supported", {
   original <- provenance_scheme()
   legacy <- unclass(original)
   legacy$derived_from <- NULL
-  class(legacy) <- "age_scheme"
+  class(legacy) <- "agecraft_scheme"
   expect_identical(validate_age_scheme(legacy), legacy)
   expect_identical(unserialize(serialize(legacy, NULL)), legacy)
   x <- legacy
@@ -192,7 +192,7 @@ test_that("serialization, legacy schema and classification remain supported", {
   expect_identical(classify_age_scheme(ages, x)$scheme_id, rep(x$id, 3))
   raw <- unclass(x)
   raw$derived_from <- list(id = "incomplete")
-  class(raw) <- "age_scheme"
+  class(raw) <- "agecraft_scheme"
   expect_error(validate_age_scheme(raw), "derived_from")
 })
 
@@ -216,7 +216,7 @@ test_that("user-defined and older schemes retain only known ancestry", {
   for (field in c("id", "version", "source", "organization", "reference")) {
     raw <- unclass(x)
     raw$derived_from[field] <- list(NA_character_)
-    class(raw) <- "age_scheme"
+    class(raw) <- "agecraft_scheme"
     expect_error(validate_age_scheme(raw), "derived_from")
   }
 })

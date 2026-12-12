@@ -1,0 +1,62 @@
+test_that("constructors use package-prefixed classes and preserve external parents", {
+  intervals <- age_interval(breaks = c(0, 5, Inf), unit = "year")
+  names(intervals) <- c("Young", "Older")
+  objects <- list(
+    age = age(c(2.5, 5, NA)),
+    interval = intervals,
+    group = age_group(c("Young", "Older", NA), intervals),
+    scheme = age_scheme(intervals, "prefix_test", "Prefix test")
+  )
+  expected <- list(
+    age = c("agecraft_age", "vctrs_vctr", "double"),
+    interval = c("agecraft_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr"),
+    group = c("agecraft_group", "ordered", "factor"),
+    scheme = "agecraft_scheme"
+  )
+  expect_identical(lapply(objects, class), expected)
+  predicates <- list(is_age, is_age_interval, is_age_group, is_age_scheme)
+  for (i in seq_along(objects)) {
+    expect_true(predicates[[i]](objects[[i]]))
+    expect_identical(unserialize(serialize(objects[[i]], NULL)), objects[[i]])
+    for (j in setdiff(seq_along(objects), i)) {
+      expect_false(predicates[[i]](objects[[j]]))
+    }
+  }
+  expect_identical(age_intervals(objects$group), intervals)
+  expect_identical(age_intervals(objects$scheme), intervals)
+  expect_identical(lapply(objects[c("age", "interval", "scheme")],
+                          function(x) class(summary(x))),
+                   list(age = "agecraft_summary_age", interval = "agecraft_summary_interval",
+                        scheme = "agecraft_summary_scheme"))
+})
+
+test_that("unrelated objects with old class names are not Agecraft objects", {
+  old <- list(
+    structure(1, class = "age"),
+    structure(list(start = 0, end = 5), class = "age_interval"),
+    structure(1L, levels = "Young", class = c("age_group", "ordered", "factor")),
+    structure(list(id = "other_package"), class = "age_scheme")
+  )
+  for (x in old) {
+    expect_false(is_age(x))
+    expect_false(is_age_interval(x))
+    expect_false(is_age_group(x))
+    expect_false(is_age_scheme(x))
+    expect_error(age_intervals(x), "x must be an age_interval")
+  }
+  expect_error(validate_age_scheme(old[[4]]), "age_scheme")
+})
+
+test_that("registered dispatch uses only the prefixed Agecraft identifiers", {
+  registered <- getNamespaceInfo("agecraft", "S3methods")
+  obsolete <- c("age", "age_interval", "age_group", "age_scheme",
+                "summary_age", "summary_age_interval", "summary_age_scheme")
+  for (column in 1:3) {
+    pieces <- unlist(strsplit(registered[, column], ".", fixed = TRUE))
+    expect_false(any(pieces %in% obsolete))
+  }
+  # The arithmetic second dispatch generic also includes the actual class tag.
+  expect_true(any(registered[, 1] == "vec_arith.agecraft_age" &
+                    registered[, 2] == "agecraft_age"))
+  expect_length(getNamespaceExports("agecraft"), 30L)
+})

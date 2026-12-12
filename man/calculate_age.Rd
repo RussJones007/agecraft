@@ -39,7 +39,7 @@ second.}
 \item{output}{For calculate_age(): "age" (default) retains fractions in an age
 vector; "numeric" returns completed ages as plain doubles; "units" returns
 completed ages with units, preserving the previous format.
-For categorize_age(): "factor" (default) returns an \code{age_group} ordered factor; "interval" returns
+For categorize_age(): "factor" (default) returns an \code{agecraft_group} ordered factor; "interval" returns
 the matched age_interval per observation, in the original group units.
 Unitless definitions inherit the observation unit in either output format;
 explicitly unit-bearing definitions retain their original coordinates even
@@ -52,7 +52,7 @@ their nonblank names as factor labels; other groups use interval labels.}
 February 29 birth in non-leap years. Use \code{"mar1"} (the default) for March 1
 or \code{"feb28"} for February 28. Applies to completed and fractional years.}
 
-\item{ages}{A numeric, \code{age}, \code{units}, or interval vector. \code{units} observations
+\item{ages}{A numeric, \code{agecraft_age}, \code{units}, or interval vector. \code{units} observations
 must already have a supported simple time unit or alias: second, minute,
 hour, day, week, month or year. Compound, squared, inverse, dimensionless
 and non-time quantities are rejected before conversion or matching, including
@@ -104,7 +104,7 @@ or necessarily the internal comparison unit. Factor integer codes identify
 categories, not numerical ages. This attribute is not a complete or durable
 provenance record; ordinary factor operations may discard it. Retain the
 grouping definition or use \code{group_intervals()} for boundaries and units, or request
-\code{output = "interval"} to return matched \code{age_interval} intervals in that
+\code{output = "interval"} to return matched \code{agecraft_interval} intervals in that
 definition's units. Comparisons use group units with \code{"age_to_group"} and
 observation units with \code{"group_to_age"}; the factor attribute always describes
 the original observations. See the age-schemes vignette for a day/hour example.

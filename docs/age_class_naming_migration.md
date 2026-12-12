@@ -1,3 +1,10 @@
+> **2026-12-12:** A subsequent class-prefix refactor retains the public function
+> names described here, but formal classes are `agecraft_age`, `agecraft_interval`,
+> `agecraft_group` and `agecraft_scheme`. Old tags have no method registrations.
+> Use the producing version to extract primitives and reconstruct saved objects;
+> do not merely relabel class attributes. See [the current migration report](s3_class_prefix_refactor.md).
+> The phase-one/phase-two names below describe the earlier historical transition.
+
 # Migrating age intervals and age groups
 
 Use `age_interval` for bounded age ranges and `age_group` for assigned

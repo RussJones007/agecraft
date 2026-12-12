@@ -85,7 +85,7 @@ new_age_interval <- function(start = double(),
                 paste0("[", start, ", ", end, ")")),
               remedy = "Use a lower start and a strictly greater end; the end is excluded.")
   }
-  ivs::new_iv(start, end, class = "age_interval", symbols = symbols,
+  ivs::new_iv(start, end, class = "agecraft_interval", symbols = symbols,
               unit = normalize_age_unit(unit))
 }
 
@@ -93,7 +93,7 @@ new_age_interval <- function(start = double(),
 # attributes, or substituting constructor defaults. Construction/restoration own
 # the value checks; this wrapper first checks the record representation they need.
 validate_age_interval <- function(x) {
-  required_classes <- c("age_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr")
+  required_classes <- c("agecraft_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr")
   if (!identical(class(x)[class(x) %in% required_classes], required_classes) ||
       !is.list(x) || !is.null(dim(x))) {
     age_abort("Invalid age_interval structure: expected an ivs/vctrs interval record")
@@ -124,15 +124,15 @@ validate_age_interval <- function(x) {
 #' @rdname as_age_interval
 #'
 #' @export
-is_age_interval <- function(x){ inherits(x, "age_interval")}
+is_age_interval <- function(x){ inherits(x, "agecraft_interval")}
 
 #' @keywords internal
 #' @exportS3Method vctrs::vec_ptype_abbr
-vec_ptype_abbr.age_interval <- function(x, ...){"aInt"}
+vec_ptype_abbr.agecraft_interval <- function(x, ...){"aInt"}
 
 #' @keywords internal
 #' @exportS3Method vctrs::vec_ptype_full
-vec_ptype_full.age_interval <- function(x, ...) {
+vec_ptype_full.agecraft_interval <- function(x, ...) {
   unit <- get_unit(x)
   if (is.null(unit)) "age_interval" else paste0("age_interval [", unit, "]")
 }
@@ -141,7 +141,7 @@ vec_ptype_full.age_interval <- function(x, ...) {
 
 #' @keywords internal
 #' @exportS3Method vctrs::vec_restore
-vec_restore.age_interval <- function(x, to, ...){
+vec_restore.agecraft_interval <- function(x, to, ...){
   # restore the age_interval object
   ret <- new_age_interval(start = field(x, "start"), end = field(x, "end"), symbols = get_symbols(to), unit = get_unit(to))
   labels <- x[[".group_names"]]
@@ -151,7 +151,7 @@ vec_restore.age_interval <- function(x, to, ...){
 
 #' @keywords internal
 #' @exportS3Method ivs::iv_restore
-iv_restore.age_interval <- function(x, to, ...){
+iv_restore.agecraft_interval <- function(x, to, ...){
   ret <- new_age_interval(start = field(x, "start"), end = field(x, "end"), symbols = get_symbols(to), unit = get_unit(to))
   return(ret)
 }
@@ -219,7 +219,7 @@ valid_age_interval_symbol <- function(x){
 #' @param unit Optional time unit, such as "year" or "day".
 #' @param below,sep,above Display symbols, as in [as_age_interval()].
 #' @details
-#' `age_interval` is an S3 subclass of `ivs_iv`. Classification accepts
+#' `agecraft_interval` is an S3 subclass of `ivs_iv`. Classification accepts
 #' supported `units` objects and performs explicit unit conversion.
 #' @section Interval relationships:
 #' Each element represents one age range with a lower and upper bound. A vector
@@ -253,7 +253,7 @@ valid_age_interval_symbol <- function(x){
 #' as native data.table columns. For those workflows, use ordinary start/end/unit
 #' columns and retain the original definition separately; use vctrs/dplyr for
 #' validated binding of interval vector columns.
-#' @return An `age_interval` vector with `length(breaks) - 1` intervals when
+#' @return An `agecraft_interval` vector with `length(breaks) - 1` intervals when
 #'   using cut points, or one interval per element of `start` with paired bounds.
 #'   It retains the supplied bounds and one common unit. Use `names()` to
 #'   assign optional labels and [categorize_age()] to classify observations.
@@ -294,11 +294,11 @@ age_interval <- function(start = double(), end = double(), unit = NULL,
 
 # Record vectors cannot use the physical names attribute: it identifies fields.
 # Expose observation names through names(), and carry them in the slicing proxy.
-#' @exportS3Method base::names age_interval
-names.age_interval <- function(x) attr(x, "group_names")
+#' @exportS3Method base::names agecraft_interval
+names.agecraft_interval <- function(x) attr(x, "group_names")
 
-#' @exportS3Method base::`names<-` age_interval
-`names<-.age_interval` <- function(x, value) {
+#' @exportS3Method base::`names<-` agecraft_interval
+`names<-.agecraft_interval` <- function(x, value) {
   if (!is.null(value)) {
     value <- as.character(value)
     if (length(value) > length(x)) age_abort("Too many group names")
@@ -309,7 +309,7 @@ names.age_interval <- function(x) attr(x, "group_names")
 }
 
 #' @exportS3Method vctrs::vec_proxy
-vec_proxy.age_interval <- function(x, ...) {
+vec_proxy.agecraft_interval <- function(x, ...) {
   fields <- unclass(x)
   vctrs::new_data_frame(list(start = fields[["start"]], end = fields[["end"]],
                             .group_names = names(x) %||% rep(NA_character_, length(fields[["start"]])),
@@ -318,10 +318,10 @@ vec_proxy.age_interval <- function(x, ...) {
 
 # Names describe observations, not interval identity or chronological order.
 #' @exportS3Method vctrs::vec_proxy_equal
-vec_proxy_equal.age_interval <- function(x, ...) {
+vec_proxy_equal.agecraft_interval <- function(x, ...) {
   fields <- unclass(x)
   vctrs::new_data_frame(list(start = fields[["start"]], end = fields[["end"]]))
 }
 
 #' @exportS3Method vctrs::vec_proxy_compare
-vec_proxy_compare.age_interval <- function(x, ...) vec_proxy_equal.age_interval(x)
+vec_proxy_compare.agecraft_interval <- function(x, ...) vec_proxy_equal.agecraft_interval(x)

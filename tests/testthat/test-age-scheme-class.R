@@ -57,11 +57,11 @@ test_that("scheme construction rejects malformed definitions and metadata", {
   s <- age_scheme(g, "test", "Test")
   s <- unclass(s)
   s$type <- "other"
-  class(s) <- "age_scheme"
+  class(s) <- "agecraft_scheme"
   expect_error(validate_age_scheme(s), "type")
   s <- unclass(s)
   s$intervals <- unitless
-  class(s) <- "age_scheme"
+  class(s) <- "agecraft_scheme"
   expect_error(scheme_intervals(s))
-  expect_error(validate_age_scheme(structure(list(), class = "age_scheme")), "fields")
+  expect_error(validate_age_scheme(structure(list(), class = "agecraft_scheme")), "fields")
 })

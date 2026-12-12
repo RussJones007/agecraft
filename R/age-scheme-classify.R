@@ -1,6 +1,6 @@
 #' Return every membership in an age scheme
 #'
-#' @param ages An `age`, `units`, or unit-bearing interval vector. Present numeric
+#' @param ages An `agecraft_age`, `units`, or unit-bearing interval vector. Present numeric
 #'   ages must be finite and nonnegative. Interval ages must have valid nonnegative
 #'   bounds; membership requires full containment, not partial overlap. `units`
 #'   inputs must already have a supported simple time unit or alias: second,
@@ -8,7 +8,7 @@
 #'   dimensionless and non-time quantities are rejected, including empty and
 #'   missing inputs. Use `age(x, unit = ...)` to assign a known unit to plain
 #'   numeric observations; schemes do not infer it.
-#' @param scheme A validated `age_scheme`.
+#' @param scheme A validated `agecraft_scheme`.
 #' @param convert_units Conversion direction: `"age_to_group"` (default),
 #'   `"group_to_age"`, or `"none"`. Near-boundary results can depend on conversion
 #'   direction through floating-point rounding; see the Floating-point precision
@@ -24,7 +24,7 @@
 #' @return A base data frame with `observation` (one-based input index),
 #'   `scheme_id`, `group_index` (original position in the scheme), `label`,
 #'   `status` (`"matched"`, `"missing"`, or `"unmatched"`), and `group` (the matched
-#'   `age_interval` interval in the scheme's original units). One row per match;
+#'   `agecraft_interval` interval in the scheme's original units). One row per match;
 #'   missing/unmatched observations each have one placeholder row with missing
 #'   group fields. Rows are ordered by observation and then original group index.
 #'   Empty input yields zero rows with the same columns and types. Scheme metadata

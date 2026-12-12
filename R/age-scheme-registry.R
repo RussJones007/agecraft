@@ -3,7 +3,7 @@
 #' @param id Exact registry identifier from `list_age_schemes()`.
 #' @return `list_age_schemes()` returns a data frame with registry identifiers,
 #'   names, legacy preset keys, type, unit, source/version, verification flag,
-#'   purpose, and reference. `get_age_scheme()` returns a validated `age_scheme`.
+#'   purpose, and reference. `get_age_scheme()` returns a validated `agecraft_scheme`.
 #' @details The eight built-ins preserve the historical cut points of
 #'   [age_interval_presets]. They use explicit year units; classify unit-bearing
 #'   ages, such as `age(x, unit = "year")`, rather than silently treating plain

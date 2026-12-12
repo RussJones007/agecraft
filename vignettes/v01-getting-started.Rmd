@@ -40,11 +40,11 @@ The main functions we will use in this introduction are `calculate_age()` and `c
 
 ## Meet the age class
 
-The `age` class is a type of numeric vector with "ages" that have one common time unit, such as day, week, month, or
+The `agecraft_age` class is a type of numeric vector with "ages" that have one common time unit, such as day, week, month, or
 year. The class tells R how to display the values and how supported operations should handle them. It is the class that
 lets R display a calculated age of **2.75 years** as **2**, while keeping the full value.
 
-An `age` vector can:
+An `agecraft_age` vector can:
 
 - Store fractional ages without discarding their precision.
 - Display completed whole units, as people usually report their age.
@@ -93,7 +93,7 @@ ages <- calculate_age(start = birth_dates, end = reference_date)
 ages
 ```
 
-Notice how the ages arep rinted with information of the class `age`, the time unit `(year)` and length `[7]`.
+Notice how the ages arep rinted with information of the class `agecraft_age`, the time unit `(year)` and length `[7]`.
 
 One reference date was used for every birth date. In this case the `end` argument has a length of one and is recycled
 to the same length as the start dates. The R tidyverse recycling rule convention is used, that is, if either argument
@@ -168,7 +168,7 @@ daylight-saving transition may give a fraction of a day.
 
 | `output` | Returned object | Values stored |
 |:-----------------------|:-----------------------|:-----------------------|
-| `"age"` (default) | An `age` vector with a unit | Fractional ages; completed units displayed |
+| `"age"` (default) | An `agecraft_age` vector with a unit | Fractional ages; completed units displayed |
 | `"units"` | A vector from the units package | Completed whole units, with a unit |
 | `"numeric"` | A plain numeric vector | Completed whole units, without a unit |
 
@@ -181,14 +181,14 @@ calculate_age(birth_dates, reference_date, output = "numeric")
 calculate_age(birth_dates, reference_date, output = "numeric") |> as.integer()
 ```
 
-There is an important distinction between requesting plain numeric output and extracting numbers from an `age` object:
+There is an important distinction between requesting plain numeric output and extracting numbers from an `agecraft_age` object:
 
 ```{r extraction}
 as.numeric(ages) # fractional values, with the class and unit removed
 as.integer(ages) # completed whole units
 ```
 
-Use the default `age` output when you want to retain fractions for later classification. `output = "units"` preserves
+Use the default `agecraft_age` output when you want to retain fractions for later classification. `output = "units"` preserves
 the completed-age format as a *units* vector from the `units` package.
 
 ## Group ages using the supplied definitions
@@ -206,9 +206,9 @@ categories
 table(categories)
 ```
 
-`age_interval(breaks = ...)` turns consecutive cut points into an `age_interval` vector. Each pair defines one interval, with no extra boundary appended. Here we explicitly say that the supplied cut points represent years. Choose a definition that fits your analysis; the presets are inherited reporting conventions, and their names and provenance are documented in the package.
+`age_interval(breaks = ...)` turns consecutive cut points into an `agecraft_interval` vector. Each pair defines one interval, with no extra boundary appended. Here we explicitly say that the supplied cut points represent years. Choose a definition that fits your analysis; the presets are inherited reporting conventions, and their names and provenance are documented in the package.
 
-`categorize_age()` returns an `age_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `age_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `age_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
+`categorize_age()` returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `agecraft_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 
 ## Make and name your own groups
 

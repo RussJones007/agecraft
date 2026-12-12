@@ -1,17 +1,17 @@
 #' Category assignments with interval definitions
 #'
-#' An `age_group` vector represents the categories assigned to observations.
+#' An `agecraft_group` vector represents the categories assigned to observations.
 #' One element is one observation's assignment. The vector also retains the
 #' age intervals defining every available category, including unused categories.
 #'
 #' @section What the object contains:
-#' The classes are `c("age_group", "ordered", "factor")`. Like an ordered factor,
+#' The classes are `c("agecraft_group", "ordered", "factor")`. Like an ordered factor,
 #' the vector represents assignments using integer codes and category levels.
 #' The character labels supplied to [age_group()] are represented by those codes
 #' and levels, rather than stored as a separate character vector. The codes are
 #' category identifiers, not numerical ages.
 #'
-#' An associated `age_interval` vector supplies one defining interval per level,
+#' An associated `agecraft_interval` vector supplies one defining interval per level,
 #' in the same chronological order. Each definition is present and has a unique,
 #' nonblank label. Observation names are independent of category names. Missing
 #' assignments use `NA`; missingness is not an additional category. Empty
@@ -19,11 +19,11 @@
 #'
 #' Original numerical ages and scheme provenance are not retained. Keep those
 #' separately when you need them. A group contains interval definitions; it does
-#' not inherit from `age_interval`.
+#' not inherit from `agecraft_interval`.
 #' @section Creation and inspection:
 #' Use [age_group()] when you already have category labels and their interval
 #' definitions. Use [categorize_age()] to classify numerical ages or observed
-#' intervals; its default result is an `age_group` object.
+#' intervals; its default result is an `agecraft_group` object.
 #'
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
 #' available categories. [age_intervals()] retrieves one defining interval per
@@ -68,14 +68,14 @@ NULL
 #' whether you need age values, interval definitions, category assignments, or a
 #' reusable classification with provenance.
 #'
-#' @section Age values (age):
-#' An `age` vector stores numerical ages with fractional precision and one
+#' @section Age values:
+#' An `agecraft_age` vector stores numerical ages with fractional precision and one
 #' explicit time unit. Create it with [age()], convert with [as_age()], or
 #' calculate it from dates with [calculate_age()]. Printing shows completed units
 #' by default; `as.numeric()` retrieves stored fractions. See [age()] for display
 #' options, conversions and supported operations.
-#' @section Interval definitions (age_interval):
-#' An `age_interval` vector represents age ranges using the `ivs` interval
+#' @section Interval definitions:
+#' An `agecraft_interval` vector represents age ranges using the `ivs` interval
 #' representation. Each range includes its start and excludes its end: `[start,
 #' end)`. For example, `[1, 5)` includes completed ages 1 through 4. A vector can
 #' carry category names and one common unit. Use [age_interval()] to define
@@ -83,15 +83,15 @@ NULL
 #' define categories or represent observations whose exact ages are unknown.
 #' Gaps and overlaps are valid; an interval vector need not be a mutually
 #' exclusive classification.
-#' @section Category assignments (age_group):
-#' An `age_group` vector records one category assignment per observation as an
+#' @section Category assignments:
+#' An `agecraft_group` vector records one category assignment per observation as an
 #' ordered factor and retains the interval definition for each available
 #' category. [categorize_age()] creates it by classifying ages; [age_group()]
 #' constructs it from existing labels and definitions. [age_intervals()]
 #' retrieves those definitions, including unused categories. See [age_group class][age_group-class]
 #' for the representation and supported operations.
-#' @section Reusable classification definitions (age_scheme):
-#' An `age_scheme` contains named `age_interval` definitions with identity,
+#' @section Reusable classification definitions:
+#' An `agecraft_scheme` contains named `agecraft_interval` definitions with identity,
 #' purpose, provenance and coverage information. It represents a reusable
 #' collection of age definitions, metadata and provenance. It may contain
 #' overlaps and may be complete or incomplete, independently. A partition
@@ -103,8 +103,8 @@ NULL
 #' to retrieve its interval definitions. Schemes and groups contain intervals;
 #' neither inherits from the interval class.
 #' @section How the classes work together:
-#' Start with `age` values and define categories with an `age_interval` vector
-#' or an `age_scheme`. Pass them to [categorize_age()] to obtain `age_group`
+#' Start with `agecraft_age` values and define categories with an `agecraft_interval` vector
+#' or an `agecraft_scheme`. Pass them to [categorize_age()] to obtain `agecraft_group`
 #' assignments. The result retains category definitions, but not original ages
 #' or scheme provenance. Keep those inputs separately for later reclassification
 #' or attribution. [classify_age_scheme()] provides all memberships as a data

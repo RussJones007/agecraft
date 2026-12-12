@@ -14,17 +14,17 @@ age_interval_common_unit <- function(x, y) {
 }
 
 #' @exportS3Method vctrs::vec_ptype
-vec_ptype.age_interval <- function(x, ...) {
+vec_ptype.agecraft_interval <- function(x, ...) {
   new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
 }
 
 #' @exportS3Method vctrs::vec_ptype_finalise
-vec_ptype_finalise.age_interval <- function(x, ...) {
+vec_ptype_finalise.agecraft_interval <- function(x, ...) {
   new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.age_interval.age_interval <- function(x, y, ...) {
+vec_ptype2.agecraft_interval.agecraft_interval <- function(x, y, ...) {
   unit <- age_interval_common_unit(x, y)
   symbols <- if (identical(get_symbols(x), get_symbols(y))) get_symbols(x) else
     list(below = "0-", sep = "-", above = "+")
@@ -32,7 +32,7 @@ vec_ptype2.age_interval.age_interval <- function(x, y, ...) {
 }
 
 #' @exportS3Method vctrs::vec_cast
-vec_cast.age_interval.age_interval <- function(x, to, ...) {
+vec_cast.agecraft_interval.agecraft_interval <- function(x, to, ...) {
   age_interval_common_unit(x, to)
   ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), get_symbols(to), unit = get_unit(to))
   names(ret) <- names(x)
@@ -40,40 +40,40 @@ vec_cast.age_interval.age_interval <- function(x, to, ...) {
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.age_interval.double <- function(x, y, ...) {
+vec_ptype2.agecraft_interval.double <- function(x, y, ...) {
   age_abort("Convert numeric cut points with as_age_interval() before combining")
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.double.age_interval <- function(x, y, ...) {
-  vec_ptype2.age_interval.double(y, x, ...)
+vec_ptype2.double.agecraft_interval <- function(x, y, ...) {
+  vec_ptype2.agecraft_interval.double(y, x, ...)
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.age_interval.ivs_iv <- function(x, y, ...) {
+vec_ptype2.agecraft_interval.ivs_iv <- function(x, y, ...) {
   age_abort("Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()")
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.ivs_iv.age_interval <- function(x, y, ...) {
-  vec_ptype2.age_interval.ivs_iv(y, x, ...)
+vec_ptype2.ivs_iv.agecraft_interval <- function(x, y, ...) {
+  vec_ptype2.agecraft_interval.ivs_iv(y, x, ...)
 }
 
 # Explicit casts to bare intervals discard display and unit metadata.
 #' @exportS3Method vctrs::vec_cast
-vec_cast.ivs_iv.age_interval <- function(x, to, ...) {
+vec_cast.ivs_iv.agecraft_interval <- function(x, to, ...) {
   ivs::iv(as.double(ivs::iv_start(x)), as.double(ivs::iv_end(x)))
 }
 
 #' @exportS3Method vctrs::vec_cast
-vec_cast.age_interval.ivs_iv <- function(x, to, ...) {
+vec_cast.agecraft_interval.ivs_iv <- function(x, to, ...) {
   ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), get_symbols(to), unit = get_unit(to))
   names(ret) <- names(x)
   ret
 }
 
-#' @exportS3Method base::as.integer age_interval
-as.integer.age_interval <- function(x, ...){
+#' @exportS3Method base::as.integer agecraft_interval
+as.integer.agecraft_interval <- function(x, ...){
   ret <- iv_start(x) |> trunc()
   if(is.double(ret)) ret <- as.integer(ret)
   ret
@@ -149,7 +149,7 @@ as.integer.age_interval <- function(x, ...){
 #' group of one year encoded as an interval `[14, 15)` and is interpreted as all values beginning with 14 and
 #' up to but not including 15.
 #'
-#' @return as_age_interval() returns an "age_interval" vector with attributes of symbols used for the below, sep, and above
+#' @return as_age_interval() returns an "agecraft_interval" vector with attributes of symbols used for the below, sep, and above
 #'   characters.
 #'
 #' @examples
@@ -303,8 +303,8 @@ as_age_interval.ivs_iv <- function(x, below = "0-", sep = "-", above = "+", unit
 }
 
 #' @rdname as_age_interval
-#' @exportS3Method as_age_interval age_interval
-as_age_interval.age_interval <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
+#' @exportS3Method as_age_interval agecraft_interval
+as_age_interval.agecraft_interval <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   symbols <- get_symbols(x)
   if (!missing(below)) symbols$below <- below
   if (!missing(sep)) symbols$sep <- sep

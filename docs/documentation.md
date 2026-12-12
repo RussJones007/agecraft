@@ -441,8 +441,8 @@ should not simply expand the constructor's argument list into prose or catalogue
 every method. Link to reference help for the full operation inventory.
 
 For Agecraft, distinguish age values, interval definitions, categorical
-assignments, and schemes. An `age_scheme` contains `age_interval` definitions;
-an `age_group` represents categorical assignments with associated interval
+assignments, and schemes. An `agecraft_scheme` contains `agecraft_interval` definitions;
+an `agecraft_group` represents categorical assignments with associated interval
 definitions. Explain how these roles connect without suggesting they are
 interchangeable. Check current class contracts before supplying detailed examples,
 particularly after naming migrations. A useful class explanation might contrast

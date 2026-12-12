@@ -8,7 +8,7 @@
 #' @param reference_date Required Date or POSIXct reference dates. Supply one
 #'   shared date or dates corresponding to the births. Scalar recycling follows
 #'   [calculate_age()]; incompatible lengths error. No cross-product is formed.
-#' @param by An `age_scheme` or `age_interval` definition. Numeric cut points
+#' @param by An `agecraft_scheme` or `agecraft_interval` definition. Numeric cut points
 #'   and widths are not accepted; construct intervals explicitly first.
 #' @param unit NULL to infer the unit from `by`, or one supported time-unit
 #'   string. Unitless intervals require an explicit unit. A supplied unit must
@@ -20,7 +20,7 @@
 #'   or select the first or last in sorted interval order. See [categorize_age()].
 #' @param output `"factor"` (default) for categorical assignments or `"interval"`
 #'   for matched interval definitions.
-#' @return An `age_group` ordered-factor vector, or an `age_interval` vector
+#' @return An `agecraft_group` ordered-factor vector, or an `agecraft_interval` vector
 #'   with `output = "interval"`, with one element per recycled date pair.
 #'   Missing dates and unmatched ages produce missing assignments. Empty date
 #'   pairs produce an empty result with the grouping definition retained for

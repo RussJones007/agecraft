@@ -4,9 +4,9 @@
 #' observations. Use the same accessor for interval vectors, assigned age groups,
 #' and reusable schemes.
 #'
-#' @param x An `age_interval`, `age_group`, or `age_scheme` object.
+#' @param x An `agecraft_interval`, `agecraft_group`, or `agecraft_scheme` object.
 #' @param ... Reserved for methods. The supplied methods require empty dots.
-#' @return An `age_interval` vector. For intervals, the validated input is returned
+#' @return An `agecraft_interval` vector. For intervals, the validated input is returned
 #'   unchanged. For groups, one definition per level is returned, including unused
 #'   levels, rather than one interval per observation. For schemes, the validated
 #'   contained definitions are returned. Names, boundaries, units and display
@@ -37,7 +37,7 @@ age_intervals.default <- function(x, ...) {
 
 #' @rdname age_intervals
 #' @exportS3Method
-age_intervals.age_interval <- function(x, ...) {
+age_intervals.agecraft_interval <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_interval(x)
   x
@@ -45,7 +45,7 @@ age_intervals.age_interval <- function(x, ...) {
 
 #' @rdname age_intervals
 #' @exportS3Method
-age_intervals.age_group <- function(x, ...) {
+age_intervals.agecraft_group <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_group(x)
   attr(x, "intervals", exact = TRUE)
@@ -53,7 +53,7 @@ age_intervals.age_group <- function(x, ...) {
 
 #' @rdname age_intervals
 #' @exportS3Method
-age_intervals.age_scheme <- function(x, ...) {
+age_intervals.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_scheme(x)
   x$intervals

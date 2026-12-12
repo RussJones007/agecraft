@@ -2,7 +2,7 @@ test_that("calculate_age defaults to fractional age with completed display", {
   start <- as.Date("2024-01-01")
   end <- as.Date(c("2024-01-01", "2024-07-02", "2025-01-01", NA))
   x <- calculate_age(start, end)
-  expect_s3_class(x, "age")
+  expect_s3_class(x, "agecraft_age")
   expect_identical(attr(x, "unit"), "year")
   expect_equal(as.numeric(x), c(0, 0.5, 1, NA))
   expect_identical(as.integer(x), c(0L, 0L, 1L, NA_integer_))

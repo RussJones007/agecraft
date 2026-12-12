@@ -1,6 +1,6 @@
 test_that("age stores fractional precision with one validated time unit", {
   x <- age(c(0.02, 0.5, 2.75, NA_real_), "years")
-  expect_s3_class(x, "age")
+  expect_s3_class(x, "agecraft_age")
   expect_s3_class(x, "vctrs_vctr")
   expect_true(is_age(x))
   expect_true(is.numeric(x))

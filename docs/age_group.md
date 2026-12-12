@@ -1,3 +1,8 @@
+> Current formal S3 identifiers (2026-12-12): `agecraft_age`,
+> `agecraft_interval`, `agecraft_group`, `agecraft_scheme`. Constructors and
+> predicates retain their public names. See [the naming policy](API_POLICY.md)
+> and [implementation report](s3_class_prefix_refactor.md).
+
 # age_group contract
 
 ## Shared inspection — 2026-12-11
@@ -9,7 +14,7 @@ These accessors validate without reclassification or structural mutation.
 
 
 An age_group is an integer ordered-factor subclass with classes
-`c("age_group", "ordered", "factor")`. It stores assignments, not original
+`c("agecraft_group", "ordered", "factor")`. It stores assignments, not original
 ages or scheme provenance. The intervals attribute contains one age_interval interval
 per level, in chronological order; levels are unique nonblank labels. Observation
 names are independent of category names. Missing and unmatched ages use NA.
@@ -59,12 +64,11 @@ and previously permissive factor combinations may require changes. The naming tr
 
 ## Reused class name and legacy objects
 
-Before the naming refactor, age_group was an ivs interval record. Only the
-integer ordered-factor representation is an assignment. is_age_group checks
-that distinction without acting as a full metadata validator. Dispatched group
-methods reject old ivs records with a message directing reconstruction through
-age_interval(). Validation precedes proxy/prototype, coercion, slicing, binding,
-comparison, replacement, formatting and print operations owned by this class.
-The coercion/format methods forward valid assignments to ordinary factor methods.
-No methods are added to bare ivs intervals. Not every inherited or base operation
-can be intercepted; migrate old objects before using them. See the migration guide.
+Before the earlier naming refactor, `age_group` was an ivs interval record.
+The current `agecraft_group` is an integer ordered-factor assignment.
+`is_age_group()` identifies only the current representation, without acting as
+a full metadata validator. No methods are registered for the old `age_group`
+tag. Explicit constructor/accessor boundaries still reject old interval records
+with reconstruction guidance. Do not operate on saved objects until their
+primitive values and nested interval definitions have been reconstructed. See
+the migration guide and the current class-prefix report.

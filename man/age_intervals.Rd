@@ -3,28 +3,28 @@
 \name{age_intervals}
 \alias{age_intervals}
 \alias{age_intervals.default}
-\alias{age_intervals.age_interval}
-\alias{age_intervals.age_group}
-\alias{age_intervals.age_scheme}
+\alias{age_intervals.agecraft_interval}
+\alias{age_intervals.agecraft_group}
+\alias{age_intervals.agecraft_scheme}
 \title{Retrieve age interval definitions}
 \usage{
 age_intervals(x, ...)
 
 \method{age_intervals}{default}(x, ...)
 
-\method{age_intervals}{age_interval}(x, ...)
+\method{age_intervals}{agecraft_interval}(x, ...)
 
-\method{age_intervals}{age_group}(x, ...)
+\method{age_intervals}{agecraft_group}(x, ...)
 
-\method{age_intervals}{age_scheme}(x, ...)
+\method{age_intervals}{agecraft_scheme}(x, ...)
 }
 \arguments{
-\item{x}{An \code{age_interval}, \code{age_group}, or \code{age_scheme} object.}
+\item{x}{An \code{agecraft_interval}, \code{agecraft_group}, or \code{agecraft_scheme} object.}
 
 \item{...}{Reserved for methods. The supplied methods require empty dots.}
 }
 \value{
-An \code{age_interval} vector. For intervals, the validated input is returned
+An \code{agecraft_interval} vector. For intervals, the validated input is returned
 unchanged. For groups, one definition per level is returned, including unused
 levels, rather than one interval per observation. For schemes, the validated
 contained definitions are returned. Names, boundaries, units and display

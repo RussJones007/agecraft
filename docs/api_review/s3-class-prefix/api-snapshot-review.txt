@@ -1,0 +1,26 @@
+Reviewed API fixture transformation, 2026-12-12
+
+30 public function exports: unchanged.
+All public function arguments/defaults: unchanged.
+109 S3 registrations: retained, with 98 renamed implementations.
+All method arguments/defaults: unchanged.
+Class hierarchy suffixes/order: only the approved owned tags changed.
+Numeric preset dataset names and values: unchanged.
+Existing vctrs, ivs, ordered/factor and double parents: retained.
+
+The release fixture was transformed from its baseline by mapping the seven
+approved class identifiers in method/generic names and hierarchy vectors,
+then sorting the method inventory. It was not regenerated from current runtime
+output. The existing release API test passes against this transformed fixture.
+The independent before/after CSV audit also matches the same exact mapping.
+
+Historical age-class-naming/baseline.rds and phase1.rds are unchanged.
+All 30 R modules have identical parsed expressions after normalizing the seven
+approved identifier renames. C/C++, packaged data and dependency declarations
+are unchanged. DESCRIPTION records the installed roxygen2 generator version.
+
+Baseline tests: PASS 5303, FAIL 0, WARN 0, SKIP 1.
+Final tests: PASS 5327, FAIL 0, WARN 0, SKIP 1.
+Baseline and final package checks: 0 errors, 0 warnings, 2 existing notes.
+Optional mudnester is not installed. Native purrr symbol and compiler-flag
+notes are unchanged from baseline. Examples and nine vignette rebuilds pass.

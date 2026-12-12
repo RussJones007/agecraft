@@ -3,7 +3,7 @@
 #' Use the existing R [units()] generic to inspect measured-age units or
 #' category-definition units without extracting object attributes.
 #'
-#' @param x An `age`, `age_interval`, `age_group`, or `age_scheme` object.
+#' @param x An `agecraft_age`, `agecraft_interval`, `agecraft_group`, or `agecraft_scheme` object.
 #' @return A `symbolic_units` object from the units package, or `NULL` for
 #'   unspecified interval units. For groups and schemes, this describes the
 #'   interval coordinates, not the original observations' units. No values,
@@ -40,24 +40,24 @@ age_unit_symbol <- function(unit) {
 
 #' @rdname units.agecraft
 #' @exportS3Method base::units
-units.age <- function(x) {
+units.agecraft_age <- function(x) {
   age_unit_symbol(validate_age_unit(get_unit(x)))
 }
 
 #' @rdname units.agecraft
 #' @exportS3Method base::units
-units.age_interval <- function(x) {
+units.agecraft_interval <- function(x) {
   age_unit_symbol(get_unit(age_intervals(x)))
 }
 
 #' @rdname units.agecraft
 #' @exportS3Method base::units
-units.age_group <- function(x) {
+units.agecraft_group <- function(x) {
   age_unit_symbol(get_unit(age_intervals(x)))
 }
 
 #' @rdname units.agecraft
 #' @exportS3Method base::units
-units.age_scheme <- function(x) {
+units.agecraft_scheme <- function(x) {
   age_unit_symbol(get_unit(age_intervals(x)))
 }

@@ -12,7 +12,7 @@ classify_age_scheme(
 )
 }
 \arguments{
-\item{ages}{An \code{age}, \code{units}, or unit-bearing interval vector. Present numeric
+\item{ages}{An \code{agecraft_age}, \code{units}, or unit-bearing interval vector. Present numeric
 ages must be finite and nonnegative. Interval ages must have valid nonnegative
 bounds; membership requires full containment, not partial overlap. \code{units}
 inputs must already have a supported simple time unit or alias: second,
@@ -21,7 +21,7 @@ dimensionless and non-time quantities are rejected, including empty and
 missing inputs. Use \code{age(x, unit = ...)} to assign a known unit to plain
 numeric observations; schemes do not infer it.}
 
-\item{scheme}{A validated \code{age_scheme}.}
+\item{scheme}{A validated \code{agecraft_scheme}.}
 
 \item{convert_units}{Conversion direction: \code{"age_to_group"} (default),
 \code{"group_to_age"}, or \code{"none"}. Near-boundary results can depend on conversion
@@ -41,7 +41,7 @@ scheme's unit.}
 A base data frame with \code{observation} (one-based input index),
 \code{scheme_id}, \code{group_index} (original position in the scheme), \code{label},
 \code{status} (\code{"matched"}, \code{"missing"}, or \code{"unmatched"}), and \code{group} (the matched
-\code{age_interval} interval in the scheme's original units). One row per match;
+\code{agecraft_interval} interval in the scheme's original units). One row per match;
 missing/unmatched observations each have one placeholder row with missing
 group fields. Rows are ordered by observation and then original group index.
 Empty input yields zero rows with the same columns and types. Scheme metadata

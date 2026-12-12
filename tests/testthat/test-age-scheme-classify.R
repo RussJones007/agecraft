@@ -19,7 +19,7 @@ test_that("all memberships retain observations and original category indices", {
   expect_type(empty$observation, "integer")
   expect_type(empty$label, "character")
   expect_type(empty$status, "character")
-  expect_s3_class(empty$group, "age_interval")
+  expect_s3_class(empty$group, "agecraft_interval")
   all_missing <- classify_age_scheme(age(c(NA_real_, NA_real_), unit = "year"), s)
   expect_identical(all_missing$status, c("missing", "missing"))
 })

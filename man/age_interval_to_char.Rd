@@ -13,7 +13,7 @@ age_interval_to_char(
 )
 }
 \arguments{
-\item{groups}{An \code{age_interval} vector, or an ivs interval vector with numeric
+\item{groups}{An \code{agecraft_interval} vector, or an ivs interval vector with numeric
 age boundaries. Missing intervals are allowed.}
 
 \item{sep}{A single separator string for whole-number ranges. Defaults to
@@ -36,7 +36,7 @@ are not included in these boundary labels.
 \description{
 Render boundaries using completed-age labels for whole-number intervals and
 explicit right-open notation for fractional intervals. For ordinary display,
-use \code{format()} or \code{as.character()} on an \code{age_interval} vector.
+use \code{format()} or \code{as.character()} on an \code{agecraft_interval} vector.
 }
 \details{
 This compatibility helper formats boundaries; it does not validate

@@ -23,7 +23,7 @@ test_that("scheme inspection preserves provenance and interval coordinates", {
   expect_true(unknown$domain_inferred)
   altered <- unclass(s)
   altered$intervals <- age_interval(0, 10, unit = "year")
-  class(altered) <- "age_scheme"
+  class(altered) <- "agecraft_scheme"
   expect_error(print(altered), "names")
   expect_error(summary(altered), "names")
   expect_error(as.data.frame(altered), "names")

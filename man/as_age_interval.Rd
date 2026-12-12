@@ -8,7 +8,7 @@
 \alias{as_age_interval.integer}
 \alias{as_age_interval.double}
 \alias{as_age_interval.ivs_iv}
-\alias{as_age_interval.age_interval}
+\alias{as_age_interval.agecraft_interval}
 \title{Convert age interval definitions}
 \usage{
 is_age_interval(x)
@@ -37,7 +37,7 @@ as_age_interval(
 
 \method{as_age_interval}{ivs_iv}(x, below = "0-", sep = "-", above = "+", unit = NULL)
 
-\method{as_age_interval}{age_interval}(x, below = "0-", sep = "-", above = "+", unit = NULL)
+\method{as_age_interval}{agecraft_interval}(x, below = "0-", sep = "-", above = "+", unit = NULL)
 }
 \arguments{
 \item{x}{for as_age_interval() a character, factor, numeric vector or interval vector \code{\link[ivs:iv]{ivs::iv()}}. Character based age
@@ -57,7 +57,7 @@ below. For the is_age_interval() function, x is an object to test.}
 \value{
 is_age_interval returns either TRUE or FALSE
 
-as_age_interval() returns an "age_interval" vector with attributes of symbols used for the below, sep, and above
+as_age_interval() returns an "agecraft_interval" vector with attributes of symbols used for the below, sep, and above
 characters.
 }
 \description{

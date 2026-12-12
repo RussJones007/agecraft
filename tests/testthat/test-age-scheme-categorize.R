@@ -18,7 +18,7 @@ test_that("scheme classification delegates to existing groups", {
   expect_true(is.na(categorize_age(interval, by = s)[2]))
   altered <- unclass(s)
   altered$intervals <- unname(g)
-  class(altered) <- "age_scheme"
+  class(altered) <- "agecraft_scheme"
   expect_error(categorize_age(a, by = altered), "names")
 })
 

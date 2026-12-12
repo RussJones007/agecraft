@@ -4,19 +4,19 @@
 \alias{age_group-class}
 \title{Category assignments with interval definitions}
 \description{
-An \code{age_group} vector represents the categories assigned to observations.
+An \code{agecraft_group} vector represents the categories assigned to observations.
 One element is one observation's assignment. The vector also retains the
 age intervals defining every available category, including unused categories.
 }
 \section{What the object contains}{
 
-The classes are \code{c("age_group", "ordered", "factor")}. Like an ordered factor,
+The classes are \code{c("agecraft_group", "ordered", "factor")}. Like an ordered factor,
 the vector represents assignments using integer codes and category levels.
 The character labels supplied to \code{\link[=age_group]{age_group()}} are represented by those codes
 and levels, rather than stored as a separate character vector. The codes are
 category identifiers, not numerical ages.
 
-An associated \code{age_interval} vector supplies one defining interval per level,
+An associated \code{agecraft_interval} vector supplies one defining interval per level,
 in the same chronological order. Each definition is present and has a unique,
 nonblank label. Observation names are independent of category names. Missing
 assignments use \code{NA}; missingness is not an additional category. Empty
@@ -24,14 +24,14 @@ assignment vectors and empty category definitions are supported.
 
 Original numerical ages and scheme provenance are not retained. Keep those
 separately when you need them. A group contains interval definitions; it does
-not inherit from \code{age_interval}.
+not inherit from \code{agecraft_interval}.
 }
 
 \section{Creation and inspection}{
 
 Use \code{\link[=age_group]{age_group()}} when you already have category labels and their interval
 definitions. Use \code{\link[=categorize_age]{categorize_age()}} to classify numerical ages or observed
-intervals; its default result is an \code{age_group} object.
+intervals; its default result is an \code{agecraft_group} object.
 
 \code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all
 available categories. \code{\link[=age_intervals]{age_intervals()}} retrieves one defining interval per

@@ -5,16 +5,16 @@
 
 # Changes the interval to print out as typical age groups
 #' @exportS3Method
-format.age_interval <- function(x, ...){
-  as.character.age_interval(x)
+format.agecraft_interval <- function(x, ...){
+  as.character.agecraft_interval(x)
 }
 
 #' @exportS3Method
-print.age_interval <- function(x, ...){
+print.agecraft_interval <- function(x, ...){
   unit <- get_unit(x)
   if (is.null(unit)) unit <- "unknown"
   cat(sprintf("<age_interval (%s) [%d]>\n", unit, length(x)))
-  out <- format.age_interval(x, ...)
+  out <- format.agecraft_interval(x, ...)
   print(out, quote = FALSE)
   invisible(x)
 }
@@ -24,9 +24,9 @@ print.age_interval <- function(x, ...){
 #'
 #' Render boundaries using completed-age labels for whole-number intervals and
 #' explicit right-open notation for fractional intervals. For ordinary display,
-#' use `format()` or `as.character()` on an `age_interval` vector.
+#' use `format()` or `as.character()` on an `agecraft_interval` vector.
 #'
-#' @param groups An `age_interval` vector, or an ivs interval vector with numeric
+#' @param groups An `agecraft_interval` vector, or an ivs interval vector with numeric
 #'   age boundaries. Missing intervals are allowed.
 #' @param sep A single separator string for whole-number ranges. Defaults to
 #'   the interval's stored separator, with `"-"` as fallback.
@@ -102,8 +102,8 @@ age_interval_to_char <- function(groups, sep = get_symbols(groups)[["sep"]] %||%
 #' @param ... Reserved for future extensions; currently ignored.
 #'
 #' @return  age groups as a character vector.
-#' @exportS3Method base::as.character age_interval
-as.character.age_interval <- function(x, ...){
+#' @exportS3Method base::as.character agecraft_interval
+as.character.agecraft_interval <- function(x, ...){
   syms <- get_symbols(x)
   if(!rlang::is_empty(x)) age_interval_to_char(x, sep = syms$sep, above = syms$above, below = syms$below) else character(0)
 }
@@ -114,7 +114,7 @@ as.character.age_interval <- function(x, ...){
 #' @param ... Reserved for future extensions; currently ignored.
 #' @return A nominal factor using nonblank group names, otherwise interval labels.
 #'   Levels follow interval order; distinct intervals require unique labels.
-#' @exportS3Method generics::as.factor age_interval
+#' @exportS3Method generics::as.factor agecraft_interval
 #' @examples
 #'
 #' ag <- as_age_interval(c(0, 1, 5, 10, 20, 30, 40, 50))
@@ -125,7 +125,7 @@ as.character.age_interval <- function(x, ...){
 #' ag_ord <- generics::as.ordered(ag)
 #' ag_ord
 #'
-as.factor.age_interval <- function(x, ...) {
+as.factor.agecraft_interval <- function(x, ...) {
   factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))))
 }
 
@@ -135,7 +135,7 @@ as.factor.age_interval <- function(x, ...) {
 #' @param ... Reserved for future extensions; currently ignored.
 #' @return An ordinal factor using nonblank group names, otherwise interval labels.
 #'   Levels follow interval order; distinct intervals require unique labels.
-#' @exportS3Method generics::as.ordered age_interval
-as.ordered.age_interval <- function(x, ...) {
+#' @exportS3Method generics::as.ordered agecraft_interval
+as.ordered.agecraft_interval <- function(x, ...) {
   factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))), ordered = TRUE)
 }

@@ -1,5 +1,12 @@
 # agecraft <img src="man/figures/logo.png" alt="agecraft logo" align="right" height="140"/>
 
+Age, age interval, age group and age scheme objects use the formal S3 classes
+`agecraft_age`, `agecraft_interval`, `agecraft_group` and `agecraft_scheme`.
+Construct them with `age()`, `age_interval()`, `age_group()` and `age_scheme()`;
+identify them with the corresponding public `is_age*()` predicates. Saved objects
+with earlier class tags require explicit reconstruction; see the
+[class-prefix migration notes](docs/s3_class_prefix_refactor.md).
+
 ![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)
 
 Calculate ages, keep their units and precision, and turn them into useful named categories. **agecraft** brings these common steps together for public health, education, population research, and other work with age data.
@@ -7,13 +14,13 @@ Calculate ages, keep their units and precision, and turn them into useful named 
 The package provides:
 
 - Calendar-based fractional ages from birth and reference or event dates.
-- An **`age`** class that retains fractions while displaying completed whole units.
-- An **`age_interval`** class with explicit units, fractional interval boundaries, and optional category names.
+- An **`agecraft_age`** class that retains fractions while displaying completed whole units.
+- An **`agecraft_interval`** class with explicit units, fractional interval boundaries, and optional category names.
 - Classification into ordered factors for tables and analysis, or matched intervals when you need to retain the boundaries.
-- Reusable `age_scheme` definitions with provenance, partition validation, and explicit all-membership output for overlapping classifications.
+- Reusable `agecraft_scheme` definitions with provenance, partition validation, and explicit all-membership output for overlapping classifications.
 - Reusable group definitions, automatic reporting-unit selection, and interval comparisons such as crosswalks, membership, and coverage operations.
 
-The `age` and `age_interval` vector classes use the [vctrs](https://vctrs.r-lib.org/) framework. Group intervals build on [ivs](https://davisvaughan.github.io/ivs/), and explicit unit conversions use [units](https://r-quantities.github.io/units/). Requires R 4.1.0 or later. The package is under active development; see [NEWS](NEWS.md) for API changes.
+The `agecraft_age` and `agecraft_interval` vector classes use the [vctrs](https://vctrs.r-lib.org/) framework. Group intervals build on [ivs](https://davisvaughan.github.io/ivs/), and explicit unit conversions use [units](https://r-quantities.github.io/units/). Requires R 4.1.0 or later. The package is under active development; see [NEWS](NEWS.md) for API changes.
 
 Use `help("agecraft-classes", package = "agecraft")` for an overview of the four
 classes, or `help("age_group-class", package = "agecraft")` for category
@@ -100,7 +107,7 @@ Supported units are `"year"` (default), `"month"`, `"week"`, `"day"`, `"hour"`, 
 
 | `output` | Return value | Values stored |
 |:---|:---|:---|
-| `"age"` (default) | An `age` vector with one explicit unit | Fractional ages; completed whole units displayed |
+| `"age"` (default) | An `agecraft_age` vector with one explicit unit | Fractional ages; completed whole units displayed |
 | `"numeric"` | Plain numeric values | Completed whole units, without unit metadata |
 | `"units"` | A units-package vector | Completed whole units, preserving the previous return format |
 
@@ -213,7 +220,7 @@ These are inherited reporting conventions. Their provenance and limitations are 
 
 ## Classification and interval analysis
 
-`categorize_age()` returns an `age_group` ordered-factor subclass by default, with level-aligned `age_interval` definitions available through `age_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
+`categorize_age()` returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `age_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
 To keep one matched interval per observation, including repeats and missing assignments, request interval output:
 
@@ -241,7 +248,7 @@ For group vectors, slicing, sorting, concatenation, and casts preserve names and
 
 ## Select a reporting unit automatically
 
-`age_auto_unit()` returns a **named numeric vector of completed ages**. Its names identify the selected unit, rather than participants or categories. It does not return the fractional `age` class.
+`age_auto_unit()` returns a **named numeric vector of completed ages**. Its names identify the selected unit, rather than participants or categories. It does not return the fractional `agecraft_age` class.
 
 ``` r
 birth <- as.Date("2024-01-01")
@@ -263,7 +270,7 @@ The package was renamed from `rage`. Replace `library(rage)` with `library(agecr
 | Label or interval conversion | `as_age_interval()`         |
 | Direct start/end bounds      | `age_interval()`            |
 
-`calculate_age()` now defaults to fractional `age` output. Use `output = "units"` for the previous completed-age units vector, or `output = "numeric"` for plain completed ages. `calc_age()` and `age_auto_unit()` retain completed-age outputs.
+`calculate_age()` now defaults to fractional `agecraft_age` output. Use `output = "units"` for the previous completed-age units vector, or `output = "numeric"` for plain completed ages. `calc_age()` and `age_auto_unit()` retain completed-age outputs.
 
 The deprecated wrappers and `age.groups` remain available through the next non-development release; removal requires a later announced breaking release. `age_cat()` warns once per session. `calc_age()` and `age.cat()` emit messages once per session.
 
@@ -318,7 +325,7 @@ With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a valid
 
 ## Age-category assignments
 
-`categorize_age()` returns an `age_group` ordered factor with readable labels and retained interval definitions.
+`categorize_age()` returns an `agecraft_group` ordered factor with readable labels and retained interval definitions.
 
 ``` r
 groups <- age_interval(breaks = c(0, 5, 10, Inf), sep = " to ")
@@ -337,9 +344,9 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-Use `age_interval()` to define age ranges and `age_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
+Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
 
-The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and group methods reject legacy interval records. See the migration guide above.
+The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and explicit reconstruction is required for legacy records. See the migration guide above.
 
 ## Citation, license, and contributions
 

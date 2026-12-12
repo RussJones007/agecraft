@@ -9,7 +9,7 @@ test_that("summary keeps metadata accessible and prints provenance", {
                          reference = "https://example.org/guide",
                          organization = "Example Agency", verified = TRUE)
   info <- summary(s)
-  expect_s3_class(info, "summary_age_scheme")
+  expect_s3_class(info, "agecraft_summary_scheme")
   for (field in setdiff(names(s), c("intervals", "domain"))) {
     expect_identical(info[[field]], s[[field]])
   }
@@ -80,11 +80,11 @@ test_that("BibTeX distinguishes derivatives and supports older schemes", {
   }
   old <- unclass(inspection_scheme())
   old$derived_from <- NULL
-  class(old) <- "age_scheme"
+  class(old) <- "agecraft_scheme"
   expect_s3_class(utils::toBibtex(old), "Bibtex")
   bad <- unclass(old)
   bad$intervals <- unname(bad$intervals)
-  class(bad) <- "age_scheme"
+  class(bad) <- "agecraft_scheme"
   expect_error(utils::toBibtex(bad), "names")
   expect_error(summary(bad), "names")
 })

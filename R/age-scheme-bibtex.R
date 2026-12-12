@@ -3,7 +3,7 @@
 #' Export the scheme actually used, together with its recorded source and
 #' ancestry, using the standard [utils::toBibtex()] generic.
 #'
-#' @param object An `age_scheme`, validated before export.
+#' @param object An `agecraft_scheme`, validated before export.
 #' @param ... Additional arguments passed to [utils::toBibtex()] for the
 #'   constructed `bibentry`.
 #' @return A character vector of class `Bibtex` containing one `@Misc` entry.
@@ -25,7 +25,7 @@
 #' utils::toBibtex(s)
 #' @importFrom utils toBibtex
 #' @export
-toBibtex.age_scheme <- function(object, ...) {
+toBibtex.agecraft_scheme <- function(object, ...) {
   validate_age_scheme(object)
   known <- function(x) x %||% "unknown"
   note <- c(paste0("Scheme ID: ", object$id),

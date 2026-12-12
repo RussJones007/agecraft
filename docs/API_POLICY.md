@@ -1,6 +1,34 @@
-# Completed class naming transition — 2026-11-12
+# Public API policy
 
-The interval class is `age_interval`. The assignment class is `age_group`, an
+## Package-prefixed S3 class naming — 2026-12-12
+
+All Agecraft-owned formal S3 class identifiers must begin with `agecraft_`.
+Keep the suffix concise and avoid redundant terminology. The four domain classes
+are `agecraft_age`, `agecraft_interval`, `agecraft_group` and `agecraft_scheme`.
+Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
+`agecraft_summary_scheme`. Existing condition classes already use the prefix.
+
+Public constructors, predicates, coercions, accessors and generics retain their
+concise names, such as `age_interval()` and `is_age_interval()`. S3 method
+implementations use the actual formal class identifier. Inheritance from external
+classes must be intentional and documented; no common parent or old class alias
+is introduced. User-facing type labels may differ from formal class identifiers.
+Encourage public predicates rather than hard-coded class strings.
+
+The [vctrs S3 vector vignette](https://vctrs.r-lib.org/articles/s3-vector.html)
+explains how package prefixes prevent conflicting class definitions. This naming
+convention does not introduce a dependency or require adopting a new object system.
+The existing vctrs dependency and ivs representations are retained.
+
+This is an authorized breaking change before the initial CRAN release. Saved
+objects and user-written methods using old class tags require explicit rebuilding
+or method renaming. No automatic migration or legacy S3 registrations are supplied.
+See [the implementation report](s3_class_prefix_refactor.md). Earlier dated naming
+transitions below and in archived audit documents describe their original states.
+
+## Earlier class naming transition — 2026-11-12 (superseded)
+
+The interval class is `agecraft_interval`. The assignment class is `agecraft_group`, an
 integer ordered-factor subclass, replacing `age_category`. Its constructor is
 `age_group(x, intervals)`, its predicate is `is_age_group()` and its definitions
 are accessed with `group_intervals()`. The phase-one category names are not kept
@@ -8,8 +36,7 @@ as aliases. Factor codes, levels, names, units and matching rules are retained.
 Schemes still contain age intervals and expose `scheme_intervals()`.
 
 Before phase one, `age_group` meant an ivs interval record. That representation
-is not a valid assignment object: `is_age_group()` returns FALSE and dispatched
-assignment methods reject it with instructions to rebuild using `age_interval()`.
+is not a valid assignment object: `is_age_group()` returns FALSE and it requires reconstruction using `age_interval()`.
 A class tag alone does not establish the new representation. Arbitrary base or
 inherited operations cannot all be intercepted; old objects must be reconstructed
 before use. See `age_class_naming_migration.md`.
@@ -37,11 +64,11 @@ The units convention for the string "1" is specified dimensionless units,
 distinct from unspecified NULL. Constructors are not tightened and no setters
 or implicit conversions are added.
 
-summary(age) returns summary_age: six named numeric statistics, character unit
+summary(age) returns agecraft_summary_age: six named numeric statistics, character unit
 and total/nonmissing/missing counts. Empty/all-missing input gives six NA values.
 Missing includes NaN. digits controls printing without rounding stored statistics;
 quantile.type follows stats::quantile. Fractional display options do not affect
-statistics. summary(age_interval) returns summary_age_interval with counts,
+statistics. summary(age_interval) returns agecraft_summary_interval with counts,
 Min/Max/Unique_n, coordinate unit, overlap/internal-gap/open-ended flags and bare
 ivs gap intervals. Extrema exclude missing records; no present records gives NA
 extrema, empty gaps and FALSE coverage flags. Unique_n includes a missing record
@@ -127,7 +154,7 @@ every `calculate_age()` output format, `calc_age()` and `age_auto_unit()`.
 error default; missing input dates do not trigger diagnostics.
 
 `agecraft.display.fractional` defaults to FALSE and supplies omitted `fractional`
-arguments in `format.age()` and `as.character.age()`, including print/tibble
+arguments in `format.agecraft_age()` and `as.character.agecraft_age()`, including print/tibble
 display. TRUE shows fractions without changing storage or classification.
 `agecraft.compare.ambiguous` defaults to `"allow"` and supplies omitted
 `ambiguous` arguments in `compare_age_intervals()`; `"warn"` and `"error"`
@@ -166,7 +193,7 @@ the anniversary for both completed and fractional years.
 This default changed during development in 0.1.0.9013. Use `output = "units"`
 for the previous completed-age units vector or `output = "numeric"` for plain
 completed ages. `calc_age()` and `age_auto_unit()` retain completed-age outputs.
-Converting those completed values to `age` cannot recover discarded fractions.
+Converting those completed values to `agecraft_age` cannot recover discarded fractions.
 
 Age values must be nonnegative and finite, or missing. Combining and comparing
 age vectors requires matching units; use `as_age()` to convert explicitly.
@@ -238,7 +265,7 @@ a compatibility alias for `age_interval_presets` through that release. Removal
 requires a later announced breaking release; no removal date is set.
 
 The existing `as.character.ivs_iv()` and `summary.ivs_iv()` registrations are
-retained for compatibility. New features operate on `age_interval` explicitly and
+retained for compatibility. New features operate on `agecraft_interval` explicitly and
 will not add methods to the bare ivs class.
 
 ## Age schemes
@@ -264,8 +291,8 @@ classification, and routine validation remain quiet. FALSE opts out of its
 diagnostic; it never bypasses validation. This intentionally changes the previous
 quiet construction/edit defaults. Raw interval operations remain unchanged.
 
-`has_overlaps(x, ...)` is an additive S3 generic with `age_interval` and
-`age_scheme` methods returning one nonmissing logical value. Adjacent right-open
+`has_overlaps(x, ...)` is an additive S3 generic with `agecraft_interval` and
+`agecraft_scheme` methods returning one nonmissing logical value. Adjacent right-open
 intervals do not overlap; duplicates and nesting do. Missing intervals are ignored,
 so empty and all-missing vectors return FALSE. The supplied methods require empty
 dots and validate their inputs. Schemes delegate to their underlying intervals.
@@ -274,9 +301,9 @@ This predicate does not assert completeness or change classification policies.
 `age_scheme()`, `is_age_scheme()`, `validate_age_scheme()`, `scheme_intervals()`,
 `classify_age_scheme()`, `get_age_scheme()`, and `list_age_schemes()` are additive
 public interfaces. A scheme contains the existing interval vector; it does not
-change `age_interval` equality or vector semantics. It requires nonempty named
+change `agecraft_interval` equality or vector semantics. It requires nonempty named
 intervals with an explicit supported time unit. Validation checks the complete
-stored `age_interval` representation, including actual display symbols, interval
+stored `agecraft_interval` representation, including actual display symbols, interval
 fields and category metadata, without repair or default substitution. Custom
 scalar-string display symbols remain valid. Partitions prohibit overlaps;
 coverage is independently calculated against the right-open domain. NULL (the
@@ -300,7 +327,7 @@ source identifies its document, dataset or specification.
 Identical intervals overlap and are invalid in partitions. Classifications permit
 identical intervals with distinct labels as separate semantic categories. Every
 scheme requires unique, nonblank category labels, independently of interval
-equality; bare `age_interval` vectors retain their more permissive naming rules.
+equality; bare `agecraft_interval` vectors retain their more permissive naming rules.
 Duplicates do not extend coverage or fill gaps. The all-membership table preserves
 original category order and indices. Single-assignment classification resolves
 matches in interval order; its factor output represents one selected membership,
@@ -344,7 +371,7 @@ dates. Near boundaries, conversion can classify differently from calculating age
 directly in the target unit. For exact calendar classification, calculate age
 from original dates in the scheme's unit. Matching units and supported
 elapsed-time conversions retain existing behavior. No date or calculation-basis
-metadata is added to `age`.
+metadata is added to `agecraft_age`.
 
 ## Unit-bearing observation validation — 2026-11-11
 
@@ -399,11 +426,11 @@ remain unsupported. Age-group and scheme arithmetic are outside this contract.
 ## Age-category assignments — 2026-11-11
 
 Age-group standalone printing shows class, common unit and vector length in a
-header. `format.age_interval()` returns interval labels without unit suffixes;
+header. `format.agecraft_interval()` returns interval labels without unit suffixes;
 this intentionally changes previously unit-suffixed formatted strings.
 
-`categorize_age(output = "factor")` now returns `age_group`, an ordered-factor
-subclass with level-aligned `age_interval` definitions accessed by `group_intervals()`.
+`categorize_age(output = "factor")` now returns `agecraft_group`, an ordered-factor
+subclass with level-aligned `agecraft_interval` definitions accessed by `group_intervals()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
 Interval output is unchanged. Original ages and scheme
@@ -426,7 +453,7 @@ combination; category definition units must always match. See `age_group.md`.
 
 Use `summary(scheme)` to inspect source, organization, reference, version,
 verification claim, notes and derivative ancestry alongside interval coverage.
-The result remains a field-accessible list, now of class `summary_age_scheme`
+The result remains a field-accessible list, now of class `agecraft_summary_scheme`
 with a readable print method. Existing field names and values are preserved;
 exact class comparisons and printed output intentionally change.
 

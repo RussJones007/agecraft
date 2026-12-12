@@ -239,7 +239,7 @@ adaptations that lack a dedicated field.
 Before adopting a scheme, record the question, the risk distinctions retained,
 denominator compatibility, uncertainty, intended comparisons, and boundary
 rules. These are analytical decisions; they need not all become class fields.
-Save the scheme with the analysis because classified `age_group` results retain
+Save the scheme with the analysis because classified `agecraft_group` results retain
 interval definitions but do not retain scheme provenance. See the
 [classes vignette](v03-classes.html#the-age_scheme-class-a-reusable-definition-with-context)
 for the storage model and [Reusable age schemes](v07-age-schemes.html) for validation

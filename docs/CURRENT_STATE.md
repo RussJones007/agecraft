@@ -1,3 +1,31 @@
+# Package-prefixed S3 identifiers — 2026-12-12
+
+Dedicated branch: `codex/package-prefixed-s3-classes`, based on main `a34f8f1`.
+The four domain class identifiers are `agecraft_age`, `agecraft_interval`,
+`agecraft_group` and `agecraft_scheme`; external parent order is preserved.
+Summary-result classes also carry the prefix. Public constructors, predicates,
+coercions, accessors and generics keep their existing names and signatures.
+
+The audit verifies unchanged 30 function exports, 109 S3 registrations, method
+signatures and numeric preset datasets. Ninety-eight methods have class-derived
+renames, including both arithmetic dispatch stages. No old class parents or S3
+registrations are retained. Old saved objects and downstream methods require
+explicit reconstruction/renaming; no automatic migration is supplied. Historical
+fixtures remain unchanged; the release API fixture contains only approved renames.
+See [the implementation report](s3_class_prefix_refactor.md) and complete method
+mapping for compatibility guidance, documentation and validation evidence.
+
+Baseline: 5,303 passing assertions, no failures/warnings, one optional mudnester
+skip; package check 0 errors, 0 warnings, two existing purrr/compiler notes.
+Post-change full suite: 5,327 passing assertions, no failures/warnings, the same
+optional skip. Final package check: 0 errors, 0 warnings, the same two notes; installed tests,
+examples and all nine vignette rebuilds pass. Rendered class/summary help and
+32 pkgdown reference targets were checked. Parsed-code comparison confirms all
+30 R modules differ only in the approved identifiers.
+The branch is prepared for review without merging into main.
+
+---
+
 # Development version 0.1.0.9003 — 2026-12-11
 
 Incremented the development version to package classification consolidation and

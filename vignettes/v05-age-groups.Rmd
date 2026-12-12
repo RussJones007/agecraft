@@ -22,7 +22,7 @@ need to know the boundaries behind their labels. A label such as â€œ5 through 9â
 is useful for display, but the interval definition establishes exactly which
 ages belong.
 
-In Agecraft, an `age_interval` defines the bands, and an `age_group` stores each
+In Agecraft, an `agecraft_interval` defines the bands, and an `agecraft_group` stores each
 observation's assignment together with those definitions. This vignette follows
 a small set of observations through classification, subsetting, relabeling, and
 combination. Along the way, you will see how interval boundaries determine
@@ -62,7 +62,7 @@ class(records$group)
 age_intervals(records$group)
 ```
 
-An `age_group` is an ordered factor with one interval definition per level.
+An `agecraft_group` is an ordered factor with one interval definition per level.
 Its integer codes identify categories; they are not numerical ages. The levels
 follow chronological interval order.
 
@@ -215,7 +215,7 @@ that attribute; the definition units must still match.
 
 ## Reconstruct saved objects from earlier versions
 
-Older versions used `age_group` for interval records. Rebuild those definitions
+Older versions used `agecraft_group` for interval records. Rebuild those definitions
 with `age_interval()` before using them. Saved `age_category` assignments need
 reconstruction with `age_group(labels, intervals)` using their labels and rebuilt
 interval definitions. Changing a class attribute alone does not validate an

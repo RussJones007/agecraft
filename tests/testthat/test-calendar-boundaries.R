@@ -83,7 +83,7 @@ test_that("missing, empty and incompatible inputs are handled consistently", {
   expect_equal(age_auto_unit(birth, as.Date("2025-01-31")), setNames(c(30, NA_real_), c("Day", "")))
   empty <- as.Date(character())
   out <- calculate_age(empty, as.Date("2025-01-01"))
-  expect_s3_class(out, "age")
+  expect_s3_class(out, "agecraft_age")
   expect_length(out, 0)
   expect_identical(age_auto_unit(empty, empty), setNames(numeric(), character()))
   expect_error(calculate_age(rep(birth, 2), rep(as.Date("2025-01-31"), 3)), "recycle")

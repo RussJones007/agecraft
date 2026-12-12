@@ -26,7 +26,7 @@
 #'
 #' `as.numeric()` extracts full precision and `as.integer()` extracts completed units. `format(x, fractional = TRUE)` shows
 #' fractions; `format(x)` and printing show completed whole units (floor).
-#' `as.character()` follows the same display rules; see [as.character.age()].
+#' `as.character()` follows the same display rules; see [as.character.agecraft_age()].
 #' `getOption("agecraft.display.fractional", FALSE)` supplies the default for
 #' `format()` and `as.character()`, including ordinary printing and tibble
 #' display. Set `options(agecraft.display.fractional = TRUE)` to show fractions
@@ -134,12 +134,12 @@ new_age <- function(x = double(), unit = "year") {
               problem = age_problem_values(which(!is.na(x) & (!is.finite(x) | x < 0)), x),
               remedy = "Correct these values or use NA for unknown ages.")
   }
-  vctrs::new_vctr(x, unit = unit, class = "age", inherit_base_type = TRUE)
+  vctrs::new_vctr(x, unit = unit, class = "agecraft_age", inherit_base_type = TRUE)
 }
 
 #' @rdname age
 #' @export
-is_age <- function(x) inherits(x, "age")
+is_age <- function(x) inherits(x, "agecraft_age")
 
 #' @rdname age
 #' @export
@@ -161,7 +161,7 @@ as_age.numeric <- function(x, unit = NULL, allow_approx = FALSE, ...) {
 }
 
 #' @exportS3Method
-as_age.age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
+as_age.agecraft_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   if (is.null(unit)) return(x)
   target <- attr(new_age(unit = unit), "unit")
   source <- attr(x, "unit")
@@ -188,9 +188,9 @@ as_age.units <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   as_age(out, unit = unit, allow_approx = allow_approx)
 }
 
-#' @rdname as.character.age
+#' @rdname as.character.agecraft_age
 #' @exportS3Method
-format.age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
+format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   if (!is.logical(fractional) || length(fractional) != 1L || is.na(fractional)) {
     age_abort("fractional must be TRUE or FALSE")
   }
@@ -210,7 +210,7 @@ format.age <- function(x, ..., fractional = get_option("agecraft.display.fractio
 #' Use `fractional = TRUE` to
 #' display the stored fractions instead.
 #'
-#' @param x An `age` vector.
+#' @param x An `agecraft_age` vector.
 #' @param ... Formatting arguments passed to [format()] for the numeric values,
 #'   such as `digits`, `nsmall`, or `scientific`. Leading spaces are trimmed.
 #' @param fractional A single non-missing logical value. If `FALSE`, floor ages
@@ -234,18 +234,18 @@ format.age <- function(x, ..., fractional = get_option("agecraft.display.fractio
 #' as.character(x, fractional = TRUE)
 #' as.character(x, fractional = TRUE, nsmall = 2)
 #' @exportS3Method
-as.character.age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
+as.character.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   format(x, ..., fractional = fractional)
 }
 
 #' @exportS3Method vctrs::vec_ptype_abbr
-vec_ptype_abbr.age <- function(x, ...) paste0("age-", attr(x, "unit"))
+vec_ptype_abbr.agecraft_age <- function(x, ...) paste0("age-", attr(x, "unit"))
 
 #' @exportS3Method vctrs::vec_ptype_full
-vec_ptype_full.age <- function(x, ...) paste0("age (", attr(x, "unit"), ")")
+vec_ptype_full.agecraft_age <- function(x, ...) paste0("age (", attr(x, "unit"), ")")
 
 #' @exportS3Method vctrs::vec_restore
-vec_restore.age <- function(x, to, ...) new_age(x, attr(to, "unit"))
+vec_restore.agecraft_age <- function(x, to, ...) new_age(x, attr(to, "unit"))
 
 age_common_unit <- function(x, y) {
   if (!identical(attr(x, "unit"), attr(y, "unit"))) {
@@ -257,22 +257,22 @@ age_common_unit <- function(x, y) {
 }
 
 #' @exportS3Method vctrs::vec_ptype2
-vec_ptype2.age.age <- function(x, y, ...) new_age(unit = age_common_unit(x, y))
+vec_ptype2.agecraft_age.agecraft_age <- function(x, y, ...) new_age(unit = age_common_unit(x, y))
 
 #' @exportS3Method vctrs::vec_cast
-vec_cast.age.age <- function(x, to, ...) {
+vec_cast.agecraft_age.agecraft_age <- function(x, to, ...) {
   new_age(vctrs::vec_data(x), age_common_unit(x, to))
 }
 
 #' @exportS3Method vctrs::vec_cast
-vec_cast.double.age <- function(x, to, ...) vctrs::vec_data(x)
+vec_cast.double.agecraft_age <- function(x, to, ...) vctrs::vec_data(x)
 
 #' @exportS3Method
-as.double.age <- function(x, ...) as.double(vctrs::vec_data(x))
+as.double.agecraft_age <- function(x, ...) as.double(vctrs::vec_data(x))
 
 # Only operations whose results are still ages retain the class.
 #' @exportS3Method vctrs::vec_math
-vec_math.age <- function(.fn, .x, ...) {
+vec_math.agecraft_age <- function(.fn, .x, ...) {
   predicates <- c("is.nan", "is.finite", "is.infinite", "any", "all", "anyNA")
   summaries <- c("mean", "min", "max", "range", "abs", "signif", "round",
                  "floor", "ceiling", "trunc")
@@ -284,4 +284,4 @@ vec_math.age <- function(.fn, .x, ...) {
 }
 
 #' @exportS3Method
-as.integer.age <- function(x, ...) as.integer(vctrs::vec_data(x))
+as.integer.agecraft_age <- function(x, ...) as.integer(vctrs::vec_data(x))

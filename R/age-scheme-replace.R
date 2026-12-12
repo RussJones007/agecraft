@@ -52,7 +52,7 @@ age_scheme_update <- function(x, fields, values) {
 #' @rdname age_scheme
 #' @param value Replacement value; use a list of values for batch `[` replacement.
 #' @export
-`$<-.age_scheme` <- function(x, name, value) {
+`$<-.agecraft_scheme` <- function(x, name, value) {
   age_scheme_update(x, name, list(value))
 }
 
@@ -60,7 +60,7 @@ age_scheme_update <- function(x, fields, values) {
 #' @param ... For `[[<-`, one exact field name or positive field position.
 #'   Recursive indices and multidimensional replacement are not supported.
 #' @export
-`[[<-.age_scheme` <- function(x, ..., value) {
+`[[<-.agecraft_scheme` <- function(x, ..., value) {
   indices <- list(...)
   if (length(indices) != 1L || length(indices[[1]]) != 1L || is.list(indices[[1]])) {
     age_abort("Use one exact scheme field; recursive [[<- indices are not supported")
@@ -79,7 +79,7 @@ age_scheme_update <- function(x, fields, values) {
 #' @rdname age_scheme
 #' @param i Fields to replace, using exact names, numeric positions or logical indices.
 #' @export
-`[<-.age_scheme` <- function(x, i, ..., value) {
+`[<-.agecraft_scheme` <- function(x, i, ..., value) {
   if (length(list(...))) age_abort("Scheme replacement has one field dimension")
   positions <- stats::setNames(seq_along(x), names(x))
   if (!missing(i)) {

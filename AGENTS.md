@@ -25,7 +25,9 @@ read and follow `docs/documentation.md`.
 
 ## Core requirements
 
-- Preserve the existing S3 `age_interval` class.
+- Preserve the existing S3 age interval representation (`agecraft_interval`).
+- Prefix all Agecraft-owned formal S3 class identifiers with `agecraft_`;
+  keep concise public function names. See `docs/API_POLICY.md`.
 - Use the `ivs` package for interval representation.
 - Age intervals are left-closed and right-open: [start, end).
 - Maintain compatibility with existing public functions.

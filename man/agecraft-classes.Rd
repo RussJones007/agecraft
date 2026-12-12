@@ -8,18 +8,18 @@ Agecraft provides four complementary S3 classes. Choose a class according to
 whether you need age values, interval definitions, category assignments, or a
 reusable classification with provenance.
 }
-\section{Age values (age)}{
+\section{Age values}{
 
-An \code{age} vector stores numerical ages with fractional precision and one
+An \code{agecraft_age} vector stores numerical ages with fractional precision and one
 explicit time unit. Create it with \code{\link[=age]{age()}}, convert with \code{\link[=as_age]{as_age()}}, or
 calculate it from dates with \code{\link[=calculate_age]{calculate_age()}}. Printing shows completed units
 by default; \code{as.numeric()} retrieves stored fractions. See \code{\link[=age]{age()}} for display
 options, conversions and supported operations.
 }
 
-\section{Interval definitions (age_interval)}{
+\section{Interval definitions}{
 
-An \code{age_interval} vector represents age ranges using the \code{ivs} interval
+An \code{agecraft_interval} vector represents age ranges using the \code{ivs} interval
 representation. Each range includes its start and excludes its end: \verb{[start, end)}. For example, \verb{[1, 5)} includes completed ages 1 through 4. A vector can
 carry category names and one common unit. Use \code{\link[=age_interval]{age_interval()}} to define
 ranges and \code{\link[=as_age_interval]{as_age_interval()}} to convert supported inputs. These ranges can
@@ -28,9 +28,9 @@ Gaps and overlaps are valid; an interval vector need not be a mutually
 exclusive classification.
 }
 
-\section{Category assignments (age_group)}{
+\section{Category assignments}{
 
-An \code{age_group} vector records one category assignment per observation as an
+An \code{agecraft_group} vector records one category assignment per observation as an
 ordered factor and retains the interval definition for each available
 category. \code{\link[=categorize_age]{categorize_age()}} creates it by classifying ages; \code{\link[=age_group]{age_group()}}
 constructs it from existing labels and definitions. \code{\link[=age_intervals]{age_intervals()}}
@@ -38,9 +38,9 @@ retrieves those definitions, including unused categories. See \link[=age_group-c
 for the representation and supported operations.
 }
 
-\section{Reusable classification definitions (age_scheme)}{
+\section{Reusable classification definitions}{
 
-An \code{age_scheme} contains named \code{age_interval} definitions with identity,
+An \code{agecraft_scheme} contains named \code{agecraft_interval} definitions with identity,
 purpose, provenance and coverage information. It represents a reusable
 collection of age definitions, metadata and provenance. It may contain
 overlaps and may be complete or incomplete, independently. A partition
@@ -55,8 +55,8 @@ neither inherits from the interval class.
 
 \section{How the classes work together}{
 
-Start with \code{age} values and define categories with an \code{age_interval} vector
-or an \code{age_scheme}. Pass them to \code{\link[=categorize_age]{categorize_age()}} to obtain \code{age_group}
+Start with \code{agecraft_age} values and define categories with an \code{agecraft_interval} vector
+or an \code{agecraft_scheme}. Pass them to \code{\link[=categorize_age]{categorize_age()}} to obtain \code{agecraft_group}
 assignments. The result retains category definitions, but not original ages
 or scheme provenance. Keep those inputs separately for later reclassification
 or attribution. \code{\link[=classify_age_scheme]{classify_age_scheme()}} provides all memberships as a data

@@ -1,3 +1,8 @@
+> Current formal S3 identifiers (2026-12-12): `agecraft_age`,
+> `agecraft_interval`, `agecraft_group`, `agecraft_scheme`. Constructors and
+> predicates retain their public names. See [the naming policy](API_POLICY.md)
+> and [implementation report](s3_class_prefix_refactor.md).
+
 # Age schemes in `agecraft`
 
 ## Shared inspection — 2026-12-11
@@ -17,12 +22,12 @@ summary, data-frame and citation methods retain their separate responsibilities.
 
 `agecraft` should support more than converting an age to a conventional five-year band. Different disciplines and reporting systems use age categories for different purposes: demographic denominators, infectious-disease surveillance, mortality reporting, immunization, eligibility, and developmental life stages. A classification should therefore be **explicit, reproducible, inspectable, and attributable to a source**.
 
-The central design is a new S3 **`age_scheme`** class that *contains* the package's existing **`age_interval`** interval vector. It does not replace `age_interval`, introduce a second interval engine, or require `age_scheme` to inherit from `age_interval`.
+The central design is a new S3 **`agecraft_scheme`** class that *contains* the package's existing **`agecraft_interval`** interval vector. It does not replace `agecraft_interval`, introduce a second interval engine, or require `agecraft_scheme` to inherit from `agecraft_interval`.
 
 ## 2. Design principles
 
-1. **Keep `ivs` as the interval foundation.** `age_interval` already uses `ivs::new_iv()` and right-open intervals `[start, end)`. Preserve that model.
-2. **Separate ages, groups, and schemes.** An age value is an observation; an `age_interval` is an interval (or vector of intervals); an `age_scheme` is a named, validated set of intervals with metadata and usage rules.
+1. **Keep `ivs` as the interval foundation.** `agecraft_interval` already uses `ivs::new_iv()` and right-open intervals `[start, end)`. Preserve that model.
+2. **Separate ages, groups, and schemes.** An age value is an observation; an `agecraft_interval` is an interval (or vector of intervals); an `agecraft_scheme` is a named, validated set of intervals with metadata and usage rules.
 3. **Preserve units explicitly.** A scheme has a unit shared by its groups (for example, years or days). Never silently equate a month with a fixed number of days or a year with 365 days where calendar semantics matter.
 4. **Make analytical intent explicit.** A mutually exclusive partition differs from an overlapping classification. Overlapping groups must never be silently summed as if they partitioned a population.
 5. **Treat provenance as data, not commentary.** Keep source, version/edition, reference, purpose, and verification status with each scheme.
@@ -37,8 +42,8 @@ age values / age vectors
           |
           | classified using
           v
-     age_scheme (S3)
-       |-- age_interval vector (existing S3 class, backed by ivs)
+     agecraft_scheme (S3)
+       |-- agecraft_interval vector (existing S3 class, backed by ivs)
        |     |-- [start, end) intervals
        |     |-- names / labels
        |     `-- unit
@@ -47,9 +52,9 @@ age values / age vectors
        `-- partition / classification rules
 ```
 
-`age_scheme` uses **composition**, not inheritance from `age_interval`. The existing `age_interval()` constructor, interval comparisons, names, formatting, and `vctrs` methods remain the foundation. A scheme should expose its underlying intervals through a documented accessor such as `groups()` or `scheme_intervals()` (final naming TBD).
+`agecraft_scheme` uses **composition**, not inheritance from `agecraft_interval`. The existing `age_interval()` constructor, interval comparisons, names, formatting, and `vctrs` methods remain the foundation. A scheme should expose its underlying intervals through a documented accessor such as `groups()` or `scheme_intervals()` (final naming TBD).
 
-## 4. Proposed `age_scheme` contract
+## 4. Proposed `agecraft_scheme` contract
 
 Each scheme should include the following information. Some fields are required for all schemes; others are optional for a user-created scheme but should be populated for curated built-ins.
 
@@ -57,7 +62,7 @@ Each scheme should include the following information. Some fields are required f
 |---|---|---|
 | `id` | Stable machine-readable identifier, e.g. `legacy_ili` | Required; unique within a registry |
 | `name` | Human-readable title | Required |
-| `intervals` | Named `age_interval` vector | Required; retains `ivs` interval semantics |
+| `intervals` | Named `agecraft_interval` vector | Required; retains `ivs` interval semantics |
 | `type` | `partition` or `classification` | Required |
 | `unit` | Unit for all interval endpoints | Taken from/consistent with `intervals` |
 | `domain` | Intended age range or population | NULL infers the interval span; explicit bounds override |
@@ -70,11 +75,11 @@ Each scheme should include the following information. Some fields are required f
 | `verified` | Whether cut points were checked against the cited source | Explicit for built-ins |
 | `notes` | Caveats, historical status, boundary interpretation | Optional |
 
-**Names and intervals:** Group labels are presentation and category identifiers, not interval identity. The existing `age_interval` equality semantics should remain based on interval bounds rather than names. Labels should nevertheless be nonblank and unique within a scheme when used as output categories.
+**Names and intervals:** Group labels are presentation and category identifiers, not interval identity. The existing `agecraft_interval` equality semantics should remain based on interval bounds rather than names. Labels should nevertheless be nonblank and unique within a scheme when used as output categories.
 
 **Boundaries:** Preserve `[start, end)` throughout. Thus completed ages 5–9 are represented by `[5, 10)` years, and 85+ by `[85, Inf)`. Avoid ambiguous inclusive-upper-bound storage. Fractional bounds must remain possible.
 
-**Missingness:** The underlying `age_interval` class supports missing intervals; the scheme constructor should normally reject missing category intervals, since a reference scheme with undefined cut points is not usable.
+**Missingness:** The underlying `agecraft_interval` class supports missing intervals; the scheme constructor should normally reject missing category intervals, since a reference scheme with undefined cut points is not usable.
 
 ## 5. Two kinds of schemes
 
@@ -96,7 +101,7 @@ A **classification** permits overlaps, and possibly gaps. Examples include WHO's
 - Classification should offer an explicit *all-matches* result; a one-label/factor result should require nonoverlap or an explicit conflict-resolution policy.
 - Overlapping categories cannot be summed to obtain a population total without a separate deduplication rule.
 
-**Class design option:** Use `age_scheme` as the shared base S3 class with `age_partition` and `age_classification` subclasses. The constructor can select the subclass based on `type`; validation enforces the corresponding rules. This is a proposal, not an existing implementation.
+**Class design option:** Use `agecraft_scheme` as the shared base S3 class with `age_partition` and `age_classification` subclasses. The constructor can select the subclass based on `type`; validation enforces the corresponding rules. This is a proposal, not an existing implementation.
 
 ## 6. Proposed public API
 
@@ -138,7 +143,7 @@ The cut points above are **illustrative**, not a claim about the current officia
 
 **Classification output:** For a partition, retain the existing ordered-factor behavior of `categorize_age()` where practical. For an overlapping classification, define a separate explicit multiple-membership representation (for example, a list-column or long table) rather than silently forcing a factor.
 
-**Conversions:** Preserve `as.data.frame.age_scheme()` and `print.age_scheme()` as useful S3 integrations. `summary.age_scheme()` should report type, unit, number of groups, domain, gaps, overlaps, source/version, and verification status. Consider `format()` and `[` methods only if they have clear semantics.
+**Conversions:** Preserve `as.data.frame.agecraft_scheme()` and `print.agecraft_scheme()` as useful S3 integrations. `summary.agecraft_scheme()` should report type, unit, number of groups, domain, gaps, overlaps, source/version, and verification status. Consider `format()` and `[` methods only if they have clear semantics.
 
 ## 7. Built-in registry
 
@@ -159,7 +164,7 @@ The repository currently documents eight presets in `R/misc.r`:
 | `School` | School-oriented reporting bands | Preserve with reporting context |
 | `Covid` | COVID-19 reporting bands | Preserve as historical/versioned |
 
-The existing `age_interval_presets` list is a set of numeric cut points used by `categorize_age()`/`cut()`, **not yet a collection of `age_scheme` objects**. Migration should convert the cut points into named `age_interval` intervals and attach metadata **without changing their boundaries**.
+The existing `age_interval_presets` list is a set of numeric cut points used by `categorize_age()`/`cut()`, **not yet a collection of `agecraft_scheme` objects**. Migration should convert the cut points into named `agecraft_interval` intervals and attach metadata **without changing their boundaries**.
 
 The repository also documents a legacy alias `age.groups` and a provenance file at `inst/extdata/age-group-provenance.csv`. Preserve these compatibility commitments. The existing documentation says that `age.groups` will remain through the next non-development release, with removal only after a later announced breaking release.
 
@@ -180,7 +185,7 @@ Do **not** expose a vague `age_scheme_cdc()` as if CDC had one universal set of 
 
 ## 8. Units and age semantics
 
-`age_interval` already supports a vector-level unit. A scheme should continue to have **one unit per scheme**, with explicit conversions when needed.
+`agecraft_interval` already supports a vector-level unit. A scheme should continue to have **one unit per scheme**, with explicit conversions when needed.
 
 - Support age bands in years, months, weeks, days, and hours as appropriate.
 - Distinguish **completed age** (for example, completed years) from elapsed duration.
@@ -188,7 +193,7 @@ Do **not** expose a vague `age_scheme_cdc()` as if CDC had one universal set of 
 - Clearly specify how negative, missing, nonfinite, and out-of-domain ages are handled.
 - Consider explicit handling of neonatal definitions measured in days versus infant definitions measured in months, including their boundary conventions.
 
-The existing `age` class already provides explicit unit-aware conversion through `as_age()`. Reuse that behavior and its approximate-conversion guards when applying schemes.
+The existing `agecraft_age` class already provides explicit unit-aware conversion through `as_age()`. Reuse that behavior and its approximate-conversion guards when applying schemes.
 
 ## 9. Interoperability with `tarr.pop`
 
@@ -204,9 +209,9 @@ This specification does not propose changing `tarr.pop`'s S4 inheritance or forc
 
 ## 10. Migration plan
 
-1. **Inventory the existing code:** `age_interval` constructor, `ivs` operations, `categorize_age()`, existing presets, tests, and public compatibility commitments.
-2. **Implement `age_scheme`:** S3 constructor, validator, accessors, printing, summary, data-frame conversion, and partition/classification contracts.
-3. **Adapt `categorize_age()`:** Accept a scheme by extracting its `age_interval` vector; preserve existing behavior for raw numeric cut points and `age_interval` inputs.
+1. **Inventory the existing code:** `agecraft_interval` constructor, `ivs` operations, `categorize_age()`, existing presets, tests, and public compatibility commitments.
+2. **Implement `agecraft_scheme`:** S3 constructor, validator, accessors, printing, summary, data-frame conversion, and partition/classification contracts.
+3. **Adapt `categorize_age()`:** Accept a scheme by extracting its `agecraft_interval` vector; preserve existing behavior for raw numeric cut points and `agecraft_interval` inputs.
 4. **Migrate the eight presets:** Create equivalent scheme definitions, retaining original cut points and uncertain provenance. Add equivalence tests.
 5. **Provide registry discovery:** List, retrieve, and inspect schemes. Keep user-defined construction first-class.
 6. **Add authoritative schemes selectively:** Verify sources and editions before inclusion; record provenance and overlapping/gap semantics.
@@ -214,7 +219,7 @@ This specification does not propose changing `tarr.pop`'s S4 inheritance or forc
 
 ## 11. Tests to add (`testthat`)
 
-- Construction preserves the exact `age_interval` interval bounds, `Inf`, labels, and unit.
+- Construction preserves the exact `agecraft_interval` interval bounds, `Inf`, labels, and unit.
 - Right-open boundaries behave correctly at every cut point; fractional endpoints are preserved.
 - Partitions reject overlaps and detect gaps; completeness is evaluated relative to the declared domain.
 - Classifications permit overlaps and return all matching groups without silently selecting one.
@@ -237,7 +242,7 @@ For exported constructors and accessors, use roxygen2 `@param`, `@return`, `@exa
 The following should be settled before implementation rather than assumed:
 
 1. Whether `age_partition` and `age_classification` are separate subclasses or one class with a validated `type` field.
-2. Whether `age_scheme()` is strictly a constructor, with `get_age_scheme()` reserved for registry lookup (recommended), and the final accessor name for the underlying `age_interval`.
+2. Whether `age_scheme()` is strictly a constructor, with `get_age_scheme()` reserved for registry lookup (recommended), and the final accessor name for the underlying `agecraft_interval`.
 3. Whether the registry stores serialized scheme objects, constructor functions, or compact source definitions.
 4. The multiple-membership output format for overlapping classifications.
 5. The policy for completeness, gaps, and open-ended domains.
@@ -246,13 +251,13 @@ The following should be settled before implementation rather than assumed:
 
 ## 14. Working decision
 
-**Build `age_scheme` as a small, source-aware S3 wrapper around the existing `ivs`-based `age_interval` class.** Make user-defined schemes easy; distinguish partitions from overlapping classifications; migrate the eight historical presets without breaking callers; and add a curated, carefully verified library of epidemiologic and demographic definitions. Reuse existing `agecraft` interval and classification machinery rather than creating a parallel system.
+**Build `agecraft_scheme` as a small, source-aware S3 wrapper around the existing `ivs`-based `agecraft_interval` class.** Make user-defined schemes easy; distinguish partitions from overlapping classifications; migrate the eight historical presets without breaking callers; and add a curated, carefully verified library of epidemiologic and demographic definitions. Reuse existing `agecraft` interval and classification machinery rather than creating a parallel system.
 
 ## 15. Initial implementation contract — implemented 2026-11-10
 
 The implementation follows `age_scheme_implementation_plan.md`. Use one S3
-`age_scheme` class with a validated `type` field, without partition/classification
-subclasses. The constructor requires named, nonempty `age_interval` intervals with
+`agecraft_scheme` class with a validated `type` field, without partition/classification
+subclasses. The constructor requires named, nonempty `agecraft_interval` intervals with
 an explicit supported time unit. Category names must be nonblank and unique.
 `scheme_intervals()` accesses intervals; `is_age_scheme()` identifies the class;
 `validate_age_scheme()` checks the full object, including after direct mutation.
@@ -280,7 +285,7 @@ There are no provenance-preserving scheme set-operation methods.
 
 `categorize_age(..., by = scheme)` delegates to existing single-assignment
 behavior. `classify_age_scheme(ages, scheme)` returns a base data frame with
-`observation`, `scheme_id`, `group_index`, `label`, `status`, and an `age_interval`
+`observation`, `scheme_id`, `group_index`, `label`, `status`, and an `agecraft_interval`
 column named `group`. Matches retain original category indices and are ordered
 by observation then category. Missing and unmatched observations each produce
 one placeholder row (`status` is `missing` or `unmatched`); matches have status
@@ -322,7 +327,7 @@ not an independently authoritative built-in catalogue.
 
 Use `summary(scheme)` to inspect source, organization, reference, version,
 verification claim, notes and derivative ancestry alongside interval coverage.
-The result remains a field-accessible list, now of class `summary_age_scheme`
+The result remains a field-accessible list, now of class `agecraft_summary_scheme`
 with a readable print method. Existing field names and values are preserved;
 exact class comparisons and printed output intentionally change.
 

@@ -1,8 +1,30 @@
 # Agecraft coding guidelines
 
-> Completed naming refactor (2026-11-12): interval vectors use `age_interval`;
-> categorical assignments use `age_group`. See
-> [the migration guide](age_class_naming_migration.md) for compatibility changes.
+## Package-prefixed S3 class naming — 2026-12-12
+
+All Agecraft-owned formal S3 class identifiers must begin with `agecraft_`.
+Keep the suffix concise and avoid redundant terminology. The four domain classes
+are `agecraft_age`, `agecraft_interval`, `agecraft_group` and `agecraft_scheme`.
+Summary results use `agecraft_summary_age`, `agecraft_summary_interval` and
+`agecraft_summary_scheme`. Existing condition classes already use the prefix.
+
+Public constructors, predicates, coercions, accessors and generics retain their
+concise names, such as `age_interval()` and `is_age_interval()`. S3 method
+implementations use the actual formal class identifier. Inheritance from external
+classes must be intentional and documented; no common parent or old class alias
+is introduced. User-facing type labels may differ from formal class identifiers.
+Encourage public predicates rather than hard-coded class strings.
+
+The [vctrs S3 vector vignette](https://vctrs.r-lib.org/articles/s3-vector.html)
+explains how package prefixes prevent conflicting class definitions. This naming
+convention does not introduce a dependency or require adopting a new object system.
+The existing vctrs dependency and ivs representations are retained.
+
+This is an authorized breaking change before the initial CRAN release. Saved
+objects and user-written methods using old class tags require explicit rebuilding
+or method renaming. No automatic migration or legacy S3 registrations are supplied.
+See [the implementation report](s3_class_prefix_refactor.md). Earlier dated naming
+transitions below and in archived audit documents describe their original states.
 
 
 **Status:** Development instructions for contributors and coding agents\
@@ -35,13 +57,13 @@ If documents disagree, **do not silently choose a new behavior**. Preserve the c
 
 ## 3. S3, vctrs, and class design
 
-- Preserve the S3 `age`, `age_interval` and ordered-factor `age_group` classes
-  and their contracts. `age_interval` is an `ivs`-based interval vector; do not replace it with a plain data frame or lower/upper cut-point list.
+- Preserve the S3 `agecraft_age`, `agecraft_interval` and ordered-factor `agecraft_group` classes
+  and their contracts. `agecraft_interval` is an `ivs`-based interval vector; do not replace it with a plain data frame or lower/upper cut-point list.
 - Follow the established `vctrs` proxy, prototype, casting, restoration, slicing, and concatenation behavior. Test class and metadata retention after vector operations.
 - Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` beyond existing compatibility registrations without an explicit design decision.
 - Use validated constructors rather than setting class or internal record fields ad hoc. Keep internal helpers private unless a public use case justifies export.
 - Handle length-zero vectors, missing values, and incompatible types deliberately.
-- `age_scheme` is a metadata-bearing S3 object **containing** an `age_interval` vector, not inheriting from `age_interval` and not attached to every observation. Consult `docs/age_scheme.md` section 15 for implemented constructors, registry accessors, and validation contracts.
+- `agecraft_scheme` is a metadata-bearing S3 object **containing** an `agecraft_interval` vector, not inheriting from `agecraft_interval` and not attached to every observation. Consult `docs/age_scheme.md` section 15 for implemented constructors, registry accessors, and validation contracts.
 
 ## 4. Age values and interval semantics
 
@@ -50,14 +72,14 @@ These are correctness requirements, not display preferences:
 - All age intervals are **left-closed, right-open**: `[start, end)`. For completed whole-year ages, `[1, 5)` corresponds to ages 1–4.
 - Preserve fractional boundaries and fractional stored ages. Never round a value merely because its default printed representation shows completed units.
 - Require nonnegative finite lower bounds; allow `Inf` only as an upper bound. Missing intervals require both endpoints missing. Reject reversed and zero-width intervals.
-- Gaps and overlaps are valid for `age_interval` vectors. Never assume disjointness or complete coverage without scheme-level validation.
+- Gaps and overlaps are valid for `agecraft_interval` vectors. Never assume disjointness or complete coverage without scheme-level validation.
 - Keep interval identity separate from names and labels. Names affect display and categories, not interval equality or ordering. Distinct intervals must not silently collapse into one factor label.
-- Retain `age_interval` names and units when existing vector contracts require it. Coverage operations that merge or split intervals must not carry misleading old labels.
+- Retain `agecraft_interval` names and units when existing vector contracts require it. Coverage operations that merge or split intervals must not carry misleading old labels.
 
 ## 5. Units and calendar semantics
 
-- One `age` or `age_interval` vector has one explicit or documented unspecified unit; do not silently introduce mixed per-element units.
-- Preserve `calculate_age()`'s current default: a fractional `age` vector whose ordinary display shows completed units. `as.numeric()` returns the retained fractional values; `as.integer()` returns completed units. The `output = "numeric"` and `output = "units"` options return completed values as documented.
+- One `agecraft_age` or `agecraft_interval` vector has one explicit or documented unspecified unit; do not silently introduce mixed per-element units.
+- Preserve `calculate_age()`'s current default: a fractional `agecraft_age` vector whose ordinary display shows completed units. `as.numeric()` returns the retained fractional values; `as.integer()` returns completed units. The `output = "numeric"` and `output = "units"` options return completed values as documented.
 - Preserve established calendar-anniversary rules for years and months, including March 1 handling of leap-day birthdays in non-leap years and month-end rollback. Finer units use elapsed time as documented.
 - Do not treat calendar months or years as universally fixed numbers of days. Require `allow_approx = TRUE` for month/year conversions and approximate fine/coarse unit conversions.
 - Honor existing classification unit rules: unspecified group units may inherit age units; unitless ages with explicitly unit-bearing groups are rejected; conversion direction is controlled by `convert_units`.
@@ -75,7 +97,7 @@ These are correctness requirements, not display preferences:
 
 When extending the initial implementation in `docs/age_scheme.md` section 15:
 
-- Reuse `age_interval` for boundaries, units, labels, and matching. Scheme metadata should describe identity, purpose, provenance, and validation policy without duplicating interval coordinates.
+- Reuse `agecraft_interval` for boundaries, units, labels, and matching. Scheme metadata should describe identity, purpose, provenance, and validation policy without duplicating interval coordinates.
 - Distinguish an individually valid interval from a valid **partition** and from a potentially overlapping **classification**. Treat coverage completeness as a separate, explicit property.
 - Define how sorting, subsetting, relabeling, combining, and set operations affect scheme validity and provenance. Do not silently retain claims of completeness or official identity after altering boundaries.
 - Provide stable identifiers, human-readable names, source/edition/date where known, and explicit uncertainty where not known. Do not present historical presets as current official clinical guidance.

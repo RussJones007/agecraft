@@ -7,7 +7,7 @@
 age_cat(ages, lower = 0, upper = 70, by = 10, sep = "-", above.char = " +")
 }
 \arguments{
-\item{ages}{A numeric, \code{age}, \code{units}, or interval vector. \code{units} observations
+\item{ages}{A numeric, \code{agecraft_age}, \code{units}, or interval vector. \code{units} observations
 must already have a supported simple time unit or alias: second, minute,
 hour, day, week, month or year. Compound, squared, inverse, dimensionless
 and non-time quantities are rejected before conversion or matching, including
@@ -31,8 +31,8 @@ not be inclusive of ages above unless 'Inf' is added e.g., 'c(5, 15, 35, 65, Inf
 \item{above.char}{is the character used for the upper summary group.  It can be '>', '+', 'plus' and 'above'}
 }
 \value{
-An \code{age_group} ordered-factor subclass with level-aligned
-\code{age_interval} definitions available through \code{\link[=group_intervals]{group_intervals()}}.
+An \code{agecraft_group} ordered-factor subclass with level-aligned
+\code{agecraft_interval} definitions available through \code{\link[=group_intervals]{group_intervals()}}.
 Use \code{\link[=categorize_age]{categorize_age()}} for additional matching controls or interval output.
 }
 \description{

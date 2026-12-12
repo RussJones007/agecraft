@@ -2,22 +2,22 @@
 % Please edit documentation in R/age-scheme-methods.R
 \name{age_scheme_methods}
 \alias{age_scheme_methods}
-\alias{print.age_scheme}
-\alias{summary.age_scheme}
-\alias{print.summary_age_scheme}
-\alias{as.data.frame.age_scheme}
+\alias{print.agecraft_scheme}
+\alias{summary.agecraft_scheme}
+\alias{print.agecraft_summary_scheme}
+\alias{as.data.frame.agecraft_scheme}
 \title{Inspect an age scheme}
 \usage{
-\method{print}{age_scheme}(x, ...)
+\method{print}{agecraft_scheme}(x, ...)
 
-\method{summary}{age_scheme}(object, ...)
+\method{summary}{agecraft_scheme}(object, ...)
 
-\method{print}{summary_age_scheme}(x, ...)
+\method{print}{agecraft_summary_scheme}(x, ...)
 
-\method{as.data.frame}{age_scheme}(x, row.names = NULL, optional = FALSE, ...)
+\method{as.data.frame}{agecraft_scheme}(x, row.names = NULL, optional = FALSE, ...)
 }
 \arguments{
-\item{x, object}{An \code{age_scheme}, or for printing a summary, the result of
+\item{x, object}{An \code{agecraft_scheme}, or for printing a summary, the result of
 \code{summary()} on a scheme. Inspection first validates the complete stored
 interval representation, including display metadata; malformed objects error
 without repair. This does not independently verify external provenance.}
@@ -32,7 +32,7 @@ already syntactically valid.}
 }
 \value{
 \code{print()} invisibly returns its input. \code{summary()} returns a list
-of class \code{summary_age_scheme}, with a readable print method,
+of class \code{agecraft_summary_scheme}, with a readable print method,
 containing identity, unit, group count, calculated completeness, observed
 coverage, overlap flag, uncovered domain intervals, and provenance.
 \code{as.data.frame()} returns one row per group, with labels, numeric bounds,

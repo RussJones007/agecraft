@@ -4,7 +4,7 @@
 #' before treating categories as mutually exclusive. This check does not establish
 #' complete coverage of an age domain.
 #'
-#' @param x An `age_interval` vector or an `age_scheme`.
+#' @param x An `agecraft_interval` vector or an `agecraft_scheme`.
 #' @param ... Reserved for methods. The supplied methods require empty dots.
 #' @return A single nonmissing logical value. Empty vectors, single intervals,
 #'   and vectors containing only missing intervals return FALSE.
@@ -28,7 +28,7 @@ has_overlaps <- function(x, ...) {
 
 #' @rdname has_overlaps
 #' @export
-has_overlaps.age_interval <- function(x, ...) {
+has_overlaps.agecraft_interval <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_interval(x)
   age_interval_has_overlaps(x)
@@ -36,7 +36,7 @@ has_overlaps.age_interval <- function(x, ...) {
 
 #' @rdname has_overlaps
 #' @export
-has_overlaps.age_scheme <- function(x, ...) {
+has_overlaps.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
   has_overlaps(scheme_intervals(x))
 }

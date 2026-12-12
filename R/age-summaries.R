@@ -4,14 +4,14 @@
 #' the common unit and observation counts. Completed-age display settings do not
 #' affect the statistics.
 #'
-#' @param object An `age` vector.
+#' @param object An `agecraft_age` vector.
 #' @param ... Reserved for future methods; must be empty.
 #' @param digits Optional positive integer controlling summary display only.
 #'   Unlike `summary.default()`, explicit digits do not round stored statistics.
 #' @param quantile.type Quantile algorithm, passed as `type` to [stats::quantile()].
 #' @param maxsum Accepted for compatibility with `summary.data.frame()`;
 #'   it does not limit these numerical statistics.
-#' @return A list of class `summary_age` with `statistics` (a named numeric vector:
+#' @return A list of class `agecraft_summary_age` with `statistics` (a named numeric vector:
 #'   Min., 1st Qu., Median, Mean, 3rd Qu., Max.), normalized character `unit`,
 #'   and counts `n`, `n_nonmissing`, `n_missing`. NA and NaN both count as missing.
 #'   Empty or all-missing input has six NA statistics, including the mean; this
@@ -19,14 +19,14 @@
 #'   infinite age vector is constructed. Printing invisibly returns the summary.
 #'   `format()` returns a named character vector with one entry per list field
 #'   for table inspection; its statistics entry contains all six labeled values.
-#' @seealso [age()], [units.agecraft], [summary.age_interval()]
+#' @seealso [age()], [units.agecraft], [summary.agecraft_interval()]
 #' @examples
 #' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 #' info <- summary(x)
 #' info
 #' info$statistics[["Mean"]]
 #' @exportS3Method
-summary.age <- function(object, ..., digits = NULL, quantile.type = 7, maxsum = 7L) {
+summary.agecraft_age <- function(object, ..., digits = NULL, quantile.type = 7, maxsum = 7L) {
   rlang::check_dots_empty()
   checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
   unit <- validate_age_unit(get_unit(object))
@@ -37,12 +37,12 @@ summary.age <- function(object, ..., digits = NULL, quantile.type = 7, maxsum = 
   names(statistics) <- c("Min.", "1st Qu.", "Median", "Mean", "3rd Qu.", "Max.")
   out <- list(statistics = statistics, unit = unit, n = length(values),
               n_nonmissing = length(present), n_missing = sum(is.na(values)))
-  structure(out, class = "summary_age", digits = digits)
+  structure(out, class = "agecraft_summary_age", digits = digits)
 }
 
-#' @rdname summary.age
+#' @rdname summary.agecraft_age
 #' @exportS3Method
-format.summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
+format.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
   c(statistics = paste(names(x$statistics), format(x$statistics, digits = digits,
                                                  trim = TRUE), collapse = "; "),
@@ -50,10 +50,10 @@ format.summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
     n_nonmissing = as.character(x$n_nonmissing), n_missing = as.character(x$n_missing))
 }
 
-#' @rdname summary.age
-#' @param x A `summary_age` object returned by `summary()` on measured ages.
+#' @rdname summary.agecraft_age
+#' @param x An `agecraft_summary_age` object returned by `summary()` on measured ages.
 #' @exportS3Method
-print.summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
+print.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
   cat("<age summary (", x$unit, ")>\n", sep = "")
   print.default(x$statistics, digits = digits)
@@ -68,12 +68,12 @@ print.summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
 #' span. This describes interval definitions or observations, not a distribution
 #' of measured ages or completeness against an external population domain.
 #'
-#' @param object An `age_interval` vector.
+#' @param object An `agecraft_interval` vector.
 #' @param ... Reserved for future methods; must be empty.
 #' @param digits Optional positive integer controlling formatting only.
 #' @param maxsum Accepted for compatibility with `summary.data.frame()`;
 #'   interval counts and coverage are not limited by it.
-#' @return A list of class `summary_age_interval`, with `n_intervals`,
+#' @return A list of class `agecraft_summary_interval`, with `n_intervals`,
 #'   `n_nonmissing`, `n_missing`, `Min` (minimum present start), `Max` (maximum
 #'   present end), `Unique_n` (distinct records, including one missing record if
 #'   present), `unit` (character or NULL), `overlaps`, `has_gaps`, `open_ended`,
@@ -95,7 +95,7 @@ print.summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
 #' info
 #' info$gaps # Internal gap [10, 15); no claim about ages outside [5, 20)
 #' @exportS3Method
-summary.age_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
+summary.agecraft_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
   rlang::check_dots_empty()
   checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
   g <- age_intervals(object)
@@ -111,12 +111,12 @@ summary.age_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
                  Unique_n = length(unique(g)), unit = get_unit(g),
                  overlaps = coverage$overlaps, has_gaps = length(coverage$gaps) > 0L,
                  open_ended = any(ends[present] == Inf), gaps = coverage$gaps),
-            class = "summary_age_interval", digits = digits)
+            class = "agecraft_summary_interval", digits = digits)
 }
 
-#' @rdname summary.age_interval
+#' @rdname summary.agecraft_interval
 #' @exportS3Method
-format.summary_age_interval <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
+format.agecraft_summary_interval <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
   # Keep one formatted entry per list field for summary.data.frame(). Never
   # expand every internal gap just to describe a large interval column.
@@ -127,10 +127,10 @@ format.summary_age_interval <- function(x, ..., digits = attr(x, "digits") %||% 
                                        collapse = ", "), character(1))
 }
 
-#' @rdname summary.age_interval
-#' @param x A `summary_age_interval` object returned by `summary()` on intervals.
+#' @rdname summary.agecraft_interval
+#' @param x An `agecraft_summary_interval` object returned by `summary()` on intervals.
 #' @exportS3Method
-print.summary_age_interval <- function(x, ...) {
+print.agecraft_summary_interval <- function(x, ...) {
   rlang::check_dots_empty()
   cat("<age_interval summary (", x$unit %||% "unspecified", ")>\n", sep = "")
   cat("Intervals:", x$n_intervals, "| Nonmissing:", x$n_nonmissing,

@@ -5,9 +5,9 @@
 \alias{is_age_scheme}
 \alias{scheme_intervals}
 \alias{validate_age_scheme}
-\alias{$<-.age_scheme}
-\alias{[[<-.age_scheme}
-\alias{[<-.age_scheme}
+\alias{$<-.agecraft_scheme}
+\alias{[[<-.agecraft_scheme}
+\alias{[<-.agecraft_scheme}
 \title{Organize age interval definitions and provenance}
 \usage{
 age_scheme(
@@ -33,14 +33,14 @@ scheme_intervals(x)
 
 validate_age_scheme(x)
 
-\method{$}{age_scheme}(x, name) <- value
+\method{$}{agecraft_scheme}(x, name) <- value
 
-\method{[[}{age_scheme}(x, ...) <- value
+\method{[[}{agecraft_scheme}(x, ...) <- value
 
-\method{[}{age_scheme}(x, i, ...) <- value
+\method{[}{agecraft_scheme}(x, i, ...) <- value
 }
 \arguments{
-\item{intervals}{A nonempty \code{age_interval} vector with an explicit time unit and
+\item{intervals}{A nonempty \code{agecraft_interval} vector with an explicit time unit and
 unique, nonblank names for every category. Missing intervals are not allowed.}
 
 \item{id}{Stable machine identifier, using letters, digits, underscores or
@@ -99,7 +99,7 @@ Recursive indices and multidimensional replacement are not supported.}
 \value{
 \code{age_scheme()} returns a validated S3 scheme. \code{is_age_scheme()} returns
 a logical scalar. \code{validate_age_scheme()} invisibly returns the valid object
-or errors. \code{scheme_intervals()} returns its \code{age_interval} vector. Replacement
+or errors. \code{scheme_intervals()} returns its \code{agecraft_interval} vector. Replacement
 methods return the validated updated scheme.
 }
 \description{
@@ -143,7 +143,7 @@ printing, summaries, classification, and routine validation remain quiet.
 Warning preferences survive validated edits and serialization. Reconstruct
 with the desired arguments to choose different preferences.
 
-Validation checks the complete stored \code{age_interval} representation, including
+Validation checks the complete stored \code{agecraft_interval} representation, including
 interval fields, bounds, units, category names and the actual \code{below}, \code{sep}
 and \code{above} display symbols. Malformed metadata is rejected without repair
 or substitution of defaults. Custom scalar-string display symbols remain

@@ -31,7 +31,7 @@ test_that("scheme formatting is concise and does not imply authority or coverage
   expect_error(format(s, unused = TRUE), "must be empty")
   raw <- unclass(s)
   raw$intervals <- age_interval(0, Inf)
-  class(raw) <- "age_scheme"
+  class(raw) <- "agecraft_scheme"
   expect_error(format(raw))
-  expect_true(is.function(getS3method("format", "age_scheme")))
+  expect_true(is.function(getS3method("format", "agecraft_scheme")))
 })

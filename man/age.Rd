@@ -48,7 +48,7 @@ does not make an invalid dimensional expression valid.
 
 \code{as.numeric()} extracts full precision and \code{as.integer()} extracts completed units. \code{format(x, fractional = TRUE)} shows
 fractions; \code{format(x)} and printing show completed whole units (floor).
-\code{as.character()} follows the same display rules; see \code{\link[=as.character.age]{as.character.age()}}.
+\code{as.character()} follows the same display rules; see \code{\link[=as.character.agecraft_age]{as.character.agecraft_age()}}.
 \code{getOption("agecraft.display.fractional", FALSE)} supplies the default for
 \code{format()} and \code{as.character()}, including ordinary printing and tibble
 display. Set \code{options(agecraft.display.fractional = TRUE)} to show fractions

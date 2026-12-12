@@ -10,7 +10,7 @@ test_that("interval summaries distinguish internal coverage from intended domain
     names(g) <- paste0("Band", seq_along(g))
     saved <- serialize(g, NULL)
     out <- summary(g)
-    expect_s3_class(out, "summary_age_interval")
+    expect_s3_class(out, "agecraft_summary_interval")
     expect_identical(out$Min, min(case[[1]]))
     expect_identical(out$Max, max(case[[2]]))
     expect_identical(out$overlaps, case[[3]])
@@ -49,7 +49,7 @@ test_that("missing intervals do not create infinite extrema or coverage claims",
   expect_equal(out$n_nonmissing, 2)
   raw <- ivs::iv(c(0, 5), c(5, Inf))
   expect_identical(summary(raw), c(Min = 0, Max = Inf, Unique_n = 2))
-  expect_true(is.function(getS3method("summary", "age_interval")))
+  expect_true(is.function(getS3method("summary", "agecraft_interval")))
 })
 
 test_that("interval summary formatting is bounded and supports data frames", {

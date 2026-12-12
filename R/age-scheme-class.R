@@ -10,7 +10,7 @@
 #' definition units. The class-specific accessor remains supported without
 #' deprecation warnings.
 #'
-#' @param intervals A nonempty `age_interval` vector with an explicit time unit and
+#' @param intervals A nonempty `agecraft_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
 #' @param id Stable machine identifier, using letters, digits, underscores or
 #'   hyphens and starting with a letter.
@@ -46,7 +46,7 @@
 #'   an external source. Legacy built-ins are unverified.
 #' @return `age_scheme()` returns a validated S3 scheme. `is_age_scheme()` returns
 #'   a logical scalar. `validate_age_scheme()` invisibly returns the valid object
-#'   or errors. `scheme_intervals()` returns its `age_interval` vector. Replacement
+#'   or errors. `scheme_intervals()` returns its `agecraft_interval` vector. Replacement
 #'   methods return the validated updated scheme.
 #' @details Scheme units must be second, minute, hour, day, week, month or year.
 #'   Completeness is calculated by subtracting the intervals' coverage from the
@@ -75,7 +75,7 @@
 #' Warning preferences survive validated edits and serialization. Reconstruct
 #' with the desired arguments to choose different preferences.
 #'
-#'   Validation checks the complete stored `age_interval` representation, including
+#'   Validation checks the complete stored `agecraft_interval` representation, including
 #'   interval fields, bounds, units, category names and the actual `below`, `sep`
 #'   and `above` display symbols. Malformed metadata is rejected without repair
 #'   or substitution of defaults. Custom scalar-string display symbols remain
@@ -172,11 +172,11 @@ age_scheme <- function(intervals, id, name, type = c("partition", "classificatio
                       domain = domain, complete = NA, purpose = purpose,
                       organization = organization, source = source,
                       reference = reference, version = version,
-                      verified = verified, notes = notes, derived_from = NULL), class = "age_scheme")
+                      verified = verified, notes = notes, derived_from = NULL), class = "agecraft_scheme")
   coverage <- age_scheme_assess(x)
   x <- unclass(x)
   x$complete <- coverage$covered
-  class(x) <- "age_scheme"
+  class(x) <- "agecraft_scheme"
   if (!warn_overlap) attr(x, "warn_overlap") <- FALSE
   if (!warn_incomplete) attr(x, "warn_incomplete") <- FALSE
   age_scheme_warn(x, coverage)
@@ -186,12 +186,12 @@ age_scheme <- function(intervals, id, name, type = c("partition", "classificatio
 #' @rdname age_scheme
 #' @param x An object to identify, validate, or inspect.
 #' @export
-is_age_scheme <- function(x) inherits(x, "age_scheme")
+is_age_scheme <- function(x) inherits(x, "agecraft_scheme")
 
 #' @rdname age_scheme
 #' @export
 scheme_intervals <- function(x) {
-  age_intervals.age_scheme(x)
+  age_intervals.agecraft_scheme(x)
 }
 
 #' @rdname age_scheme

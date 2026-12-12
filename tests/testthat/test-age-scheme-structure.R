@@ -9,7 +9,7 @@ expect_scheme_rejects_groups <- function(g, pattern) {
   s <- age_scheme(structure_test_groups(), "example", "Example")
   s <- unclass(s)
   s$intervals <- g
-  class(s) <- "age_scheme"
+  class(s) <- "agecraft_scheme"
   original <- serialize(s, NULL)
   expect_error(validate_age_scheme(s), pattern)
   expect_error(scheme_intervals(s), pattern)

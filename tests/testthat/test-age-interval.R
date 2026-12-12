@@ -7,7 +7,7 @@ test_that(
                   "32 through 38")
     expect_no_condition(as_age_interval(ages))
     age_gr <- as_age_interval(ages)
-    expect_s3_class(age_gr, "age_interval")
+    expect_s3_class(age_gr, "agecraft_interval")
     expect_length(age_gr, 9)
     bad_age    <- c("1-4", "0 except 4", "1 to 4", "1thru4", "2 and 4")
     expect_error(as_age_interval(bad_age), regexp = "These age groups in x are malformed:")
@@ -25,7 +25,7 @@ test_that(
 
     ages_iv <- as_age_interval(ages)
     expect_length(ages_iv, length(ages))
-    expect_s3_class(ages_iv, "age_interval")
+    expect_s3_class(ages_iv, "agecraft_interval")
     age_char <- age_interval_to_char(ages_iv)
     age_char2 <- as.character(ages_iv)
     expect_equal(age_char, age_char2)
@@ -40,7 +40,7 @@ test_that(
     age_gr <- c(0, 5, 10, 15, 20, 25, 65, Inf)
     exp_age_gr <- ivs::iv_pairs( c(0, 5), c(5, 10), c(10, 15), c(15, 20), c( 20, 25),   c(25, 65), c(65, Inf))
     grp <- as_age_interval(x = age_gr)
-    expect_s3_class(grp, "age_interval")
+    expect_s3_class(grp, "agecraft_interval")
     expect_s3_class(grp, "ivs_iv")
     expect_length(grp, length(exp_age_gr))
     expect_equal(ivs::iv_start(grp), ivs::iv_start(exp_age_gr))
@@ -55,7 +55,7 @@ test_that(
   code = {
     base_grp <- c(" 0-4",  "10-14", "15-19" , "20-24", "25-30", "35-39", "40-44", "45-49", "50-54", "55-59", "60 +")
     ageGrp <-as_age_interval(base_grp)
-    expect_s3_class(ageGrp, "age_interval")
+    expect_s3_class(ageGrp, "agecraft_interval")
     expect_length(ageGrp, 11)
     expect_identical(attr(ageGrp, which = "symbols")$sep, "-")
     expect_identical(attr(ageGrp, which = "symbols")$below, "0-")
@@ -67,7 +67,7 @@ test_that("Age group to character", {
   base_grp <- c("< 2", "2-4", "5-9", "10-14", "15-19" , "20-24", "25-30", "35-39", "40 +")
   age_grps <- as_age_interval(base_grp)
   expect_length(age_grps, length(base_grp))
-  expect_s3_class(age_grps, "age_interval")
+  expect_s3_class(age_grps, "agecraft_interval")
   age_grps_char <- as.character(age_grps)
   expect_equal(base_grp, age_grps_char)
 
@@ -88,7 +88,7 @@ test_that(
     iv_grp <- ivs::iv_pairs( c(0, 5), c(5, 10), c(10, 15), c(15, 20), c( 20, 25),   c(25, 65), c(65, Inf))
     grp <- as_age_interval(iv_grp)
     #grp
-    expect_s3_class(grp, "age_interval")
+    expect_s3_class(grp, "agecraft_interval")
     expect_length(grp, length(iv_grp))
   })
 

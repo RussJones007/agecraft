@@ -21,7 +21,7 @@ categorize_age_from_dates(
 shared date or dates corresponding to the births. Scalar recycling follows
 \code{\link[=calculate_age]{calculate_age()}}; incompatible lengths error. No cross-product is formed.}
 
-\item{by}{An \code{age_scheme} or \code{age_interval} definition. Numeric cut points
+\item{by}{An \code{agecraft_scheme} or \code{agecraft_interval} definition. Numeric cut points
 and widths are not accepted; construct intervals explicitly first.}
 
 \item{unit}{NULL to infer the unit from \code{by}, or one supported time-unit
@@ -39,7 +39,7 @@ or select the first or last in sorted interval order. See \code{\link[=categoriz
 for matched interval definitions.}
 }
 \value{
-An \code{age_group} ordered-factor vector, or an \code{age_interval} vector
+An \code{agecraft_group} ordered-factor vector, or an \code{agecraft_interval} vector
 with \code{output = "interval"}, with one element per recycled date pair.
 Missing dates and unmatched ages produce missing assignments. Empty date
 pairs produce an empty result with the grouping definition retained for

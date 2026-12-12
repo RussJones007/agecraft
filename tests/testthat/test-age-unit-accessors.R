@@ -18,7 +18,7 @@ test_that("units methods use the existing generic and symbolic units", {
   expect_identical(units(age_interval(unit = "yrs")), units(age(1, "year")))
   expect_null(units(age_interval()))
   expect_null(units(age_group(character(), age_interval())))
-  for (cl in c("age", "age_interval", "age_group", "age_scheme")) {
+  for (cl in c("agecraft_age", "agecraft_interval", "agecraft_group", "agecraft_scheme")) {
     expect_true(is.function(getS3method("units", cl)))
     expect_null(getS3method("units<-", cl, optional = TRUE))
   }

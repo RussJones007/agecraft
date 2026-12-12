@@ -17,16 +17,16 @@ The package provides four complementary S3 classes.
 See \link{agecraft-classes} for a class overview and an example connecting them,
 and \link[=age_group-class]{age_group class} for the structure of categorical assignments.
 \itemize{
-\item \strong{\code{age}} represents age values with fractional precision and an explicit
+\item \strong{\code{agecraft_age}} represents age values with fractional precision and an explicit
 time unit. Printed values show completed units while the stored values
 retain their fractional detail.
-\item \strong{\code{age_interval}} represents a collection of age ranges. Each interval
+\item \strong{\code{agecraft_interval}} represents a collection of age ranges. Each interval
 includes its lower bound and excludes its upper bound: \verb{[lower, upper)}.
 For example, ages 1–4 years are represented by \verb{[1, 5)}.
-\item \strong{\code{age_group}} represents the categories assigned to observations after
+\item \strong{\code{agecraft_group}} represents the categories assigned to observations after
 classification. It is an ordered-factor subclass that retains the
 interval definition associated with each category.
-\item \strong{\code{age_scheme}} contains named age intervals together with their purpose,
+\item \strong{\code{agecraft_scheme}} contains named age intervals together with their purpose,
 source information, and validation rules. It records a reusable
 classification definition separately from the observations classified
 with it.

@@ -16,7 +16,7 @@ get_age_scheme(id)
 \value{
 \code{list_age_schemes()} returns a data frame with registry identifiers,
 names, legacy preset keys, type, unit, source/version, verification flag,
-purpose, and reference. \code{get_age_scheme()} returns a validated \code{age_scheme}.
+purpose, and reference. \code{get_age_scheme()} returns a validated \code{agecraft_scheme}.
 }
 \description{
 Discover legacy age schemes

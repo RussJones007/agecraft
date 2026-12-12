@@ -29,7 +29,7 @@ pair defines one interval; no boundary is appended. Supply \code{breaks} without
 \code{start} or \code{end}. Names on cut points are ignored.}
 }
 \value{
-An \code{age_interval} vector with \code{length(breaks) - 1} intervals when
+An \code{agecraft_interval} vector with \code{length(breaks) - 1} intervals when
 using cut points, or one interval per element of \code{start} with paired bounds.
 It retains the supplied bounds and one common unit. Use \code{names()} to
 assign optional labels and \code{\link[=categorize_age]{categorize_age()}} to classify observations.
@@ -42,7 +42,7 @@ age coverage. Each interval includes \code{start} and excludes \code{end}: bound
 1 and 5 describe completed ages 1–4. Gaps and overlaps are allowed.
 }
 \details{
-\code{age_interval} is an S3 subclass of \code{ivs_iv}. Classification accepts
+\code{agecraft_interval} is an S3 subclass of \code{ivs_iv}. Classification accepts
 supported \code{units} objects and performs explicit unit conversion.
 
 With \code{breaks}, \code{n} cut points create \code{n - 1} adjacent intervals. A finite

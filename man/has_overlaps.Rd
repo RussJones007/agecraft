@@ -2,18 +2,18 @@
 % Please edit documentation in R/age-interval-overlaps.R
 \name{has_overlaps}
 \alias{has_overlaps}
-\alias{has_overlaps.age_interval}
-\alias{has_overlaps.age_scheme}
+\alias{has_overlaps.agecraft_interval}
+\alias{has_overlaps.agecraft_scheme}
 \title{Check whether age intervals overlap}
 \usage{
 has_overlaps(x, ...)
 
-\method{has_overlaps}{age_interval}(x, ...)
+\method{has_overlaps}{agecraft_interval}(x, ...)
 
-\method{has_overlaps}{age_scheme}(x, ...)
+\method{has_overlaps}{agecraft_scheme}(x, ...)
 }
 \arguments{
-\item{x}{An \code{age_interval} vector or an \code{age_scheme}.}
+\item{x}{An \code{agecraft_interval} vector or an \code{agecraft_scheme}.}
 
 \item{...}{Reserved for methods. The supplied methods require empty dots.}
 }

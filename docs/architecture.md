@@ -1,3 +1,8 @@
+> Current formal S3 identifiers (2026-12-12): `agecraft_age`,
+> `agecraft_interval`, `agecraft_group`, `agecraft_scheme`. Constructors and
+> predicates retain their public names. See [the naming policy](API_POLICY.md)
+> and [implementation report](s3_class_prefix_refactor.md).
+
 # Agecraft architecture
 
 ## Classification consolidation and explicit cuts — 2026-12-11
@@ -27,10 +32,6 @@ metadata for 0.1.0. The Phase 3 audit records the export/signature/method invent
 tested interoperability boundaries, and release API freeze in
 `phase3_api_audit.md`. No S7 migration or experiment is required for this release.
 
-> Completed naming refactor (2026-11-12): interval vectors use `age_interval`;
-> categorical assignments use `age_group`. See
-> [the migration guide](age_class_naming_migration.md) for compatibility changes.
-
 
 **Status:** Living architecture and implementation guide\
 **Reviewed:** 2026-11-10\
@@ -50,26 +51,26 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Layer | Current representation | Responsibility |
 | --- | --- | --- |
 | Age calculation | `calculate_age()` and `age_auto_unit()` | Compute age from birth/reference dates under documented calendar and elapsed-time rules |
-| Age value | S3 `age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
-| Age interval | S3 `age_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
+| Age value | S3 `agecraft_age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
+| Age interval | S3 `agecraft_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
 | Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
 | Reusable definitions | `age_interval_presets` (legacy alias `age.groups`) | Numeric cut points for eight conventional reporting groupings |
-| Scheme | S3 `age_scheme` object | Compose an `age_interval` vector with purpose, validation policy, provenance, and registry identity |
+| Scheme | S3 `agecraft_scheme` object | Compose an `agecraft_interval` vector with purpose, validation policy, provenance, and registry identity |
 
-**Design principle:** An `age_scheme` **contains** an `age_interval` vector. It does not inherit from `age_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
+**Design principle:** An `agecraft_scheme` **contains** an `agecraft_interval` vector. It does not inherit from `agecraft_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
 
-## 3. Age calculation and `age` vectors — Current
+## 3. Age calculation and `agecraft_age` vectors — Current
 
-- `calculate_age(start, end, unit, output = "age")` returns a fractional `age` vector by default. Its display shows completed whole units; `as.numeric()` retrieves stored fractions and `as.integer()` completed units.
+- `calculate_age(start, end, unit, output = "age")` returns a fractional `agecraft_age` vector by default. Its display shows completed whole units; `as.numeric()` retrieves stored fractions and `as.integer()` completed units.
 - `output = "units"` returns the older completed-age `units` representation; `output = "numeric"` returns plain completed ages. The older `calc_age()` wrapper and `age_auto_unit()` continue to return completed values. Lost fractions cannot be recovered by coercion.
-- Age values are nonnegative, finite, or missing. Each `age` vector has one explicit unit. Combining/comparing incompatible units requires explicit conversion.
+- Age values are nonnegative, finite, or missing. Each `agecraft_age` vector has one explicit unit. Combining/comparing incompatible units requires explicit conversion.
 - Years and months use calendar anniversaries. Calendar calculation uses civil dates in the start time zone and ignores time of day. Finer units use elapsed time. In non-leap years, yearly anniversaries for February 29 births fall on March 1 by default, or February 28 with `leap_day = "feb28"`. Month-end anniversaries roll back to the last day of shorter months.
 - Month/year conversions in either direction, and calendar-versus-finer-unit conversions, are potentially approximate and require `allow_approx = TRUE`. A converted value does not reconstruct the original dates.
 - `age_auto_unit()` defaults to day/month/year reporting and optionally supports weeks. Automatic hours and calendar shifting remain deferred.
 
-**Implication for schemes:** Classify the *stored fractional value*, not the rounded display. Do not assume a universal exact mapping between age in months and age in days. A mixed-unit surveillance input column requires deliberate normalization or a separate classification workflow; a single `age` vector does not have per-element units.
+**Implication for schemes:** Classify the *stored fractional value*, not the rounded display. Do not assume a universal exact mapping between age in months and age in days. A mixed-unit surveillance input column requires deliberate normalization or a separate classification workflow; a single `agecraft_age` vector does not have per-element units.
 
-## 4. `age_interval` intervals — Current
+## 4. `agecraft_interval` intervals — Current
 
 `age_interval(breaks = cuts, unit = NULL)` defines adjacent intervals from
 consecutive numeric cut points without appending a boundary. Paired
@@ -77,7 +78,7 @@ consecutive numeric cut points without appending a boundary. Paired
 Both forms use `ivs::new_iv()` through the package's validated constructor. The interval convention is **`[start, end)`**: lower inclusive, upper exclusive. `[1,5)` represents completed ages 1–4; fractional boundaries are retained and displayed as explicit interval notation, e.g. `[0, 0.077)`.
 
 - Finite starts are nonnegative; only upper ends may be `Inf`; missing intervals have two missing endpoints; reversed or zero-width bounds are rejected.
-- Gaps and overlaps are valid *interval data* and are preserved. `age_interval` does not itself promise an exhaustive or disjoint partition.
+- Gaps and overlaps are valid *interval data* and are preserved. `agecraft_interval` does not itself promise an exhaustive or disjoint partition.
 - A vector has one normalized unit, or an unspecified unit. Unit metadata is maintained by the documented vector operations. Explicit mismatches are not silently ignored.
 - `names()` exposes optional observation/group names (internally `group_names`), distinct from the `ivs` record's physical field names. Nonblank names become factor labels; blank/missing names fall back to formatted intervals. Distinct intervals cannot silently share a classification label.
 - Equality and ordering depend on interval bounds, **not names**. Slicing, sorting, concatenation, casts, and supported bindings retain names and units. Coverage set operations may merge/split intervals and therefore discard names.
@@ -87,7 +88,7 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 
 ## 5. Classification and comparison — Current
 
-`categorize_age()` accepts numeric cut points, widths, or `age_interval` definitions. It classifies using fractional age values and returns an `age_group` ordered-factor subclass by default, with level-aligned `age_interval` definitions available through `group_intervals()`, or matched `age_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.
+`categorize_age()` accepts numeric cut points, widths, or `agecraft_interval` definitions. It classifies using fractional age values and returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `group_intervals()`, or matched `agecraft_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.
 
 - Overlapping matches **error by default**; `multiple = "first"` or `"last"` selects in sorted interval order.
 - Unspecified group units inherit the input ages' unit; unitless ages cannot be matched to explicitly unit-bearing groups without resolution. `convert_units` governs direction/denial of conversion; month/year conversions and approximate calendar-to-finer conversions require explicit permission.
@@ -113,10 +114,10 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 
 These are **historical cut-point conventions**, not necessarily current authoritative CDC/clinical standards. Their original source editions/dates are partly unknown. Preserve cut points unchanged during migration; provenance is recorded in `inst/extdata/age-group-provenance.csv`. Do not infer source authority from the name alone.
 
-## 7. Implemented `age_scheme` layer
+## 7. Implemented `agecraft_scheme` layer
 
 `age_scheme()` constructs one S3 metadata object containing a named, nonempty,
-unit-bearing `age_interval` vector. `is_age_scheme()`, `validate_age_scheme()`, and
+unit-bearing `agecraft_interval` vector. `is_age_scheme()`, `validate_age_scheme()`, and
 `scheme_intervals()` identify, validate, and access it. Printing, summary, and
 data-frame inspection expose its identity, bounds, unit, provenance, coverage,
 gaps, and overlaps. Metadata is stored once per definition, not per observation.
@@ -228,8 +229,8 @@ not an independently authoritative built-in catalogue.
 
 ## Age-category assignments — 2026-11-11
 
-`categorize_age(output = "factor")` now returns `age_group`, an ordered-factor
-subclass with level-aligned `age_interval` definitions accessed by `group_intervals()`.
+`categorize_age(output = "factor")` now returns `agecraft_group`, an ordered-factor
+subclass with level-aligned `agecraft_interval` definitions accessed by `group_intervals()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
 Interval output is unchanged. Original ages and scheme

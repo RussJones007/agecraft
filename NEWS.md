@@ -1,5 +1,18 @@
 # agecraft 0.1.0.9003 (development version)
 
+## Breaking changes
+
+* Formal S3 classes are package-prefixed: `age` becomes `agecraft_age`,
+  `age_interval` becomes `agecraft_interval`, `age_group` becomes `agecraft_group`,
+  and `age_scheme` becomes `agecraft_scheme`. Summary classes become
+  `agecraft_summary_age`, `agecraft_summary_interval`, and `agecraft_summary_scheme`.
+  Public function names, arguments, data representations and ordinary type labels
+  are unchanged. User-written S3 methods and direct class-string checks must use
+  the new identifiers; prefer public predicates. Rebuild saved objects using the
+  producing version and public constructors, including nested interval definitions.
+  Old class tags are not retained as parents or registered methods. There is no
+  automatic migration layer.
+
 * Consolidate ordinary classification on `categorize_age()`; remove the older
   classification generic, its methods and current reference help without a
   deprecation period, as authorized before general use.
