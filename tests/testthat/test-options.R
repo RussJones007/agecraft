@@ -105,7 +105,7 @@ test_that("unmatched policies cover classification interfaces and input types", 
   for (x in inputs) {
     calls <- list(function() categorize_age(x, by = g),
                   function() categorize_age(x, by = g, output = "interval"),
-                  function() age_cat_iv(x, g),
+                  function() categorize_age(x, by = g),
                   function() classify_age_scheme(x, scheme))
     options(agecraft.classify.unmatched = "allow")
     expected <- lapply(calls, function(f) f())
@@ -117,13 +117,13 @@ test_that("unmatched policies cover classification interfaces and input types", 
     options(agecraft.classify.unmatched = "error")
     for (f in calls) expect_error(f(), "3 non-missing age observations")
     expect_no_warning(categorize_age(x[5:6], by = g))
-    expect_no_warning(age_cat_iv(x[FALSE], g))
+    expect_no_warning(categorize_age(x[FALSE], by = g))
     expect_no_warning(classify_age_scheme(x[FALSE], scheme))
   }
   options(agecraft.classify.unmatched = "warn")
   expect_warning(categorize_age(c(0L, 1L, NA_integer_), by = c(0, 1)),
                  "1 non-missing age observation has")
-  expect_warning(age_cat_iv(c(0L, 1L, NA_integer_), age_interval(0, 1)),
+  expect_warning(categorize_age(c(0L, 1L, NA_integer_), by = age_interval(0, 1)),
                  "1 non-missing age observation has")
   # Empty definitions still distinguish absent input from unmatched observations.
   expect_warning(categorize_age(c(1, NA), by = age_interval()), "1 non-missing")
@@ -158,6 +158,6 @@ test_that("invalid option values are rejected and overrides bypass defaults", {
     expect_no_warning(compare_age_intervals(g, g, ambiguous = "allow"))
     options(agecraft.classify.unmatched = bad)
     expect_error(categorize_age(numeric(), by = g), "agecraft.classify.unmatched", fixed = TRUE)
-    expect_error(age_cat_iv(numeric(), g), "agecraft.classify.unmatched", fixed = TRUE)
+    expect_error(categorize_age(numeric(), by = g), "agecraft.classify.unmatched", fixed = TRUE)
   }
 })

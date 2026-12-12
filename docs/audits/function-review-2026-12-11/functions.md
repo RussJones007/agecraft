@@ -1,5 +1,9 @@
 # Function-by-function public API review
 
+> Historical function inventory; not the current export list. See
+> [classification consolidation](../../api_review/classification_consolidation.md)
+> for the later authorized removal and explicit-boundary conversion rule.
+
 Baseline: 2026-12-11, branch `main`, commit `55d9dd2b6527df4a4baca49ba854e666c5d27a9c`, package `0.1.0.9000`; initially clean, three commits ahead of the local `origin/main` tracking ref. No fetch performed.
 
 Read with [the findings and class review](../../public_api_function_review.md). This inventory covers all 30 function exports. Signatures/default expressions are from the loaded local checkout, not the installed release. Choice-vector defaults select their first entry through `match.arg()`. `...` is a real argument where shown. Direct implementation calls below are static AST references; dynamic S3 dispatch is described in the review text and method inventory. Test references identify explicit symbol use, not a claim of exhaustive execution coverage.

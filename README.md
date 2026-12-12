@@ -194,7 +194,11 @@ as_age_interval(c("< 5", "5-9", "10+"), unit = "year")
 as_age_interval(c(0, 5, 10, Inf), unit = "year")
 ```
 
-A final `Inf` in numeric cuts produces an open-ended final group. With a final finite cut, `as_age_interval()` adds a final one-unit interval. Use `age_interval(breaks = cuts)` for exactly the intervals between consecutive cuts.
+Numeric cuts define only consecutive intervals in both `as_age_interval()` and
+`age_interval(breaks = cuts)`. A finite final cut is the exclusive upper bound;
+include an explicit `Inf` to define an open-ended top category. Nonempty numeric
+input needs at least two boundaries. Character `"18"` instead denotes the
+completed-age interval `[18, 19)`.
 
 ### Supplied age-group definitions
 
@@ -219,7 +223,7 @@ matched
 names(matched)
 ```
 
-Gaps and overlaps are allowed. Multiple matches raise an error by default; `multiple = "first"` or `"last"` selects a match in sorted interval order. Interval inputs must be completely contained in a group to match. `age_cat_iv()` provides the alternative interval-classification interface.
+Gaps and overlaps are allowed. Multiple matches raise an error by default; `multiple = "first"` or `"last"` selects a match in sorted interval order. Interval inputs must be completely contained in a group to match.
 
 Groups with unspecified units inherit the age vector's unit for matching. Unitless numeric ages with explicitly unit-bearing groups are rejected. When specified units differ, `convert_units = "age_to_group"` (default) or `"group_to_age"` converts one side; `"none"` rejects conversion. Approximate conversions require `allow_approx = TRUE`.
 

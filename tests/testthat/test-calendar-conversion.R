@@ -57,8 +57,8 @@ test_that("February calendar classification blocks silent cross-unit assignments
             expect_identical(labels, approximate_label)
           }
         }
-        expect_error(age_cat_iv(x, g, convert_units = direction), "original dates")
-        expect_identical(as.character(age_cat_iv(x, g, convert_units = direction,
+        expect_error(categorize_age(x, by = g, convert_units = direction), "original dates")
+        expect_identical(as.character(categorize_age(x, by = g, convert_units = direction,
                                                  allow_approx = TRUE)), approximate_label)
       }
     }

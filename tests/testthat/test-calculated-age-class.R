@@ -50,7 +50,7 @@ test_that("calculated fractional ages flow directly to named groups", {
   names(groups) <- c("Neonate", "Infant", "Toddler")
   ages <- calculate_age(as.Date("2024-01-01"), as.Date(c("2024-01-10", "2024-07-02", "2025-01-01", NA)))
   expect_identical(as.character(categorize_age(ages, by = groups)), c("Neonate", "Infant", "Toddler", NA))
-  expect_identical(as.character(age_cat_iv(ages, groups)), c("Neonate", "Infant", "Toddler", NA))
+  expect_identical(as.character(categorize_age(ages, by = groups)), c("Neonate", "Infant", "Toddler", NA))
   for (unit in c("year", "month", "day")) {
     for (output in c("age", "units", "numeric")) {
       expect_length(calculate_age(as.Date(character()), as.Date("2025-01-01"), unit, output), 0)

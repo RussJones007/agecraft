@@ -48,8 +48,7 @@ supported \code{units} objects and performs explicit unit conversion.
 With \code{breaks}, \code{n} cut points create \code{n - 1} adjacent intervals. A finite
 final cut is the exclusive upper boundary of the final interval; append Inf
 for an open-ended group. These rules agree with numeric cut points in
-\code{\link[=categorize_age]{categorize_age()}}. In contrast, \code{\link[=as_age_interval]{as_age_interval()}} retains its legacy
-numeric conversion rule, adding a one-unit interval after a finite final cut.
+\code{\link[=categorize_age]{categorize_age()}} and \code{\link[=as_age_interval]{as_age_interval()}}; no final interval is inferred.
 
 Fractional bounds are preserved. Intervals with fractional endpoints display
 as \verb{[start, end)}; whole-number bounds retain completed-age labels such as 1-4.

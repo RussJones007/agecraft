@@ -84,8 +84,7 @@ groups <- age_interval(breaks = c(0, 1, 5, 18, 65, Inf), unit = "year")
 ```
 
 These cut-point semantics agree with `categorize_age(..., by = cuts)` for
-vectors of at least two cuts. The legacy numeric converter described below
-retains its final one-unit interval behavior.
+vectors of at least two cuts. Numeric coercion uses the same consecutive-boundary rule.
 
 ### Direct construction from paired bounds
 
@@ -106,7 +105,9 @@ names(groups) <- c("Under 1", "1–4", "5–17", "18–64", "65+")
 
 The existing S3 coercion interface accepts character/factor age labels, numeric cut points, existing `age_interval` values, and bare `ivs` intervals. Numeric cut points must be strictly increasing, nonnegative, and nonmissing. For example, `as_age_interval(c(0, 5, 10, Inf), unit = "year")` produces `[0,5)`, `[5,10)`, and `[10,Inf)`.
 
-**Important legacy distinction:** A finite final numeric cut point without `Inf` creates a final **one-unit interval** under the existing converter. Do not assume a finite cut-point vector implicitly ends at infinity. Use an explicit `Inf` for an open-ended final group. Direct construction is preferable for arbitrary fractional or noncontiguous intervals.
+**Explicit boundaries:** Numeric conversion uses consecutive pairs only; no final
+one-unit interval is appended. Nonempty input requires at least two boundaries.
+Supply `Inf` explicitly for an open-ended top band.
 
 Legacy character strings such as `"<5"`, `"1-4"`, `"85+"`, `"14"`, `"all"`, and `"total"` express completed whole ages. A single age such as `"14"` maps to `[14,15)`. Character parsing is **not** a general parser for fractional interval notation; use numeric bounds or interval conversion for fractional definitions.
 
@@ -180,7 +181,8 @@ Current behavior:
 - Classification uses the actual fractional age value, even when an `age` vector displays completed whole units.
 - Interval-valued ages use containment matching, rather than pretending an age interval is a single point.
 
-`age_cat_iv()` is an existing exported S3 generic/matching interface; the package's primary workflow, per `API_POLICY.md`, favors `categorize_age()`. Do not create a competing classification implementation for `age_scheme`: adapt or delegate to the existing matching behavior.
+`categorize_age()` is the ordinary classification interface. Scheme and
+all-membership workflows reuse the same private matching infrastructure.
 
 **Overlapping classifications:** An `age_scheme` may contain overlapping groups. The default single-assignment factor output still errors on multiple matches; use `classify_age_scheme()` for explicit all-membership output.
 
@@ -243,7 +245,7 @@ The roxygen text in `R/age-interval-coerce.R` still contains some older explanat
 subclass with level-aligned `age_interval` definitions accessed by `group_intervals()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
-Interval output and `age_cat_iv()` are unchanged. Original ages and scheme
+Interval output is unchanged. Original ages and scheme
 provenance are not stored. Unitless definitions inherit observation units.
 
 Subsetting preserves definitions; explicit `droplevels()` removes unused levels

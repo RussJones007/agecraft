@@ -7,7 +7,7 @@ test_that("breaks construct adjacent intervals without an appended boundary", {
   expect_length(age_interval(breaks = c(5, Inf)), 1)
   finite <- age_interval(breaks = c(0, 5, 18))
   expect_identical(ivs::iv_end(finite), c(5, 18))
-  expect_length(as_age_interval(c(0, 5, 18)), 3)
+  expect_identical(as_age_interval(c(0, 5, 18)), finite)
   expect_null(names(age_interval(breaks = c(a = 0, b = 5, c = 18))))
 })
 

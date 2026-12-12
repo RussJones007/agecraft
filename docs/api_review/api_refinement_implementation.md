@@ -1,5 +1,10 @@
 # API refinement and generic integration
 
+> Historical refinement report at the 0.1.0.9002 commit. Later maintainer-approved
+> [classification consolidation](classification_consolidation.md) supersedes the
+> deferred-removal decision, numeric terminal-cut rule and counts below. Raw
+> evidence remains unchanged for its original baseline.
+
 Implementation date: 2026-12-11 (America/Chicago). Development version 0.1.0.9001.
 
 ## Packaging follow-up — 2026-12-11

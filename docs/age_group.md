@@ -55,8 +55,7 @@ abbreviation and `unknown` in the print header.
 
 categorize_age factor output gains this subclass and intervals metadata. Factor
 codes, readable labels and ordered status remain. Exact class/attribute checks
-and previously permissive factor combinations may require changes. age_cat_iv
-retains its existing output. The naming transition itself did not change interval matching.
+and previously permissive factor combinations may require changes. The naming transition itself did not change interval matching.
 
 ## Reused class name and legacy objects
 

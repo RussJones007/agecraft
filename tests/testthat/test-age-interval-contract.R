@@ -21,12 +21,12 @@ test_that("numeric helper handles empty scalar and invalid cuts", {
   expect_length(as_age_interval(), 0)
   expect_length(as_age_interval(double()), 0)
   expect_length(as_age_interval(integer()), 0)
-  expect_identical(as.character(as_age_interval(5)), "5")
-  expect_identical(as.character(as_age_interval(5L)), "5")
+  expect_error(as_age_interval(5), "at least two boundaries")
+  expect_error(as_age_interval(5L), "at least two boundaries")
   expect_identical(as.character(as_age_interval(c(0, 5, Inf))), c("0-4", "5+"))
   expect_error(as_age_interval(c(5, 0, Inf)), "strictly increasing")
   expect_error(as_age_interval(c(0, 5, 5)), "strictly increasing")
-  expect_error(as_age_interval(Inf), "finite preceding")
+  expect_error(as_age_interval(Inf), "at least two boundaries")
   expect_error(as_age_interval(c(0, NA_real_, 5)), "nonmissing")
   expect_identical(ivs::iv_start(as_age_interval(c(0, 5.5, Inf))), c(0, 5.5))
   expect_identical(ivs::iv_end(as_age_interval(ivs::iv(0, 0.5))), 0.5)
@@ -84,10 +84,10 @@ test_that("character bounds cannot silently round or overflow double precision",
 test_that("temporary unit conversions keep fractional boundaries out of age groups", {
   groups <- as_age_interval(c(0, 5, Inf), unit = "year")
   ages <- units::set_units(c(365, 365 * 8), "day")
-  expect_identical(as.character(age_cat_iv(ages, groups, convert_units = "group_to_age", allow_approx = TRUE)), c("0-4", "5+"))
+  expect_identical(as.character(categorize_age(ages, by = groups, convert_units = "group_to_age", allow_approx = TRUE)), c("0-4", "5+"))
   intervals <- as_age_interval(c("0", "8"), unit = "year")
   days <- as_age_interval(c(0, 1000, Inf), unit = "day")
-  expect_identical(as.character(age_cat_iv(intervals, days, allow_approx = TRUE)), c("0-999", "1000+"))
+  expect_identical(as.character(categorize_age(intervals, by = days, allow_approx = TRUE)), c("0-999", "1000+"))
 })
 
 

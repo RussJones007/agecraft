@@ -10,7 +10,7 @@ test_that("the documented 11-second conversion can classify differently by direc
     expected <- if (direction == "age_to_group") "Under eleven" else "Eleven or more"
     expect_identical(classify_age_scheme(x, s, convert_units = direction)$label, expected)
     expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)), expected)
-    expect_identical(as.character(age_cat_iv(x, g, convert_units = direction)), expected)
+    expect_identical(as.character(categorize_age(x, by = g, convert_units = direction)), expected)
   }
   expect_error(classify_age_scheme(x, s, convert_units = "none"), "compatible")
   expect_error(categorize_age(x, by = s, convert_units = "none"), "compatible")
@@ -31,7 +31,7 @@ test_that("same-unit classification retains exact half-open boundaries without t
   for (direction in c("none", "age_to_group", "group_to_age")) {
     expect_identical(classify_age_scheme(x, s, convert_units = direction)$label, expected)
     expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)), expected)
-    expect_identical(as.character(age_cat_iv(x, g, convert_units = direction)), expected)
+    expect_identical(as.character(categorize_age(x, by = g, convert_units = direction)), expected)
   }
   # A genuine one-step gap must not be filled by a tolerance.
   gap <- age_interval(c(0, 11 + step), c(11, Inf), unit = "second")

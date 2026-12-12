@@ -1,5 +1,17 @@
 # Agecraft — Roadmap to Initial CRAN Release
 
+## Maintainer-authorized simplification — 2026-12-11
+
+The prior freeze is lifted for reviewed simplifications. This iteration removes
+the redundant lower-level classification API, retains categorize_age as the
+ordinary interface, and makes numeric converters use explicit consecutive
+boundaries. The reviewed fixture accounts for one removed export and ten method
+registrations; no further removals are implied. The maintainer authorized
+packaging, committing and pushing this iteration as 0.1.0.9003. Historical audit
+reports and evidence describe earlier surfaces and are not rewritten as current
+inventories. Current guidance and generated help follow the simplified API.
+
+
 ## Authorized API refinement — 2026-12-11
 
 Following the baseline audit/correctness commit, the maintainer authorized common

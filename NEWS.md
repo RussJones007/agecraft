@@ -1,4 +1,14 @@
-# agecraft 0.1.0.9002 (development version)
+# agecraft 0.1.0.9003 (development version)
+
+* Consolidate ordinary classification on `categorize_age()`; remove the older
+  classification generic, its methods and current reference help without a
+  deprecation period, as authorized before general use.
+* Numeric `as_age_interval()` input now uses consecutive boundaries only. A
+  finite last cut is exclusive; specify `Inf` for an open-ended top band. One
+  numeric boundary now errors; empty input stays empty. Character completed-age
+  labels and scalar classification widths retain their documented meanings.
+
+# agecraft 0.1.0.9002
 
 * Add `age_intervals()` for validated definition access across intervals,
   assignments and schemes; retain both class-specific accessors without warnings.

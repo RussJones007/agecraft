@@ -27,7 +27,7 @@
 #'   missing assignments silently, `"warn"` also issues one warning with their
 #'   count, and `"error"` stops. Missing input ages are excluded from this count.
 #'   Interval observations need full containment. This policy also applies to
-#'   [age_cat_iv()] and [classify_age_scheme()]. Multiple-match resolution is
+#'   [classify_age_scheme()]. Multiple-match resolution is
 #'   still controlled separately by `multiple`.
 #'   Warnings are enabled by default and distinguish observations outside the
 #'   effective domain from unclassified observations within it. Explicit scheme
@@ -353,13 +353,11 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
       }
       cuts <- c(seq(lower, upper, by = by), Inf)
     } else cuts <- by
-    # Validate cuts without adding the converter's final single-age interval.
-    as_age_interval(cuts)
-    groups <- age_interval(utils::head(cuts, -1L), utils::tail(cuts, -1L),
-                        unit = age_cat_iv_age_unit(ages),
+    groups <- age_interval(breaks = cuts,
+                        unit = age_observation_unit(ages),
                         below = paste0(lower, "-"), sep = sep, above = above.char)
   }
-  aligned <- age_cat_iv_align_units(ages, groups, convert_units, allow_approx)
+  aligned <- age_align_units(ages, groups, convert_units, allow_approx)
   haystack <- aligned$haystack %||% groups
   domain <- age_classification_domain(scheme, ages, convert_units)
   locations <- age_interval_locations(aligned$age, haystack, domain)
@@ -369,7 +367,7 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   definitions <- aligned$intervals[match(levels(ret), age_interval_labels(groups))]
   ret <- age_group(as.character(ret), definitions)
   names(ret) <- names(ages)
-  unit <- age_cat_iv_age_unit(ages)
+  unit <- age_observation_unit(ages)
   if (!is.null(unit)) attr(ret, "units") <- unit
   ret
 }

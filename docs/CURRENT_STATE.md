@@ -1,3 +1,50 @@
+# Development version 0.1.0.9003 — 2026-12-11
+
+Incremented the development version to package classification consolidation and
+explicit numeric-boundary conversion. NEWS separates these changes from the
+0.1.0.9002 generic-inspection refinement. The maintainer authorized committing
+and pushing this version to GitHub; this supersedes the prior uncommitted status
+without authorizing a package release, CRAN submission or website publication.
+
+Implementation validation at 0.1.0.9002 passed 5,303 assertions with no failures
+or warnings and one optional dependency skip. Package check had 0 errors,
+0 warnings and two existing notes, including nine vignette rebuilds. The
+metadata-only 0.1.0.9003 update passes version verification and all 69 targeted
+release-API/boundary assertions with no failures, warnings or skips. The complete
+suite/check was not repeated for metadata-only changes; git diff --check passes.
+
+---
+
+# Classification consolidation and explicit numeric cuts — 2026-12-11
+
+The maintainer lifted the API freeze for deliberate simplification. The redundant
+ordinary classification generic and its ten methods are removed without a
+deprecation period. categorize_age() is the recommended ordinary interface and
+remains a single ordinary function with its existing signature and outputs.
+Date-based and all-membership interfaces retain their specialized roles.
+
+Numeric as_age_interval() input now uses consecutive boundaries only. A finite
+last cut is exclusive; Inf is required for an open-ended top band. Empty numeric
+input stays empty; one numeric boundary errors. Character completed-age labels
+and scalar classification widths retain their existing meanings. Shared private
+unit/matching helpers were retained under neutral names, and existing regression
+coverage was moved to the primary interface. Current guides/help/navigation are
+updated; historical audit records are preserved with superseding links.
+
+The explicitly reviewed fixture contains 30 function exports and 109 S3
+registrations, with no changes to surviving formals, classes or preset values.
+See [the consolidation report](api_review/classification_consolidation.md) for
+compatibility implications, boundary examples and validation results.
+
+Validation: 5,303 passing assertions, no failures/warnings, one optional
+installed-mudnester skip. Package check: 0 errors, 0 warnings, 2 pre-existing
+purrr/compiler notes, including installed tests/examples and nine vignette
+rebuilds. The API audit resolves all exports/methods; all 30 interoperability
+properties are observed. Help examples, Rd checks and reference-topic checks pass.
+Changes remain uncommitted and unpushed; the development version is unchanged.
+
+---
+
 # Development version 0.1.0.9002 — 2026-12-11
 
 Incremented the development version to package the completed API refinement.

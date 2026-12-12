@@ -72,8 +72,8 @@ test_that("Age group to character", {
   expect_equal(base_grp, age_grps_char)
 
   tmp0 <- c(0:5) |> as_age_interval()
-  expect_equal(iv_start(tmp0), 0:5)
-  expect_equal(as.character(tmp0), c("0", "1", "2", "3", "4", "5"))
+  expect_equal(iv_start(tmp0), 0:4)
+  expect_equal(as.character(tmp0), c("0", "1", "2", "3", "4"))
 
   tmp1 <- c("0-2", "3-4", "5-9", "10-14", "15-19", "20-24", "25-30", "35-39", "40+") |>
     as_age_interval()
@@ -136,14 +136,14 @@ test_that(
     base_grp <- c(0, 5, 10, 15, 20, 25, 65)
     grp <- as_age_interval(base_grp)
     int_age  <- as.integer(grp)
-    expect_equal(int_age, base_grp)
+    expect_equal(int_age, head(base_grp, -1))
     char_age <- as.character(grp)
-    expect_equal(as_age_interval(int_age), grp)
+    expect_equal(as_age_interval(c(int_age, tail(ivs::iv_end(grp), 1))), grp)
     #undebug(as.factor)
     fac_age  <- as.factor(grp)
     ord_age  <- as.ordered(grp)
     expect_true(is.ordered(ord_age))
-    expect_length(grp, 7)
+    expect_length(grp, 6)
   }
 )
 
@@ -157,23 +157,23 @@ test_that(
 )
 
 test_that(
-  "age_cat_iv validates age and age_interval unit compatibility",
+  "categorize_age validates age and age_interval unit compatibility",
   {
     previous <- options(agecraft.classify.unmatched = "allow")
     on.exit(options(previous), add = TRUE)
     grp_year <- as_age_interval(c(0, 5, 10, Inf), unit = "year")
     grp_day <- as_age_interval(c(0, 5, 10, Inf), unit = "day")
 
-    expect_error(age_cat_iv(c(1, 7), grp_year), "one has units and the other does not")
-    expect_no_error(age_cat_iv(units::set_units(c(1, 7), "year"), grp_year))
-    expect_error(age_cat_iv(units::set_units(c(1, 7), "day"), grp_year), "approximate")
-    expect_no_error(age_cat_iv(units::set_units(c(365, 730), "day"), grp_year, allow_approx = TRUE))
-    expect_error(age_cat_iv(c(1, 7), grp_day), "one has units and the other does not")
+    expect_error(categorize_age(c(1, 7), by = grp_year), "one has units and the other does not")
+    expect_no_error(categorize_age(units::set_units(c(1, 7), "year"), by = grp_year))
+    expect_error(categorize_age(units::set_units(c(1, 7), "day"), by = grp_year), "approximate")
+    expect_no_error(categorize_age(units::set_units(c(365, 730), "day"), by = grp_year, allow_approx = TRUE))
+    expect_error(categorize_age(c(1, 7), by = grp_day), "one has units and the other does not")
 
     age_iv_year <- as_age_interval(c(1, 7), unit = "year")
     age_iv_day <- as_age_interval(c(1, 7), unit = "day")
-    expect_no_error(age_cat_iv(age_iv_year, grp_year))
-    expect_error(age_cat_iv(age_iv_day, grp_year), "approximate")
+    expect_no_error(categorize_age(age_iv_year, by = grp_year))
+    expect_error(categorize_age(age_iv_day, by = grp_year), "approximate")
   }
 )
 
@@ -182,31 +182,31 @@ test_that("unitless groups inherit age units without rescaling boundaries", {
   previous <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(previous), add = TRUE)
   groups <- as_age_interval(c(0, 5, 10, Inf))
-  expected <- age_cat_iv(c(0, 5, 10, NA, -1), groups)
+  expected <- as.character(categorize_age(c(0, 5, 10, NA, -1), by = groups))
   for (mode in c("age_to_group", "group_to_age", "none")) {
     expect_identical(
-      age_cat_iv(units::set_units(c(0, 5, 10, NA, -1), "month"),
-                 groups, convert_units = mode),
+      categorize_age(units::set_units(c(0, 5, 10, NA, -1), "month"),
+                 by = groups, convert_units = mode) |> as.character(),
       expected
     )
   }
   expect_null(attr(groups, "unit"))
   expect_identical(
-    age_cat_iv(as_age_interval(c("0-4", "5-9"), unit = "year"), groups),
-    age_cat_iv(as_age_interval(c("0-4", "5-9")), groups)
+    as.character(categorize_age(as_age_interval(c("0-4", "5-9"), unit = "year"), by = groups)),
+    as.character(categorize_age(as_age_interval(c("0-4", "5-9")), by = groups))
   )
   expect_identical(
-    age_cat_iv(units::set_units(c(1, 7), "day"), c(0, 5, 10, Inf)),
-    age_cat_iv(c(1, 7), groups)
+    as.character(categorize_age(units::set_units(c(1, 7), "day"), by = c(0, 5, 10, Inf))),
+    as.character(categorize_age(c(1, 7), by = groups))
   )
 })
 
 test_that(
-  "age_cat_iv can convert group units to age units when requested",
+  "categorize_age can convert group units to age units when requested",
   {
     grp_year <- as_age_interval(c(0, 5, 10, Inf), unit = "year")
     ages_day <- units::set_units(c(365, 365 * 8), "day")
-    expect_no_error(res <- age_cat_iv(ages_day, grp_year, convert_units = "group_to_age", allow_approx = TRUE))
+    expect_no_error(res <- categorize_age(ages_day, by = grp_year, convert_units = "group_to_age", allow_approx = TRUE))
     expect_length(res, 2)
   }
 )

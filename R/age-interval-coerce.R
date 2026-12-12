@@ -108,8 +108,8 @@ as.integer.age_interval <- function(x, ...){
 #' Casting to a bare ivs interval explicitly discards age metadata.
 #' Finite endpoints must be nonnegative numbers; fractional boundaries
 #' are preserved without rounding. Numeric cuts must be strictly increasing,
-#' with Inf allowed only at the end. A scalar finite cut creates a one-unit
-#' interval. Empty input creates an empty vector. Missing character, factor,
+#' with Inf allowed only at the end. At least two boundaries are required
+#' for nonempty input. Empty input creates an empty vector. Missing character, factor,
 #' and interval observations are preserved; numeric cut points cannot be missing.
 #' Existing age groups retain metadata unless explicitly overridden. Changing
 #' an existing non-NULL unit requires explicit conversion first.
@@ -135,11 +135,11 @@ as.integer.age_interval <- function(x, ...){
 #' becoming an unintended open-ended interval. Numeric bounds can be supplied
 #' directly with [age_interval()] when completed-age text is inappropriate.
 #'
-#' For new definitions from numeric cut points, use
-#' `age_interval(breaks = cuts)`: each consecutive pair defines one interval.
-#' This converter retains a different rule: a finite final numeric cut also
-#' creates a final one-unit interval. For example, `as_age_interval(c(0, 5, 18))`
-#' includes `[18, 19)`, whereas `age_interval(breaks = c(0, 5, 18))` ends at 18.
+#' Numeric cut points define consecutive intervals, just as
+#' `age_interval(breaks = cuts)` does. No final boundary is appended.
+#' For example, `as_age_interval(c(0, 5, 18))` ends at 18; use
+#' `c(0, 5, 18, Inf)` to include ages 18 and older. A single numeric
+#' boundary errors; a character label such as `"18"` still denotes `[18, 19)`.
 #'
 #' A numeric vector will be converted to age groups by using each value as a cut point resulting in age groups with no
 #' gaps. For example, a c(0,10,20,60,Inf) vector results in age groups: "0-9" "10-19", "20-59" and "60+".
@@ -273,15 +273,13 @@ as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above 
   if (is.unsorted(x, strictly = TRUE)) {
     age_abort("Numeric cut points must be strictly increasing")
   }
-  if (length(x) == 1L && is.infinite(x)) {
-    age_abort("Inf requires a finite preceding cut point")
+  if (length(x) == 1L) {
+    age_abort("Numeric cut points require at least two boundaries",
+              class = "agecraft_error_invalid_interval",
+              remedy = "Supply both boundaries; use Inf explicitly for an open-ended top interval.")
   }
-  start <- x
-  end <- if (length(x)) c(x[-1L], utils::tail(x, 1L) + 1) else double()
-  if (length(x) && is.infinite(utils::tail(x, 1L))) {
-    start <- utils::head(start, -1L)
-    end <- utils::head(end, -1L)
-  }
+  start <- utils::head(x, -1L)
+  end <- utils::tail(x, -1L)
 
   syms <- list("below" = below, "sep" = sep, "above" = above)
 

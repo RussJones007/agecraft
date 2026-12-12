@@ -238,8 +238,7 @@ valid_age_interval_symbol <- function(x){
 #' With `breaks`, `n` cut points create `n - 1` adjacent intervals. A finite
 #' final cut is the exclusive upper boundary of the final interval; append Inf
 #' for an open-ended group. These rules agree with numeric cut points in
-#' [categorize_age()]. In contrast, [as_age_interval()] retains its legacy
-#' numeric conversion rule, adding a one-unit interval after a finite final cut.
+#' [categorize_age()] and [as_age_interval()]; no final interval is inferred.
 #'
 #' Fractional bounds are preserved. Intervals with fractional endpoints display
 #' as `[start, end)`; whole-number bounds retain completed-age labels such as 1-4.

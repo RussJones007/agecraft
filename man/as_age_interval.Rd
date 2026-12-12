@@ -77,8 +77,8 @@ must also match the age groups.
 Casting to a bare ivs interval explicitly discards age metadata.
 Finite endpoints must be nonnegative numbers; fractional boundaries
 are preserved without rounding. Numeric cuts must be strictly increasing,
-with Inf allowed only at the end. A scalar finite cut creates a one-unit
-interval. Empty input creates an empty vector. Missing character, factor,
+with Inf allowed only at the end. At least two boundaries are required
+for nonempty input. Empty input creates an empty vector. Missing character, factor,
 and interval observations are preserved; numeric cut points cannot be missing.
 Existing age groups retain metadata unless explicitly overridden. Changing
 an existing non-NULL unit requires explicit conversion first.
@@ -103,11 +103,11 @@ representable as doubles. Larger values error rather than rounding or
 becoming an unintended open-ended interval. Numeric bounds can be supplied
 directly with \code{\link[=age_interval]{age_interval()}} when completed-age text is inappropriate.
 
-For new definitions from numeric cut points, use
-\code{age_interval(breaks = cuts)}: each consecutive pair defines one interval.
-This converter retains a different rule: a finite final numeric cut also
-creates a final one-unit interval. For example, \code{as_age_interval(c(0, 5, 18))}
-includes \verb{[18, 19)}, whereas \code{age_interval(breaks = c(0, 5, 18))} ends at 18.
+Numeric cut points define consecutive intervals, just as
+\code{age_interval(breaks = cuts)} does. No final boundary is appended.
+For example, \code{as_age_interval(c(0, 5, 18))} ends at 18; use
+\code{c(0, 5, 18, Inf)} to include ages 18 and older. A single numeric
+boundary errors; a character label such as \code{"18"} still denotes \verb{[18, 19)}.
 
 A numeric vector will be converted to age groups by using each value as a cut point resulting in age groups with no
 gaps. For example, a c(0,10,20,60,Inf) vector results in age groups: "0-9" "10-19", "20-59" and "60+".

@@ -1,4 +1,4 @@
-test_that("named fractional groups label both classification interfaces", {
+test_that("named fractional groups retain labels in factor and interval outputs", {
   # These fixtures intentionally exercise unmatched results, not diagnostics.
   previous <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(previous), add = TRUE)
@@ -7,13 +7,9 @@ test_that("named fractional groups label both classification interfaces", {
   ages <- units::set_units(c(0, 0.077, 1, 3, NA, 0.5), "year")
   expected <- c("Neonate", "Infant", "Toddler", NA, NA, "Infant")
   main <- categorize_age(ages, by = groups)
-  legacy <- age_cat_iv(ages, groups)
   expect_true(is.ordered(main))
-  expect_true(is.ordered(legacy))
   expect_identical(as.character(main), expected)
-  expect_identical(as.character(legacy), expected)
   expect_identical(levels(main), c("Neonate", "Infant", "Toddler"))
-  expect_identical(levels(legacy), levels(main))
   intervals <- categorize_age(ages, by = groups, output = "interval")
   expect_identical(names(intervals), expected)
   expect_identical(attr(intervals, "unit"), "year")
@@ -57,7 +53,7 @@ test_that("factor labels fall back and cannot silently merge distinct categories
   expect_true(is.ordered(generics::as.ordered(groups)))
   names(groups) <- c("Infant", "Infant", "Child", "Older")
   expect_error(categorize_age(0, by = groups), "unique factor labels")
-  expect_error(age_cat_iv(0, groups), "unique factor labels")
+  expect_error(categorize_age(0, by = groups), "unique factor labels")
   expect_error(generics::as.ordered(groups), "unique factor labels")
   names(groups) <- c("1-2", "", "Child", "Older")
   expect_error(categorize_age(0, by = groups), "unique factor labels")

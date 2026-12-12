@@ -131,7 +131,7 @@ controls present observations with no matching category: \code{"allow"} returns
 missing assignments silently, \code{"warn"} also issues one warning with their
 count, and \code{"error"} stops. Missing input ages are excluded from this count.
 Interval observations need full containment. This policy also applies to
-\code{\link[=age_cat_iv]{age_cat_iv()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}}. Multiple-match resolution is
+\code{\link[=classify_age_scheme]{classify_age_scheme()}}. Multiple-match resolution is
 still controlled separately by \code{multiple}.
 Warnings are enabled by default and distinguish observations outside the
 effective domain from unclassified observations within it. Explicit scheme

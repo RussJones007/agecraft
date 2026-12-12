@@ -77,14 +77,14 @@ classify_age_scheme <- function(ages, scheme,
     missing <- is.na(ivs::iv_start(ages))
   } else {
     # Validate dimensions before numeric coercion can hide the unit expression.
-    age_cat_iv_age_unit(ages)
+    age_observation_unit(ages)
     values <- as.numeric(ages)
     missing <- is.na(values)
     if (any(!missing & (!is.finite(values) | values < 0))) {
       age_abort("present ages must be finite and nonnegative")
     }
   }
-  aligned <- age_cat_iv_align_units(ages, groups, convert_units, allow_approx)
+  aligned <- age_align_units(ages, groups, convert_units, allow_approx)
   domain <- age_classification_domain(scheme, ages, convert_units)
   locations <- age_interval_locations(aligned$age, aligned$haystack %||% groups, domain)
   keep <- !is.na(locations$haystack) & !missing[locations$needles]

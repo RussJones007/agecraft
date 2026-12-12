@@ -1,5 +1,15 @@
 # Agecraft architecture
 
+## Classification consolidation and explicit cuts — 2026-12-11
+
+The maintainer lifted the API freeze for deliberate simplification. Ordinary
+classification uses categorize_age(); numeric coercion and explicit classification
+cuts both define consecutive intervals without an appended terminal band.
+An open-ended top category requires Inf. Specialized date-based and
+all-membership interfaces remain. The shared private unit/matching helpers have
+neutral names; no second classification engine or new generic was introduced.
+
+
 ## Generic integration — 2026-12-11
 
 The existing four class representations remain. age_intervals() provides validated
@@ -42,7 +52,7 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Age calculation | `calculate_age()` and `age_auto_unit()` | Compute age from birth/reference dates under documented calendar and elapsed-time rules |
 | Age value | S3 `age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
 | Age interval | S3 `age_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
-| Classification | `categorize_age()`, `age_cat_iv()` | Match ages or interval observations to group intervals, return factors or intervals |
+| Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
 | Reusable definitions | `age_interval_presets` (legacy alias `age.groups`) | Numeric cut points for eight conventional reporting groupings |
 | Scheme | S3 `age_scheme` object | Compose an `age_interval` vector with purpose, validation policy, provenance, and registry identity |
 
@@ -222,7 +232,7 @@ not an independently authoritative built-in catalogue.
 subclass with level-aligned `age_interval` definitions accessed by `group_intervals()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
-Interval output and `age_cat_iv()` are unchanged. Original ages and scheme
+Interval output is unchanged. Original ages and scheme
 provenance are not stored. Unitless definitions inherit observation units.
 
 Subsetting preserves definitions; explicit `droplevels()` removes unused levels

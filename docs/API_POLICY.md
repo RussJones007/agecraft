@@ -81,16 +81,33 @@ retains display-based labeling; exact-value factors require explicit numeric
 extraction. Reserved-dot validation and broader generic/accessor changes remain
 deferred.
 
-## Primary workflow
+## Current API refinement policy
 
-The 0.1.0 public interface is frozen for release preparation after the Phase 3
-audit. `tests/testthat/fixtures/release-api-0.1.0.rds` records 31 function exports,
-their argument/default expressions, 119 registered S3 methods and their arguments,
-the four class hierarchies, and three preset
-data names/values. The release API test detects accidental changes to this
-surface. Intentional changes require a compatibility review and an explicit
-snapshot update; behavioral changes also require appropriate regression tests.
-This freeze does not authorize publication or claim downstream release readiness.
+The maintainer has lifted the release freeze for deliberate API simplification.
+The reviewed fixture still guards against accidental changes: intentional changes
+require an explicit difference review, regression tests and a fixture update.
+The current surface contains 30 function exports and 109 S3 registrations.
+No additional removals or representation changes are implied by this decision.
+
+## Explicit numeric boundaries and classification consolidation — 2026-12-11
+
+`categorize_age()` is the recommended ordinary classification interface. The
+older classification generic and its ten methods have been removed, without a
+deprecation period, by explicit maintainer authorization before general use.
+Date-based and all-membership interfaces retain their specialized roles.
+`categorize_age()` remains an ordinary function; its signature and defaults are
+unchanged.
+
+`as_age_interval()` numeric input now defines only consecutive boundary pairs,
+matching `age_interval(breaks = cuts)` and explicit cut vectors in classification.
+A finite last cut is an exclusive upper bound, never an inferred top category.
+`Inf` must be explicit for an open-ended top band. Empty numeric input remains
+an empty vector; one numeric boundary errors. Integer and double inputs agree.
+Character completed-age labels retain their own semantics: `"18"` is `[18, 19)`,
+and `"18+"` explicitly specifies `[18, Inf)`. Scalar `by` in `categorize_age()`
+continues to mean a band width, not a one-boundary vector.
+
+## Primary workflow
 
 The main workflow uses `calculate_age()`, `age()`, `as_age()`, `is_age()`,
 `categorize_age()`, `categorize_age_from_dates()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`,
@@ -127,7 +144,7 @@ otherwise the interval span supplies the domain. Empty definitions have no
 effective domain and are reported separately. Unmatched conditions expose
 `counts` (outside_domain, within_domain, no_domain); multiple-match errors expose
 the number of affected observations through `count`.
-This applies to `categorize_age()`, `age_cat_iv()` and `classify_age_scheme()`.
+This applies to `categorize_age()` and `classify_age_scheme()`.
 Missing input is excluded; interval input requires full containment. Multiple
 matches remain governed by existing policies. Unset options retain their
 documented defaults; invalid settings error when the option is used.
@@ -318,7 +335,7 @@ stored. Interval coverage/set operations alone do not preserve scheme provenance
 ## Calendar conversion safeguard — 2026-11-11
 
 Month-to-year and year-to-month conversion now require explicit approximation
-consent in `as_age()`, `categorize_age()`, `age_cat_iv()`, and
+consent in `as_age()`, `categorize_age()`, and
 `classify_age_scheme()`, including conversion of observations or boundaries.
 This intentionally tightens the public default: previous calls must supply
 `allow_approx = TRUE` to retain numerical unit-factor conversion. Calendar month
@@ -333,7 +350,7 @@ metadata is added to `age`.
 
 A unit-bearing age must have a supported simple time unit or existing alias:
 second, minute, hour, day, week, month or year. `units` inputs to `as_age()`,
-`categorize_age()`, `age_cat_iv()`, and `classify_age_scheme()` are checked using
+`categorize_age()`, and `classify_age_scheme()` are checked using
 their complete unit expression before numeric extraction or same-unit shortcuts.
 Compound, squared, inverse, dimensionless, non-time and unsupported expressions
 are rejected even when empty or missing, regardless of conversion options.
@@ -389,7 +406,7 @@ this intentionally changes previously unit-suffixed formatted strings.
 subclass with level-aligned `age_interval` definitions accessed by `group_intervals()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
-Interval output and `age_cat_iv()` are unchanged. Original ages and scheme
+Interval output is unchanged. Original ages and scheme
 provenance are not stored. Unitless definitions inherit observation units.
 
 Subsetting preserves definitions; explicit `droplevels()` removes unused levels

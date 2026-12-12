@@ -6,7 +6,7 @@ test_that("fractional groups classify exact right-open boundaries", {
   ages <- c(0, 0.076999, 0.077, 0.999, 1, 3, NA)
   expected <- c("[0, 0.077)", "[0, 0.077)", "[0.077, 1)", "[0.077, 1)", "1-2", NA, NA)
   expect_identical(as.character(categorize_age(ages, by = groups)), expected)
-  expect_identical(as.character(age_cat_iv(ages, groups)), expected)
+  expect_identical(as.character(categorize_age(ages, by = groups)), expected)
   expect_identical(as.character(age_interval(c(0.5, 1.5), c(1.5, Inf))),
                    c("[0.5, 1.5)", "[1.5, Inf)"))
   expect_identical(as.character(as_age_interval(c(0, 0.077, 1, Inf))),

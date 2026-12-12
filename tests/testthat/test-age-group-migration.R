@@ -26,9 +26,9 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(x, expected)
   expected_exports <- sort(sub("category_intervals", "group_intervals",
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
-  # Explicitly allow the additive release API alongside the migration baseline.
+  # Account for reviewed additions and removal alongside the historical baseline.
   expect_identical(sort(getNamespaceExports("agecraft")),
-                   sort(c(expected_exports, "has_overlaps", "categorize_age_from_dates",
+                   sort(c(setdiff(expected_exports, "age_cat_iv"), "has_overlaps", "categorize_age_from_dates",
                           "age_intervals")))
 })
 

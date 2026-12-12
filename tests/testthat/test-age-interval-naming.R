@@ -45,9 +45,8 @@ test_that("final API exposes interval names and keeps factor assignments separat
                      "category_groups", "scheme_groups") %in% exports))
   expect_identical(names(formals(age_scheme))[1], "intervals")
   expect_identical(names(formals(age_group))[2], "intervals")
-  expect_identical(names(formals(age_cat_iv))[2], "intervals")
-  expect_s3_class(age_cat_iv(age(c(0, 5)), intervals = age_interval(c(0, 5), c(5, Inf))),
-                  "ordered")
+  expect_s3_class(categorize_age(age(c(0, 5)), by = age_interval(c(0, 5), c(5, Inf))),
+                  "age_group")
   expect_s3_class(as_age_interval(c("0-4", "5+")), "age_interval")
   expect_true(is_age_interval(age_interval(0, 5)))
   expect_false(is_age_interval(age_group("0-4", age_interval(0, 5))))

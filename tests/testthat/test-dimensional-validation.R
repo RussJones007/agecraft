@@ -16,7 +16,7 @@ test_that("all age interfaces reject unsupported dimensional expressions", {
       expect_error(categorize_age(x, by = s), error, fixed = TRUE)
       expect_error(categorize_age(x, by = c(0, 1, Inf)), error, fixed = TRUE)
       expect_error(classify_age_scheme(x, s), error, fixed = TRUE)
-      expect_error(age_cat_iv(x, g), error, fixed = TRUE)
+      expect_error(categorize_age(x, by = g), error, fixed = TRUE)
     }
   }
 })
@@ -34,7 +34,7 @@ test_that("same-unit shortcuts and conversion options cannot conceal dimensions"
                                     allow_approx = TRUE), "supported simple time unit")
         expect_error(classify_age_scheme(x, s, convert_units = direction,
                                          allow_approx = TRUE), "supported simple time unit")
-        expect_error(age_cat_iv(x, g, convert_units = direction,
+        expect_error(categorize_age(x, by = g, convert_units = direction,
                                allow_approx = TRUE), "supported simple time unit")
       }
     }
@@ -62,7 +62,7 @@ test_that("simple time quantities retain precision, missingness and classificati
                          expected)
         expect_identical(classify_age_scheme(x, s, convert_units = direction)$label,
                          expected)
-        expect_identical(as.character(age_cat_iv(x, g, convert_units = direction)), expected)
+        expect_identical(as.character(categorize_age(x, by = g, convert_units = direction)), expected)
       }
     }
     for (values in list(NA_real_, numeric())) {
@@ -72,7 +72,7 @@ test_that("simple time quantities retain precision, missingness and classificati
       out <- classify_age_scheme(x, s)
       expect_equal(nrow(out), length(values))
       expect_identical(out$status, rep("missing", length(values)))
-      expect_length(age_cat_iv(x, g), length(values))
+      expect_length(categorize_age(x, by = g), length(values))
     }
   }
   named <- units::set_units(c(first = 0.5, absent = NA_real_), "day")
@@ -96,8 +96,8 @@ test_that("explicit constructor units and unit attributes cannot hide malformed 
     for (value in list(0.5, 1L)) {
       x <- structure(value, units = unit)
       expect_error(categorize_age(x, by = g), "supported simple time unit")
-      expect_error(age_cat_iv(x, g), "supported simple time unit")
+      expect_error(categorize_age(x, by = g), "supported simple time unit")
     }
   }
-  expect_identical(as.character(age_cat_iv(structure(1L, units = "year"), g)), "All")
+  expect_identical(as.character(categorize_age(structure(1L, units = "year"), by = g)), "All")
 })

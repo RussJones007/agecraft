@@ -9,10 +9,10 @@ test_that("classification rejects invalid public inputs before matching", {
   for (bad in list(NULL, numeric(), NA_real_, "five")) {
     expect_error(categorize_age(1, by = bad), "by must")
   }
-  expect_error(age_cat_iv("5", bands), "must be numeric")
-  expect_error(age_cat_iv(as.Date("2020-01-01"), bands), "Date is not supported")
-  expect_error(age_cat_iv(as.POSIXct("2020-01-01", tz = "UTC"), bands),
-               "POSIXct is not supported")
+  expect_error(categorize_age("5", by = bands), "numeric or an interval")
+  expect_error(categorize_age(as.Date("2020-01-01"), by = bands), "numeric or an interval")
+  expect_error(categorize_age(as.POSIXct("2020-01-01", tz = "UTC"), by = bands),
+               "numeric or an interval")
   expect_error(compare_age_intervals(1, bands), "x must be")
   expect_error(compare_age_intervals(bands, 1), "y must be")
   for (bad in list(NA, c(TRUE, FALSE), 1, logical())) {
@@ -20,10 +20,10 @@ test_that("classification rejects invalid public inputs before matching", {
   }
 })
 
-test_that("legacy ivs dispatch and explicit interval metadata remain compatible", {
+test_that("bare ivs observations and explicit interval metadata remain compatible", {
   raw <- ivs::iv(c(0, 5), c(5, Inf))
   bands <- as_age_interval(raw)
-  expect_identical(age_cat_iv(raw, bands), age_cat_iv(bands, bands))
+  expect_identical(categorize_age(raw, by = bands), categorize_age(bands, by = bands))
   expect_identical(as.character(raw), c("[0, 5)", "[5, Inf)"))
   expect_identical(summary(raw), c(Min = 0, Max = Inf, Unique_n = 2))
   named <- age_interval(0, 5, unit = "year")

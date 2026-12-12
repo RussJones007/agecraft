@@ -37,12 +37,11 @@ reference:
   - title: Compatibility interfaces
     desc: >
       Retained entry points. Only calc_age(), age_cat(), and age.cat() are
-      deprecated; the lower-level matching and formatting helpers remain
+      deprecated; the formatting and symbol-checking helpers remain
       available for advanced use.
     contents:
       - calc_age
       - age_cat
       - age.cat
-      - age_cat_iv
       - age_interval_to_char
       - valid_age_interval_symbol

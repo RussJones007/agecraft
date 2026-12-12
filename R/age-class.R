@@ -169,14 +169,14 @@ as_age.age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
     age_abort("allow_approx must be TRUE or FALSE")
   }
-  if (age_cat_iv_is_approx_conversion(source, target) && !allow_approx) {
+  if (age_conversion_is_approximate(source, target) && !allow_approx) {
     age_abort(paste("Age unit conversion is approximate. Calendar month and year coordinates",
                "cannot generally be converted exactly without the original dates.",
                "Set allow_approx = TRUE to use numerical unit conversion."),
               class = "agecraft_error_unit_conversion",
               remedy = "For exact calendar ages, calculate from the original dates in the target unit.")
   }
-  values <- age_cat_iv_convert_values(as.numeric(x), source, target)
+  values <- age_convert_values(as.numeric(x), source, target)
   names(values) <- names(x)
   new_age(values, target)
 }
@@ -269,14 +269,6 @@ vec_cast.double.age <- function(x, to, ...) vctrs::vec_data(x)
 
 #' @exportS3Method
 as.double.age <- function(x, ...) as.double(vctrs::vec_data(x))
-
-#' @exportS3Method
-age_cat_iv.age <- function(age, intervals,
-                           multiple = c("error", "first", "last"),
-                           convert_units = c("age_to_group", "group_to_age", "none"),
-                           allow_approx = FALSE) {
-  age_cat_iv.numeric(age, intervals, multiple, convert_units, allow_approx)
-}
 
 # Only operations whose results are still ages retain the class.
 #' @exportS3Method vctrs::vec_math

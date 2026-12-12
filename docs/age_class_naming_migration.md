@@ -27,8 +27,7 @@ The phase-one assignment function names are not retained as aliases.
 
 The data names `age_group_presets` and `age.groups` remain identical aliases of
 `age_interval_presets`. `age_cat()`, `age.cat()` and `calc_age()` retain their
-existing deprecation policy. `age_cat_iv()` retains its ordinary factor output;
-`categorize_age()` returns `age_group` unless interval output is requested.
+existing deprecation policy. `categorize_age()` returns `age_group` unless interval output is requested.
 
 ## Construct and classify
 
@@ -45,8 +44,8 @@ recorded <- age_group(c("Under 5", "18+", NA), intervals = intervals)
 ```
 
 Use `intervals =` instead of the pre-refactor `groups =` in `age_scheme()` and
-the assignment constructor. Use `intervals =` instead of `age_group =` in
-`age_cat_iv()`. The scheme field and assignment metadata attribute are named
+the assignment constructor. Pass classification definitions as `by =` in
+`categorize_age()`. The scheme field and assignment metadata attribute are named
 `intervals`; prefer the accessors above. Conversion option strings
 `age_to_group`/`group_to_age`, factor levels and classification result columns
 retain their meanings and names. Scheme intervals remain `age_interval` vectors.

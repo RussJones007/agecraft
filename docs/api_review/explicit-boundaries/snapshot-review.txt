@@ -1,0 +1,4 @@
+31 -> 30 function exports; only the retired classification generic removed.
+119 -> 109 method registrations; only its ten S3 methods removed.
+All surviving formals/defaults, data and class hierarchies unchanged.
+Numeric converter behavior is deliberately tested separately: adjacent boundaries only.

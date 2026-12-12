@@ -1,5 +1,10 @@
 # Agecraft public API and class-method review
 
+> Historical audit at 55d9dd2. Subsequent maintainer-approved classification
+> consolidation supersedes the retention recommendation and numeric terminal-cut
+> distinction. See [the current follow-up](api_review/classification_consolidation.md)
+> and API_POLICY.md. The original observations below are preserved as evidence.
+
 Review date: 2026-12-11. This is an audit and design proposal, not an API decision or implementation authorization.
 
 ## Baseline and scope

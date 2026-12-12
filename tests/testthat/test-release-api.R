@@ -1,4 +1,4 @@
-test_that("the reviewed 0.1.0 public API remains frozen during release preparation", {
+test_that("the public API matches its intentionally reviewed surface", {
   expected <- readRDS(test_path("fixtures", "release-api-0.1.0.rds"))
   exports <- sort(getNamespaceExports("agecraft"), method = "radix")
   expect_identical(exports, expected$exports)

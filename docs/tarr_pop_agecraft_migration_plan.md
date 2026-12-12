@@ -78,7 +78,6 @@ Apply mappings only after determining what an occurrence means.
 | category_groups() / category_intervals() | group_intervals() | Definitions associated with assignment levels |
 | scheme_groups() | scheme_intervals() | Scheme interval accessor |
 | age_scheme(groups = ...) | age_scheme(intervals = ...) | Stored field is also intervals |
-| age_cat_iv(age, age_group = ...) | age_cat_iv(age, intervals = ...) | Generic name and ordinary-factor behavior retained |
 
 categorize_age() keeps its name and options; default factor output is an age_group
 ordered factor. output = "interval" returns age_interval. Keep conversion values

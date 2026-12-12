@@ -46,7 +46,7 @@ get_age_scheme <- function(id) {
   presets <- new.env(parent = emptyenv())
   utils::data("age_interval_presets", package = "agecraft", envir = presets)
   cuts <- presets$age_interval_presets[[row$definition]]
-  # Adjacent cuts match categorize_age(), including its finite-terminal rule.
+  # Adjacent explicit boundaries match categorize_age().
   g <- age_interval(utils::head(cuts, -1L), utils::tail(cuts, -1L), unit = "year")
   names(g) <- as.character(g)
   age_scheme(g, id = id, name = row$name, type = "partition",
