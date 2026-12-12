@@ -59,7 +59,13 @@ interval_scheme_update <- function(x, fields, values) {
 #' @param value Replacement value; use a list of values for batch `[` replacement.
 #' @export
 `$<-.agecraft_scheme` <- function(x, name, value) {
-  age_scheme_update(x, name, list(value))
+  `$<-.agecraft_interval_scheme`(x, name, value)
+}
+
+#' @rdname age_scheme
+#' @export
+`$<-.agecraft_interval_scheme` <- function(x, name, value) {
+  interval_scheme_update(x, name, list(value))
 }
 
 #' @rdname age_scheme
@@ -67,6 +73,12 @@ interval_scheme_update <- function(x, fields, values) {
 #'   Recursive indices and multidimensional replacement are not supported.
 #' @export
 `[[<-.agecraft_scheme` <- function(x, ..., value) {
+  `[[<-.agecraft_interval_scheme`(x, ..., value = value)
+}
+
+#' @rdname age_scheme
+#' @export
+`[[<-.agecraft_interval_scheme` <- function(x, ..., value) {
   indices <- list(...)
   if (length(indices) != 1L || length(indices[[1]]) != 1L || is.list(indices[[1]])) {
     age_abort("Use one exact scheme field; recursive [[<- indices are not supported")
@@ -79,13 +91,19 @@ interval_scheme_update <- function(x, fields, values) {
     index <- names(x)[index]
   }
   if (!is.character(index)) age_abort("Use an exact field name or position")
-  age_scheme_update(x, index, list(value))
+  interval_scheme_update(x, index, list(value))
 }
 
 #' @rdname age_scheme
 #' @param i Fields to replace, using exact names, numeric positions or logical indices.
 #' @export
 `[<-.agecraft_scheme` <- function(x, i, ..., value) {
+  `[<-.agecraft_interval_scheme`(x, i, ..., value = value)
+}
+
+#' @rdname age_scheme
+#' @export
+`[<-.agecraft_interval_scheme` <- function(x, i, ..., value) {
   if (length(list(...))) age_abort("Scheme replacement has one field dimension")
   positions <- stats::setNames(seq_along(x), names(x))
   if (!missing(i)) {
@@ -97,12 +115,12 @@ interval_scheme_update <- function(x, fields, values) {
   }
   if (anyNA(positions)) age_abort("Unknown or missing scheme field indices")
   fields <- names(x)[unname(positions)]
-  if (is_age_interval(value) || is_age_scheme(value)) {
+  if (is_age_interval(value) || inherits(value, "agecraft_interval_scheme") || is_age_scheme(value)) {
     age_abort("Use a list of replacement values, such as list(new_groups)")
   }
   values <- if (is.null(value)) rep(list(NULL), length(fields)) else as.list(value)
   if (length(values) != length(fields)) {
     age_abort("Supply one replacement value per selected scheme field")
   }
-  age_scheme_update(x, fields, values)
+  interval_scheme_update(x, fields, values)
 }

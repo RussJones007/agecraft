@@ -172,11 +172,11 @@ age_scheme <- function(intervals, id, name, type = c("partition", "classificatio
                       domain = domain, complete = NA, purpose = purpose,
                       organization = organization, source = source,
                       reference = reference, version = version,
-                      verified = verified, notes = notes, derived_from = NULL), class = "agecraft_scheme")
+                      verified = verified, notes = notes, derived_from = NULL), class = c("agecraft_scheme", "agecraft_interval_scheme"))
   coverage <- age_scheme_assess(x)
   x <- unclass(x)
   x$complete <- coverage$covered
-  class(x) <- "agecraft_scheme"
+  class(x) <- c("agecraft_scheme", "agecraft_interval_scheme")
   if (!warn_overlap) attr(x, "warn_overlap") <- FALSE
   if (!warn_incomplete) attr(x, "warn_incomplete") <- FALSE
   age_scheme_warn(x, coverage)

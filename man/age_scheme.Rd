@@ -6,8 +6,11 @@
 \alias{scheme_intervals}
 \alias{validate_age_scheme}
 \alias{$<-.agecraft_scheme}
+\alias{$<-.agecraft_interval_scheme}
 \alias{[[<-.agecraft_scheme}
+\alias{[[<-.agecraft_interval_scheme}
 \alias{[<-.agecraft_scheme}
+\alias{[<-.agecraft_interval_scheme}
 \title{Organize age interval definitions and provenance}
 \usage{
 age_scheme(
@@ -35,9 +38,15 @@ validate_age_scheme(x)
 
 \method{$}{agecraft_scheme}(x, name) <- value
 
+\method{$}{agecraft_interval_scheme}(x, name) <- value
+
 \method{[[}{agecraft_scheme}(x, ...) <- value
 
+\method{[[}{agecraft_interval_scheme}(x, ...) <- value
+
 \method{[}{agecraft_scheme}(x, i, ...) <- value
+
+\method{[}{agecraft_interval_scheme}(x, i, ...) <- value
 }
 \arguments{
 \item{intervals}{A nonempty \code{agecraft_interval} vector with an explicit time unit and
