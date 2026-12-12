@@ -1,0 +1,12 @@
+   1.20    1.50    1.80    1.83    2.15    2.50 
+Observations: 5 | Nonmissing: 3 | Missing: 2 
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 6065 ]
+
+══ Skipped tests (1) ═══════════════════════════════════════════════════════════
+• {mudnester} is not installed (1): 'test-mudnester.R:103:3'
+
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 6065 ]
+> 
+> proc.time()
+   user  system elapsed 
+ 70.362   5.142  74.611 

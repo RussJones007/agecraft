@@ -1,5 +1,18 @@
 # Development version 0.1.0.9005 — 2026-12-12
 
+## Completed integration validation — 2026-12-12
+
+Version 0.1.0.9005: full development and installed test suites each passed
+6,065 assertions, zero failures/warnings, and one optional mudnester skip.
+R CMD check completed with 0 errors, 0 warnings and the two existing
+purrr_eval/compiler-flag notes. Examples and all nine vignette rebuilds passed.
+[Cross-platform CI](https://github.com/RussJones007/agecraft/actions/runs/49033606278)
+passed Linux release/devel/oldrel-1, macOS release and Windows release on 372144b.
+The full run identified and resolved one historical-fixture constructor call;
+its old type policy is normalized before reconstruction without changing its
+behavioral assertions. S7 remains discussion only; no migration was introduced.
+The maintainer has authorized integration into main with no new barriers.
+
 ## Logical overlap permission — 2026-12-12
 
 Replaced the constructor argument, stored field and registry column `type` with

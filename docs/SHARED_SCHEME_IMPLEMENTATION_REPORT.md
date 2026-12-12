@@ -428,3 +428,34 @@ The next separate commit increments the development version to 0.1.0.9005.
 The branch will then be pushed and full development tests, source-package checks,
 installed tests, examples, vignette builds and the existing five-platform CI
 matrix will run. Results will be recorded before the authorized merge into main.
+
+
+### Development version 0.1.0.9005: complete local validation
+
+Summary commit: 5095d22; version increment: 68e1f53. The first complete run found
+one migration test outside the focused selection that reconstructed an old fixture
+by passing type directly to the current constructor. Commit 372144b normalizes
+that historical policy before reconstruction; the committed fixture and all
+classification/metadata assertions are retained. Its focused regression passed
+39 assertions. The superseded CI run was cancelled and a fresh run was launched.
+
+On tested revision 372144b8dd1e29bcb0ac90d4dbb3b4336a0f440f, full development and
+installed suites each passed 6,065 assertions, zero failures/warnings, and one
+optional mudnester skip. R CMD check via devtools::check(document = FALSE) passed
+with 0 errors, 0 warnings and the same two pre-existing purrr_eval/compiler-flag
+notes. Examples and all nine vignette rebuilds passed. These existing notes were
+not treated as merge barriers; this is a development merge, not CRAN submission.
+
+See [check log](shared-scheme/evidence/version-9005-check.log) and
+[installed test summary](shared-scheme/evidence/version-9005-installed-tests.txt).
+Cross-platform CI passed all five jobs on that same tested revision: Linux
+release, devel and oldrel-1, macOS release, and Windows release.
+[Workflow run](https://github.com/RussJones007/agecraft/actions/runs/49033606278);
+[job evidence](shared-scheme/evidence/version-9005-ci.json).
+
+The final evidence commit changes only developer documentation and evidence;
+production source, tests, help, vignettes and version metadata match the tested
+revision. The maintainer has authorized merging into main after these checks.
+No new merge barrier remains. The integration uses a merge commit preserving the
+implementation branch history, followed by a push to origin/main. The final merge
+commit is identifiable in git history by its development-version merge subject.
