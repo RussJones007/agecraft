@@ -1,0 +1,10 @@
+⠼ |         45 | vector-metadata                                                
+✔ |         52 | vector-metadata
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 74.3 s
+
+── Skipped tests (1) ───────────────────────────────────────────────────────────
+• {mudnester} is not installed (1): 'test-mudnester.R:103:3'
+
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 5914 ]

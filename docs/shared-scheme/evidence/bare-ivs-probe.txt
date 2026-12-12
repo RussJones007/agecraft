@@ -1,0 +1,11 @@
+         Min          Max     Unique_n 
+"1990-01-01" "2000-01-01" "1970-01-02" 
+[1] "[1990-01-01, 2000-01-01)"
+function(object, ...) {
+  start <- min(object) |> iv_start()
+  end <- max(object) |> iv_end()
+  unique_n <- unique(object) |> length()
+  c("Min" = start, "Max" = end, "Unique_n" = unique_n)
+}
+<environment: namespace:agecraft>
+[1] FALSE
