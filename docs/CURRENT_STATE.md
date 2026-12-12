@@ -1,5 +1,16 @@
 # Development version 0.1.0.9004 — 2026-12-12
 
+## Approved removal of bare-ivs inspection methods — 2026-12-12
+
+Removed the two bare-ivs methods formerly in R/utils.r. Age-specific methods
+remain independent. Bare intervals use dependency/base inspection behavior;
+format() displays their boundaries. This follows separate maintainer approval
+after the shared scheme refactor. Validation results are recorded in the
+shared scheme implementation report's follow-up section. Development and
+installed tests each passed 5,930 assertions with one optional skip; package
+check passed with 0 errors, 0 warnings and the two existing notes, including
+examples and all nine vignette rebuilds.
+
 ## Shared scheme architecture — 2026-12-12
 
 Validation: 5,930 development and installed-test assertions passed, with one

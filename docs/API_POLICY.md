@@ -286,9 +286,13 @@ remain available through the next non-development release. `age.groups` remains
 a compatibility alias for `age_interval_presets` through that release. Removal
 requires a later announced breaking release; no removal date is set.
 
-The existing `as.character.ivs_iv()` and `summary.ivs_iv()` registrations are
-retained for compatibility. New features operate on `agecraft_interval` explicitly and
-will not add methods to the bare ivs class.
+Agecraft does not register `as.character()` or `summary()` methods for bare
+`ivs_iv` objects. Their behavior is supplied by ivs, vctrs and base R; those
+dependencies may not implement these operations for bare intervals. Use
+`format()` to inspect bare interval boundaries. Agecraft specializes its own
+`agecraft_interval` class for age labels and coverage summaries. Removal of the
+former bare-ivs registrations is an approved pre-CRAN compatibility change;
+callers relying on their output must adapt.
 
 ## Age schemes
 

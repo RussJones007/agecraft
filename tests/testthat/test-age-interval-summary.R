@@ -48,7 +48,7 @@ test_that("missing intervals do not create infinite extrema or coverage claims",
   expect_equal(out$n_missing, 1)
   expect_equal(out$n_nonmissing, 2)
   raw <- ivs::iv(c(0, 5), c(5, Inf))
-  expect_identical(summary(raw), c(Min = 0, Max = Inf, Unique_n = 2))
+  expect_identical(summary(as_age_interval(raw))$Unique_n, 2L)
   expect_true(is.function(getS3method("summary", "agecraft_interval")))
 })
 

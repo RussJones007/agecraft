@@ -1,5 +1,8 @@
 # Shared scheme implementation report
 
+Sections 1–14 record the completed shared-scheme refactor. The follow-up at the
+end records the subsequently approved bare-ivs method removal and its validation.
+
 ## 1. Executive summary
 
 Alternative B is implemented on `architecture/shared-scheme`. The meaningful
@@ -198,7 +201,10 @@ partition predicate or stored status is needed now: summary completeness and
 overlaps suffice to derive mathematical partition status. Renaming without a
 separate decision would break established arguments and provenance fingerprints.
 
-## 12. Bare-ivs recommendation — not implemented
+## 12. Bare-ivs recommendation — original refactor decision
+
+The following records the original refactor boundary. Subsequent maintainer
+approval and removal are documented in the follow-up section at the end.
 
 Both summary.ivs_iv and as.character.ivs_iv remain registered, untouched in
 R/utils.r. Git history traces their introduction to the initialization commit
@@ -326,3 +332,35 @@ status and evidence files. Production source, NAMESPACE, tests and vignettes are
 identical to the CI-tested revision. No merge or policy/bare-ivs change occurred.
 All six implementation milestones and final CI verification are complete;
 maintainer review and merge approval remain outstanding.
+
+
+## Follow-up: approved removal of bare-ivs methods
+
+The maintainer subsequently approved removing both methods. R/utils.r and its
+two S3 registrations were removed in a separate change, reducing registrations
+from 114 to 112. No age-specific implementation
+or computational worker was changed. Ordinary ivs objects revert to dependency
+and base behavior; format() remains the boundary inspection interface. Code that
+relied on the former bare as.character/summary output must adapt. This removal
+also eliminates the Date-count bug by removing its faulty summary implementation.
+The original cross-platform results above describe the shared scheme refactor
+before this separately approved change. Follow-up validation is recorded below.
+
+Runtime verification with ivs 0.2.0 and vctrs 0.7.4: format() displays bare
+Date interval boundaries; as.character() reports an unsupported conversion and
+summary() reports an unimplemented summary. Neither fallback supplies the
+former Agecraft behavior. This is an intentional compatibility consequence.
+
+Follow-up validation: full development and installed suites each passed 5,930
+assertions with zero failures/warnings and one optional mudnester skip. Package
+check completed with 0 errors, 0 warnings and the same two existing purrr/compiler
+notes; examples and all nine vignette rebuilds passed. The API snapshot removes
+exactly the two approved registrations and their method signatures. Two obsolete
+tests of the former bare methods now check format(raw) and age-specific summaries
+after explicit conversion; their classification and metadata assertions remain.
+Roxygen regenerated NAMESPACE and interval help, whose rendered text was checked.
+Its existing annotation advisories for the two private scheme S3 hooks remain;
+no additional registrations were introduced to address unrelated advisories.
+`git diff --check` passed. Cross-platform CI was not rerun for this follow-up.
+See [check evidence](shared-scheme/evidence/bare-ivs-removal-check.log) and
+[test summary](shared-scheme/evidence/bare-ivs-removal-tests.txt).

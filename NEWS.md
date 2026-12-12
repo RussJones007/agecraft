@@ -1,5 +1,15 @@
 # agecraft 0.1.0.9004 (development version)
 
+## Bare interval inspection
+
+* Removed Agecraft's `as.character.ivs_iv()` and `summary.ivs_iv()` methods.
+  Ordinary ivs objects use dependency/base behavior; with the current
+  dependencies, bare `as.character()` and `summary()` are unsupported. Use
+  `format()` to inspect their boundaries. Code relying on the former output may
+  need adaptation. Agecraft interval character labels and coverage summaries
+  retain their class-specific methods. The removed summary could misrepresent
+  a unique-interval count as a Date for Date-backed intervals.
+
 ## Shared interval scheme architecture
 
 * New age schemes inherit from `agecraft_interval_scheme` after

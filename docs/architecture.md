@@ -203,7 +203,7 @@ Agecraft defines intervals and classification semantics; `tarr.pop` owns HDF5-ba
 
 `API_POLICY.md` identifies the primary public workflow as `calculate_age()`, `age()`, `as_age()`, `is_age()`, `categorize_age()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`, `age_auto_unit()`, and `compare_age_intervals()`. S3 registrations are supporting infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` remain exported for compatibility but are not preferred for new usage.
 
-The deprecated `age_cat()`, `calc_age()`, `age.cat()` and the `age.groups` alias must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. Existing `as.character.ivs_iv()` and `summary.ivs_iv()` registrations are retained; do not extend bare `ivs` with new scheme methods.
+The deprecated `age_cat()`, `calc_age()`, `age.cat()` and the `age.groups` alias must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. The separately approved bare `as.character.ivs_iv()` and `summary.ivs_iv()` registrations have been removed. Use dependency/base behavior for bare intervals and `format()` for their display; specialize Agecraft classes for domain behavior.
 
 Scheme implementation should be additive and must not silently change `calculate_age()` output defaults, age precision, group equality, label behavior, overlap errors, or unit conversion rules. Document any proposed API change before coding.
 

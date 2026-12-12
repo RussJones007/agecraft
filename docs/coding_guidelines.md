@@ -60,7 +60,7 @@ If documents disagree, **do not silently choose a new behavior**. Preserve the c
 - Preserve the S3 `agecraft_age`, `agecraft_interval` and ordered-factor `agecraft_group` classes
   and their contracts. `agecraft_interval` is an `ivs`-based interval vector; do not replace it with a plain data frame or lower/upper cut-point list.
 - Follow the established `vctrs` proxy, prototype, casting, restoration, slicing, and concatenation behavior. Test class and metadata retention after vector operations.
-- Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` beyond existing compatibility registrations without an explicit design decision.
+- Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` without an explicit design decision; the former bare inspection registrations have been removed.
 - Use validated constructors rather than setting class or internal record fields ad hoc. Keep internal helpers private unless a public use case justifies export.
 - Handle length-zero vectors, missing values, and incompatible types deliberately.
 - `agecraft_scheme` is a metadata-bearing S3 object **containing** an `agecraft_interval` vector, not inheriting from `agecraft_interval` and not attached to every observation. Consult `docs/age_scheme.md` section 15 for implemented constructors, registry accessors, and validation contracts.

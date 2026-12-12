@@ -13,7 +13,8 @@ unvalidated symbols. summary(x) returns a list of counts, Min/Max/Unique_n, unit
 overlaps, internal gaps and open-ended status. Gaps are relative to the enclosing
 present span, never an inferred population domain. Empty/all-missing inputs have
 NA extrema and no internal gaps. This replaces the old numeric summary only for
-age_interval; bare ivs compatibility remains unchanged.
+age_interval. Bare ivs inspection uses dependency/base behavior; use format()
+for bare interval display.
 
 
 
