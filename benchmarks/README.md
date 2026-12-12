@@ -96,3 +96,27 @@ inside unchanged public functions. Reference namespace bindings are installed
 outside timed expressions and restored after each measurement. The million-row
 reference uses three iterations because it is slow; smaller sizes use ten.
 The earlier R-only prototype is retained for the feasibility record.
+
+## Final sweep and regression controls
+
+```sh
+AGECRAFT_BENCH_OUT=benchmarks/results/final Rscript benchmarks/run_benchmarks.R
+Rscript benchmarks/verify_regressions.R
+Rscript benchmarks/render_performance_summary.R
+```
+
+The regression controls retest large cross-run flags with balanced blocks and
+check original/current public bodies without source-reference attributes. The
+separate `verify_installed_regressions.R` accepts an installed-library directory
+and `before`/`after`; run each in a fresh process against original/current source
+installations, then repeat in reverse order with a third argument `reverse`.
+Use commit `95c3066` for the original source and a normal optimized source-package
+installation for each variant. Both installations must use the same dependencies.
+The before run writes reference objects to a shared temporary directory; override
+that path with `AGECRAFT_REFERENCE_RESULTS` when needed.
+
+`benchmark_ordered_dates.R` takes the same library and before/after arguments and
+explicitly sorts birth dates. This differs from the ordinary fixture's sorted
+numeric-age scenario. All generated reports/figures and saved timing uncertainty
+are summarized in `reports/performance_summary.md`. Analysis/CI controls do not
+add timing assertions to the package tests.

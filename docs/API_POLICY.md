@@ -273,7 +273,7 @@ will not add methods to the bare ivs class.
 `categorize_age_from_dates(birth_date, reference_date, by, unit = NULL,
 leap_day = c("mar1", "feb28"), multiple = c("error", "first", "last"),
 output = c("factor", "interval"))` is an additive date-based interface.
-It requires explicit reference dates and a scheme or interval vector. It uses
+It requires explicit reference dates and a scheme or interval vector. Its results match
 `calculate_age(output = "age")` then `categorize_age(convert_units = "none")`.
 Units are inferred from the definition, or required explicitly for unitless
 intervals; conflicting units error. Existing date recycling, calendar, leap-day,

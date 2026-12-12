@@ -5,6 +5,26 @@
 
 # Agecraft architecture
 
+## Calendar date classification performance — 2026-12-12
+
+Date classification uses a fused native calendar/index loop for disjoint present
+intervals and year/month units. R retains definition validation, date recycling,
+unit policy and result metadata. The native loop shares scalar anniversary
+arithmetic with calendar_age_cpp(); no intermediate age vector is constructed.
+Overlaps, elapsed units, unsupported native dates and diagnostic cases retain
+the staged reference path. See benchmarks/reports/fused_engine_results.md for
+measurements and limits. Public signatures and numerical policies are unchanged.
+
+## Age-unit conversion performance — 2026-12-12
+
+For supported simple time units, the existing R conversion worker obtains the
+scale from units once per operation, checks zero offset and multiplies the vector
+in the dependency's operand order. Scalar, empty and nonstandard cases retain the
+original path. No constant calendar lengths, caches, public interfaces or compiled
+dependencies are added; approximation policy stays in the existing semantic layer.
+See benchmarks/reports/unit_conversion_results.md for bitwise equivalence tests
+and paired public-workflow measurements.
+
 ## Classification consolidation and explicit cuts — 2026-12-11
 
 The maintainer lifted the API freeze for deliberate simplification. Ordinary

@@ -1,5 +1,13 @@
 # agecraft 0.1.0.9003 (development version)
 
+## Performance
+
+* Date-based classification is faster and allocates less memory for supported
+  year/month schemes with non-overlapping categories. Fractional boundaries,
+  leap-day policies, result metadata and diagnostic behavior are preserved.
+* Conversion between supported age units is faster for large vectors, while
+  retaining the existing approximation controls and numerical results.
+
 ## Breaking changes
 
 * Formal S3 classes are package-prefixed: `age` becomes `agecraft_age`,

@@ -1,3 +1,39 @@
+# Performance benchmarking and optimization — 2026-12-12
+
+Dedicated branch: `benchmarking`, based on clean/up-to-date main `95c3066`.
+The maintainer approved the fused-engine proposal before production work.
+
+- Permanent development benchmarks preserve the 898-case baseline, 908-case final
+  sweep, paired acceptance measurements, profiling, environment/source metadata,
+  figures and reports. Benchmark files are excluded from source packages.
+- Date classification fuses shared calendar arithmetic with disjoint searching
+  for supported year/month workflows. Existing staged calculation/classification
+  remains the fallback and testing reference; public signatures, class/metadata,
+  calendar precision, leap policies, unit rules and diagnostics are preserved.
+  Paired million-row results improved about 2.2x with 81% less R-visible allocation.
+- The R unit-conversion worker reuses the dependency-provided zero-offset scale
+  across supported vectors. No hard-coded coefficients, caches, new dependencies
+  or C++ unit system were added. Million-row mixed-unit classification improved
+  about 75x in paired tests; all 49 supported unit pairs match original raw doubles.
+- Final local development suite: 5,803 passing assertions, no failures/warnings,
+  one optional mudnester skip. Final package check: 0 errors, 0 warnings, two
+  existing purrr/native-compiler notes; installed tests, examples and nine
+  vignette rebuilds pass. All five CI matrix jobs passed (Linux release/devel/
+  oldrel-1, macOS release and Windows release).
+- Windows CI checkout excludes already-build-ignored development reference PDFs
+  with colon-containing filenames and scopes the index setting to checkout.
+  Reference documents were not renamed or restructured.
+
+See [the final performance report](../benchmarks/reports/performance_summary.md),
+[fused-engine results](../benchmarks/reports/fused_engine_results.md),
+[unit-conversion results](../benchmarks/reports/unit_conversion_results.md) and
+[CI run](https://github.com/RussJones007/agecraft/actions/runs/48994527959).
+The report explicitly records GC-sensitive timing variation in unchanged paths;
+no uniform speedup across every operation is claimed. The branch remains
+unmerged for maintainer review. No version increment or public API change.
+
+---
+
 # Package-prefixed S3 identifiers — 2026-12-12
 
 Dedicated branch: `codex/package-prefixed-s3-classes`, based on main `a34f8f1`.

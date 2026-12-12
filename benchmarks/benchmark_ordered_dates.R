@@ -1,0 +1,18 @@
+# Actual ordered birth dates, independently installed original/current packages.
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 2L || !args[2L] %in% c("before", "after")) stop("Supply library path and before/after")
+shared <- Sys.getenv("AGECRAFT_REFERENCE_RESULTS",
+                     file.path(dirname(tempdir()), "agecraft-installed-comparison"))
+dir.create(shared, recursive = TRUE, showWarnings = FALSE)
+library(agecraft, lib.loc = args[1L])
+source("benchmarks/benchmark_helpers.R")
+options(agecraft.classify.unmatched = "allow")
+set.seed(20261212)
+f <- benchmark_fixture(1000000L, 20L)
+f$births <- sort(f$births, decreasing = TRUE, na.last = TRUE)
+fun <- function() categorize_age_from_dates(f$births, f$reference, f$scheme)
+path <- file.path(shared, "ordered_dates.rds")
+if (args[2L] == "before") saveRDS(fun(), path)
+stopifnot(identical(fun(), readRDS(path)))
+x <- benchmark_measure("ordered_dates", args[2L], 1000000L, 20L, "ordered_births", fun, 10L)
+write.csv(x, paste0("benchmarks/results/final/ordered_dates_",args[2L],".csv"), row.names = FALSE)

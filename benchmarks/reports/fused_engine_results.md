@@ -147,3 +147,9 @@ Final milestone check: `devtools::check(document = FALSE)` completed with
 assertions with the same optional mudnester skip. Examples and all nine vignette
 rebuilds passed. The regenerated date help was rendered to text and inspected.
 Validation summaries are preserved in `../results/fused/validation.txt`.
+
+The final installed-snapshot supplement explicitly orders birth dates, rather
+than relying on the inherited fixture label `sorted` (which sorts only numeric
+ages). At one million ordered dates, original/current installed packages measured
+209.31/85.56 ms (2.45x), with 202.26/38.17 MiB allocated. Complete outputs match.
+See `../results/final/ordered_dates_*.csv` and the performance summary.

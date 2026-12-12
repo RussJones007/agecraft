@@ -1,0 +1,7 @@
+Full development suite: PASS 5803, FAIL 0, WARN 0, SKIP 1 (optional mudnester).
+Full installed suite passed; examples and nine vignette rebuilds passed.
+devtools::check(document=FALSE): 0 errors, 0 warnings, 2 existing notes.
+Final source archive inspected: benchmarks/ excluded.
+Main suite: 908 measurements, including all 898 baseline cases and 10 new arithmetic cases.
+CI: 48994527959, all five jobs successful, production code at 3e07bfe via 37c36f0.
+Controlled regression probes and installed ABBA controls retained; GC timing limits documented.

@@ -1,7 +1,8 @@
 # Proposal: fuse calendar ages and disjoint classification
 
-Status: proposed; production implementation requires explicit maintainer approval.
-This proposal follows the approval gate in the attached performance brief.
+Status: approved by the maintainer in chat on 2026-12-12.
+This file records the milestone-2 design. Implementation and measured outcomes
+are documented in [the fused-engine results](fused_engine_results.md).
 
 ## Existing path
 

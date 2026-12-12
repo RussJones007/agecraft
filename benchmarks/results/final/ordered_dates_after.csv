@@ -1,0 +1,2 @@
+"suite","operation","n","k","scenario","median_seconds","q25_seconds","q75_seconds","min_seconds","max_seconds","iterations_per_second","allocated_bytes","gc_per_second","iterations","garbage_collections"
+"ordered_dates","after",1000000,20,"ordered_births",0.085563710599672,0.0811748525884468,0.0896455394104123,0.0767809731187299,0.140681645134464,11.1080346919745,40020376,15.5512485687643,10,14

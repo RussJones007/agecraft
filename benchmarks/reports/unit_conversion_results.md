@@ -75,6 +75,8 @@ Git state and session/dependency versions accompany the raw data.
 | 1,000,000 | public_classification | 11712.099 | 155.580 | 75.3x | 198.777 | 175.518 | 11.7% |
 | 100,000 | private_year_month_approx | 1218.956 | 0.751 | 1623.1x | 4.052 | 0.763 | 81.2% |
 
+![Mixed-unit classification scaling](unit_conversion_scaling.png)
+
 ## Maintenance and scope
 
 The change is one small R branch in the existing worker. It introduces no C++,
