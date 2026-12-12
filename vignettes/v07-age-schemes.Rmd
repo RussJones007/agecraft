@@ -21,6 +21,13 @@ with an identifier, purpose, provenance, and validation rules. Store the scheme
 once and reuse it across observations. It is an S3 metadata object containing
 an interval vector, rather than another vector class attached to every age.
 
+Age schemes are scalar metadata objects containing interval definitions. New
+objects inherit from `agecraft_scheme` and `agecraft_interval_scheme`; the shared
+parent supports citation, overlap inspection and validated replacement. Use
+`is_age_scheme()` to identify age schemes. Older saved schemes without the
+parent remain supported and are not changed by inspection. See `?age_scheme`
+for class and editing rules.
+
 ## A user-defined five-year partition
 
 Intervals include their lower bound and exclude their upper bound: `[0,5)`

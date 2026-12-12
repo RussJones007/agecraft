@@ -299,6 +299,11 @@ devtools::check()
 
 ## Reusable age schemes
 
+New schemes inherit from `agecraft_scheme` and `agecraft_interval_scheme`.
+The parent supports shared citation, overlap inspection and validated replacement.
+Use `is_age_scheme()` to identify them; older saved schemes remain supported.
+
+
 Wrap named, unit-bearing groups in `age_scheme()` to declare a partition or overlapping classification with purpose and provenance. By default, the domain is inferred from the interval span and completeness is calculated. Supply an explicit domain to assess intended coverage beyond that span. `summary(scheme)` reports effective bounds, `domain_inferred`, gaps, and calculated `complete`. Use `stopifnot(isTRUE(summary(scheme)$complete))` when your workflow requires full coverage.
 
 ``` r

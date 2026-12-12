@@ -48,6 +48,16 @@
 #'   a logical scalar. `validate_age_scheme()` invisibly returns the valid object
 #'   or errors. `scheme_intervals()` returns its `agecraft_interval` vector. Replacement
 #'   methods return the validated updated scheme.
+#' @aliases agecraft_scheme agecraft_interval_scheme
+#' @section Scheme classes:
+#' Newly constructed objects inherit from `agecraft_scheme` and
+#' `agecraft_interval_scheme`, in that order. A scheme is one metadata list
+#' containing interval definitions, rather than an interval vector. The parent
+#' supplies citation, overlap inspection and validated metadata replacement.
+#' Age schemes retain age-specific validation, units, display and classification.
+#' Older serialized schemes without the parent remain supported. Inspection
+#' leaves their classes unchanged; edits retain the input class. Reconstructing
+#' with `age_scheme()` creates the current class vector.
 #' @details Scheme units must be second, minute, hour, day, week, month or year.
 #'   Completeness is calculated by subtracting the intervals' coverage from the
 #'   effective domain using [ivs::iv_set_difference()]. With `domain = NULL`,

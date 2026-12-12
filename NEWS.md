@@ -1,5 +1,15 @@
 # agecraft 0.1.0.9004 (development version)
 
+## Shared interval scheme architecture
+
+* New age schemes inherit from `agecraft_interval_scheme` after
+  `agecraft_scheme`. Citation, overlap inspection and validated replacement
+  share parent methods. Stored fields, public signatures, interval and group
+  classes, classification, units and provenance rules are preserved.
+* Older schemes without the parent retain concrete method compatibility;
+  inspection does not upgrade them and edits preserve their class vector.
+
+
 ## Performance benchmarking and optimization
 
 This development version integrates the `benchmarking` branch. It adds a

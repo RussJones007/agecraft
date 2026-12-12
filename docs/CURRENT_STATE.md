@@ -1,5 +1,27 @@
 # Development version 0.1.0.9004 — 2026-12-12
 
+## Shared scheme architecture — 2026-12-12
+
+New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.
+The concrete class remains first. The parent describes a scalar, documented
+interval classification system: nonempty valid definitions in one coordinate
+domain, unique labels, identity, source metadata, first ancestry, classification
+policy, and effective-domain coverage. It supplies citation, overlap inspection,
+and atomic validated replacement. It does not supply interval arithmetic.
+
+Age validation, units, numeric domains, definition keys, formatting, extraction,
+and classification remain concrete responsibilities. Schemes still contain an
+ivs-backed interval vector and retain their existing list schema and attributes.
+Interval and assignment inheritance are unchanged. Older schemes lacking the
+parent retain concrete forwarding methods. Inspection never adds a parent;
+replacement retains the input class, while reconstruction with age_scheme()
+adds the parent. Forward reading of pre-change objects is tested; older package
+versions are not guaranteed to support every newly constructed object.
+
+See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
+private extension contracts, method ownership, evidence and deferred decisions.
+
+
 Merged the completed `benchmarking` work into `main` after maintainer approval.
 The version/date metadata and NEWS summary identify this integration separately
 from the earlier class-prefix changes in 0.1.0.9003. Production algorithms are

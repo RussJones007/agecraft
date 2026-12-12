@@ -2,6 +2,8 @@
 % Please edit documentation in R/age-scheme-class.R, R/age-scheme-replace.R
 \name{age_scheme}
 \alias{age_scheme}
+\alias{agecraft_scheme}
+\alias{agecraft_interval_scheme}
 \alias{is_age_scheme}
 \alias{scheme_intervals}
 \alias{validate_age_scheme}
@@ -136,6 +138,18 @@ The stored \code{domain} remains NULL for automatic inference. \code{x$complete}
 calculated at construction and after edits and cannot be assigned directly.
 To require complete coverage, check \code{isTRUE(summary(x)$complete)}.
 }
+\section{Scheme classes}{
+
+Newly constructed objects inherit from \code{agecraft_scheme} and
+\code{agecraft_interval_scheme}, in that order. A scheme is one metadata list
+containing interval definitions, rather than an interval vector. The parent
+supplies citation, overlap inspection and validated metadata replacement.
+Age schemes retain age-specific validation, units, display and classification.
+Older serialized schemes without the parent remain supported. Inspection
+leaves their classes unchanged; edits retain the input class. Reconstructing
+with \code{age_scheme()} creates the current class vector.
+}
+
 \section{Construction and edit warnings}{
 
 \code{domain = NULL} infers the smallest enclosing span. Internal gaps are reported
