@@ -1,0 +1,16 @@
+Integration date: 2026-12-12 (America/Chicago)
+Version: 0.1.0.9004
+Integrated branch head: 43f49fd
+Main fast-forwarded from: 95c3066
+Production R/C++ code and tests unchanged relative to integrated branch.
+Command: devtools::check(document = FALSE, check_dir = "/tmp/agecraft-9004-integration-check")
+Result: 0 errors, 0 warnings, 2 pre-existing notes.
+Notes: purrr_eval native-symbol inspection; host -mno-omit-leaf-frame-pointer flag.
+Installed tests: PASS 5803, FAIL 0, WARN 0, SKIP 1 (optional mudnester absent).
+Examples: passed.
+Vignette rebuilds: all nine passed.
+Source archive version: 0.1.0.9004, verified.
+Source archive benchmarks/ entries: none, verified.
+Original performance measurements remain labeled 0.1.0.9003.
+Prior five-platform CI covers identical production code:
+https://github.com/RussJones007/agecraft/actions/runs/48994527959

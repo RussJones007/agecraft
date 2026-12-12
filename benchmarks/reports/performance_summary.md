@@ -6,7 +6,9 @@ The `benchmarking` branch establishes permanent benchmarks and implements two
 measured optimizations without changing public APIs, class architecture,
 interval semantics or dependencies. The starting point was clean, up-to-date
 `main` at `95c3066`. The fused-engine design was approved before production work.
-The branch is prepared for maintainer review and remains unmerged.
+The maintainer approved integration into `main` on 2026-12-12, for development
+version 0.1.0.9004. Measurements retain their original 0.1.0.9003 metadata; the
+integration version increment does not change production algorithms.
 
 The paired acceptance measurements show:
 
@@ -214,3 +216,18 @@ boundaries and approximation consent in examples. Report hardware, versions,
 iterations, GC treatment and output size; avoid universal speed claims from one
 machine. Link this report's paired figures and raw results as evidence rather than
 turning timing thresholds into brittle unit tests.
+
+## Integration into main: 0.1.0.9004
+
+The maintainer approved merging `benchmarking` on 2026-12-12. Main was
+fast-forwarded to the completed branch, then DESCRIPTION was advanced from
+0.1.0.9003 to 0.1.0.9004 and NEWS gained a consolidated summary with measured
+results. Historical benchmark versions, commits and source hashes are preserved.
+
+The incremented version passed a fresh `devtools::check(document = FALSE)`:
+0 errors, 0 warnings and the same two pre-existing notes. Installed tests passed
+5,803 assertions, with no failures/warnings and one optional mudnester skip;
+examples and all nine vignette rebuilds passed. The source archive's version and
+benchmark exclusion were verified. Production R/C++ code and tests are identical
+to branch head `43f49fd`; no benchmarks were rerun or relabeled for this metadata
+change. The validation record is `../results/integration_0.1.0.9004.txt`.

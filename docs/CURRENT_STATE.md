@@ -1,3 +1,27 @@
+# Development version 0.1.0.9004 — 2026-12-12
+
+Merged the completed `benchmarking` work into `main` after maintainer approval.
+The version/date metadata and NEWS summary identify this integration separately
+from the earlier class-prefix changes in 0.1.0.9003. Production algorithms are
+identical to the already-tested performance branch; measured results retain their
+original 0.1.0.9003 metadata rather than being relabeled as new benchmark runs.
+
+NEWS records the complete infrastructure, fused calendar classification, R-only
+unit conversion, measured gains, numerical/metadata safeguards, CI portability
+work and remaining timing uncertainty. Full reports, figures and raw evidence
+remain under `benchmarks/`.
+
+Version 0.1.0.9004 passed `devtools::check(document = FALSE)` after integration:
+0 errors, 0 warnings and the same two existing purrr/compiler notes. Its installed
+suite passed 5,803 assertions with no failures or warnings and one optional
+mudnester skip; examples and all nine vignette rebuilds passed. The source archive
+has version 0.1.0.9004 and excludes benchmarks. Production R/C++ code and tests
+match the validated `benchmarking` head `43f49fd`. The prior five-platform CI run
+therefore covers the same algorithms; the metadata-only increment was checked
+locally. See `benchmarks/results/integration_0.1.0.9004.txt` for the record.
+
+---
+
 # Performance benchmarking and optimization — 2026-12-12
 
 Dedicated branch: `benchmarking`, based on clean/up-to-date main `95c3066`.
@@ -29,8 +53,9 @@ See [the final performance report](../benchmarks/reports/performance_summary.md)
 [unit-conversion results](../benchmarks/reports/unit_conversion_results.md) and
 [CI run](https://github.com/RussJones007/agecraft/actions/runs/48994527959).
 The report explicitly records GC-sensitive timing variation in unchanged paths;
-no uniform speedup across every operation is claimed. The branch remains
-unmerged for maintainer review. No version increment or public API change.
+no uniform speedup across every operation is claimed. The maintainer approved
+integration on 2026-12-12. The branch has been merged into main for development
+version 0.1.0.9004, with no public API change.
 
 ---
 

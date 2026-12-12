@@ -1,12 +1,75 @@
-# agecraft 0.1.0.9003 (development version)
+# agecraft 0.1.0.9004 (development version)
 
-## Performance
+## Performance benchmarking and optimization
 
-* Date-based classification is faster and allocates less memory for supported
-  year/month schemes with non-overlapping categories. Fractional boundaries,
-  leap-day policies, result metadata and diagnostic behavior are preserved.
-* Conversion between supported age units is faster for large vectors, while
-  retaining the existing approximation controls and numerical results.
+This development version integrates the `benchmarking` branch. It adds a
+reproducible performance baseline, two measured optimizations, regression tests,
+and cross-platform validation. Public functions, arguments, class representations,
+calendar and interval semantics, approximation controls, and dependencies are
+unchanged by this performance work.
+
+### Calendar ages and category assignments
+
+* `categorize_age_from_dates()` combines calendar age calculation and disjoint
+  interval matching for supported year/month workflows. It avoids intermediate
+  age vectors and repeated categorical reconstruction while retaining interval
+  definitions, labels and observation units.
+* The existing staged workflow remains the reference and fallback for overlapping
+  definitions, elapsed units, unsupported dates and diagnostic cases. Leap-day
+  policies, fractional precision, exact half-open boundaries, missing values,
+  recycling rules and warning/error behavior are preserved.
+
+### Age-unit conversion
+
+* Conversion of supported age vectors reuses a zero-offset scale obtained from
+  `units`, avoiding per-observation conversion setup. There are no hard-coded
+  calendar conversion factors, persistent caches or new compiled dependencies.
+* Scalar, empty, nonstandard-unit and unsupported conversions keep their existing
+  path. Month/year approximation still requires explicit consent. All 49 supported
+  unit pairs matched the original conversion, including raw double representations,
+  across 2,009 edge and random values.
+
+### Measured results
+
+Paired measurements on the development host include complete public workflows:
+
+| Workflow | Observations | Before | After | Speedup | R-visible allocation reduction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Calendar date classification | 1,000,000 | 230.32 ms | 106.73 ms | 2.16x | 81.1% |
+| Calendar date classification | 10,000,000 | 3.13 s | 1.21 s | 2.58x | 81.1% |
+| Day-to-hour age conversion | 100,000 | 1.165 s | 3.17 ms | 367x | 30.6% |
+| Mixed-unit classification | 1,000,000 | 11.71 s | 155.58 ms | 75x | 11.7% |
+
+These are host-specific measurements collected with version 0.1.0.9003 before
+this integration/version increment. R-visible allocation is cumulative allocation,
+not peak memory or total native allocation. Important acceptance cases use ten
+measured iterations; the ten-million-row date and million-row unit-reference cases
+use three to bound runtime. GC-sensitive timing variation in unchanged operations
+is documented in the full report; no uniform speedup is claimed for every operation.
+The optimized unstripped native library increased by 76,384 bytes (6.6%).
+
+### Benchmark infrastructure and validation
+
+* `benchmarks/` contains permanent runners, reproducible fixtures, profiling tools,
+  raw CSV/RDS measurements, environment and source metadata, figures and reports.
+  The final sweep preserves all 898 baseline cases and adds ten arithmetic cases,
+  for 908 measurements across 100–1,000,000 observations and 5–1,000 categories.
+  Date-specific acceptance tests additionally reach ten million observations.
+* Correctness coverage includes randomized equivalence, leap/calendar boundaries,
+  exact interval membership, missing and empty inputs, unit policies, metadata,
+  diagnostics and compatibility. The completed implementation passed 5,803
+  assertions with no failures or warnings and one optional mudnester skip.
+  Package checks passed with zero errors and warnings and two pre-existing notes;
+  examples and all nine vignette rebuilds passed.
+* CI passed on Linux release, oldrel-1 and devel, macOS release and Windows release.
+  CI checkout now excludes already-build-ignored reference PDFs with filenames
+  incompatible with Windows, using a checkout-scoped Git configuration override.
+  Reference documents were not renamed or restructured.
+* Benchmark dependencies remain development-only and `benchmarks/` is excluded
+  from source packages. Results, methodology, limitations and future opportunities
+  are preserved in `benchmarks/reports/performance_summary.md`.
+
+# agecraft 0.1.0.9003
 
 ## Breaking changes
 
