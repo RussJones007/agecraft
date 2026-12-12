@@ -1,5 +1,17 @@
 # Agecraft — Roadmap to Initial CRAN Release
 
+## Authorized API refinement — 2026-12-11
+
+Following the baseline audit/correctness commit, the maintainer authorized common
+interval access, read-only unit methods, measured-age and interval summaries, and
+scheme formatting. The release freeze permits these explicit additions only.
+Classification/coercion redesign, new unit setters, website infrastructure and
+new deprecations remain deferred. The implementation report and verified fixture
+diff live in docs/api_review/. The refinement is packaged as development version
+0.1.0.9002; the maintainer authorized its commit and push on 2026-12-11. No package release, CRAN submission
+or website publication is authorized.
+
+
 ## 1. Purpose
 
 Prepare the `agecraft` R package for its initial public release on CRAN, accompanied by a comprehensive documentation website built using `pkgdown` and hosted on GitHub Pages.

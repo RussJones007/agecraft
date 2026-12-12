@@ -110,6 +110,10 @@ not assign observations to statistical groups. Intervals are left-closed and
 right-open \verb{[start, end)}. Schemes can contain overlaps, gaps, or both.
 }
 \details{
+Use \code{\link[=age_intervals]{age_intervals()}} as the common definition accessor and \code{\link[=units]{units()}} for
+definition units. The class-specific accessor remains supported without
+deprecation warnings.
+
 Scheme units must be second, minute, hour, day, week, month or year.
 Completeness is calculated by subtracting the intervals' coverage from the
 effective domain using \code{\link[ivs:iv_set_difference]{ivs::iv_set_difference()}}. With \code{domain = NULL},
@@ -217,7 +221,7 @@ g <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
 names(g) <- c("Children", "Adults", "Older adults")
 s <- age_scheme(g, "example", "Example bands")
 s
-scheme_intervals(s)
+age_intervals(s)
 summary(s)
 # Illustrative overlapping definitions, without an external authority claim.
 g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")

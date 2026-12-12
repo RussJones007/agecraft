@@ -1,0 +1,22 @@
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+1.200000 1.500000 1.800000 1.833333 2.150000 2.500000 
+$numerator
+[1] "year"
+
+$denominator
+character(0)
+
+attr(,"class")
+[1] "symbolic_units"
+[1] "Example bands [example; 2 intervals; year; type=partition]"
+<age_interval (year) [2]>
+[1] 0-4 5+ 
+$numerator
+[1] "year"
+
+$denominator
+character(0)
+
+attr(,"class")
+[1] "symbolic_units"
+Implementation report examples verified

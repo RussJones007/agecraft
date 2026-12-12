@@ -1,5 +1,16 @@
 # `age_interval` architecture and behavioral contract
 
+## Shared inspection — 2026-12-11
+
+age_intervals(x) validates then returns the input interval vector unchanged.
+units(x) returns symbolic coordinate units or NULL; unrecognized labels remain
+unvalidated symbols. summary(x) returns a list of counts, Min/Max/Unique_n, unit,
+overlaps, internal gaps and open-ended status. Gaps are relative to the enclosing
+present span, never an inferred population domain. Empty/all-missing inputs have
+NA extrema and no internal gaps. This replaces the old numeric summary only for
+age_interval; bare ivs compatibility remains unchanged.
+
+
 > Completed naming refactor (2026-11-12): interval vectors use `age_interval`;
 > categorical assignments use `age_group`. See
 > [the migration guide](age_class_naming_migration.md) for compatibility changes.

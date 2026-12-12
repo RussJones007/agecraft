@@ -62,6 +62,8 @@ example_age <- age(ages_vec, unit = "year")
 example_age
 as.numeric(example_age)
 as.integer(example_age)
+units(example_age)
+summary(example_age)
 ```
 
 The ages are printed as whole numbers, with the time unit (year) and vector length [7] shown above them. The stored
@@ -206,7 +208,7 @@ table(categories)
 
 `age_interval(breaks = ...)` turns consecutive cut points into an `age_interval` vector. Each pair defines one interval, with no extra boundary appended. Here we explicitly say that the supplied cut points represent years. Choose a definition that fits your analysis; the presets are inherited reporting conventions, and their names and provenance are documented in the package.
 
-`categorize_age()` returns an `age_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `age_interval` definitions are available through `group_intervals()`. With `output = "interval"`, it returns one matched `age_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
+`categorize_age()` returns an `age_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `age_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `age_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 
 ## Make and name your own groups
 

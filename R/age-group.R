@@ -23,6 +23,10 @@
 #' Original numerical ages and scheme provenance are not stored. The `units`
 #' attribute, when present, describes the original observations; definition
 #' units are available from `group_intervals()`.
+#' Use [age_intervals()] as the common definition accessor and [units()] for
+#' definition units. The class-specific accessor remains supported without
+#' deprecation warnings.
+#'
 #' @param x Character category labels or a factor, one value per observation.
 #'   Every non-missing label must match a category defined by `intervals`.
 #'   Missing values are allowed. For `is_age_group()` and `group_intervals()`,
@@ -49,7 +53,7 @@
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- age_group(c("Adult", "Preschool", NA), intervals = bands)
 #' as.character(groups)     # One assignment per observation
-#' group_intervals(groups)  # One interval per available category
+#' age_intervals(groups)  # One interval per available category
 #' droplevels(groups)       # Remove unused School age and its interval
 #' @export
 age_group <- function(x = character(), intervals) {
@@ -111,8 +115,7 @@ is_age_group <- function(x) {
 #' @rdname age_group
 #' @export
 group_intervals <- function(x) {
-  validate_age_group(x)
-  attr(x, "intervals", exact = TRUE)
+  age_intervals.age_group(x)
 }
 
 #' @export

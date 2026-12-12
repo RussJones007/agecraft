@@ -1,5 +1,13 @@
 # age_group contract
 
+## Shared inspection — 2026-12-11
+
+Use age_intervals() for one defining interval per level, including unused levels.
+group_intervals() remains a compatible class-specific forwarding interface.
+units(group) returns symbolic definition units, not legacy observation units.
+These accessors validate without reclassification or structural mutation.
+
+
 An age_group is an integer ordered-factor subclass with classes
 `c("age_group", "ordered", "factor")`. It stores assignments, not original
 ages or scheme provenance. The intervals attribute contains one age_interval interval

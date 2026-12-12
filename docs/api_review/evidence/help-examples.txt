@@ -1,0 +1,17 @@
+Help/examples passed: age_intervals 
+Help/examples passed: units.agecraft 
+Help/examples passed: summary.age 
+Help/examples passed: summary.age_interval 
+Help/examples passed: format.age_scheme 
+Help/examples passed: age_group 
+Help/examples passed: age_scheme 
+Help/examples passed: age_group-class 
+Help/examples passed: agecraft-classes 
+Warning messages:
+1: In age_scheme(g, "overlap_example", "Overlapping age definitions",  :
+  Scheme intervals overlap; categories are not mutually exclusive. Use
+warn_overlap = FALSE for intentional overlap.
+2: In `$<-.age_scheme`(`*tmp*`, domain, value = c(0, 25)) :
+  Scheme does not completely cover its explicit domain. Uncovered: [0, 10). Use
+warn_incomplete = FALSE for intentional gaps.
+pkgdown reference topics resolved

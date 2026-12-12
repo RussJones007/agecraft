@@ -1,4 +1,15 @@
-# agecraft 0.1.0.9001 (development version)
+# agecraft 0.1.0.9002 (development version)
+
+* Add `age_intervals()` for validated definition access across intervals,
+  assignments and schemes; retain both class-specific accessors without warnings.
+* Add read-only `units()` methods for the four classes, returning symbolic units
+  (NULL when unspecified). Group units describe definitions, not observations.
+* Add fractional-age statistics and interval coverage summaries with readable
+  print methods, and a concise scheme formatter. Interval summaries intentionally
+  change from a numeric vector to a list retaining Min, Max and Unique_n fields;
+  bare ivs summaries are unchanged. Explicit summary digits affect printing only.
+
+# agecraft 0.1.0.9001
 
 * Complete the function-by-function review of 30 exports and 104 registered
   S3 methods. Record class behavior, interoperability boundaries, compatibility

@@ -1,0 +1,610 @@
+"name","signature","behavior","source"
+"[.age_group","function (x, i, ..., drop = FALSE)  NULL","Forwarded through NextMethod; validate downstream","{
+    validate_age_group(x)
+    out <- NextMethod(""["", drop = FALSE)
+    attr(out, ""intervals"") <- attr(x, ""intervals"", exact = TRUE)
+    attr(out, ""units"") <- attr(x, ""units"", exact = TRUE)
+    if (drop) 
+        out <- droplevels(out)
+    out
+}"
+"[[.age_group","function (x, ...)  NULL","Used/forwarded; inspect receiving contract","x[..., drop = FALSE]"
+"[[<-.age_group","function (x, i, ..., value)  NULL","Ignored in this implementation (or dispatched generic)","{
+    x[i] <- value
+    x
+}"
+"[[<-.age_scheme","function (x, ..., value)  NULL","Used/forwarded; inspect receiving contract","{
+    indices <- list(...)
+    if (length(indices) != 1L || length(indices[[1]]) != 1L || 
+        is.list(indices[[1]])) {
+        age_abort(""Use one exact scheme field; recursive [[<- indices are not supported"")
+    }
+    index <- indices[[1]]
+    if (is.numeric(index)) {
+        if (is.na(index) || !is.finite(index) || index != trunc(index) || 
+            index < 1 || index > length(x)) {
+            age_abort(""Invalid scheme field position"")
+        }
+        index <- names(x)[index]
+    }
+    if (!is.character(index)) 
+        age_abort(""Use an exact field name or position"")
+    age_scheme_update(x, index, list(value))
+}"
+"[<-.age_group","function (x, i, ..., value)  NULL","Forwarded through NextMethod; validate downstream","{
+    validate_age_group(x)
+    if (is_age_group(value)) {
+        age_group_common(x, value)
+        value <- as.character(value)
+    }
+    if (any(!is.na(value) & !as.character(value) %in% levels(x))) {
+        age_abort(""Replacement must use existing category labels"")
+    }
+    out <- NextMethod(""[<-"")
+    validate_age_group(out)
+    out
+}"
+"[<-.age_scheme","function (x, i, ..., value)  NULL","Used/forwarded; inspect receiving contract","{
+    if (length(list(...))) 
+        age_abort(""Scheme replacement has one field dimension"")
+    positions <- stats::setNames(seq_along(x), names(x))
+    if (!missing(i)) {
+        if (!(is.character(i) || is.numeric(i) || is.logical(i)) || 
+            (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))) {
+            age_abort(""Invalid scheme field indices"")
+        }
+        positions <- positions[i]
+    }
+    if (anyNA(positions)) 
+        age_abort(""Unknown or missing scheme field indices"")
+    fields <- names(x)[unname(positions)]
+    if (is_age_interval(value) || is_age_scheme(value)) {
+        age_abort(""Use a list of replacement values, such as list(new_groups)"")
+    }
+    values <- if (is.null(value)) 
+        rep(list(NULL), length(fields))
+    else as.list(value)
+    if (length(values) != length(fields)) {
+        age_abort(""Supply one replacement value per selected scheme field"")
+    }
+    age_scheme_update(x, fields, values)
+}"
+"age_intervals","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","UseMethod(""age_intervals"")"
+"age_intervals.age_group","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    validate_age_group(x)
+    attr(x, ""intervals"", exact = TRUE)
+}"
+"age_intervals.age_interval","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    validate_age_interval(x)
+    x
+}"
+"age_intervals.age_scheme","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    validate_age_scheme(x)
+    x$intervals
+}"
+"age_intervals.default","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    age_abort(""x must be an age_interval, age_group or age_scheme"", 
+        remedy = ""Use age_interval() or as_age_interval() to construct definitions."")
+}"
+"as_age","function (x, unit = NULL, allow_approx = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    if (!is.logical(allow_approx) || length(allow_approx) != 
+        1L || is.na(allow_approx)) {
+        age_abort(""allow_approx must be TRUE or FALSE"")
+    }
+    UseMethod(""as_age"")
+}"
+"as_age.age","function (x, unit = NULL, allow_approx = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    if (is.null(unit)) 
+        return(x)
+    target <- attr(new_age(unit = unit), ""unit"")
+    source <- attr(x, ""unit"")
+    if (identical(source, target)) 
+        return(x)
+    if (!is.logical(allow_approx) || length(allow_approx) != 
+        1L || is.na(allow_approx)) {
+        age_abort(""allow_approx must be TRUE or FALSE"")
+    }
+    if (age_cat_iv_is_approx_conversion(source, target) && !allow_approx) {
+        age_abort(paste(""Age unit conversion is approximate. Calendar month and year coordinates"", 
+            ""cannot generally be converted exactly without the original dates."", 
+            ""Set allow_approx = TRUE to use numerical unit conversion.""), 
+            class = ""agecraft_error_unit_conversion"", remedy = ""For exact calendar ages, calculate from the original dates in the target unit."")
+    }
+    values <- age_cat_iv_convert_values(as.numeric(x), source, 
+        target)
+    names(values) <- names(x)
+    new_age(values, target)
+}"
+"as_age.default","function (x, unit = NULL, allow_approx = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age_abort(""Cannot convert this object to age; supply numeric ages or time units"")
+}"
+"as_age.numeric","function (x, unit = NULL, allow_approx = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age(x, unit = unit %||% ""year"")
+}"
+"as_age.units","function (x, unit = NULL, allow_approx = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    source <- age_units_unit(x)
+    out <- new_age(stats::setNames(as.numeric(x), names(x)), 
+        source)
+    as_age(out, unit = unit, allow_approx = allow_approx)
+}"
+"as.character.age","function (x, ..., fractional = get_option(""agecraft.display.fractional"",      FALSE))  NULL","Used/forwarded; inspect receiving contract","{
+    format(x, ..., fractional = fractional)
+}"
+"as.character.age_group","function (x, ...)  NULL","Forwarded through NextMethod; validate downstream","{
+    validate_age_group(x)
+    NextMethod(""as.character"")
+}"
+"as.character.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    syms <- get_symbols(x)
+    if (!rlang::is_empty(x)) 
+        age_interval_to_char(x, sep = syms$sep, above = syms$above, 
+            below = syms$below)
+    else character(0)
+}"
+"as.character.ivs_iv","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    paste0(""["", iv_start(x), "", "", iv_end(x), "")"")
+}"
+"as.data.frame.age_scheme","function (x, row.names = NULL, optional = FALSE, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_scheme(x)
+    g <- x$intervals
+    out <- data.frame(scheme_id = x$id, group_index = seq_along(g), 
+        label = names(g), start = ivs::iv_start(g), end = ivs::iv_end(g), 
+        unit = get_unit(g), row.names = row.names, check.names = !optional, 
+        stringsAsFactors = FALSE)
+    attr(out, ""scheme_metadata"") <- x[setdiff(names(x), ""intervals"")]
+    out
+}"
+"as.double.age","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","as.double(vctrs::vec_data(x))"
+"as.factor.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    out <- factor(as.character(x), levels = levels(x))
+    names(out) <- names(x)
+    out
+}"
+"as.factor.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))))
+}"
+"as.integer.age","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","as.integer(vctrs::vec_data(x))"
+"as.integer.age_group","function (x, ...)  NULL","Forwarded through NextMethod; validate downstream","{
+    validate_age_group(x)
+    NextMethod(""as.integer"")
+}"
+"as.integer.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ret <- trunc(iv_start(x))
+    if (is.double(ret)) 
+        ret <- as.integer(ret)
+    ret
+}"
+"as.ordered.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    out <- as.factor.age_group(x)
+    class(out) <- c(""ordered"", ""factor"")
+    out
+}"
+"as.ordered.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))), 
+        ordered = TRUE)
+}"
+"c.age_group","function (..., recursive = FALSE)  NULL","Dots are vectors to concatenate","{
+    xs <- list(...)
+    invisible(lapply(xs, reject_legacy_age_group))
+    if (!all(vapply(xs, is_age_group, logical(1)))) {
+        age_abort(""Convert explicitly before mixing age_group with other types"")
+    }
+    ptype <- Reduce(age_group_common, xs)
+    codes <- do.call(c, lapply(xs, function(x) {
+        out <- as.integer(x)
+        names(out) <- names(x)
+        out
+    }))
+    out <- new_age_group(codes, group_intervals(ptype), levels(ptype), 
+        attr(ptype, ""units""))
+    names(out) <- names(codes)
+    out
+}"
+"droplevels.age_group","function (x, exclude = NA, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    if (!identical(exclude, NA)) {
+        age_abort(""age_group only supports exclude = NA; missing values are not categories"")
+    }
+    used <- seq_along(levels(x)) %in% as.integer(x)
+    out <- new_age_group(match(as.integer(x), which(used)), group_intervals(x)[used], 
+        levels(x)[used], attr(x, ""units"", exact = TRUE))
+    names(out) <- names(x)
+    out
+}"
+"format.age","function (x, ..., fractional = get_option(""agecraft.display.fractional"",      FALSE))  NULL","Used/forwarded; inspect receiving contract","{
+    if (!is.logical(fractional) || length(fractional) != 1L || 
+        is.na(fractional)) {
+        age_abort(""fractional must be TRUE or FALSE"")
+    }
+    values <- vctrs::vec_data(x)
+    if (!fractional) 
+        values <- floor(values)
+    out <- format(values, trim = TRUE, ...)
+    out[is.na(values)] <- NA_character_
+    names(out) <- names(x)
+    out
+}"
+"format.age_group","function (x, ...)  NULL","Forwarded through NextMethod; validate downstream","{
+    validate_age_group(x)
+    NextMethod(""format"")
+}"
+"format.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    as.character.age_interval(x)
+}"
+"format.age_scheme","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    validate_age_scheme(x)
+    title <- gsub(""[\r\n\t]+"", "" "", x$name)
+    if (nchar(title) > 60L) 
+        title <- paste0(substr(title, 1L, 57L), ""..."")
+    paste0(title, "" ["", x$id, ""; "", length(x$intervals), "" intervals; "", 
+        get_unit(x$intervals), ""; type="", x$type, ""]"")
+}"
+"format.summary_age","function (x, ..., digits = attr(x, ""digits"") %||% 3L)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    c(statistics = paste(names(x$statistics), format(x$statistics, 
+        digits = digits, trim = TRUE), collapse = ""; ""), unit = x$unit, 
+        n = as.character(x$n), n_nonmissing = as.character(x$n_nonmissing), 
+        n_missing = as.character(x$n_missing))
+}"
+"format.summary_age_interval","function (x, ..., digits = attr(x, ""digits"") %||% 3L)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    values <- unclass(x)
+    values$unit <- x$unit %||% ""unspecified""
+    values$gaps <- paste(length(x$gaps), ""interval(s)"")
+    vapply(values, function(value) paste(format(value, digits = digits, 
+        trim = TRUE), collapse = "", ""), character(1))
+}"
+"has_overlaps","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    UseMethod(""has_overlaps"")
+}"
+"has_overlaps.age_interval","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    validate_age_interval(x)
+    age_interval_has_overlaps(x)
+}"
+"has_overlaps.age_scheme","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    has_overlaps(scheme_intervals(x))
+}"
+"iv_restore.age_interval","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ret <- new_age_interval(start = field(x, ""start""), end = field(x, 
+        ""end""), symbols = get_symbols(to), unit = get_unit(to))
+    return(ret)
+}"
+"median.age","function (x, na.rm = FALSE, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    new_age(stats::median(vctrs::vec_data(x), na.rm = na.rm, 
+        ...), attr(x, ""unit""))
+}"
+"print.age_group","function (x, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    validate_age_group(x)
+    unit <- attr(attr(x, ""intervals"", exact = TRUE), ""unit"", 
+        exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unknown""
+    cat(sprintf(""<age_group (%s) [%d]>\n"", unit, length(x)))
+    print(as.ordered.age_group(x), ...)
+    invisible(x)
+}"
+"print.age_interval","function (x, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    unit <- get_unit(x)
+    if (is.null(unit)) 
+        unit <- ""unknown""
+    cat(sprintf(""<age_interval (%s) [%d]>\n"", unit, length(x)))
+    out <- format.age_interval(x, ...)
+    print(out, quote = FALSE)
+    invisible(x)
+}"
+"print.age_scheme","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_scheme(x)
+    cat(""<age_scheme:"", x$id, "">"", x$name, ""\n"")
+    cat(""Type:"", x$type, ""| Unit:"", get_unit(x$intervals), ""| Groups:"", 
+        length(x$intervals), ""| Verified:"", x$verified, ""\n"")
+    if (!is.null(x$derived_from)) {
+        cat(""Derived from:"", x$derived_from$id, ""| Source version:"", 
+            x$derived_from$version %||% ""unknown"", ""\n"")
+    }
+    print(x$intervals)
+    invisible(x)
+}"
+"print.summary_age","function (x, ..., digits = attr(x, ""digits"") %||% 3L)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    cat(""<age summary ("", x$unit, "")>\n"", sep = """")
+    print.default(x$statistics, digits = digits)
+    cat(""Observations:"", x$n, ""| Nonmissing:"", x$n_nonmissing, 
+        ""| Missing:"", x$n_missing, ""\n"")
+    invisible(x)
+}"
+"print.summary_age_interval","function (x, ...)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    cat(""<age_interval summary ("", x$unit %||% ""unspecified"", 
+        "")>\n"", sep = """")
+    cat(""Intervals:"", x$n_intervals, ""| Nonmissing:"", x$n_nonmissing, 
+        ""| Missing:"", x$n_missing, ""| Distinct:"", x$Unique_n, 
+        ""\n"")
+    cat(""Min:"", x$Min, ""| Max:"", x$Max, ""\n"")
+    cat(""Overlaps:"", x$overlaps, ""| Internal gaps:"", x$has_gaps, 
+        ""| Open-ended:"", x$open_ended, ""\n"")
+    invisible(x)
+}"
+"print.summary_age_scheme","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    cat(""<age_scheme summary:"", x$id, "">"", x$name, ""\n"")
+    fields <- c(""type"", ""unit"", ""n_groups"", ""domain"", ""domain_inferred"", 
+        ""complete"", ""covered"", ""overlaps"", ""purpose"", ""organization"", 
+        ""source"", ""reference"", ""version"", ""verified"", ""notes"")
+    for (field in fields) {
+        value <- x[[field]]
+        text <- if (is.null(value) || anyNA(value)) 
+            ""unknown""
+        else paste(value, collapse = "", "")
+        cat(field, "": "", text, ""\n"", sep = """")
+    }
+    cat(""Uncovered domain intervals:\n"")
+    if (is.null(x$gaps)) 
+        cat(""unknown\n"")
+    else print(x$gaps)
+    if (!is.null(x$derived_from)) {
+        cat(""Derived from:\n"")
+        print(x$derived_from)
+    }
+    invisible(x)
+}"
+"relevel.age_group","function (x, ref, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    age_abort(""Category levels must remain chronological; convert to an ordinary factor for display ordering"")
+}"
+"reorder.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    age_abort(""Category levels must remain chronological; convert to an ordinary factor for display ordering"")
+}"
+"rep.age_group","function (x, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    validate_age_group(x)
+    idx <- rep(seq_along(x), ...)
+    x[idx]
+}"
+"summary.age","function (object, ..., digits = NULL, quantile.type = 7, maxsum = 7L)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
+    unit <- validate_age_unit(get_unit(object))
+    values <- as.numeric(object)
+    present <- values[!is.na(values)]
+    q <- stats::quantile(present, names = FALSE, type = quantile.type)
+    statistics <- c(q[1:3], if (length(present)) mean(present) else NA_real_, 
+        q[4:5])
+    names(statistics) <- c(""Min."", ""1st Qu."", ""Median"", ""Mean"", 
+        ""3rd Qu."", ""Max."")
+    out <- list(statistics = statistics, unit = unit, n = length(values), 
+        n_nonmissing = length(present), n_missing = sum(is.na(values)))
+    structure(out, class = ""summary_age"", digits = digits)
+}"
+"summary.age_interval","function (object, ..., digits = NULL, maxsum = 7L)  NULL","Requires empty dots","{
+    rlang::check_dots_empty()
+    checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
+    g <- age_intervals(object)
+    starts <- ivs::iv_start(g)
+    ends <- ivs::iv_end(g)
+    present <- !is.na(starts)
+    coverage <- if (any(present)) 
+        age_scheme_coverage(g[present], NULL)
+    else list(overlaps = FALSE, gaps = ivs::iv(double(), double()))
+    structure(list(n_intervals = length(g), n_nonmissing = sum(present), 
+        n_missing = sum(!present), Min = if (any(present)) min(starts[present]) else NA_real_, 
+        Max = if (any(present)) max(ends[present]) else NA_real_, 
+        Unique_n = length(unique(g)), unit = get_unit(g), overlaps = coverage$overlaps, 
+        has_gaps = length(coverage$gaps) > 0L, open_ended = any(ends[present] == 
+            Inf), gaps = coverage$gaps), class = ""summary_age_interval"", 
+        digits = digits)
+}"
+"summary.age_scheme","function (object, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    coverage <- age_scheme_assess(object)
+    out <- c(object[setdiff(names(object), ""intervals"")], list(unit = get_unit(object$intervals), 
+        n_groups = length(object$intervals), overlaps = coverage$overlaps, 
+        gaps = coverage$gaps, covered = coverage$covered))
+    out$domain <- coverage$domain
+    out$complete <- coverage$covered
+    out$domain_inferred <- coverage$domain_inferred
+    class(out) <- ""summary_age_scheme""
+    out
+}"
+"summary.ivs_iv","function (object, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    start <- iv_start(min(object))
+    end <- iv_end(max(object))
+    unique_n <- length(unique(object))
+    c(Min = start, Max = end, Unique_n = unique_n)
+}"
+"toBibtex.age_scheme","function (object, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    validate_age_scheme(object)
+    known <- function(x) x %||% ""unknown""
+    note <- c(paste0(""Scheme ID: "", object$id), paste0(""Source: "", 
+        known(object$source)), paste0(""Reference: "", known(object$reference)), 
+        paste0(""Version: "", known(object$version)), paste0(""Source verification claimed: "", 
+            object$verified))
+    for (field in c(""purpose"", ""notes"")) {
+        if (!is.null(object[[field]])) {
+            note <- c(note, paste0(field, "": "", object[[field]]))
+        }
+    }
+    if (!is.null(object$derived_from)) {
+        ancestor <- object$derived_from
+        note <- c(note, paste0(""Adapted from scheme: "", ancestor$id))
+        for (field in c(""version"", ""source"", ""organization"", 
+            ""reference"")) {
+            note <- c(note, paste0(""Ancestor "", field, "": "", 
+                known(ancestor[[field]])))
+        }
+    }
+    published <- c(object$organization, object$source)
+    reference <- object$reference
+    url <- if (!is.null(reference) && grepl(""^https?://"", reference)) 
+        reference
+    entry <- utils::bibentry(bibtype = ""Misc"", key = object$id, 
+        title = object$name, howpublished = if (length(published)) 
+            paste(published, collapse = "": ""), url = url, note = paste(note, 
+            collapse = ""; ""))
+    utils::toBibtex(entry, ...)
+}"
+"vec_arith.age","function (op, x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","UseMethod(""vec_arith.age"", y)"
+"vec_arith.age.age","function (op, x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    if (op != ""+"") 
+        vctrs::stop_incompatible_op(op, x, y)
+    y <- as_age(y, unit = attr(x, ""unit""))
+    new_age(vctrs::vec_arith_base(op, x, y), attr(x, ""unit""))
+}"
+"vec_arith.age.default","function (op, x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    vctrs::stop_incompatible_op(op, x, y)
+}"
+"vec_arith.age.numeric","function (op, x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    if (!op %in% c(""+"", ""-"") || is.object(y) || !is.null(dim(y))) {
+        vctrs::stop_incompatible_op(op, x, y)
+    }
+    if (any(!is.na(y) & !is.finite(y))) {
+        age_abort(""Age offsets must be finite or missing"")
+    }
+    new_age(vctrs::vec_arith_base(op, x, y), attr(x, ""unit""))
+}"
+"vec_arith.numeric.age","function (op, x, y, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    if (op != ""+"") 
+        vctrs::stop_incompatible_op(op, x, y)
+    vec_arith.age.numeric(op, y, x, ...)
+}"
+"vec_cast.age_group.age_group","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age_group_common(x, to)
+    codes <- as.integer(x)
+    names(codes) <- names(x)
+    vec_restore.age_group(codes, to)
+}"
+"vec_cast.age_interval.age_interval","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age_interval_common_unit(x, to)
+    ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), 
+        get_symbols(to), unit = get_unit(to))
+    names(ret) <- names(x)
+    ret
+}"
+"vec_cast.age_interval.ivs_iv","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), 
+        get_symbols(to), unit = get_unit(to))
+    names(ret) <- names(x)
+    ret
+}"
+"vec_cast.age.age","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    new_age(vctrs::vec_data(x), age_common_unit(x, to))
+}"
+"vec_cast.double.age","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","vctrs::vec_data(x)"
+"vec_cast.ivs_iv.age_interval","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ivs::iv(as.double(ivs::iv_start(x)), as.double(ivs::iv_end(x)))
+}"
+"vec_math.age","function (.fn, .x, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    predicates <- c(""is.nan"", ""is.finite"", ""is.infinite"", ""any"", 
+        ""all"", ""anyNA"")
+    summaries <- c(""mean"", ""min"", ""max"", ""range"", ""abs"", ""signif"", 
+        ""round"", ""floor"", ""ceiling"", ""trunc"")
+    if (!.fn %in% c(predicates, summaries)) {
+        age_abort(""This mathematical operation is not defined for ages; use as.numeric() explicitly"")
+    }
+    out <- vctrs::vec_math_base(.fn, .x, ...)
+    if (.fn %in% predicates) 
+        out
+    else new_age(out, attr(.x, ""unit""))
+}"
+"vec_proxy_compare.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","vec_proxy_equal.age_interval(x)"
+"vec_proxy_equal.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    fields <- unclass(x)
+    vctrs::new_data_frame(list(start = fields[[""start""]], end = fields[[""end""]]))
+}"
+"vec_proxy.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    out <- as.integer(x)
+    names(out) <- names(x)
+    out
+}"
+"vec_proxy.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    fields <- unclass(x)
+    vctrs::new_data_frame(list(start = fields[[""start""]], end = fields[[""end""]], 
+        .group_names = names(x) %||% rep(NA_character_, length(fields[[""start""]])), 
+        .group_named = rep(!is.null(names(x)), length(fields[[""start""]]))))
+}"
+"vec_ptype_abbr.age","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","paste0(""age-"", attr(x, ""unit""))"
+"vec_ptype_abbr.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    unit <- attr(group_intervals(x), ""unit"", exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unk""
+    paste0(""aGrp-"", unit)
+}"
+"vec_ptype_abbr.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ""aInt""
+}"
+"vec_ptype_finalise.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
+}"
+"vec_ptype_full.age","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","paste0(""age ("", attr(x, ""unit""), "")"")"
+"vec_ptype_full.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    unit <- attr(group_intervals(x), ""unit"", exact = TRUE)
+    if (is.null(unit)) 
+        unit <- ""unspecified""
+    paste0(""age_group ["", unit, ""]"")
+}"
+"vec_ptype_full.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    unit <- get_unit(x)
+    if (is.null(unit)) 
+        ""age_interval""
+    else paste0(""age_interval ["", unit, ""]"")
+}"
+"vec_ptype.age_group","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    validate_age_group(x)
+    x[0]
+}"
+"vec_ptype.age_interval","function (x, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
+}"
+"vec_ptype2.age_group.age_group","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","age_group_common(x, y)"
+"vec_ptype2.age_group.character","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","vec_ptype2.age_group.factor(x, y, ...)"
+"vec_ptype2.age_group.factor","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    reject_legacy_age_group(x)
+    age_abort(""Convert explicitly before mixing age_group with other types"")
+}"
+"vec_ptype2.age_group.ordered","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","vec_ptype2.age_group.factor(x, y, ...)"
+"vec_ptype2.age_interval.age_interval","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    unit <- age_interval_common_unit(x, y)
+    symbols <- if (identical(get_symbols(x), get_symbols(y))) 
+        get_symbols(x)
+    else list(below = ""0-"", sep = ""-"", above = ""+"")
+    new_age_interval(symbols = symbols, unit = unit)
+}"
+"vec_ptype2.age_interval.double","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age_abort(""Convert numeric cut points with as_age_interval() before combining"")
+}"
+"vec_ptype2.age_interval.ivs_iv","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    age_abort(""Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()"")
+}"
+"vec_ptype2.age.age","function (x, y, ...)  NULL","Ignored in this implementation (or dispatched generic)","new_age(unit = age_common_unit(x, y))"
+"vec_ptype2.character.age_group","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","vec_ptype2.age_group.factor(y, x, ...)"
+"vec_ptype2.double.age_interval","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    vec_ptype2.age_interval.double(y, x, ...)
+}"
+"vec_ptype2.factor.age_group","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","vec_ptype2.age_group.factor(y, x, ...)"
+"vec_ptype2.ivs_iv.age_interval","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","{
+    vec_ptype2.age_interval.ivs_iv(y, x, ...)
+}"
+"vec_ptype2.ordered.age_group","function (x, y, ...)  NULL","Used/forwarded; inspect receiving contract","vec_ptype2.age_group.factor(y, x, ...)"
+"vec_restore.age","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","new_age(x, attr(to, ""unit""))"
+"vec_restore.age_group","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    reject_legacy_age_group(x)
+    out <- new_age_group(x, group_intervals(to), levels(to), 
+        attr(to, ""units""))
+    names(out) <- names(x)
+    validate_age_group(out)
+    out
+}"
+"vec_restore.age_interval","function (x, to, ...)  NULL","Ignored in this implementation (or dispatched generic)","{
+    ret <- new_age_interval(start = field(x, ""start""), end = field(x, 
+        ""end""), symbols = get_symbols(to), unit = get_unit(to))
+    labels <- x[["".group_names""]]
+    if (!is.null(labels) && any(x[["".group_named""]], na.rm = TRUE)) 
+        attr(ret, ""group_names"") <- labels
+    return(ret)
+}"

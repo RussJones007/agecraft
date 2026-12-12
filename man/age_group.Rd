@@ -56,6 +56,9 @@ Use validated binding before converting a compatible table.
 Original numerical ages and scheme provenance are not stored. The \code{units}
 attribute, when present, describes the original observations; definition
 units are available from \code{group_intervals()}.
+Use \code{\link[=age_intervals]{age_intervals()}} as the common definition accessor and \code{\link[=units]{units()}} for
+definition units. The class-specific accessor remains supported without
+deprecation warnings.
 }
 \section{Saved objects}{
 
@@ -70,7 +73,7 @@ bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
 groups <- age_group(c("Adult", "Preschool", NA), intervals = bands)
 as.character(groups)     # One assignment per observation
-group_intervals(groups)  # One interval per available category
+age_intervals(groups)  # One interval per available category
 droplevels(groups)       # Remove unused School age and its interval
 }
 \seealso{

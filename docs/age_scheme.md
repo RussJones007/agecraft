@@ -1,5 +1,14 @@
 # Age schemes in `agecraft`
 
+## Shared inspection — 2026-12-11
+
+Use age_intervals() for validated definitions and units() for their symbolic
+coordinate unit. Retain the scheme for full provenance. scheme_intervals() remains
+compatible. format() provides one concise title/ID/count/unit/type description;
+it does not assert complete coverage or external verification. Existing print,
+summary, data-frame and citation methods retain their separate responsibilities.
+
+
 **Status:** Initial API implemented — 2026-11-10\
 **Scope:** A reusable, source-aware system for defining and applying age classifications.\
 **Implementation status:** The initial implementation contract in section 15 is implemented. Sections 1–14 retain the original design rationale and candidate APIs; unresolved alternatives there are superseded by section 15. New authoritative external definitions and downstream integration remain deferred.

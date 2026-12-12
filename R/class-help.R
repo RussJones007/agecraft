@@ -26,13 +26,13 @@
 #' intervals; its default result is an `age_group` object.
 #'
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
-#' available categories. [group_intervals()] retrieves one defining interval per
+#' available categories. [age_intervals()] retrieves one defining interval per
 #' category, including unused categories, rather than one interval per observation.
 #' For matched intervals per observation, request `output = "interval"` from
 #' [categorize_age()]. [is_age_group()] identifies the assignment representation;
 #' it is not a full metadata validator.
 #'
-#' Definition units belong to the intervals returned by `group_intervals()`.
+#' Definition units belong to the intervals returned by `age_intervals()`.
 #' An optional observation-unit attribute on classified groups describes the
 #' original observations and can differ from the definition unit.
 #' @section Supported operations:
@@ -48,7 +48,7 @@
 #' factor subclasses. Use `vctrs::vec_rbind()` for validated data-frame binding;
 #' base binding can discard interval metadata. See [age_group()] for saved-object
 #' migration guidance.
-#' @seealso [age_group()] for construction; [group_intervals()] for definitions;
+#' @seealso [age_group()] for construction; [age_intervals()] for definitions;
 #'   [agecraft-classes] for the other package classes.
 #' @examples
 #' bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
@@ -57,8 +57,8 @@
 #' class(groups)
 #' as.character(groups)
 #' levels(groups)
-#' group_intervals(groups)
-#' group_intervals(droplevels(groups))
+#' age_intervals(groups)
+#' age_intervals(droplevels(groups))
 #' @name age_group-class
 NULL
 
@@ -87,7 +87,7 @@ NULL
 #' An `age_group` vector records one category assignment per observation as an
 #' ordered factor and retains the interval definition for each available
 #' category. [categorize_age()] creates it by classifying ages; [age_group()]
-#' constructs it from existing labels and definitions. [group_intervals()]
+#' constructs it from existing labels and definitions. [age_intervals()]
 #' retrieves those definitions, including unused categories. See [age_group class][age_group-class]
 #' for the representation and supported operations.
 #' @section Reusable classification definitions (age_scheme):
@@ -99,7 +99,7 @@ NULL
 #' its effective domain. The constructor's `type = "partition"` prohibits
 #' overlaps but permits gaps; check `summary(x)$complete` separately. Its domain
 #' can be inferred from the interval span or specified explicitly; completeness
-#' is calculated. Use [age_scheme()] to construct one and [scheme_intervals()]
+#' is calculated. Use [age_scheme()] to construct one and [age_intervals()]
 #' to retrieve its interval definitions. Schemes and groups contain intervals;
 #' neither inherits from the interval class.
 #' @section How the classes work together:
@@ -117,7 +117,7 @@ NULL
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- categorize_age(ages, by = bands)
 #' as.character(groups)
-#' group_intervals(groups)
+#' age_intervals(groups)
 #' scheme <- age_scheme(bands, "example", "Example age bands")
 #' categorize_age(ages, by = scheme)
 #' @name agecraft-classes

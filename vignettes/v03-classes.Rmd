@@ -109,6 +109,8 @@ visits$age
 
 # Display fractional values without changing the age vector.
 format(visits$age, fractional = TRUE)
+units(visits$age)
+summary(visits$age)
 
 # Extract completed-age character labels for reporting.
 as.character(visits$age)
@@ -296,12 +298,12 @@ not  covered by one of the defined intervals.
 ### What an assignment retains
 
 Like an ordered factor, an `age_group` contains integer category codes and readable levels. It also retains one interval
-definition per level, available through `group_intervals()`:
+definition per level, available through `age_intervals()`:
 
 ```{r inspect-groups}
 levels(visits$group)
 as.integer(visits$group)
-group_intervals(visits$group)
+age_intervals(visits$group)
 ```
 
 The codes identify categories; they are not ages. The age_interval definitions have three elements, while the
@@ -364,7 +366,7 @@ visit_scheme <- age_scheme(
   purpose = "Demonstrate age classes using fictional visits"
 )
 visit_scheme
-scheme_intervals(visit_scheme)
+age_intervals(visit_scheme)
 ```
 
 This object contains the named `age_interval` vector. It also contains
@@ -376,7 +378,7 @@ records or their assignments.
 
 A scheme *contains* an age_interval vector.
 Its intervals supply boundaries, labels, and units, while the scheme
-supplies context and rules. The `scheme_intervals()` function retrieves the
+supplies context and rules. The `age_intervals()` function retrieves the
 definitions, and `summary()` reports coverage and provenance.
 
 ### Locate the definition, purpose, and source
@@ -410,11 +412,11 @@ childhood_scheme$reference
 
 Each data-frame row describes one interval. Its `start` and `end` columns are in the reported `unit`; the final `Inf`
 denotes the top open-ended group. The `scheme_metadata` attribute carries the scheme's remaining metadata. For routine
-interval operations such as categorizing ages, use the `scheme_intervals()` function to retrive the age_interval vector.
+interval operations such as categorizing ages, use the `age_intervals()` function to retrive the age_interval vector.
 
 | Concept | Supported representation or inspection |
 | --- | --- |
-| Bounds, endpoint rule, labels, units | `scheme_intervals(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
+| Bounds, endpoint rule, labels, units | `age_intervals(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
 | Source and edition | `x$organization`, `x$source`, `x$reference`, and `x$version`; unknown information can remain `NULL`. |
 | Intended use and rationale | `x$purpose` and `x$notes`; there is no separate rationale or adaptation field. |
 | Domain and completeness | `x$domain` stores NULL for inference or explicit bounds; `summary(x)` reports effective bounds, `domain_inferred`, gaps and calculated completeness. |
@@ -483,3 +485,17 @@ For detailed assignment operations, see [Working with assigned age groups](v05-a
 provenance, and editing definitions, see [Creating and using reusable age schemes](v07-age-schemes.html). For individual arithmetic tasks, see [Calculating, comparing, and grouping ages](v04-age_math_examples.html). The
 help topics `?age`, `?age_interval`, `?age_group`, and `?age_scheme`
 provide their full construction and behavior contracts.
+
+## Shared inspection operations
+
+`age_intervals()` retrieves existing definitions from an interval vector, assigned
+groups or a scheme; it does not parse labels. It includes unused category levels.
+`units()` reports measured-age units for ages and coordinate units for intervals,
+groups and schemes. Unspecified interval units return NULL. Keep the original
+scheme when source attribution matters; extracted intervals contain no complete
+provenance record. The older class-specific accessors remain supported.
+
+Age summaries describe stored fractional measurements. Interval summaries describe
+bounds, overlap and gaps inside their observed span. Only a scheme can assess
+coverage against its intended domain. An interval summary now returns a list,
+with Min, Max and Unique_n retained as named fields.

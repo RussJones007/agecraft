@@ -20,6 +20,42 @@ interval algorithms, numerical defaults or scheme provenance rules change.
 
 # Public interface and compatibility
 
+## Authorized generic integration — 2026-12-11
+
+The refinement adds age_intervals(x, ...) with validated identity, group and
+scheme methods and an unsupported-input default. Supplied methods require empty
+dots. Old class-specific accessor signatures and validation remain; they delegate
+directly to their corresponding method, so they do not gain other input classes.
+Interval extraction does not transfer a scheme's complete provenance.
+
+base::units(x) dispatches to four read-only agecraft methods. These return the
+units package's symbolic_units object or NULL for unspecified interval units.
+Group units identify category coordinates rather than the legacy observation
+attribute. Arbitrary nonblank interval unit strings remain representable as
+unvalidated single symbols; they are not parsed or registered as conversions.
+The units convention for the string "1" is specified dimensionless units,
+distinct from unspecified NULL. Constructors are not tightened and no setters
+or implicit conversions are added.
+
+summary(age) returns summary_age: six named numeric statistics, character unit
+and total/nonmissing/missing counts. Empty/all-missing input gives six NA values.
+Missing includes NaN. digits controls printing without rounding stored statistics;
+quantile.type follows stats::quantile. Fractional display options do not affect
+statistics. summary(age_interval) returns summary_age_interval with counts,
+Min/Max/Unique_n, coordinate unit, overlap/internal-gap/open-ended flags and bare
+ivs gap intervals. Extrema exclude missing records; no present records gives NA
+extrema, empty gaps and FALSE coverage flags. Unique_n includes a missing record
+when present. This deliberately changes the inherited numeric summary to a list;
+field names remain, but numeric indexing/coercion may require changes. Bare ivs
+compatibility summaries are unchanged. Neither interval summary nor type labels
+infer an external domain; scheme completeness remains separate.
+
+format(age_scheme) returns one title/ID/count/unit/type string, truncating titles
+to 60 characters and replacing line breaks/tabs. It does not claim completeness
+or source verification. Existing scheme print/summary output remains unchanged.
+New summary/format methods reject unused dots. Existing dots contracts and
+inherited factor-to-interval coercion remain unchanged, pending separate review.
+
 ## Correctness follow-up — 2026-12-11
 
 Character interval labels retain complete nonnegative integer tokens, including
@@ -48,8 +84,8 @@ deferred.
 ## Primary workflow
 
 The 0.1.0 public interface is frozen for release preparation after the Phase 3
-audit. `tests/testthat/fixtures/release-api-0.1.0.rds` records 30 function exports,
-their argument/default expressions, 104 registered S3 methods and their arguments,
+audit. `tests/testthat/fixtures/release-api-0.1.0.rds` records 31 function exports,
+their argument/default expressions, 119 registered S3 methods and their arguments,
 the four class hierarchies, and three preset
 data names/values. The release API test detects accidental changes to this
 surface. Intentional changes require a compatibility review and an explicit

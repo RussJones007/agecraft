@@ -255,7 +255,7 @@ The registry offers scheme versions of the historical presets:
 
 ```{r preset-scheme}
 five_year_scheme <- get_age_scheme("legacy_yr_5")
-scheme_intervals(five_year_scheme)
+age_intervals(five_year_scheme)
 five_year_scheme[c("id", "source", "version", "verified")]
 
 records |>
@@ -301,7 +301,7 @@ reporting_scheme <- age_scheme(
   version = "Teaching example 1",
   notes = "Not an official surveillance classification; ages measured in years."
 )
-scheme_intervals(reporting_scheme)
+age_intervals(reporting_scheme)
 ```
 The age intervals include the lower bound and exclude the upper bound. Under 5 in
 interval notation means `[0, 5)` years, and 5–17 means `[5, 18)`. E02 belongs to

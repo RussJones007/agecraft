@@ -1,0 +1,18 @@
+ℹ Testing agecraft
+✔ | F W  S  OK | Context
+
+⠏ |          0 | release-api                                                    
+⠼ |          5 | release-api                                                    
+⠏ |         10 | release-api                                                    
+⠙ |         12 | release-api                                                    
+⠸ |         14 | release-api                                                    
+⠧ |         18 | release-api                                                    
+⠹ |         23 | release-api                                                    
+⠴ |         26 | release-api                                                    
+⠇ |         29 | release-api                                                    
+✔ |         30 | release-api [1.3s]
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 1.3 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 30 ]

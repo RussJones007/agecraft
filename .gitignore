@@ -11,6 +11,7 @@ docs/*
 !docs/*.md
 !docs/benchmarks/
 !docs/audits/
+!docs/api_review/
 *.Rcheck/
 *.tar.gz
 inst/doc/

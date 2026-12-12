@@ -1,0 +1,6 @@
+Exports: 30 -> 31; only age_intervals added.
+S3 registrations: 104 -> 119; exactly 15 reviewed methods added.
+No old exports or registrations removed; all old formals/defaults identical.
+Class hierarchies and all preset data unchanged.
+Two summary format methods support base summary.data.frame without dumping interval gaps.
+Migration export allowlist adds age_intervals; numerical migration fixtures unchanged.

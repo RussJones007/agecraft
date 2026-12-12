@@ -59,7 +59,7 @@ change. The missing age in record A5 has a missing assignment.
 
 ```{r definitions}
 class(records$group)
-group_intervals(records$group)
+age_intervals(records$group)
 ```
 
 An `age_group` is an ordered factor with one interval definition per level.
@@ -96,7 +96,7 @@ records, no observation is in the oldest band:
 ```{r subset-records}
 selected <- records[1:3, ]
 table(selected$group)
-group_intervals(selected$group)
+age_intervals(selected$group)
 ```
 
 The oldest band remains in the definition and appears with a count of zero.
@@ -109,7 +109,7 @@ explicitly:
 ```{r drop-unused}
 observed_groups <- droplevels(selected$group)
 levels(observed_groups)
-group_intervals(observed_groups)
+age_intervals(observed_groups)
 ```
 
 `droplevels()` removes unused levels and their interval definitions together.
@@ -125,8 +125,8 @@ boundaries:
 renamed <- records$group
 levels(renamed) <- c("Under 5", "5 through 9", "10 and older")
 renamed
-names(group_intervals(renamed))
-group_intervals(renamed)
+names(age_intervals(renamed))
+age_intervals(renamed)
 ```
 
 The interval names follow the new labels, but the bounds and each observation's
@@ -194,7 +194,8 @@ For example, a separate infant report might use weeks for ages recorded in days:
 weekly_bands <- age_interval(breaks = c(0, 1, Inf), unit = "week")
 infant_groups <- categorize_age(age(c(3, 8), unit = "day"), by = weekly_bands)
 infant_groups
-group_intervals(infant_groups)
+age_intervals(infant_groups)
+units(infant_groups) # Definition weeks, rather than original observation days
 ```
 
 Three days falls below one week; eight days falls in the second interval,

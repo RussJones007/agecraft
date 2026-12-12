@@ -1,34 +1,48 @@
 template:
   bootstrap: 5
 reference:
-  - title: Age calculation and categorization
+  - title: Core workflow
     contents:
       - calculate_age
-      - age_auto_unit
-      - age_cat_iv
-      - age_interval_presets
-  - title: Age interval vectors
-    contents:
+      - age
       - age_interval
-      - compare_age_intervals
+      - age_scheme
+      - age_scheme_registry
+      - age_intervals
+      - categorize_age_from_dates
+  - title: Supporting interfaces and class inspection
+    contents:
       - as_age_interval
-      - age_interval_to_char
+      - age_group
+      - agecraft-classes
+      - age_group-class
+      - units.agecraft
+      - summary.age
+      - summary.age_interval
+      - format.age_scheme
+      - age_scheme_methods
+      - as.character.age
       - as.character.age_interval
       - as.factor.age_interval
       - as.ordered.age_interval
-      - valid_age_interval_symbol
-      - new_age_interval
-  - title: Assigned age categories
+      - age_interval_presets
+  - title: Advanced analytical interfaces
     contents:
-      - age_group
-  - title: Reusable age schemes
-    contents:
-      - age_scheme
-      - age_scheme_methods
       - classify_age_scheme
-      - age_scheme_registry
-  - title: Compatibility wrappers
+      - compare_age_intervals
+      - has_overlaps
+      - age_auto_unit
+      - import_mudnester_scheme
+      - toBibtex.age_scheme
+  - title: Compatibility interfaces
+    desc: >
+      Retained entry points. Only calc_age(), age_cat(), and age.cat() are
+      deprecated; the lower-level matching and formatting helpers remain
+      available for advanced use.
     contents:
       - calc_age
       - age_cat
       - age.cat
+      - age_cat_iv
+      - age_interval_to_char
+      - valid_age_interval_symbol

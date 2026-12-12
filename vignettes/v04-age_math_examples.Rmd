@@ -112,6 +112,8 @@ y <- age(c(2.5, NA, 7), "year")
 
 mean(y, na.rm = TRUE)    # 4.75 years
 median(y, na.rm = TRUE)  # 4.75 years
+units(y)
+summary(y)             # Statistics use fractions, not printed completed ages
 
 y + 1                   # Missing values remain missing
 ```
@@ -167,9 +169,11 @@ scheme <- age_scheme(
 categorize_age(x, by = scheme)  # Ordered category factor
 classify_age_scheme(x, scheme) # Membership table
 
-scheme_intervals(scheme)         # Underlying intervals
+age_intervals(scheme)         # Underlying intervals
 as.data.frame(scheme)         # Labels and numerical boundaries
 summary(scheme)               # Coverage and validation summary
+format(scheme)                # One concise description
+summary(age_intervals(scheme)) # Interval span and internal gaps
 
 list_age_schemes()            # Available built-in schemes
 ```

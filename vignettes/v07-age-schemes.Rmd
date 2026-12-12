@@ -149,8 +149,9 @@ day_scheme <- age_scheme(day_groups, "example_days", "Illustrative day bands")
 hours <- age(c(12, 36, NA), unit = "hour")
 result <- categorize_age(hours, by = day_scheme)
 result
-attr(result, "units") # "hour"
-scheme_intervals(day_scheme) # boundaries remain in days
+units(hours)  # Observation hours
+units(result) # Category-definition days
+age_intervals(day_scheme) # boundaries remain in days
 categorize_age(hours, by = day_scheme, output = "interval") # matched day intervals
 ```
 
@@ -387,7 +388,8 @@ external edition. New authoritative definitions require source verification.
 
 ## Inspecting and changing a definition
 
-Use `scheme_intervals()` for intervals, `summary()` for coverage and provenance,
+Use `age_intervals()` for intervals, `units()` for their coordinate unit,
+`format()` for one concise description, `summary()` for coverage and provenance,
 and `as.data.frame()` for an inspection table. Its `scheme_metadata` attribute
 can be discarded by ordinary data-frame operations.
 

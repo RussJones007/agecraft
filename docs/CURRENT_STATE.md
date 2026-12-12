@@ -1,3 +1,59 @@
+# Development version 0.1.0.9002 — 2026-12-11
+
+Incremented the development version to package the completed API refinement.
+NEWS separates the shared accessor, read-only units, statistical/interval
+summaries and scheme formatting from the 0.1.0.9001 audit/correctness baseline.
+The maintainer has authorized committing these changes and pushing main to
+GitHub. This supersedes the earlier instruction to leave refinement uncommitted;
+it does not authorize a package release, CRAN submission or website publication.
+
+The implementation was validated at 0.1.0.9001 with 5,268 passing assertions,
+no failures/warnings and one optional dependency skip; package check had 0 errors,
+0 warnings and two existing notes. The version-only 0.1.0.9002 update passes version verification and all 30
+release API assertions with no failures, warnings or skips. git diff --check
+also passes. The complete suite/check was not repeated for metadata-only changes.
+
+---
+
+# API refinement and generic integration — 2026-12-11
+
+The audit/correctness baseline was committed as a7f125d at development version
+0.1.0.9001. Subsequent authorized refinements remain uncommitted for review:
+
+- age_intervals() validates existing interval, assignment and scheme definitions;
+  class-specific accessors retain their signatures, validation and return values.
+- Read-only base units() methods return symbolic_units or unspecified NULL.
+  Assignment units describe category definitions rather than original observations.
+  Unusual permitted interval labels remain inspectable as unvalidated symbols.
+- Measured-age summaries use fractions and expose statistics, unit and counts.
+  Interval summaries expose counts, extrema, overlap and internal-span gaps;
+  they do not infer an external population domain. New supporting print/format
+  methods preserve useful base data-frame summary behavior.
+- Scheme formatting returns one concise description without changing identity,
+  verification, coverage or existing print/summary responsibilities.
+
+The reviewed release fixture now records 31 function exports and 119 S3
+registrations (one export and 15 registrations added). Existing formals/defaults,
+class hierarchies, classification semantics, preset data and compatibility
+interfaces are unchanged. API policy, help, primary guides and the existing
+pkgdown reference organization are updated. Broad dots/coercion changes, unit
+setters, classification consolidation and cut.age remain deferred.
+
+Validation: 5,268 passing assertions with no failures/warnings and one optional
+installed-mudnester skip; installed-package tests match. Package check: 0 errors,
+0 warnings, 2 pre-existing purrr/compiler notes, including examples and all nine
+vignette rebuilds. API audit resolves all exports/methods; all 30 interoperability
+properties are observed. Rd checks, affected help examples, report examples and
+reference-topic checks pass. Final help return-type clarification was regenerated
+and rechecked after the package check, with no runtime/signature changes.
+
+See [the implementation report](api_review/api_refinement_implementation.md) for
+signatures, design decisions, compatibility effects, explicit snapshot review,
+performance smoke checks, evidence and remaining CRAN/downstream limitations.
+No refinement commit, push, merge, website publication or release was performed.
+
+---
+
 # Development version 0.1.0.9001 — 2026-12-11
 
 Incremented the development version after the public API/class-method audit and

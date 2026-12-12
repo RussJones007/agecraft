@@ -144,7 +144,8 @@ Use `age()` to construct from plain numeric values, `as_age()` to convert numeri
 ``` r
 reported_ages <- age(c(0.5, 2.75, NA), unit = "year")
 is_age(reported_ages)
-attr(reported_ages, "unit")
+units(reported_ages)
+summary(reported_ages)
 
 elapsed_days <- age(c(7, 10.5, 14), unit = "day")
 as_age(elapsed_days, unit = "week")
@@ -208,7 +209,7 @@ These are inherited reporting conventions. Their provenance and limitations are 
 
 ## Classification and interval analysis
 
-`categorize_age()` returns an `age_group` ordered-factor subclass by default, with level-aligned `age_interval` definitions available through `group_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
+`categorize_age()` returns an `age_group` ordered-factor subclass by default, with level-aligned `age_interval` definitions available through `age_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
 To keep one matched interval per observation, including repeats and missing assignments, request interval output:
 
@@ -294,6 +295,9 @@ legacy_ili <- get_age_scheme("legacy_ili")
 ages <- age(c(2, 15, 40, 70, NA), unit = "year")
 categorize_age(ages, by = legacy_ili)
 classify_age_scheme(ages, legacy_ili)
+format(legacy_ili)
+age_intervals(legacy_ili)
+units(legacy_ili)
 ```
 
 `list_age_schemes()` lists eight legacy definitions with unchanged cut points and unverified external editions. Unit-bearing schemes require unit-bearing ages. Existing numeric presets and classification defaults remain available. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
@@ -315,8 +319,8 @@ With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a valid
 ``` r
 groups <- age_interval(breaks = c(0, 5, 10, Inf), sep = " to ")
 categories <- categorize_age(c(2, 7, NA), by = groups)
-group_intervals(categories)
-group_intervals(droplevels(categories[1]))
+age_intervals(categories)
+age_intervals(droplevels(categories[1]))
 ```
 
 Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v05-age-groups.Rmd) for the full contracts.
@@ -329,7 +333,7 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-Use `age_interval()` to define age ranges and `age_group` for assigned categories. Schemes and categories expose definitions through `scheme_intervals()` and `group_intervals()`. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
+Use `age_interval()` to define age ranges and `age_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
 
 The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and group methods reject legacy interval records. See the migration guide above.
 

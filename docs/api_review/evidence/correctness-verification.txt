@@ -1,0 +1,37 @@
+ℹ Testing agecraft
+✔ | F W  S  OK | Context
+
+⠏ |          0 | age-interval-contract                                          
+⠹ |          3 | age-interval-contract                                          
+⠦ |          7 | age-interval-contract                                          
+⠙ |         12 | age-interval-contract                                          
+⠦ |         17 | age-interval-contract                                          
+⠸ |         24 | age-interval-contract                                          
+⠏ |         30 | age-interval-contract                                          
+⠙ |         42 | age-interval-contract                                          
+⠼ |         55 | age-interval-contract                                          
+⠇ |         59 | age-interval-contract                                          
+⠸ |         64 | age-interval-contract                                          
+✔ |         66 | age-interval-contract [1.2s]
+
+⠏ |          0 | age-scheme-methods                                             
+⠋ |          1 | age-scheme-methods                                             <age_scheme: test > Example 
+Type: partition | Unit: year | Groups: 2 | Verified: TRUE 
+<age_interval (year) [2]>
+[1] 0-4         [5.25, Inf)
+
+⠼ |         15 | age-scheme-methods                                             
+⠧ |         28 | age-scheme-methods                                             
+✔ |         31 | age-scheme-methods
+
+⠏ |          0 | categorize-output                                              
+⠼ |          5 | categorize-output                                              
+⠹ |         13 | categorize-output                                              
+⠋ |         21 | categorize-output                                              
+⠧ |         38 | categorize-output                                              
+✔ |         42 | categorize-output
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 2.1 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 139 ]

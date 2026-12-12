@@ -6,6 +6,10 @@
 #' not assign observations to statistical groups. Intervals are left-closed and
 #' right-open `[start, end)`. Schemes can contain overlaps, gaps, or both.
 #'
+#' Use [age_intervals()] as the common definition accessor and [units()] for
+#' definition units. The class-specific accessor remains supported without
+#' deprecation warnings.
+#'
 #' @param intervals A nonempty `age_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
 #' @param id Stable machine identifier, using letters, digits, underscores or
@@ -143,7 +147,7 @@
 #' names(g) <- c("Children", "Adults", "Older adults")
 #' s <- age_scheme(g, "example", "Example bands")
 #' s
-#' scheme_intervals(s)
+#' age_intervals(s)
 #' summary(s)
 #' # Illustrative overlapping definitions, without an external authority claim.
 #' g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
@@ -187,8 +191,7 @@ is_age_scheme <- function(x) inherits(x, "age_scheme")
 #' @rdname age_scheme
 #' @export
 scheme_intervals <- function(x) {
-  validate_age_scheme(x)
-  x$intervals
+  age_intervals.age_scheme(x)
 }
 
 #' @rdname age_scheme

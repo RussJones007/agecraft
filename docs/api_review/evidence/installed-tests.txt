@@ -1,0 +1,72 @@
+
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # This file is part of the standard setup for testthat.
+> # It is recommended that you do not modify it.
+> #
+> # Where should you do additional test configuration?
+> # Learn more about the roles of various files in:
+> # * https://r-pkgs.org/testing-design.html#sec-tests-files-overview
+> # * https://testthat.r-lib.org/articles/special-files.html
+> 
+> library(testthat)
+> library(agecraft)
+> 
+> test_check("agecraft")
+<age_group (week) [2]>
+[1] All All
+Levels: All
+<age_interval summary (unspecified)>
+Intervals: 2 | Nonmissing: 2 | Missing: 0 | Distinct: 2 
+Min: 5 | Max: 20 
+Overlaps: FALSE | Internal gaps: TRUE | Open-ended: FALSE 
+<age_scheme summary: example > Example age bands 
+type: partition
+unit: year
+n_groups: 2
+domain: 0, Inf
+domain_inferred: TRUE
+complete: TRUE
+covered: TRUE
+overlaps: FALSE
+purpose: unknown
+organization: Example Agency
+source: Reporting handbook
+reference: https://example.org/guide
+version: Edition A
+verified: TRUE
+notes: unknown
+Uncovered domain intervals:
+<iv<double>[0]>
+<age_scheme: test > Example 
+Type: partition | Unit: year | Groups: 2 | Verified: TRUE 
+<age_interval (year) [2]>
+[1] 0-4         [5.25, Inf)
+<age summary (year)>
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   1.20    1.50    1.80    1.83    2.15    2.50 
+Observations: 5 | Nonmissing: 3 | Missing: 2 
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 5268 ]
+
+══ Skipped tests (1) ═══════════════════════════════════════════════════════════
+• {mudnester} is not installed (1): 'test-mudnester.R:103:3'
+
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 5268 ]
+> 
+> proc.time()
+   user  system elapsed 
+ 64.240   4.793  68.203 

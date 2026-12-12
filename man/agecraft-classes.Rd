@@ -33,7 +33,7 @@ exclusive classification.
 An \code{age_group} vector records one category assignment per observation as an
 ordered factor and retains the interval definition for each available
 category. \code{\link[=categorize_age]{categorize_age()}} creates it by classifying ages; \code{\link[=age_group]{age_group()}}
-constructs it from existing labels and definitions. \code{\link[=group_intervals]{group_intervals()}}
+constructs it from existing labels and definitions. \code{\link[=age_intervals]{age_intervals()}}
 retrieves those definitions, including unused categories. See \link[=age_group-class]{age_group class}
 for the representation and supported operations.
 }
@@ -48,7 +48,7 @@ in the mathematical sense requires complete coverage and no overlaps within
 its effective domain. The constructor's \code{type = "partition"} prohibits
 overlaps but permits gaps; check \code{summary(x)$complete} separately. Its domain
 can be inferred from the interval span or specified explicitly; completeness
-is calculated. Use \code{\link[=age_scheme]{age_scheme()}} to construct one and \code{\link[=scheme_intervals]{scheme_intervals()}}
+is calculated. Use \code{\link[=age_scheme]{age_scheme()}} to construct one and \code{\link[=age_intervals]{age_intervals()}}
 to retrieve its interval definitions. Schemes and groups contain intervals;
 neither inherits from the interval class.
 }
@@ -69,7 +69,7 @@ bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
 groups <- categorize_age(ages, by = bands)
 as.character(groups)
-group_intervals(groups)
+age_intervals(groups)
 scheme <- age_scheme(bands, "example", "Example age bands")
 categorize_age(ages, by = scheme)
 }

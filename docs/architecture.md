@@ -1,5 +1,16 @@
 # Agecraft architecture
 
+## Generic integration — 2026-12-11
+
+The existing four class representations remain. age_intervals() provides validated
+identity or definition extraction; units() provides read-only symbolic-unit access.
+Both class-specific definition accessors remain compatible. New measured-age and
+interval summary classes are inspection results, not new data representations.
+Scheme format produces one description without changing print or provenance.
+See API_POLICY.md and api_review/api_refinement_implementation.md for contracts,
+validation and the deliberate release-fixture update.
+
+
 **Release architecture decision — 2026-12-10:** retain the existing S3/vctrs
 age and interval vectors, ordered-factor assignments, and composed S3 scheme
 metadata for 0.1.0. The Phase 3 audit records the export/signature/method inventory,

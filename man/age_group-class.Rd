@@ -34,13 +34,13 @@ definitions. Use \code{\link[=categorize_age]{categorize_age()}} to classify num
 intervals; its default result is an \code{age_group} object.
 
 \code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all
-available categories. \code{\link[=group_intervals]{group_intervals()}} retrieves one defining interval per
+available categories. \code{\link[=age_intervals]{age_intervals()}} retrieves one defining interval per
 category, including unused categories, rather than one interval per observation.
 For matched intervals per observation, request \code{output = "interval"} from
 \code{\link[=categorize_age]{categorize_age()}}. \code{\link[=is_age_group]{is_age_group()}} identifies the assignment representation;
 it is not a full metadata validator.
 
-Definition units belong to the intervals returned by \code{group_intervals()}.
+Definition units belong to the intervals returned by \code{age_intervals()}.
 An optional observation-unit attribute on classified groups describes the
 original observations and can differ from the definition unit.
 }
@@ -68,10 +68,10 @@ groups <- age_group(c("Adult", "Preschool", NA), bands)
 class(groups)
 as.character(groups)
 levels(groups)
-group_intervals(groups)
-group_intervals(droplevels(groups))
+age_intervals(groups)
+age_intervals(droplevels(groups))
 }
 \seealso{
-\code{\link[=age_group]{age_group()}} for construction; \code{\link[=group_intervals]{group_intervals()}} for definitions;
+\code{\link[=age_group]{age_group()}} for construction; \code{\link[=age_intervals]{age_intervals()}} for definitions;
 \link{agecraft-classes} for the other package classes.
 }
