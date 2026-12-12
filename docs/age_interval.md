@@ -212,8 +212,8 @@ unit-bearing schemes are now available through `get_age_scheme()` and
 `inst/extdata/age-group-provenance.csv`. They are not verified current standards.
 
 The S3 `agecraft_scheme` contains the existing interval vector plus identity, purpose,
-provenance, and validation policy. It distinguishes partitions from potentially
-overlapping classifications. Completeness is separately checked against a domain.
+provenance, and validation policy. Logical allow_overlap selects whether overlaps are permitted. Completeness is
+calculated independently against a domain.
 `categorize_age()` now accepts a scheme through its `by` argument without changing
 existing defaults. `classify_age_scheme()` returns all memberships explicitly.
 See `docs/age_scheme.md` section 15 for the implemented contract.

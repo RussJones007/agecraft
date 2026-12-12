@@ -1,3 +1,17 @@
+## Approved pre-CRAN scheme policy simplification — 2026-12-12
+
+`age_scheme(..., allow_overlap = FALSE)` replaces the former character `type`
+argument and stored field. Only a nonmissing logical scalar is accepted. FALSE
+rejects overlaps; TRUE permits them. Both permit gaps. `domain` controls the
+assessment range and `complete` remains calculated. Scheme summaries expose
+`complete` alone; `covered` is removed. Registry rows also use `allow_overlap`.
+New calls must replace `type = "partition"` with `allow_overlap = FALSE`, and
+`type = "classification"` with `allow_overlap = TRUE`. There is no argument alias.
+Saved development objects with the old field remain readable without mutation;
+validated edits convert the policy field to the new schema without creating
+ancestry merely for that conversion. Earlier historical audit inventories describe
+the API before this separately approved change.
+
 # Public API policy
 
 ## Shared scheme architecture — 2026-12-12
@@ -99,7 +113,7 @@ field names remain, but numeric indexing/coercion may require changes. Bare ivs
 compatibility summaries are unchanged. Neither interval summary nor type labels
 infer an external domain; scheme completeness remains separate.
 
-format(age_scheme) returns one title/ID/count/unit/type string, truncating titles
+format(age_scheme) returns one title/ID/count/unit/overlap-permission string, truncating titles
 to 60 characters and replacing line breaks/tabs. It does not claim completeness
 or source verification. Existing scheme print/summary output remains unchanged.
 New summary/format methods reject unused dots. Existing dots contracts and
@@ -331,14 +345,15 @@ change `agecraft_interval` equality or vector semantics. It requires nonempty na
 intervals with an explicit supported time unit. Validation checks the complete
 stored `agecraft_interval` representation, including actual display symbols, interval
 fields and category metadata, without repair or default substitution. Custom
-scalar-string display symbols remain valid. Partitions prohibit overlaps;
+scalar-string display symbols remain valid. `allow_overlap = FALSE` prohibits overlaps;
 coverage is independently calculated against the right-open domain. NULL (the
 default) infers the interval span using `ivs::iv_span()`; an explicit numeric
 domain declares intended coverage and must contain every interval. The stored
 NULL retains inference after edits. Summaries expose effective `domain` bounds
 and `domain_inferred`. `complete` is no longer a constructor argument or editable
 field: new objects and replacements calculate it from uncovered domain intervals.
-`summary(x)$complete` and `$covered` report the same calculated result.
+`summary(x)$complete` reports the calculated result; the duplicate `$covered`
+summary field has been removed.
 Inference detects internal gaps but cannot detect omitted outside ages.
 
 This intentionally removes the constructor's completeness assertion. Remove
@@ -350,8 +365,8 @@ without inferring historical ancestry. Existing explicit completeness claims
 must still agree with coverage. Organization identifies the original issuer;
 source identifies its document, dataset or specification.
 
-Identical intervals overlap and are invalid in partitions. Classifications permit
-identical intervals with distinct labels as separate semantic categories. Every
+Identical intervals overlap and are invalid when `allow_overlap = FALSE`.
+`allow_overlap = TRUE` permits identical intervals with distinct labels as separate semantic categories. Every
 scheme requires unique, nonblank category labels, independently of interval
 equality; bare `agecraft_interval` vectors retain their more permissive naming rules.
 Duplicates do not extend coverage or fill gaps. The all-membership table preserves
@@ -373,7 +388,7 @@ The initial registry contains eight legacy schemes with year units and stable
 legacy numeric lists and aliases retain their existing behavior. Verification
 metadata records a caller's claim, not external validation by the constructor.
 Ordinary `$<-`, `[[<-` and `[<-` edits now validate the completed candidate and
-track derivatives. Bounds, units, ordered labels, category order, type and domain
+track derivatives. Bounds, units, ordered labels, category order, overlap permission and domain
 changes capture first ancestry in protected `derived_from`,
 assign a local `_derived` ID and clear current verification/version. Title,
 purpose, notes and cosmetic symbols preserve status. Identical definition

@@ -9,7 +9,7 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
     preference <- attr(x, flag, exact = TRUE)
     if (!is.null(preference)) age_scheme_check_warning_flag(preference, flag)
   }
-  required <- c("intervals", "id", "name", "type", "domain", "complete", "purpose",
+  required <- c("intervals", "id", "name", "allow_overlap", "domain", "complete", "purpose",
                 "organization", "source", "reference", "version", "verified", "notes")
   if (!predicate(x) || !is.list(x) || !(identical(names(x), required) ||
         identical(names(x), c(required, "derived_from")))) {
@@ -33,10 +33,10 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
       age_abort("a derivative requires a valid ancestor id distinct from its current id")
     }
   }
-  for (field in c("id", "name", "type", "purpose", "organization", "source",
+  for (field in c("id", "name", "purpose", "organization", "source",
                   "reference", "version", "notes")) {
     value <- x[[field]]
-    optional <- !field %in% c("id", "name", "type")
+    optional <- !field %in% c("id", "name")
     if (optional && is.null(value)) next
     if (!is.character(value) || length(value) != 1L || is.na(value) ||
         !nzchar(trimws(value))) {
@@ -46,8 +46,9 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
   if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", x$id)) {
     age_abort("id must start with a letter and contain letters, digits, _ or -")
   }
-  if (!x$type %in% c("partition", "classification")) {
-    age_abort("type must be partition or classification")
+  if (!is.logical(x$allow_overlap) || length(x$allow_overlap) != 1L ||
+      is.na(x$allow_overlap)) {
+    age_abort("allow_overlap must be TRUE or FALSE")
   }
   if (!is.logical(x$complete) || length(x$complete) != 1L) {
     age_abort("complete must be TRUE, FALSE or NA")
@@ -68,8 +69,8 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
   }
   if (!is.null(x$domain)) validate_domain(g, x$domain)
   coverage <- interval_scheme_coverage(g, x$domain, overlaps)
-  if (x$type == "partition" && coverage$overlaps) {
-    age_abort("partition intervals must not overlap")
+  if (!x$allow_overlap && coverage$overlaps) {
+    age_abort("intervals must not overlap when allow_overlap is FALSE")
   }
   if (!is.na(x$complete) && x$complete != coverage$covered) {
     age_abort("complete does not agree with domain coverage")
@@ -88,4 +89,20 @@ interval_scheme_definition_key <- function(x, data) {
 }
 interval_scheme_definition_key.agecraft_scheme <- function(x, data) {
   age_scheme_definition(data)
+}
+
+# Read earlier development schemas without mutating saved objects. New public
+# calls have no type alias; a real edit writes the current field names.
+interval_scheme_current <- function(x) {
+  if (!is.list(x) || !"type" %in% names(x) || "allow_overlap" %in% names(x)) return(x)
+  fields <- unclass(x)
+  policy <- fields[["type"]]
+  if (!is.character(policy) || length(policy) != 1L || is.na(policy) ||
+      !policy %in% c("partition", "classification")) {
+    age_abort("Legacy scheme type must be partition or classification; reconstruct the scheme")
+  }
+  names(fields)[names(fields) == "type"] <- "allow_overlap"
+  fields[["allow_overlap"]] <- policy == "classification"
+  attr(fields, "class") <- attr(x, "class", exact = TRUE)
+  fields
 }

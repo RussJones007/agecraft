@@ -1,3 +1,7 @@
+> Historical initial implementation plan. The current scheme interface uses
+> logical `allow_overlap` and exposes only `complete` in summaries. See
+> [the current scheme contract](age_scheme.md) and [API policy](API_POLICY.md).
+
 # Age-scheme implementation plan
 
 Status: All six initial implementation milestones complete.

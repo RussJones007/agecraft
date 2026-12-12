@@ -14,10 +14,10 @@ test_that("schemes preserve groups and validate coverage independently of overla
   expect_identical(unserialize(serialize(s, NULL)), s)
   overlap <- scheme_test_groups(c(0, 2), c(5, Inf))
   expect_error(age_scheme(overlap, "test", "Test"), "overlap")
-  s2 <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlap, "test", "Test", type = "classification",
+  s2 <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlap, "test", "Test", allow_overlap = TRUE,
                    domain = c(0, Inf))
   expect_true(summary(s2)$overlaps)
-  expect_true(summary(s2)$covered)
+  expect_true(summary(s2)$complete)
   gapped <- scheme_test_groups(c(0, 5.25), c(5, Inf))
   partial <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, gapped, "test", "Test", domain = c(0, Inf))
   expect_equal(ivs::iv_start(summary(partial)$gaps), 5)
@@ -56,9 +56,9 @@ test_that("scheme construction rejects malformed definitions and metadata", {
   }
   s <- age_scheme(g, "test", "Test")
   s <- unclass(s)
-  s$type <- "other"
+  s$allow_overlap <- "other"
   class(s) <- "agecraft_scheme"
-  expect_error(validate_age_scheme(s), "type")
+  expect_error(validate_age_scheme(s), "allow_overlap")
   s <- unclass(s)
   s$intervals <- unitless
   class(s) <- "agecraft_scheme"

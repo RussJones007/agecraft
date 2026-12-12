@@ -134,7 +134,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     expect_identical(attr(classified$group, "symbols"), symbols)
     expect_identical(format(out), format(g))
     expect_output(print(s), "Custom")
-    expect_true(summary(s)$covered)
+    expect_true(summary(s)$complete)
     expect_equal(as.data.frame(s)$start, c(0, 5, 11.5))
     expect_identical(serialize(s, NULL), before)
   }

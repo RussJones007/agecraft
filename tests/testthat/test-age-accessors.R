@@ -12,7 +12,7 @@ test_that("definition accessor preserves validated intervals and level mappings"
   expect_identical(age_intervals(droplevels(group)), group_intervals(droplevels(group)))
   empty <- age_group(character(), age_interval())
   expect_identical(age_intervals(empty), age_interval())
-  s <- age_scheme(g, "test", "Test", type = "classification", warn_overlap = FALSE)
+  s <- age_scheme(g, "test", "Test", allow_overlap = TRUE, warn_overlap = FALSE)
   expect_identical(age_intervals(s), scheme_intervals(s))
   expect_identical(age_intervals(s), g)
   expect_identical(names(s), names(unserialize(serialize(s, NULL))))

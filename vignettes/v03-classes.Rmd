@@ -372,7 +372,7 @@ visit_scheme <- age_scheme(
   intervals = bands,
   id = "example_visit_bands",
   name = "Illustrative visit reporting bands",
-  type = "partition",
+  allow_overlap = FALSE,
   domain = c(0, Inf),
   purpose = "Demonstrate age classes using fictional visits"
 )
@@ -381,7 +381,7 @@ age_intervals(visit_scheme)
 ```
 
 This object contains the named `agecraft_interval` vector. It also contains
-its ID, name, purpose, partition/classification type, optional explicit domain,
+its ID, name, purpose, overlap permission, optional explicit domain,
 calculated completeness, and provenance fields such as source, reference,
 organization, version, and verification status. Information that is
 unknown can remain unspecified. The scheme does not contain the visit
@@ -443,12 +443,14 @@ the analysis. Use `notes` to explain a deliberate adaptation, and consult the
 
 ### Validation expresses the intended classification
 
-A `partition` prohibits overlapping categories. Completeness is calculated
+`allow_overlap = FALSE` rejects overlapping categories; TRUE permits them.
+Completeness is calculated
 against the inferred interval span or an explicit `domain`, independently of
 overlap. With `domain = c(0, Inf)`, `summary(scheme)$complete` reports whether all
 ages are covered. Without an explicit domain, `domain_inferred` in the summary
 is TRUE; coverage outside the interval span cannot be assessed. A
-`classification` may permit overlapping memberships and still be complete.
+scheme with `allow_overlap = TRUE` may have overlapping memberships and still
+be complete.
 
 These checks establish properties of the definition. They do not
 establish that its categories are appropriate for a reporting system or

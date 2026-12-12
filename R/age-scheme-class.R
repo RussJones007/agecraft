@@ -16,10 +16,9 @@
 #'   hyphens and starting with a letter.
 #' @param name Nonblank human-readable title. For `$<-`, the exact field name
 #'   to replace; changing the title field `name` is descriptive, not substantive.
-#' @param type Validation policy: `"partition"` (the default) rejects overlap;
-#'   `"classification"` permits it. Neither policy requires complete coverage.
-#'   The policy name `"partition"` alone does not establish a mathematical
-#'   partition; see the Overlap, completeness and partitions section.
+#' @param allow_overlap Logical scalar. FALSE (the default) rejects overlapping
+#'   intervals; TRUE permits them. This controls validation, independently of
+#'   coverage completeness and the `warn_overlap` warning preference.
 #' @param domain NULL (the default) to infer the right-open domain from the
 #'   smallest interval start and largest interval end, or two numeric bounds
 #'   declaring an intended domain in the intervals' unit. All intervals must lie
@@ -78,7 +77,7 @@
 #' `warn_incomplete = FALSE`. Intervals outside an explicit domain still error.
 #'
 #' Overlapping classifications warn unless `warn_overlap = FALSE`; the
-#' `type = "partition"` policy still rejects overlaps. Both warnings may occur
+#' `allow_overlap = FALSE` policy still rejects overlaps. Both warnings may occur
 #' for one construction. Edits warn when changed bounds overlap or when an
 #' explicit domain acquires different uncovered ranges. Descriptive edits,
 #' printing, summaries, classification, and routine validation remain quiet.
@@ -92,21 +91,21 @@
 #'   valid. Structural validation does not independently verify external sources.
 #'   Ordinary replacement validates the completed candidate; invalid edits error
 #'   without changing the original. Identical intervals overlap, so the
-#'   `type = "partition"` policy rejects them.
+#'   `allow_overlap = FALSE` policy rejects them.
 #'   Classifications permit identical intervals with distinct category names:
 #'   each name represents a separate category, and [classify_age_scheme()] returns
 #'   every membership with its original label and category index. Duplicate names
-#'   are invalid in either scheme type.
+#'   are invalid regardless of overlap permission.
 #' @section Overlap, completeness and partitions:
 #' Non-overlapping intervals share no age values; overlapping intervals share at
 #' least one. Complete intervals cover every age in the effective domain;
 #' incomplete intervals leave one or more ages in that domain uncovered.
 #' Overlap and completeness are independent. All four combinations are valid
-#' representations, using `type = "classification"` when overlaps are present.
+#' representations, using `allow_overlap = TRUE` when overlaps are present.
 #'
 #' A partition is both complete and non-overlapping relative to a defined age
-#' domain. This is a derived property, regardless of the scheme's `type` policy.
-#' The existing `type = "partition"` policy enforces only non-overlap and can
+#' domain. This is a derived property, regardless of the scheme's overlap policy.
+#' The existing `allow_overlap = FALSE` policy enforces only non-overlap and can
 #' accept gaps. Use `summary(x)` to inspect `complete`, `overlaps`, `gaps` and
 #' the effective `domain`; `isTRUE(summary(x)$complete) &&
 #' !summary(x)$overlaps` checks both properties without storing extra metadata.
@@ -118,7 +117,7 @@
 #' @section Editing local copies:
 #' Schemes are independent R value objects. Copy with `modified <- original`,
 #' then edit using `$<-`, `[[<-` or batch `[<-` replacement. Substantive changes
-#' to bounds, units, ordered category labels, category order, type or domain
+#' to bounds, units, ordered category labels, category order, overlap permission or domain
 #' create a derivative. Completeness is recalculated automatically. Display
 #' symbols, title, purpose and notes
 #' are descriptive/cosmetic; valid changes to these preserve status. Identical
@@ -144,6 +143,11 @@
 #' rather than relying on an invalid intermediate object. Optional fields can be
 #' cleared with NULL without deleting schema fields.
 #'
+#' Older serialized schemes with `type = "partition"` or
+#' `type = "classification"` remain readable: inspection interprets these as
+#' `allow_overlap = FALSE` or TRUE without changing the saved object. A validated
+#' edit writes `allow_overlap` in place of `type`. New constructor calls and
+#' named replacements require `allow_overlap`; there is no `type` argument alias.
 #' Older serialized schemes without `derived_from` remain readable and valid.
 #' Legacy unknown completeness is calculated in summaries and normalized on
 #' subsequent edits; inspection does not modify the original object.
@@ -163,22 +167,21 @@
 #' g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
 #' names(g) <- c("Adolescents", "Youth", "Young people")
 #' overlapping <- age_scheme(g, "overlap_example", "Overlapping age definitions",
-#'                           type = "classification", domain = c(10, 25))
+#'                           allow_overlap = TRUE, domain = c(10, 25))
 #' summary(overlapping) # Complete over [10, 25), with overlaps.
 #' # The same intervals are incomplete over the wider domain [0, 25).
 #' wider <- overlapping
 #' wider$domain <- c(0, 25)
 #' summary(wider)
 #' @export
-age_scheme <- function(intervals, id, name, type = c("partition", "classification"),
+age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
                        domain = NULL, purpose = NULL,
                        organization = NULL, source = NULL, reference = NULL,
                        version = NULL, verified = FALSE, notes = NULL,
                        warn_overlap = TRUE, warn_incomplete = TRUE) {
   age_scheme_check_warning_flag(warn_overlap, "warn_overlap")
   age_scheme_check_warning_flag(warn_incomplete, "warn_incomplete")
-  type <- match.arg(type)
-  x <- structure(list(intervals = intervals, id = id, name = name, type = type,
+  x <- structure(list(intervals = intervals, id = id, name = name, allow_overlap = allow_overlap,
                       domain = domain, complete = NA, purpose = purpose,
                       organization = organization, source = source,
                       reference = reference, version = version,
@@ -213,6 +216,7 @@ validate_age_scheme <- function(x) {
 
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
+  x <- interval_scheme_current(x)
   interval_scheme_assess_impl(x, is_age_scheme, age_scheme_validate_intervals,
                               age_scheme_validate_domain, age_interval_has_overlaps,
                               function(g) attr(g, "group_names", exact = TRUE))

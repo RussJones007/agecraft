@@ -243,8 +243,9 @@ at construction and after validated edits; direct assignment is rejected.
 Summaries recalculate coverage and overlap. A mathematical partition can be
 checked with `info <- summary(scheme); info$complete && !info$overlaps`.
 There is no separately stored overlap or partition flag to become stale.
-The existing `type = "partition"` policy enforces non-overlap only; it can
-accept gaps and is not itself a mathematical partition-status accessor.
+The approved pre-CRAN `allow_overlap = FALSE` policy enforces non-overlap
+only; it can accept gaps and is not itself a mathematical partition-status
+accessor. This replaces the earlier character `type` policy.
 
 Maintainer decision: preserve inferred and explicit intended domains, and add
 overlap and explicit-domain coverage warnings with independent opt-outs.

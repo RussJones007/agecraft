@@ -31,8 +31,10 @@ for class and editing rules.
 ## A user-defined five-year partition
 
 Intervals include their lower bound and exclude their upper bound: `[0,5)`
-contains ages below 5, including fractions such as 4.9. A partition disallows
-overlapping groups. Completeness is calculated separately against its domain.
+contains ages below 5, including fractions such as 4.9. The default
+`allow_overlap = FALSE` rejects overlaps. `allow_overlap = TRUE` permits them.
+Completeness is calculated separately against the effective domain; a partition
+is both complete and nonoverlapping.
 
 ```{r partition}
 cuts <- c(seq(0, 85, by = 5), Inf)
@@ -51,6 +53,7 @@ By default, the domain is inferred from the smallest interval start and largest
 interval end. Here that span is `[0, Inf)`. `summary(five_year)$domain` reports
 those bounds and `domain_inferred` is TRUE. `complete` is calculated: TRUE means
 there are no gaps within the effective domain, even if classifications overlap.
+`complete` is the sole completeness result in the scheme summary.
 
 Inference cannot identify omitted coverage outside the span. For example, bands
 covering `[18,65)` are complete within their own span but incomplete for all ages.
@@ -82,7 +85,7 @@ coverage warning. Intervals extending outside an explicit domain still error.
 Likewise, an overlapping classification warns by default. Set
 `warn_overlap = FALSE` to acknowledge intentional overlap. The controls are
 independent and default to TRUE. They do not change interval boundaries,
-completeness, or the error for overlaps under `type = "partition"`.
+completeness, or the error for overlaps under `allow_overlap = FALSE`.
 Their preferences stay with the scheme through edits and serialization.
 Edits warn for changed overlapping bounds or changed gaps in an explicit domain;
 descriptive edits, inspection, and classification remain quiet. These diagnostics
@@ -281,7 +284,7 @@ g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
 names(g) <- c("Example A", "Example B", "Example C")
 overlapping <- age_scheme(
   g, id = "example_overlap", name = "Illustrative overlapping bands",
-  type = "classification", domain = c(10, 25), warn_overlap = FALSE,
+  allow_overlap = TRUE, domain = c(10, 25), warn_overlap = FALSE,
   notes = "Invented example; not an authoritative life-stage definition"
 )
 classify_age_scheme(age(c(12, 17, 24, 30, NA), unit = "year"), overlapping)
@@ -343,7 +346,7 @@ g <- age_interval(c(0, 0), c(5, 5), unit = "year")
 names(g) <- c("Early childhood", "Preschool age")
 s <- age_scheme(
   intervals = g, id = "example", name = "Illustrative shared age range",
-  type = "classification", domain = c(0, 5)
+  allow_overlap = TRUE, domain = c(0, 5)
 )
 classify_age_scheme(age(c(2, 5), unit = "year"), s)
 ```
@@ -351,10 +354,10 @@ classify_age_scheme(age(c(2, 5), unit = "year"), s)
 Age 2 has two memberships, with original labels and category indices 1 and 2.
 Age 5 has neither: both intervals are `[0,5)`. Completeness applies only within
 that declared domain. Repeating an interval does not extend coverage or fill gaps.
-The corresponding partition is rejected because identical intervals overlap:
+Disallowing overlaps rejects these identical intervals:
 
 ```{r duplicate-partition, error=TRUE}
-age_scheme(g, "example_partition", "Invalid partition", type = "partition")
+age_scheme(g, "example_partition", "Invalid partition", allow_overlap = FALSE)
 ```
 
 A single assignment needs an explicit multiple-match policy:
@@ -414,7 +417,7 @@ names(original$intervals)[1]            # original category label
 modified$name <- "My reporting title" # descriptive: no new derivative
 ```
 
-Bounds, units, category labels and their order, partition/classification policy,
+Bounds, units, category labels and their order, overlap policy,
 and domain are substantive. Completeness is calculated from these definitions. Labels convey meaning even when
 bounds are identical. The first edit captures `derived_from`; later edits keep
 that ancestry unchanged. Reverting a definition does not restore verification.
@@ -438,11 +441,11 @@ without a separate completeness assignment:
 ```{r derivative-batch}
 partial <- original
 partial$intervals <- original$intervals[1:2]
-summary(partial)$covered # FALSE
+summary(partial)$complete # FALSE
 ```
 
 Each completed assignment must be valid. A single edit contradicting the current
-domain bounds or partition policy errors; use a batch rather than an invalid editing
+domain bounds or overlap policy errors; use a batch rather than an invalid editing
 state. `[[<-` accepts one exact field name or position and rejects recursive
 indices. `derived_from` cannot be replaced through the ordinary setters.
 Optional metadata can be cleared with NULL without deleting its schema field.

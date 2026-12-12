@@ -27,7 +27,7 @@ benchmark_fixture <- function(n, k, scenario = "equal") {
   groups <- age_interval(starts, ends, unit = "year")
   names(groups) <- paste0("band", seq_len(k))
   scheme <- age_scheme(groups, "benchmark", "Synthetic benchmark scheme",
-    type = if (scenario %in% c("overlap", "nested")) "classification" else "partition",
+    allow_overlap = scenario %in% c("overlap", "nested"),
     domain = c(0, Inf), warn_overlap = FALSE, warn_incomplete = FALSE)
   values <- runif(n, 0, 100)
   # Inject exact boundaries and missingness in every fixture.

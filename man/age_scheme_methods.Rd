@@ -40,8 +40,8 @@ unit, and scheme identifier. Its \code{scheme_metadata} attribute contains the
 remaining scheme fields. This is an inspection format, not an automatic
 round-trip constructor; data-frame operations may discard the attribute.
 \code{domain} contains the effective bounds and \code{domain_inferred} indicates
-whether they were inferred from the interval span. \code{complete} and \code{covered}
-both report calculated coverage; \code{covered} is retained for compatibility.
+whether they were inferred from the interval span. \code{complete} is the
+calculated logical indicating no gaps within that domain.
 Derivatives print their ancestor ID/version; summaries and data-frame metadata
 include \code{derived_from}. See \code{\link[=age_scheme]{age_scheme()}} for editing and ancestry rules.
 }
@@ -53,7 +53,7 @@ Inspect an age scheme
 intervals. Touching right-open intervals do not overlap. \code{gaps} contains
 uncovered intervals within the effective domain. Completeness and overlap
 are independent: a partition requires \code{complete} to be TRUE and \code{overlaps}
-to be FALSE, regardless of the stored \code{type} validation policy. See
+to be FALSE, regardless of the stored \code{allow_overlap} policy. See
 \code{\link[=age_scheme]{age_scheme()}} for explicit and inferred domain rules.
 }
 \examples{

@@ -14,15 +14,15 @@
 #'   remaining scheme fields. This is an inspection format, not an automatic
 #'   round-trip constructor; data-frame operations may discard the attribute.
 #'   `domain` contains the effective bounds and `domain_inferred` indicates
-#'   whether they were inferred from the interval span. `complete` and `covered`
-#'   both report calculated coverage; `covered` is retained for compatibility.
+#'   whether they were inferred from the interval span. `complete` is the
+#'   calculated logical indicating no gaps within that domain.
 #'   Derivatives print their ancestor ID/version; summaries and data-frame metadata
 #'   include `derived_from`. See [age_scheme()] for editing and ancestry rules.
 #' @details `overlaps` is TRUE when at least one age belongs to multiple
 #'   intervals. Touching right-open intervals do not overlap. `gaps` contains
 #'   uncovered intervals within the effective domain. Completeness and overlap
 #'   are independent: a partition requires `complete` to be TRUE and `overlaps`
-#'   to be FALSE, regardless of the stored `type` validation policy. See
+#'   to be FALSE, regardless of the stored `allow_overlap` policy. See
 #'   [age_scheme()] for explicit and inferred domain rules.
 #' @param row.names Optional row names for the data frame.
 #' @param optional Logical; if TRUE, do not check or repair column names,
@@ -40,26 +40,28 @@ NULL
 #' @rdname age_scheme_methods
 #' @export
 print.agecraft_scheme <- function(x, ...) {
+  original <- x
+  x <- interval_scheme_current(x)
   validate_age_scheme(x)
   cat("<age_scheme:", x$id, ">", x$name, "\n")
-  cat("Type:", x$type, "| Unit:", get_unit(x$intervals), "| Groups:",
+  cat("Allow overlap:", x$allow_overlap, "| Unit:", get_unit(x$intervals), "| Groups:",
       length(x$intervals), "| Verified:", x$verified, "\n")
   if (!is.null(x$derived_from)) {
     cat("Derived from:", x$derived_from$id, "| Source version:",
         x$derived_from$version %||% "unknown", "\n")
   }
   print(x$intervals)
-  invisible(x)
+  invisible(original)
 }
 
 #' @rdname age_scheme_methods
 #' @export
 summary.agecraft_scheme <- function(object, ...) {
+  object <- interval_scheme_current(object)
   coverage <- age_scheme_assess(object)
   out <- c(object[setdiff(names(object), "intervals")],
     list(unit = get_unit(object$intervals), n_groups = length(object$intervals),
-         overlaps = coverage$overlaps, gaps = coverage$gaps,
-         covered = coverage$covered))
+         overlaps = coverage$overlaps, gaps = coverage$gaps))
   out$domain <- coverage$domain
   out$complete <- coverage$covered
   out$domain_inferred <- coverage$domain_inferred
@@ -71,7 +73,7 @@ summary.agecraft_scheme <- function(object, ...) {
 #' @export
 print.agecraft_summary_scheme <- function(x, ...) {
   cat("<age_scheme summary:", x$id, ">", x$name, "\n")
-  fields <- c("type", "unit", "n_groups", "domain", "domain_inferred", "complete", "covered",
+  fields <- c("allow_overlap", "unit", "n_groups", "domain", "domain_inferred", "complete",
               "overlaps", "purpose", "organization", "source", "reference",
               "version", "verified", "notes")
   for (field in fields) {
@@ -92,6 +94,7 @@ print.agecraft_summary_scheme <- function(x, ...) {
 #' @rdname age_scheme_methods
 #' @export
 as.data.frame.agecraft_scheme <- function(x, row.names = NULL, optional = FALSE, ...) {
+  x <- interval_scheme_current(x)
   validate_age_scheme(x)
   g <- x$intervals
   out <- data.frame(scheme_id = x$id, group_index = seq_along(g),

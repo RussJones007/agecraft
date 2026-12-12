@@ -164,8 +164,8 @@ unit-bearing `agecraft_interval` vector. `is_age_scheme()`, `validate_age_scheme
 data-frame inspection expose its identity, bounds, unit, provenance, coverage,
 gaps, and overlaps. Metadata is stored once per definition, not per observation.
 
-A validated `type` distinguishes nonoverlapping partitions from classifications
-that may overlap. A NULL domain infers the enclosing interval span with `ivs`;
+A logical `allow_overlap` defaults to FALSE to reject overlaps; TRUE permits
+them. This is independent of completeness. A NULL domain infers the enclosing interval span with `ivs`;
 an explicit domain declares intended coverage. Completeness is calculated from
 domain gaps and is read-only. Summaries expose effective bounds and whether they
 were inferred; inference cannot detect omitted ages outside the span. Category names

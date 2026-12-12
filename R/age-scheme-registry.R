@@ -2,7 +2,7 @@
 #'
 #' @param id Exact registry identifier from `list_age_schemes()`.
 #' @return `list_age_schemes()` returns a data frame with registry identifiers,
-#'   names, legacy preset keys, type, unit, source/version, verification flag,
+#'   names, legacy preset keys, overlap permission, unit, source/version, verification flag,
 #'   purpose, and reference. `get_age_scheme()` returns a validated `agecraft_scheme`.
 #' @details The eight built-ins preserve the historical cut points of
 #'   [age_interval_presets]. They use explicit year units; classify unit-bearing
@@ -28,7 +28,7 @@ NULL
 list_age_schemes <- function() {
   info <- age_scheme_registry_info()
   data.frame(id = info$id, name = info$name, preset = info$definition,
-             type = "partition", unit = "year", source = info$source,
+             allow_overlap = FALSE, unit = "year", source = info$source,
              version = info$package_snapshot, verified = FALSE,
              purpose = info$intended_use,
              reference = "agecraft: extdata/age-group-provenance.csv",
@@ -49,7 +49,7 @@ get_age_scheme <- function(id) {
   # Adjacent explicit boundaries match categorize_age().
   g <- age_interval(utils::head(cuts, -1L), utils::tail(cuts, -1L), unit = "year")
   names(g) <- as.character(g)
-  age_scheme(g, id = id, name = row$name, type = "partition",
+  age_scheme(g, id = id, name = row$name, allow_overlap = FALSE,
              domain = c(cuts[1], cuts[length(cuts)]),
              purpose = row$intended_use, source = row$source,
              reference = "agecraft: extdata/age-group-provenance.csv",

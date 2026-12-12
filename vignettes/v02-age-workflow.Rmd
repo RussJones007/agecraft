@@ -294,7 +294,7 @@ reporting_scheme <- age_scheme(
   reporting_intervals,
   id = "example_onset_report",
   name = "Illustrative onset reporting age groups",
-  type = "partition",
+  allow_overlap = FALSE,
   domain = c(0, Inf),
   purpose = "Count illness episodes by age at symptom onset",
   source = "Synthetic example in the age workflow vignette",
@@ -322,7 +322,7 @@ stopifnot(isTRUE(coverage$complete), !coverage$overlaps)
 The domain (ages covered) is explicitly `[0, Inf)` years, completeness is TRUE,
 and overlaps are FALSE: these age groups form a partition of that domain. An
 explicit domain makes our intended coverage part of the check. The `agecraft_scheme`
-constructor with `type = "partition"` rejects interval overlap but permits gaps,
+constructor with `allow_overlap = FALSE` rejects interval overlap but permits gaps,
 so the completeness check still matters.
 
 Overlapping age interval definitions can be valid schemes for other purposes. Selecting the first match would

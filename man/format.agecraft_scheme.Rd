@@ -13,8 +13,8 @@
 }
 \value{
 A character scalar containing a title (at most 60 characters), ID,
-category count, unit and type policy. Newlines and tabs in titles become
-spaces. The type is the stored validation policy, not a claim of complete
+category count, unit and overlap permission. Newlines and tabs in titles become
+spaces. Overlap permission is a validation policy, not a claim of complete
 coverage. Formatting validates without changing identity, provenance or
 verification, and does not certify external sources. It is not serialization.
 }

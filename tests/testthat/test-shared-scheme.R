@@ -13,12 +13,12 @@ scheme_contract <- function(fixture) {
   expect_error(make(bad), 'unique nonblank')
   for (overlap in c(FALSE, TRUE)) for (complete in c(FALSE, TRUE)) {
     x <- make(g(c(0, if (overlap) 4 else 5), c(5, 10)),
-      type = 'classification', domain = c(0, if (complete) 10 else 12))
+      allow_overlap = TRUE, domain = c(0, if (complete) 10 else 12))
     expect_identical(summary(x)$complete, complete)
     expect_identical(has_overlaps(x), overlap)
   }
   for (bounds in list(list(c(0, 0), c(10, 10)), list(c(0, 2), c(10, 5)))) {
-    x <- make(g(bounds[[1]], bounds[[2]]), type = 'classification')
+    x <- make(g(bounds[[1]], bounds[[2]]), allow_overlap = TRUE)
     expect_true(has_overlaps(x))
     expect_true(summary(x)$complete)
   }
@@ -74,7 +74,10 @@ test_that('baseline serialized objects retain outputs without inspection mutatio
   s <- readRDS(test_path('fixtures', 'scheme-before-superclass.rds'))
   before <- serialize(s, NULL)
   output <- readRDS(test_path('fixtures', 'scheme-before-superclass-outputs.rds'))
-  expect_identical(summary(s), output$summary)
+  expected_summary <- interval_scheme_current(output$summary)
+  expected_summary$covered <- NULL
+  expect_identical(summary(s), expected_summary)
+  attr(output$table, 'scheme_metadata') <- interval_scheme_current(attr(output$table, 'scheme_metadata'))
   expect_identical(as.data.frame(s), output$table)
   expect_identical(utils::toBibtex(s), output$bibtex)
   expect_identical(categorize_age(age(c(0, 1, 20, NA)), by = s), output$classification)
@@ -115,6 +118,8 @@ test_that('new parent dispatch preserves concrete behavior and scalar storage', 
 
 test_that('public exports and signatures match the pre-change snapshot', {
   baseline <- readRDS(test_path('fixtures', 'scheme-baseline-api.rds'))
+  names(baseline$age_scheme)[names(baseline$age_scheme) == 'type'] <- 'allow_overlap'
+  baseline$age_scheme$allow_overlap <- FALSE
   exports <- sort(getNamespaceExports('agecraft'))
   expect_identical(exports, sort(names(baseline)))
   for (n in exports) {
@@ -146,7 +151,7 @@ test_that('parent methods inherit without calling age validators directly', {
     },
     interval_scheme_definition_key = function(x, data) {
       list(start = ivs::iv_start(data$intervals), end = ivs::iv_end(data$intervals),
-           labels = names(data$intervals), domain = data$domain, type = data$type)
+           labels = names(data$intervals), domain = data$domain, allow_overlap = data$allow_overlap)
     })
   expect_s3_class(utils::toBibtex(s), 'Bibtex')
   expect_false(has_overlaps(s))

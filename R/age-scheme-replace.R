@@ -1,10 +1,11 @@
 # Ephemeral comparison key: labels and order are definition content, while display
 # symbols and unrelated attributes are cosmetic. No snapshot is stored.
 age_scheme_definition <- function(x) {
+  x <- interval_scheme_current(x)
   g <- x$intervals
   validate_age_interval(g)
   list(start = unname(ivs::iv_start(g)), end = unname(ivs::iv_end(g)),
-       unit = get_unit(g), labels = unname(names(g)), type = unname(x$type),
+       unit = get_unit(g), labels = unname(names(g)), allow_overlap = unname(x$allow_overlap),
        domain = if (is.null(x$domain)) NULL else as.double(x$domain))
 }
 
@@ -19,11 +20,11 @@ interval_scheme_update <- function(x, fields, values) {
   if ("complete" %in% fields) {
     age_abort("complete is calculated from intervals and domain and cannot be assigned")
   }
-  editable <- setdiff(names(x), c("derived_from", "complete"))
+  before <- unclass(interval_scheme_current(x))
+  editable <- setdiff(names(before), c("derived_from", "complete"))
   if (anyNA(fields) || any(!fields %in% editable) || anyDuplicated(fields)) {
     age_abort("Replace known scheme fields exactly once; derived_from is protected")
   }
-  before <- unclass(x)
   candidate <- before
   candidate[fields] <- values
   if (identical(candidate, before)) return(x)
@@ -88,7 +89,7 @@ interval_scheme_update <- function(x, fields, values) {
     if (is.na(index) || !is.finite(index) || index != trunc(index) || index < 1 || index > length(x)) {
       age_abort("Invalid scheme field position")
     }
-    index <- names(x)[index]
+    index <- names(interval_scheme_current(x))[index]
   }
   if (!is.character(index)) age_abort("Use an exact field name or position")
   interval_scheme_update(x, index, list(value))
@@ -105,7 +106,7 @@ interval_scheme_update <- function(x, fields, values) {
 #' @export
 `[<-.agecraft_interval_scheme` <- function(x, i, ..., value) {
   if (length(list(...))) age_abort("Scheme replacement has one field dimension")
-  positions <- stats::setNames(seq_along(x), names(x))
+  positions <- stats::setNames(seq_along(x), names(interval_scheme_current(x)))
   if (!missing(i)) {
     if (!(is.character(i) || is.numeric(i) || is.logical(i)) ||
         (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))) {
@@ -114,7 +115,7 @@ interval_scheme_update <- function(x, fields, values) {
     positions <- positions[i]
   }
   if (anyNA(positions)) age_abort("Unknown or missing scheme field indices")
-  fields <- names(x)[unname(positions)]
+  fields <- names(interval_scheme_current(x))[unname(positions)]
   if (is_age_interval(value) || inherits(value, "agecraft_interval_scheme") || is_age_scheme(value)) {
     age_abort("Use a list of replacement values, such as list(new_groups)")
   }

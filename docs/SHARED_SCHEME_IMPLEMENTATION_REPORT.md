@@ -1,6 +1,7 @@
 # Shared scheme implementation report
 
-Sections 1–14 record the completed shared-scheme refactor. The follow-up at the
+Sections 1–14 record the completed shared-scheme refactor before the approved
+pre-CRAN policy simplification recorded in the follow-up at the end. The follow-up at the
 end records the subsequently approved bare-ivs method removal and its validation.
 
 ## 1. Executive summary
@@ -364,3 +365,42 @@ no additional registrations were introduced to address unrelated advisories.
 `git diff --check` passed. Cross-platform CI was not rerun for this follow-up.
 See [check evidence](shared-scheme/evidence/bare-ivs-removal-check.log) and
 [test summary](shared-scheme/evidence/bare-ivs-removal-tests.txt).
+
+
+## Approved follow-up: logical overlap permission and one completeness result
+
+The maintainer approved replacing the public character `type` policy with logical
+`allow_overlap`, default FALSE, and removing `covered` from scheme summaries.
+TRUE permits overlap, FALSE rejects it, and neither requires complete coverage.
+`domain` remains the coverage range and `complete` the calculated no-gaps result.
+This supersedes section 11's earlier two-string terminology recommendation.
+Registry output and scheme print/format/data-frame metadata use the new field.
+Saved development schemas remain readable without mutation; actual validated
+edits write the new field. Definition keys compare normalized permission so the
+schema conversion alone does not trigger derivative ancestry. Old constructor
+arguments have no alias. Historical serialized fixtures are retained; assertions
+account explicitly for the approved policy and summary-schema changes.
+
+The code, reference help, current design/API documentation, README and runnable
+scheme examples have been updated together. For this batch, package rebuilds, full package checks, benchmark reruns and
+remote CI are deferred
+until the maintainer's chosen batch boundary. Focused validation is recorded below.
+
+Focused batch validation passed **2,728 assertions, zero failures, zero warnings,
+one optional mudnester skip**. This covers scheme construction, provenance,
+coverage, registry/presets, legacy serialization, public API expectations,
+accessors, overlaps and warning behavior. All eight presets (ILI, IMM, Yr.5,
+Yr.10, Spec, Annual, School, Covid) use `allow_overlap = FALSE`, expose only
+`complete` in summaries, retain year units and unique labels, and match the
+cut points and source/version metadata in the recorded provenance table.
+The maintainer clarified that this review concerns the updated Agecraft scheme
+structure, not verification against current external published specifications.
+Preset numerical definitions and their unverified source status are unchanged.
+
+Roxygen regenerated the affected help without recompiling native code. Existing
+private-method annotation advisories remain unchanged. Vignette source/examples
+and README use the new interface. Executable vignette chunks were parsed for
+syntax; vignette rendering and package builds/checks remain deferred until after
+the batch commit. The changes are recorded in the commit titled
+"Replace scheme type with logical overlap permission". No push is included in
+this batch-commit step.
