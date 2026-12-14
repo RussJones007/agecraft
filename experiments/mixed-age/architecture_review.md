@@ -13,8 +13,8 @@ and month/year conversion require `allow_approx = TRUE`; dates cannot be recover
 from numerical conversion.
 
 `age_auto_unit()` is existing mixed-unit **reporting**, not a general mixed age
-vector: completed ages and unit labels are returned together. It chooses days,
-months and years, optionally weeks. It discards fractions. It can supply import
+vector: it returns a numeric vector with capitalized Day/Week/Month/Year labels in names(). It chooses days,
+months and years, optionally weeks. It discards fractions. Numeric values and tolower(names(result)) can supply import
 columns for experimental constructors but is unsuitable as a fractional baseline.
 
 `calculate_age()` recycles date pairs with vctrs. Date and POSIXct calendar
