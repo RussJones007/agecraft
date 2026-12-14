@@ -1,0 +1,87 @@
+$by.self
+                          self.time self.pct total.time total.pct mem.total
+"%in%"                         0.40    33.33       0.40     33.33     320.4
+"structure"                    0.37    30.83       0.37     30.83     274.7
+"as.character.factor"          0.12    10.00       0.12     10.00     175.0
+"factor"                       0.11     9.17       0.13     10.83      96.9
+"age_group"                    0.10     8.33       1.07     89.17     938.8
+"is.na"                        0.04     3.33       0.04      3.33      32.0
+"any"                          0.01     0.83       0.01      0.83      11.4
+"as.data.frame.character"      0.01     0.83       0.01      0.83      12.0
+"as.list.default"              0.01     0.83       0.01      0.83       7.7
+"eval"                         0.01     0.83       0.01      0.83      12.0
+"iv_proxy"                     0.01     0.83       0.01      0.83       7.7
+"mysub"                        0.01     0.83       0.01      0.83      11.8
+
+$by.total
+                                 total.time total.pct mem.total self.time
+"fun"                                  1.20    100.00    1035.6      0.00
+"age_group"                            1.07     89.17     938.8      0.10
+"%in%"                                 0.40     33.33     320.4      0.40
+"structure"                            0.37     30.83     274.7      0.37
+"new_age_group"                        0.37     30.83     274.7      0.00
+"factor"                               0.13     10.83      96.9      0.11
+"as.character"                         0.13     10.83     182.7      0.00
+"as.character.factor"                  0.12     10.00     175.0      0.12
+"reject_legacy_age_group"              0.12     10.00     175.0      0.00
+"is.na"                                0.04      3.33      32.0      0.04
+"data.frame"                           0.03      2.50      31.7      0.00
+"unique"                               0.03      2.50      31.7      0.00
+"age_interval_labels"                  0.02      1.67      24.0      0.00
+"ns$age_interval_labels"               0.02      1.67      15.4      0.00
+"any"                                  0.01      0.83      11.4      0.01
+"as.data.frame.character"              0.01      0.83      12.0      0.01
+"as.list.default"                      0.01      0.83       7.7      0.01
+"eval"                                 0.01      0.83      12.0      0.01
+"iv_proxy"                             0.01      0.83       7.7      0.01
+"mysub"                                0.01      0.83      11.8      0.01
+"age_interval_to_char"                 0.01      0.83       7.7      0.00
+"as.character.agecraft_interval"       0.01      0.83       7.7      0.00
+"as.data.frame"                        0.01      0.83      12.0      0.00
+"as.list"                              0.01      0.83       7.7      0.00
+"ivs::iv_end"                          0.01      0.83       7.7      0.00
+"make.names"                           0.01      0.83      12.0      0.00
+"match.arg"                            0.01      0.83      12.0      0.00
+"new_age_interval"                     0.01      0.83      11.8      0.00
+"order"                                0.01      0.83      12.0      0.00
+"trimws"                               0.01      0.83      11.8      0.00
+"validate_age_interval"                0.01      0.83      11.8      0.00
+                                 self.pct
+"fun"                                0.00
+"age_group"                          8.33
+"%in%"                              33.33
+"structure"                         30.83
+"new_age_group"                      0.00
+"factor"                             9.17
+"as.character"                       0.00
+"as.character.factor"               10.00
+"reject_legacy_age_group"            0.00
+"is.na"                              3.33
+"data.frame"                         0.00
+"unique"                             0.00
+"age_interval_labels"                0.00
+"ns$age_interval_labels"             0.00
+"any"                                0.83
+"as.data.frame.character"            0.83
+"as.list.default"                    0.83
+"eval"                               0.83
+"iv_proxy"                           0.83
+"mysub"                              0.83
+"age_interval_to_char"               0.00
+"as.character.agecraft_interval"     0.00
+"as.data.frame"                      0.00
+"as.list"                            0.00
+"ivs::iv_end"                        0.00
+"make.names"                         0.00
+"match.arg"                          0.00
+"new_age_interval"                   0.00
+"order"                              0.00
+"trimws"                             0.00
+"validate_age_interval"              0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 1.2
+

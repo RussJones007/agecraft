@@ -16,9 +16,9 @@ for(u in c("day","week")) {
  base=function() floor((as.numeric(e)-as.numeric(b))/divisor),
  timeplyr=function() floor(timeplyr::time_diff(b,e,timespan=u)),
  lubridate=function() floor(as.numeric(lubridate::as.duration(lubridate::interval(b,e)))/(86400*divisor)),
- clock=function() floor(as.numeric(clock::as_duration(clock::as_sys_time(e)-clock::as_sys_time(b)))/(86400*divisor)))
+ clock=function() floor(as.numeric(clock::duration_cast(clock::as_sys_time(e)-clock::as_sys_time(b),"second"))/(86400*divisor)))
  for(name in sample(names(funcs))) {
-   value <- funcs[[name]]()
+   message(name); value <- funcs[[name]]()
    stopifnot(isTRUE(all.equal(as.numeric(value),expected)))
    add(name,n,0,paste0(u,"_completed_numeric"),funcs[[name]])
  }
@@ -34,8 +34,8 @@ funcs <- list(agecraft=function() categorize_age(x,by=g),
  AMR=function() AMR::age_groups(x,split_at=seq(0,110,5)),
  ivs=function() ivs::iv_locate_between(x,g))
 for(name in sample(names(funcs))) {
- value <- funcs[[name]]()
- ids <- if(name=="ivs") value$haystack else if(is.factor(value)) as.integer(value) else value
+ message(name); value <- funcs[[name]]()
+ ids <- if(name=="ivs") value$haystack else if(name=="ageutils") as.integer(value$interval) else if(is.factor(value)) as.integer(value) else value
  stopifnot(identical(as.integer(ids),expected))
  add(name,n,23,"existing_age_membership",funcs[[name]])
 }

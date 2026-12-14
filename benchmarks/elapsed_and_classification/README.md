@@ -10,13 +10,13 @@ library before changing production code:
 
 ```sh
 mkdir -p /tmp/agecraft-elapsed-baseline
-R CMD INSTALL --library=/tmp/agecraft-elapsed-baseline .
+R CMD INSTALL --preclean --library=/tmp/agecraft-elapsed-baseline .
 Rscript benchmarks/elapsed_and_classification/run_all.R baseline /tmp/agecraft-elapsed-baseline
 Rscript benchmarks/elapsed_and_classification/verify.R baseline /tmp/agecraft-elapsed-baseline
 Rscript benchmarks/elapsed_and_classification/profiling/profile.R baseline /tmp/agecraft-elapsed-baseline
 Rscript benchmarks/elapsed_and_classification/experiments/screen.R
 mkdir -p /tmp/agecraft-elapsed-optimized
-R CMD INSTALL --library=/tmp/agecraft-elapsed-optimized .
+R CMD INSTALL --preclean --library=/tmp/agecraft-elapsed-optimized .
 Rscript benchmarks/elapsed_and_classification/run_all.R optimized /tmp/agecraft-elapsed-optimized
 Rscript benchmarks/elapsed_and_classification/verify.R optimized /tmp/agecraft-elapsed-optimized
 ```
@@ -26,3 +26,7 @@ commit. The runner saves each row and resumes by operation, size, category count
 and scenario. Move existing CSVs aside for a fresh run. Do not combine different
 source revisions under the same phase name. Benchmark dependencies are development
 only. No package installation occurs in measurement scripts.
+
+Always use `--preclean`: development tests can leave debug native objects that
+ordinary installation reuses. The rejected debug-build pilot is preserved separately
+and excluded from accepted comparisons.

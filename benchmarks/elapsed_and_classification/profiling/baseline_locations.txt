@@ -1,0 +1,29 @@
+$by.self
+                            self.time self.pct total.time total.pct mem.total
+"findInterval"                   0.60    65.93       0.60     65.93     356.9
+"which"                          0.18    19.78       0.18     19.78     305.7
+"ns$age_interval_locations"      0.08     8.79       0.91    100.00     781.1
+"data.frame"                     0.03     3.30       0.04      4.40      57.3
+"get_option"                     0.01     1.10       0.01      1.10      23.0
+"length"                         0.01     1.10       0.01      1.10       0.0
+
+$by.total
+                            total.time total.pct mem.total self.time self.pct
+"ns$age_interval_locations"       0.91    100.00     781.1      0.08     8.79
+"fun"                             0.91    100.00     781.1      0.00     0.00
+"findInterval"                    0.60     65.93     356.9      0.60    65.93
+"which"                           0.18     19.78     305.7      0.18    19.78
+"data.frame"                      0.04      4.40      57.3      0.03     3.30
+"get_option"                      0.01      1.10      23.0      0.01     1.10
+"length"                          0.01      1.10       0.0      0.01     1.10
+"age_check_unmatched"             0.01      1.10      23.0      0.00     0.00
+"as.data.frame.integer"           0.01      1.10       0.0      0.00     0.00
+"as.data.frame"                   0.01      1.10       0.0      0.00     0.00
+"structure"                       0.01      1.10       0.0      0.00     0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 0.91
+

@@ -26,7 +26,7 @@ for(name in names(funcs)) {
  Rprof(file.path(root,paste0(phase,"_",name,".out")),interval=.001,memory.profiling=TRUE)
  for(i in 1:20) invisible(fun())
  Rprof(NULL)
- writeLines(capture.output(summaryRprof(file.path(root,paste0(phase,"_",name,".out"))),memory="both")),file.path(root,paste0(phase,"_",name,".txt")))
+ writeLines(capture.output(summaryRprof(file.path(root,paste0(phase,"_",name,".out")),memory="both")),file.path(root,paste0(phase,"_",name,".txt")))
  rows[[name]] <- benchmark_measure(phase,name,1e6,22,"stages",fun,15L)
 }
 write.csv(do.call(rbind,rows),file.path(root,paste0(phase,"_stages.csv")),row.names=FALSE)

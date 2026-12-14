@@ -1,0 +1,52 @@
+$by.self
+             self.time self.pct total.time total.pct mem.total
+".External2"      0.01    33.33       0.01     33.33       3.8
+"sub"             0.01    33.33       0.01     33.33       3.8
+"vec_size"        0.01    33.33       0.01     33.33       0.0
+
+$by.total
+                                total.time total.pct mem.total self.time
+"age_intervals.agecraft_scheme"       0.03    100.00       7.6      0.00
+"age_scheme_assess"                   0.03    100.00       7.6      0.00
+"fun"                                 0.03    100.00       7.6      0.00
+"interval_scheme_assess_impl"         0.03    100.00       7.6      0.00
+"scheme_intervals"                    0.03    100.00       7.6      0.00
+"validate_age_scheme"                 0.03    100.00       7.6      0.00
+".External2"                          0.01     33.33       3.8      0.01
+"sub"                                 0.01     33.33       3.8      0.01
+"vec_size"                            0.01     33.33       0.0      0.01
+"interval_scheme_coverage"            0.01     33.33       3.8      0.00
+"ivs::iv"                             0.01     33.33       3.8      0.00
+"length.vctrs_rcrd"                   0.01     33.33       0.0      0.00
+"length"                              0.01     33.33       0.0      0.00
+"list2"                               0.01     33.33       3.8      0.00
+"mysub"                               0.01     33.33       3.8      0.00
+"trimws"                              0.01     33.33       3.8      0.00
+"validate_intervals"                  0.01     33.33       0.0      0.00
+"vec_cast_common"                     0.01     33.33       3.8      0.00
+                                self.pct
+"age_intervals.agecraft_scheme"     0.00
+"age_scheme_assess"                 0.00
+"fun"                               0.00
+"interval_scheme_assess_impl"       0.00
+"scheme_intervals"                  0.00
+"validate_age_scheme"               0.00
+".External2"                       33.33
+"sub"                              33.33
+"vec_size"                         33.33
+"interval_scheme_coverage"          0.00
+"ivs::iv"                           0.00
+"length.vctrs_rcrd"                 0.00
+"length"                            0.00
+"list2"                             0.00
+"mysub"                             0.00
+"trimws"                            0.00
+"validate_intervals"                0.00
+"vec_cast_common"                   0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 0.03
+
