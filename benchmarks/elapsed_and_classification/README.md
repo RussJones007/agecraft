@@ -30,3 +30,34 @@ only. No package installation occurs in measurement scripts.
 Always use `--preclean`: development tests can leave debug native objects that
 ordinary installation reuses. The rejected debug-build pilot is preserved separately
 and excluded from accepted comparisons.
+
+After the sweep, run the complete isolated acceptance/external/profile/peak/check
+sequence, then regenerate reports:
+
+```sh
+Rscript benchmarks/elapsed_and_classification/verify_edges.R baseline /tmp/agecraft-elapsed-baseline
+Rscript benchmarks/elapsed_and_classification/verify_edges.R optimized /tmp/agecraft-elapsed-optimized
+sh benchmarks/elapsed_and_classification/final_validation.sh
+Rscript benchmarks/elapsed_and_classification/render_reports.R
+```
+
+`results/validation.txt` is the preserved validation summary used by the renderer;
+full validation logs are saved alongside it. The renderer reads saved results,
+not current package timings. Balanced acceptance runs use genuine five-year
+boundaries through age 110 and an open final band. The broad scalability fixture
+uses equally spaced synthetic bands over 0–100 and independent category counts.
+
+To reconstruct both libraries directly from the completed branch, run
+`sh benchmarks/elapsed_and_classification/setup_libraries.sh`. It extracts the
+exact starting commit into a temporary source directory, installs that as the
+baseline and installs the current checkout as optimized, with clean compilation
+for both. It retains the extracted directory for inspection.
+
+Review reports:
+
+- [Executive summary](reports/optimization_summary.md)
+- [Classification profiling](reports/classification_profiling.md)
+- [Fixed-duration profiling](reports/fixed_duration_profiling.md)
+- [Benchmark tables and figures](reports/optimization_benchmarks.md)
+- [Correctness and regression](reports/correctness_and_regression.md)
+- [Implementation review](reports/implementation_review.md)

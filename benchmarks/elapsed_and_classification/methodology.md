@@ -38,3 +38,24 @@ comparing values. No timing threshold is used as a correctness test.
 Benchmark scripts require installed development packages already available on this
 host. Runtime dependencies and public signatures are unchanged. Source artifacts
 from previous investigations remain untouched.
+
+The reviewed starting implementation already contains the fused calendar/date
+classifier, per-call UDUNITS scale reuse, package-prefixed S3 class names and
+shared scheme architecture. Prior internal reports are preserved under
+benchmarks/reports/. No post-0.1.0.9005 main revision was present at the start.
+The mixed-age branch has seven unmerged experimental commits, including a
+calendar overflow guard; those are outside this branch and were not imported.
+The exact commit/environment of the unavailable comparative study is unknown.
+
+After adding explicitly named broad, pediatric, five-year, ten-year and annual
+schemes, rerunning the resumable sweep appends those cases with identical seeded
+inputs in both installed variants. Pediatric cut points are synthetic and
+include a 28/365.25-year numerical boundary; this is a classification-coordinate
+fixture, not a calendar-day conversion recommendation.
+
+Environment Git revisions identify the checkout running the harness; the installed
+baseline production source is 93032cc and optimized production source is d44b8ef.
+Those are recorded explicitly alongside production hashes. Later commits change
+tests, benchmarking, reports and the worktree .git build exclusion, without changing
+the measured algorithms. Both installations retain the 0.1.0.9005 development
+version, so packageVersion alone cannot distinguish them.
