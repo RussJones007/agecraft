@@ -363,9 +363,16 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   locations <- age_interval_locations(aligned$age, haystack, domain)
   idx <- age_match_indices(locations, length(ages), multiple)
   if (output == "interval") return(aligned$intervals[idx])
-  ret <- factor(idx, levels = seq_along(groups), labels = age_interval_labels(groups), ordered = TRUE)
-  definitions <- aligned$intervals[match(levels(ret), age_interval_labels(groups))]
-  ret <- age_group(as.character(ret), definitions)
+  labels <- age_interval_labels(groups)
+  # Resolve duplicate labels at definition size, retaining legacy factor
+  # collapsing and missing-level behavior without observation-sized strings.
+  prototype <- factor(seq_along(groups), levels = seq_along(groups),
+                      labels = labels, ordered = TRUE)
+  definitions <- aligned$intervals[match(levels(prototype), labels)]
+  validated <- age_group(character(), definitions)
+  codes <- as.integer(prototype)
+  if (!identical(codes, seq_along(groups))) idx <- codes[idx]
+  ret <- new_age_group(idx, definitions, levels(validated))
   names(ret) <- names(ages)
   unit <- age_observation_unit(ages)
   if (!is.null(unit)) attr(ret, "units") <- unit
