@@ -6,9 +6,9 @@ test_that("fixed durations retain second arithmetic and completed output", {
       b <- as.POSIXct(b, tz = "America/Chicago")
       e <- as.POSIXct(e, tz = "America/Chicago")
     }
-    for (u in c(second=1, minute=60, hour=3600, day=86400, week=604800)) {
-      unit <- names(c(second=1,minute=60,hour=3600,day=86400,week=604800))[match(u,c(1,60,3600,86400,604800))]
-      expected <- as.numeric(difftime(e,b,units="secs")) / u
+    divisors <- c(second=1, minute=60, hour=3600, day=86400, week=604800)
+    for (unit in names(divisors)) {
+      expected <- as.numeric(difftime(e,b,units="secs")) / divisors[[unit]]
       expect_identical(as.numeric(calculate_age(b,e,unit)), expected)
       expect_identical(calculate_age(b,e,unit,"numeric"), floor(expected))
       expect_identical(as.numeric(calculate_age(b,e,unit,"units")), floor(expected))
@@ -43,4 +43,25 @@ test_that("classification preserves complete definitions and assignment methods"
   bad <- g
   names(bad) <- c("x","x","adult","older")
   expect_error(categorize_age(x,by=bad),"unique")
+})
+
+test_that("disjoint classification agrees with independent containment", {
+  withr::local_options(agecraft.classify.unmatched="allow")
+  set.seed(12016)
+  for (i in seq_len(30)) {
+    starts <- c(0,sort(runif(10,1,100)))
+    ends <- c(starts[-1],Inf)
+    if (i %% 2 == 0) ends[-length(ends)] <- (starts[-length(starts)] + ends[-length(ends)])/2
+    g <- age_interval(starts,ends,unit="year")
+    names(g) <- paste0("band",seq_along(g))
+    values <- c(runif(200,0,140),starts,ends[is.finite(ends)],NA_real_)
+    labels <- vapply(values,function(value) {
+      if(is.na(value)) return(NA_character_)
+      matches <- which(starts <= value & value < ends)
+      if(length(matches)) names(g)[matches[1]] else NA_character_
+    },character(1))
+    expected <- age_group(labels,g)
+    attr(expected,"units") <- "year"
+    expect_identical(categorize_age(age(values,"year"),by=g),expected)
+  }
 })
