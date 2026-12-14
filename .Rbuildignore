@@ -5,6 +5,7 @@
 ^REVIEW\.md$
 ^MIGRATION\.md$
 ^\.github$
+^\.git$
 ^build$
 ^docs$
 ^_pkgdown\.yml$
