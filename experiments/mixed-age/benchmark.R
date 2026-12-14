@@ -2,7 +2,8 @@
 devtools::load_all(quiet = TRUE)
 source("experiments/mixed-age/prototypes.R")
 Rcpp::sourceCpp("experiments/mixed-age/mixed-classify.cpp")
-root <- "experiments/mixed-age/results"
+root <- Sys.getenv("MIXED_RESULTS_DIR", "experiments/mixed-age/results")
+dir.create(root, recursive = TRUE, showWarnings = FALSE)
 set.seed(260613)
 max_n <- as.double(Sys.getenv("MIXED_MAX_N", "10000000"))
 sizes <- 10^(1:7); sizes <- sizes[sizes <= max_n]

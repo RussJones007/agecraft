@@ -19,3 +19,6 @@ tab<-tibble::as_tibble(mixed_columns(x))
 counts<-dplyr::summarise(dplyr::group_by(tab,value,unit),n=dplyr::n(),.groups="drop")
 stopifnot(nrow(counts)==4L,nrow(dplyr::left_join(tab,tab,by=c("value","unit")))==4L)
 write.csv(counts,"experiments/mixed-age/results/reporting-counts.csv",row.names=FALSE)
+formatted<-record_age(c(7,.5,NA),c("day","year","month"))
+writeLines(capture.output(print(tibble::tibble(reported_age=formatted))),
+  "experiments/mixed-age/results/formatting.txt")

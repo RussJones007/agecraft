@@ -5,8 +5,13 @@ Rcpp::sourceCpp("experiments/mixed-age/mixed-classify.cpp")
 p<-"experiments/mixed-age/results/timings.csv"
 t<-read.csv(p);original<-subset(t,representation=="D_native")
 write.csv(original,"experiments/mixed-age/results/native-initial.csv",row.names=FALSE)
-set.seed(21);rows<-list();s<-mixed_scheme()
-for(n in sort(unique(t$n))) {
+script<-readLines("experiments/mixed-age/benchmark.R")
+start<-grep("^set.seed",script)[1];end<-grep("^rows <-",script)[1]-1L
+eval(parse(text=script[start:end]))
+rows<-list();s<-mixed_scheme()
+for(n in sort(unique(t$n))) for(distribution in distributions) {
+  codes<-make_units(n,distribution); units<-unit_dictionary[codes]; values<-runif(n,0,90)
+  if(distribution!="homogeneous") next
   birth<-as.Date("1980-01-01")+sample(0:16000,n,TRUE)
   shared<-as.Date("2026-01-01");reference<-shared+sample(0:366,n,TRUE)
   for(kind in c("shared","individual")) {

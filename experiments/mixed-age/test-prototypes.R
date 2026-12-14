@@ -7,6 +7,7 @@ test_that("constructors validate and preserve reporting units", {
     expect_equal(mixed_codes(f(c(0, NA), c("day", "year"))), c(4L,7L))
     expect_length(mixed_values(f()), 0)
     expect_error(f(-1)); expect_error(f(Inf)); expect_error(f(1, "fortnight"))
+    expect_error(f(double(),"invalid")); expect_error(f(double(),NA_character_))
     expect_error(f(1, NA_character_)); expect_error(f(1:3, c("day", "year")))
   }
 })
@@ -27,6 +28,8 @@ test_that("record operations preserve fields and report identity", {
     expect_equal(mixed_codes(y),c(4L,5L,4L))
     expect_length(vctrs::vec_recycle(x[1],10),10)
     expect_false(vctrs::vec_equal(x[1],x[2]))
+    expect_equal(is.na(x),c(FALSE,FALSE,TRUE))
+    expect_true(vctrs::vec_equal(x[3],record_age(NA_real_,"year",storage),na_equal=TRUE))
     expect_error(vctrs::vec_order(x), "context")
     expect_equal(mixed_columns(from_columns(mixed_columns(x),function(v,u) record_age(v,u,storage))),mixed_columns(x))
   }
@@ -130,4 +133,13 @@ test_that("fixed membership retains sub-boundary fractional precision", {
   x<-record_age(c(7-1e-10,7,7+1e-10,28),"day")
   result<-agecraft::categorize_age(normalize_mixed(x,"second"),by=iv)
   expect_equal(as.integer(result),c(1L,2L,2L,3L))
+})
+
+test_that("context coordinates support ivs sorting and internal gaps", {
+  iv<-context_intervals(mixed_scheme(),as.Date("2020-02-29"))
+  expect_equal(vctrs::vec_sort(iv[8:1]),iv)
+  gap<-ivs::iv_set_complement(iv[-2])
+  expect_length(gap,1)
+  expect_equal(ivs::iv_start(gap),ivs::iv_start(iv[2]))
+  expect_equal(ivs::iv_end(gap),ivs::iv_end(iv[2]))
 })

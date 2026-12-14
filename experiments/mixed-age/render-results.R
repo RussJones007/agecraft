@@ -2,6 +2,7 @@ root<-"experiments/mixed-age"
 t<-read.csv(file.path(root,"results/timings.csv"))
 m<-read.csv(file.path(root,"results/objects-audited.csv"))
 s<-read.csv(file.path(root,"results/supplement.csv"))
+legacy<-read.csv(file.path(root,"results/legacy-reporting.csv"))
 md_table<-function(x) {
   x[]<-lapply(x,function(y) if(is.numeric(y)) format(signif(y,5),trim=TRUE,scientific=FALSE) else as.character(y))
   c(paste0("| ",paste(names(x),collapse=" | ")," |"),
@@ -15,6 +16,9 @@ mem$relative_to_homogeneous<-mem$bytes/base$bytes[match(mem$distribution,base$di
 writeLines(c("# Measured memory and allocations", "",
 "Object sizes use utils::object.size() on materialized double values, including unit attributes. Decimal MB (1,000,000 bytes), not MiB. objects-audited.csv also retains lobstr::obj_size(). On this R/lobstr build, lobstr omits large numeric-vector unit attributes in some cases (A raw reads about 8 MB while object.size includes its 1 MB raw attribute). Treat that difference as a measurement limitation, not compression. Shared strings and dictionaries can be counted differently by these tools; neither value is process resident memory.","",
 md_table(mem[,c("distribution","representation","MB","relative_to_homogeneous")]),"",
+"## Existing mixed reporting output", "",
+md_table(legacy[,c("n","legacy_named_numeric_bytes","B_raw_bytes")]),"",
+"The existing age_auto_unit output stores completed ages with per-element unit names. Raw records retain the same reported values and units in about 9 MB versus 16 MB for the named numeric output at one million. Assertions verify this conversion preserves the already-completed report; it cannot restore discarded fractions.","",
 "The homogeneous baseline stores less information. Ratios quantify the cost of retaining original units, not equivalent output semantics. Character unit vectors use pointers to shared strings; their per-element pointer payload is still eight bytes on this machine. Factors use integer codes and levels. Raw codes require one byte; integer codes four; double codes eight.","",
 "Adaptive homogeneous vectors approach the baseline object size. RLE is useful for long contiguous runs, but random low-cardinality labels still need per-element codes. This prototype scans and may expand codes during construction/subsetting; object size savings do not establish execution savings.","",
 "timings.csv and supplement.csv report bench aggregate allocated_bytes and GC counts. These include result and temporary R allocations. Object size and allocated bytes answer different questions; subtracting object sizes is not a reliable peak-memory estimate. Native malloc allocations are not comprehensively tracked by R's allocator. Peak RSS and simultaneous-process memory were not measured. No peak-memory claim is made.","",
@@ -23,15 +27,21 @@ md_table(mem[,c("distribution","representation","MB","relative_to_homogeneous")]
 construct<-subset(t,n==1e6 & distribution=="random" & operation=="validated_constructor")
 construct$ms<-construct$seconds*1000
 construct$relative_to_baseline<-construct$seconds/construct$seconds[construct$representation=="baseline"]
+slices<-subset(t,n==1e6 & distribution=="random" & operation=="subset")
+slices$ms<-slices$seconds*1000; slices$allocated_MB<-slices$allocated_bytes/1e6
 dates<-subset(t,n==1e6 & operation %in% c("direct_classification","mixed_classification","date_classification_homogeneous"))
 dates$ms<-dates$seconds*1000;dates$allocated_MB<-dates$allocated_bytes/1e6
 staged<-subset(s,n==1e6 & operation=="materialized_mixed_classification")
 max_observed<-max(t$n)
 writeLines(c("# Execution-time measurements", "",
- sprintf("The completed grid spans 10 to %s observations and six unit distributions. Each successful row is a median of three iterations using bench; minimum time is zero and GC filtering is disabled. This is an exploratory local measurement, with no confidence interval or claim of universal speed. Other processes and the supplemental run could contend for CPU. Native D rows were refreshed after the final overflow guard; initial and final rows are retained separately. Input generation, C++ compilation and explicit between-case gc() are excluded.",format(max_observed,scientific=FALSE)),"",
+ sprintf("The completed grid spans 10 to %s observations and six unit distributions. Each successful row is a median of three iterations using bench; minimum time is zero and GC filtering is disabled. This is an exploratory local measurement, with no confidence interval or claim of universal speed. Other processes and the supplemental run could contend for CPU. Native D rows were refreshed after the final overflow guard and validated constructors after the zero-length unit guard; initial and final rows are retained separately. Absolute timings varied between runs, including the unchanged homogeneous constructor, so small differences should not be interpreted as stable speed rankings. Input generation, C++ compilation and explicit between-case gc() are excluded.",format(max_observed,scientific=FALSE)),"",
+"The initial bulk run reported a trailing parser error after all data and environment exports, caused by editing its source during execution. All expected cases were verified; the immutable current runner subsequently passed an isolated smoke run. See results/provenance.txt for the recovery and final measurement refreshes.","",
 "## Validated construction at one million, random units", "",
 md_table(construct[,c("representation","ms","relative_to_baseline")]),"",
 "Internal construction is measured separately. Baseline new_age still validates values and units. A/B experimental internal constructors trust prevalidated codes and values, so their timings must not be described as equally validated alternatives. Adaptive construction includes choosing scalar/raw/RLE storage.","",
+"## Subsetting at one million, random units", "",
+md_table(slices[,c("representation","ms","allocated_MB")]),"",
+"B benefits from native paired-field slicing; C decodes and recompresses. Constructor cost alone does not rank vector-operation performance. These prototypes have different validation/restoration responsibilities from the existing age class.","",
 "## Date classification at one million", "",
 md_table(dates[,c("distribution","representation","operation","ms","allocated_MB")]),"",
 "Native D and staged routes use the same illustrative mixed scheme. Baseline date classification uses homogeneous year boundaries and is a control workload, not an equivalent mixed scheme. The native prototype takes numeric Date payloads, validates native ranges and bounds, handles scalar references, and returns integer indices; production homogeneous classification additionally builds age-group metadata and applies public policies. These differences limit direct public-API comparisons.","",
@@ -62,6 +72,7 @@ cs<-hcl.colors(3,"Dark 3");ns<-unique(z$representation)
 for(i in seq_along(ns)){a<-subset(z,representation==ns[i]);lines(a$n,a$seconds,col=cs[i],type="b",pch=16)}
 legend("topleft",ns,col=cs,lty=1);dev.off()
 svg(file.path(root,"allocation.svg"),width=10,height=6)
+par(mar=c(10,4,4,2)+.1)
 z<-subset(t,n==1e6 & distribution=="shared")
 barplot(z$allocated_bytes/1e6,names.arg=z$representation,las=2,ylab="Aggregate R allocation MB",main="Date classification allocation (one million)",col=hcl.colors(nrow(z),"Dark 3"));dev.off()
 write.csv(construct,file.path(root,"results/constructor-relative.csv"),row.names=FALSE)
@@ -81,3 +92,11 @@ d<-merge(d,b,by=c("n","distribution"))
 d$time_relative_to_native<-d$seconds/d$native_seconds
 d$allocation_relative_to_native<-d$allocated_bytes/d$native_allocated_bytes
 write.csv(d,file.path(root,"results/date-relative.csv"),row.names=FALSE)
+svg(file.path(root,"memory-distributions.svg"),width=12,height=6)
+chosen<-c("baseline","B_raw","B_integer","C_adaptive")
+z<-subset(m,n==1e6 & representation %in% chosen)
+mat<-xtabs(bytes~representation+distribution,z)[chosen,,drop=FALSE]/1e6
+barplot(mat,beside=TRUE,col=hcl.colors(4,"Dark 3"),ylab="Object MB",ylim=c(0,14),
+  legend.text=chosen,args.legend=list(x="top",horiz=TRUE,bty="n",cex=.8),
+  main="One million observations: adaptive storage depends on distribution")
+dev.off()

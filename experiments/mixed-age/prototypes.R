@@ -3,6 +3,9 @@ unit_dictionary <- c("second", "minute", "hour", "day", "week", "month", "year")
 fixed_seconds <- c(1, 60, 3600, 86400, 604800)
 
 unit_codes <- function(unit, size) {
+  # Validate the supplied label before zero-size recycling discards it.
+  if (size == 0L && anyNA(match(unit, unit_dictionary)))
+    stop("Invalid or missing unit; use one of seven canonical units")
   unit <- vctrs::vec_recycle(unit, size)
   codes <- match(unit, unit_dictionary)
   if (anyNA(codes)) stop("Invalid or missing unit; use one of seven canonical units")
@@ -73,7 +76,8 @@ vec_ptype_abbr.agecraft_mixed_raw <- function(x, ...) "mix_raw"
 vec_ptype_abbr.agecraft_mixed_int <- function(x, ...) "mix_int"
 vec_proxy_compare.agecraft_mixed_raw <- function(x, ...) stop("Calendar ordering requires explicit context")
 vec_proxy_compare.agecraft_mixed_int <- vec_proxy_compare.agecraft_mixed_raw
-# Equality is reporting identity (value AND original unit), not duration equality.
+# Present-value equality is reporting identity, not duration equality.
+# Missing values collapse for vctrs missingness; original codes remain stored.
 vec_proxy_equal.agecraft_mixed_raw <- function(x, ...) {
   data.frame(value = mixed_values(x), code = ifelse(is.na(mixed_values(x)), NA, mixed_codes(x)))
 }
