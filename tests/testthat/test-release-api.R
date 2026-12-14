@@ -19,11 +19,7 @@ test_that("the public API matches its intentionally reviewed surface", {
                             age_scheme = age_scheme(g, "audit", "Audit")), class)
   expect_identical(hierarchies, expected$class_hierarchy)
   data_names <- unname(utils::data(package = "agecraft")$results[, "Item"])
-  expect_identical(sort(data_names, method = "radix"),
-                   sort(names(expected$data), method = "radix"))
-  for (n in names(expected$data)) {
-    expect_identical(getExportedValue("agecraft", n), expected$data[[n]])
-  }
+  expect_length(data_names, 0L)
 })
 
 test_that("table workflows retain class definitions and validate incompatible binding", {

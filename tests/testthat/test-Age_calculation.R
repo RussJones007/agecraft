@@ -40,15 +40,15 @@ test_that(
   {
     ages <- 82:0 |>
       units::set_units("year")
-    expect_warning(ann_cat <- age_cat(ages = ages, by = age.groups$Annual), regexp = "^The age_cat")
+    expect_warning(ann_cat <- age_cat(ages = ages, by = c(0, 18, 65, Inf)), regexp = "^The age_cat")
     ann_table  <- ann_cat |> table()
     expect_message(ann_cat2 <- age.cat(.ages = ages, .by = 10), regexp = "^The age\\.cat")
     expect_true(!is.null(attr(ann_cat, "units")))
 
-    expect_equal(levels(ann_cat) |> length(), 5)
+    expect_equal(levels(ann_cat) |> length(), 3)
     expect_equal(attr(ann_cat, "units"), "year")
-    expect_equal(ann_table |> as.numeric(), c(15, 10, 20, 20, 18))
-    expect_equal((ann_table |> dimnames())[[1]], c("0-14", "15-24", "25-44", "45-64", "65 +"))
+    expect_equal(ann_table |> as.numeric(), c(18, 47, 18))
+    expect_equal((ann_table |> dimnames())[[1]], c("0-17", "18-64", "65 +"))
   }
 )
 
@@ -57,13 +57,13 @@ test_that(
   {
     set.seed(041460)
     ints <- sample(0:102, size = 25, replace = TRUE)
-    expect_no_error(int_cats <-  age_cat(ints, by = age.groups$Yr.5))
+    expect_no_error(int_cats <-  age_cat(ints, by = c(seq(0, 100, 5), Inf)))
     expect_s3_class(int_cats, "ordered")
     expect_length(int_cats, length(ints))
 
     set.seed(041460)
     doubles <- runif(25, min = 0, max = 102)
-    expect_no_error(dbl_cats <-  age_cat(doubles, by = age.groups$Yr.5))
+    expect_no_error(dbl_cats <-  age_cat(doubles, by = c(seq(0, 100, 5), Inf)))
     expect_s3_class(dbl_cats, "ordered")
     expect_length(dbl_cats, length(doubles))
    })

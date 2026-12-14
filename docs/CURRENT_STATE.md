@@ -1,3 +1,20 @@
+# Built-in scheme catalog
+
+The package supplies ten complete nonoverlapping year-based partitions:
+seven externally documented classifications and three Agecraft-defined schemes.
+See [the catalog](age_scheme_catalog.md) for definitions, primary sources and
+verification context. `list_age_schemes()` exposes structured metadata;
+`get_age_scheme()` constructs independent values through the existing classes.
+Detailed description and source context survive in scheme notes. General regular
+bands use `age_interval()` and `age_scheme()`.
+
+Integrated catalog validation on main (version 0.1.0.9006): development and
+installed suites each passed 6,694
+assertions, with no failures/warnings and one optional mudnester skip. R CMD check
+completed with 0 errors, 0 warnings and three notes (existing experiments
+directory, purrr_eval analysis and compiler flag). Examples and all nine vignette
+rebuilds passed. See [the verification report](age_scheme_validation.md).
+
 # Development version 0.1.0.9006 — 2026-12-14
 
 ## Elapsed-age and existing-age classification optimization
@@ -73,8 +90,7 @@ inspection inputs, and real validated edits write the new field without
 creating ancestry just for the schema conversion. Documentation and vignettes
 use the new names. The batch has been committed and the maintainer has now
 authorized full checks, cross-platform CI and merge if no barriers arise. Focused validation
-passed 2,728 assertions, with no failures/warnings and one optional skip. All
-eight built-in presets match the updated schema and recorded definitions.
+passed 2,728 assertions, with no failures/warnings and one optional skip.
 
 ## Approved removal of bare-ivs inspection methods — 2026-12-12
 
@@ -114,7 +130,6 @@ versions are not guaranteed to support every newly constructed object.
 
 See [the implementation report](SHARED_SCHEME_IMPLEMENTATION_REPORT.md) for
 private extension contracts, method ownership, evidence and deferred decisions.
-
 
 Merged the completed `benchmarking` work into `main` after maintainer approval.
 The version/date metadata and NEWS summary identify this integration separately
@@ -741,7 +756,7 @@ keeps figures and wide tables within the reading column.
 
 Vignette 02 is `v02-age-workflow` (formerly `v02-age-reporting-workflow`). Its two
 main sections cover a quick completed-year calculation and grouping workflow,
-then a deeper analysis using fractional ages, date review, presets, a documented
+then a deeper analysis using fractional ages, date review, classification, a documented
 scheme, coverage checks, and a frequency table of age groups. A saved analysis
 bundle retains record assignments, review counts, the scheme and calculation
 choices. The vignette links to `v06-age_scheme_selection` for choosing boundaries.
@@ -1090,15 +1105,12 @@ branch checkpoint, not a release. Phase two has not begun.
   accessed with `category_intervals()`. Schemes take/store `intervals`, accessed
   with `scheme_intervals()`. `age_cat_iv()` takes `intervals` as its second
   argument. No old interval constructor/class alias is retained.
-- `age_interval_presets` is canonical. Both `age_group_presets` and `age.groups`
-  remain identical numeric-list data aliases under the existing release policy.
-  The token-aware preset migration script handles both old data names.
 - Interval source/test files and the interval contract/vignette were renamed.
   Roxygen help and NAMESPACE were regenerated. Live documentation, pkgdown,
   design contracts and contributor guidance use phase-one names. The user's
   documentation-style guidance and AGENTS addition were preserved.
 - A baseline RDS fixture retains old interval/category/scheme objects, primitive
-  classification results, presets and exports. Regression tests compare the new
+  classification results and exports. Regression tests compare the new
   representation against those captured values. Historical validation records
   remain unchanged. Migration guidance is in `age_class_naming_migration.md`.
 
@@ -1286,13 +1298,6 @@ Version: **0.1.0.9017** (development). Branch: `main`. Requires R >= 4.1.0.
 
 ## Optional mudnester catalogue interoperability — 2026-11-11
 
-- Added `import_mudnester_scheme(id)` and `mudnester_catalogue()` as additive
-  public APIs, with mudnester in Suggests only. The importer reads the public
-  dataset into a private environment, validates schema and rows, and constructs
-  ordinary validated schemes using adjacent numeric breaks and unchanged labels.
-  Year/day units map without coordinate conversion; unknown IDs and malformed
-  catalogues fail actionably. The eight legacy registry entries and numeric
-  presets retain their behavior.
 - Imported schemes remain unverified. Package snapshot versions are separate
   from unknown guidance editions; no organization is inferred from an ID.
   Companion metadata preserves upstream fields, missing information and issue
@@ -1509,9 +1514,6 @@ Version: **0.1.0.9017** (development). Branch: `main`. Requires R >= 4.1.0.
 - `classify_age_scheme()` returns every matching category in a long data frame,
   retaining original observation/category indices and explicit missing/unmatched
   statuses. Interval inputs require full containment.
-- `get_age_scheme()` and `list_age_schemes()` expose all eight legacy presets as
-  year-based definitions with unchanged cut points and uncertain external source
-  editions. Numeric presets and the compatibility alias are unchanged.
 - Roxygen-generated help, a new age-schemes vignette, README examples, and focused
   regression tests cover the new API. No new dependency was introduced.
 
@@ -1574,16 +1576,13 @@ stage is public API stabilization and release preparation.
   fractional matching, containment of interval inputs, overlap resolution and
   unit conversion controls. Unspecified group units inherit the ages' unit;
   unitless ages with specified group units are rejected.
-- `age_group_presets` is the preferred list name; `age.groups` remains an
-  identical compatibility alias. The installed targeted R-script migration helper
-  previews edits, preserves comments/strings/line endings and writes backups.
 - `age_auto_unit()` supports opt-in weeks with configurable eligible units,
   retaining the legacy day/month/year default and named numeric output.
 - `compare_age_groups()` supports labelled crosswalks, definite/possible
   membership, ordering, exclusive age-gap bounds, set operations and widths.
   Comparisons require matching units and do not allocate aggregate counts.
 - `age_cat()` warns once per session. `calc_age()` and `age.cat()` emit
-  once-per-session messages. Deprecated wrappers and the old preset name remain
+  once-per-session messages. Deprecated wrappers remain
   through the next non-development release; removal requires a later announced
   breaking release. S3 compatibility infrastructure remains registered.
 - README, migration guidance and four runnable vignettes cover getting started,

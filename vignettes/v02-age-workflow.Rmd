@@ -55,19 +55,19 @@ ordinary integer column. `as.integer()` explicitly keeps
 the age in completed years only. That is sufficient for the whole-year cut points below;
 keep the default `agecraft_age` result when fractions or unit metadata will matter later.
 
-### Categorize with a preset or your own cut points
+### Categorize with regular or custom cut points
 
-Use the supplied five-year cut points for a quick classification:
+Construct five-year cut points for a quick classification:
 
-```{r quick-preset}
+```{r quick-regular-bands}
 visits <- visits |>
-  mutate(five_year_group = categorize_age(age_years, by = age_interval_presets$Yr.5))
+  mutate(five_year_group = categorize_age(age_years, by = c(seq(0, 85, 5), Inf)))
 visits |> select(age_years, five_year_group)
 ```
 
-The numeric ages and cut points are both interpreted here as years. Presets
-are historical reporting conventions; choose one because its boundaries suit
-your task, rather than assuming its name establishes an official standard.
+The numeric ages and cut points are both interpreted here as years. These
+regular bands are an analytical choice, with an explicit open-ended group at
+85+. Choose boundaries that suit your question and reporting denominator.
 
 For your own cut points, supply the boundaries directly:
 
@@ -243,18 +243,16 @@ Keep fractions when you may need finer boundaries later. If the analysis needs
 calendar months, calculate age in months from the dates rather than assuming
 a fixed number of days per month or an exact conversion from fractional years.
 
-### Move from preset cut points to documented definitions
+### Move from numeric cut points to documented definitions
 
-The quick example used `age_interval_presets$Yr.5`, a numeric vector of cut
-points. Numeric presets use the ages' unit; they do not carry their own unit or
-source metadata. An `agecraft_interval` adds explicit bounds, a unit, and optional
-category names. An `agecraft_scheme` contains those intervals together with their
-purpose and provenance.
+The quick example used explicit five-year cut points, ending with 85+. Numeric
+cuts use the ages' unit. An `agecraft_interval` adds explicit bounds, a unit and
+optional category names. An `agecraft_scheme` also records identity, purpose
+and provenance. The built-in population scheme below uses these same boundaries
+and identifies the CDC WONDER county population definition.
 
-The registry offers scheme versions of the historical presets:
-
-```{r preset-scheme}
-five_year_scheme <- get_age_scheme("legacy_yr_5")
+```{r documented-scheme}
+five_year_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
 age_intervals(five_year_scheme)
 five_year_scheme[c("id", "source", "version", "verified")]
 
@@ -265,10 +263,10 @@ records |>
   )
 ```
 
-These schemes declare years and record the known source history. They are
-unverified legacy definitions, not claims of current institutional authority.
-Check the applicable specification before adopting one. For this report we
-will instead document our own illustrative boundaries and the reason for them.
+This scheme declares years and records the primary reference, Vintage 2024 and
+verification context. Check that the reporting specification and denominator
+match the analysis. For this report we will instead document our own illustrative
+boundaries and the reason for them.
 
 ### Document reusable age groups with an age scheme
 

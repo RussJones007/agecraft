@@ -87,7 +87,7 @@ edition or version, not a claim of current authority.}
 
 \item{verified}{Logical scalar; TRUE requires source, reference and version.
 This records the caller's verification claim; the constructor cannot verify
-an external source. Legacy built-ins are unverified.}
+an external source. See \code{\link[=list_age_schemes]{list_age_schemes()}} for built-in source verification details.}
 
 \item{notes}{Optional nonblank character scalar with additional context.}
 

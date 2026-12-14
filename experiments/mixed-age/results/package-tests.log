@@ -1,0 +1,796 @@
+ℹ Testing agecraft
+✔ | F W  S  OK | Context
+
+⠏ |          0 | Age_calculation
+⠙ |          2 | Age_calculation
+⠋ |         11 | Age_calculation
+⠙ |         12 | Age_calculation
+⠧ |         28 | Age_calculation
+✔ |         31 | Age_calculation
+
+⠏ |          0 | age-accessors
+⠧ |          8 | age-accessors
+⠹ |         13 | age-accessors
+⠦ |         17 | age-accessors
+⠙ |         22 | age-accessors
+✔ |         29 | age-accessors
+
+⠏ |          0 | age-arithmetic
+⠼ |          5 | age-arithmetic
+⠧ |          8 | age-arithmetic
+⠋ |         11 | age-arithmetic
+⠸ |         14 | age-arithmetic
+⠙ |         22 | age-arithmetic
+⠹ |         33 | age-arithmetic
+⠇ |         39 | age-arithmetic
+⠇ |         49 | age-arithmetic
+⠇ |         59 | age-arithmetic
+⠼ |         75 | age-arithmetic
+⠧ |         78 | age-arithmetic
+⠋ |         81 | age-arithmetic
+⠴ |         86 | age-arithmetic
+✔ |         93 | age-arithmetic [1.5s]
+
+⠏ |          0 | age-class
+⠼ |         15 | age-class
+⠏ |         20 | age-class
+⠙ |         32 | age-class
+⠹ |         63 | age-class
+⠇ |         69 | age-class
+⠙ |         82 | age-class
+⠦ |         87 | age-class
+⠇ |         99 | age-class
+⠼ |        105 | age-class
+⠹ |        113 | age-class
+⠧ |        138 | age-class
+⠴ |        166 | age-class
+⠴ |        196 | age-class
+✔ |        206 | age-class [1.5s]
+
+⠏ |          0 | age-group-migration
+⠼ |         15 | age-group-migration
+⠏ |         30 | age-group-migration
+⠴ |         36 | age-group-migration
+✔ |         39 | age-group-migration
+
+⠏ |          0 | age-group
+⠸ |         14 | age-group
+⠏ |         20 | age-group
+⠴ |         26 | age-group
+⠇ |         29 | age-group
+⠹ |         33 | age-group
+⠦ |         37 | age-group
+⠏ |         50 | age-group
+⠴ |         56 | age-group
+⠏ |         60 | age-group
+⠙ |         72 | age-group                                                      <age_group (week) [2]>
+[1] All All
+Levels: All
+
+⠋ |         81 | age-group
+⠦ |         87 | age-group
+✔ |         88 | age-group [1.4s]
+
+⠏ |          0 | age-interval-breaks
+⠙ |         12 | age-interval-breaks
+⠦ |         17 | age-interval-breaks
+⠙ |         22 | age-interval-breaks
+⠦ |         27 | age-interval-breaks
+✔ |         35 | age-interval-breaks
+
+⠏ |          0 | age-interval-compare
+⠧ |          8 | age-interval-compare
+⠼ |         15 | age-interval-compare
+✔ |         25 | age-interval-compare
+
+⠏ |          0 | age-interval-contract
+⠦ |          7 | age-interval-contract
+⠙ |         12 | age-interval-contract
+⠇ |         19 | age-interval-contract
+⠏ |         20 | age-interval-contract
+⠴ |         26 | age-interval-contract
+⠏ |         30 | age-interval-contract
+⠸ |         44 | age-interval-contract
+⠼ |         55 | age-interval-contract
+⠏ |         60 | age-interval-contract
+⠴ |         66 | age-interval-contract
+✔ |         66 | age-interval-contract [1.1s]
+
+⠏ |          0 | age-interval-naming
+⠹ |         23 | age-interval-naming
+✔ |         32 | age-interval-naming
+
+⠏ |          0 | age-interval-print
+⠹ |         23 | age-interval-print
+✔ |         24 | age-interval-print
+
+⠏ |          0 | age-interval-summary
+⠼ |         25 | age-interval-summary
+⠴ |         56 | age-interval-summary                                           <age_interval summary (unspecified)>
+Intervals: 2 | Nonmissing: 2 | Missing: 0 | Distinct: 2
+Min: 5 | Max: 20
+Overlaps: FALSE | Internal gaps: TRUE | Open-ended: FALSE
+
+⠦ |         77 | age-interval-summary
+✔ |         91 | age-interval-summary
+
+⠏ |          0 | age-interval
+⠼ |          5 | age-interval
+⠏ |         30 | age-interval
+⠴ |         46 | age-interval
+⠙ |         52 | age-interval
+⠋ |         61 | age-interval
+✔ |         63 | age-interval
+
+⠏ |          0 | age-scheme-categorize
+⠦ |          7 | age-scheme-categorize
+⠙ |         12 | age-scheme-categorize
+⠴ |         16 | age-scheme-categorize
+✔ |         16 | age-scheme-categorize
+
+⠏ |          0 | age-scheme-class
+⠏ |         10 | age-scheme-class
+⠴ |         16 | age-scheme-class
+⠋ |         21 | age-scheme-class
+⠴ |         26 | age-scheme-class
+⠋ |         31 | age-scheme-class
+✔ |         35 | age-scheme-class
+
+⠏ |          0 | age-scheme-classify
+⠸ |         14 | age-scheme-classify
+⠇ |         19 | age-scheme-classify
+⠸ |         24 | age-scheme-classify
+✔ |         25 | age-scheme-classify
+
+⠏ |          0 | age-scheme-coverage
+⠦ |         17 | age-scheme-coverage
+⠏ |         40 | age-scheme-coverage
+⠦ |         57 | age-scheme-coverage
+⠦ |         77 | age-scheme-coverage
+⠧ |         98 | age-scheme-coverage
+⠧ |        118 | age-scheme-coverage
+⠇ |        139 | age-scheme-coverage
+⠇ |        159 | age-scheme-coverage
+⠙ |        172 | age-scheme-coverage
+⠧ |        188 | age-scheme-coverage
+⠏ |        200 | age-scheme-coverage
+⠙ |        212 | age-scheme-coverage
+⠸ |        224 | age-scheme-coverage
+✔ |        228 | age-scheme-coverage [1.5s]
+
+⠏ |          0 | age-scheme-duplicates
+⠋ |         11 | age-scheme-duplicates
+⠋ |         21 | age-scheme-duplicates
+✔ |         24 | age-scheme-duplicates
+
+⠏ |          0 | age-scheme-factor-units
+⠸ |         14 | age-scheme-factor-units
+⠧ |         28 | age-scheme-factor-units
+⠋ |         41 | age-scheme-factor-units
+⠇ |         59 | age-scheme-factor-units
+⠸ |         74 | age-scheme-factor-units
+⠏ |         90 | age-scheme-factor-units
+✔ |        100 | age-scheme-factor-units
+
+⠏ |          0 | age-scheme-format
+⠋ |         41 | age-scheme-format
+⠙ |         62 | age-scheme-format
+✔ |         64 | age-scheme-format
+
+⠏ |          0 | age-scheme-inferred-domain
+⠏ |         20 | age-scheme-inferred-domain
+⠋ |         31 | age-scheme-inferred-domain
+⠦ |         37 | age-scheme-inferred-domain
+✔ |         43 | age-scheme-inferred-domain
+
+⠏ |          0 | age-scheme-inspection                                          <age_scheme summary: example > Example age bands
+allow_overlap: FALSE
+unit: year
+n_groups: 2
+domain: 0, Inf
+domain_inferred: TRUE
+complete: TRUE
+overlaps: FALSE
+purpose: unknown
+organization: Example Agency
+source: Reporting handbook
+reference: https://example.org/guide
+version: Edition A
+verified: TRUE
+notes: unknown
+Uncovered domain intervals:
+<iv<double>[0]>
+
+⠸ |         24 | age-scheme-inspection
+⠦ |         47 | age-scheme-inspection
+⠼ |         55 | age-scheme-inspection
+⠹ |         63 | age-scheme-inspection
+✔ |         73 | age-scheme-inspection
+
+⠏ |          0 | age-scheme-methods                                             <age_scheme: test > Example
+Allow overlap: FALSE | Unit: year | Groups: 2 | Verified: TRUE
+<age_interval (year) [2]>
+[1] 0-4         [5.25, Inf)
+
+⠴ |         16 | age-scheme-methods
+✔ |         31 | age-scheme-methods
+
+⠏ |          0 | age-scheme-overlap-policy
+⠼ |          5 | age-scheme-overlap-policy
+⠦ |         17 | age-scheme-overlap-policy
+⠸ |         34 | age-scheme-overlap-policy
+⠧ |         48 | age-scheme-overlap-policy                                      <age_scheme: legacy_ili > Legacy influenza-like-illness bands
+Allow overlap: FALSE | Unit: year | Groups: 5 | Verified: FALSE
+<age_interval (year) [5]>
+[1] 0-4   5-24  25-49 50-64 65+
+
+⠹ |         63 | age-scheme-overlap-policy                                      <age_scheme: legacy_ili > Legacy influenza-like-illness bands
+Allow overlap: TRUE | Unit: year | Groups: 5 | Verified: FALSE
+<age_interval (year) [5]>
+[1] 0-4   5-24  25-49 50-64 65+
+
+✔ |         77 | age-scheme-overlap-policy
+
+⠏ |          0 | age-scheme-provenance
+⠧ |         18 | age-scheme-provenance
+⠦ |         37 | age-scheme-provenance
+⠋ |         61 | age-scheme-provenance
+⠙ |         82 | age-scheme-provenance
+⠦ |        107 | age-scheme-provenance
+⠧ |        128 | age-scheme-provenance
+⠏ |        150 | age-scheme-provenance
+⠹ |        173 | age-scheme-provenance
+⠴ |        196 | age-scheme-provenance
+⠦ |        217 | age-scheme-provenance
+⠋ |        241 | age-scheme-provenance
+⠙ |        262 | age-scheme-provenance
+⠦ |        287 | age-scheme-provenance
+⠹ |        303 | age-scheme-provenance
+⠙ |        322 | age-scheme-provenance
+⠧ |        338 | age-scheme-provenance
+⠹ |        353 | age-scheme-provenance
+⠼ |        375 | age-scheme-provenance
+⠦ |        387 | age-scheme-provenance
+⠹ |        393 | age-scheme-provenance
+⠧ |        398 | age-scheme-provenance
+⠙ |        402 | age-scheme-provenance
+⠹ |        413 | age-scheme-provenance
+⠧ |        428 | age-scheme-provenance
+⠴ |        436 | age-scheme-provenance
+✔ |        440 | age-scheme-provenance [2.6s]
+
+⠏ |          0 | age-scheme-registry
+⠏ |         20 | age-scheme-registry
+⠏ |         40 | age-scheme-registry
+⠇ |         59 | age-scheme-registry
+⠏ |         80 | age-scheme-registry
+⠙ |        102 | age-scheme-registry
+⠙ |        122 | age-scheme-registry
+⠸ |        144 | age-scheme-registry
+⠼ |        155 | age-scheme-registry
+✔ |        158 | age-scheme-registry
+
+⠏ |          0 | age-scheme-structure
+⠼ |          5 | age-scheme-structure
+⠏ |         10 | age-scheme-structure
+⠼ |         15 | age-scheme-structure
+⠋ |         21 | age-scheme-structure
+⠴ |         26 | age-scheme-structure
+⠙ |         32 | age-scheme-structure
+⠧ |         38 | age-scheme-structure
+⠹ |         43 | age-scheme-structure
+⠇ |         49 | age-scheme-structure
+⠼ |         55 | age-scheme-structure
+⠏ |         60 | age-scheme-structure
+⠴ |         66 | age-scheme-structure
+⠋ |         71 | age-scheme-structure
+⠦ |         77 | age-scheme-structure
+⠹ |         83 | age-scheme-structure
+⠧ |         88 | age-scheme-structure
+⠸ |         94 | age-scheme-structure
+⠏ |        100 | age-scheme-structure
+⠼ |        105 | age-scheme-structure
+⠋ |        111 | age-scheme-structure
+⠴ |        116 | age-scheme-structure
+⠙ |        122 | age-scheme-structure
+⠧ |        128 | age-scheme-structure
+⠹ |        133 | age-scheme-structure
+⠇ |        139 | age-scheme-structure
+⠼ |        145 | age-scheme-structure
+⠏ |        150 | age-scheme-structure
+⠴ |        156 | age-scheme-structure
+⠋ |        161 | age-scheme-structure
+⠦ |        167 | age-scheme-structure
+⠹ |        173 | age-scheme-structure
+⠦ |        177 | age-scheme-structure
+⠹ |        183 | age-scheme-structure
+⠧ |        188 | age-scheme-structure
+⠸ |        194 | age-scheme-structure
+⠏ |        200 | age-scheme-structure
+⠼ |        205 | age-scheme-structure
+⠋ |        211 | age-scheme-structure
+⠦ |        217 | age-scheme-structure
+⠙ |        222 | age-scheme-structure
+⠧ |        228 | age-scheme-structure
+⠹ |        233 | age-scheme-structure
+⠇ |        239 | age-scheme-structure
+⠼ |        245 | age-scheme-structure
+⠏ |        250 | age-scheme-structure
+⠴ |        256 | age-scheme-structure
+⠙ |        262 | age-scheme-structure
+⠦ |        267 | age-scheme-structure
+⠙ |        272 | age-scheme-structure
+⠦ |        277 | age-scheme-structure
+⠹ |        283 | age-scheme-structure
+⠇ |        289 | age-scheme-structure
+⠸ |        294 | age-scheme-structure
+⠏ |        300 | age-scheme-structure
+⠼ |        305 | age-scheme-structure
+⠋ |        311 | age-scheme-structure
+⠦ |        317 | age-scheme-structure
+⠙ |        322 | age-scheme-structure
+⠧ |        328 | age-scheme-structure
+⠸ |        334 | age-scheme-structure
+⠇ |        339 | age-scheme-structure
+⠼ |        345 | age-scheme-structure
+⠏ |        350 | age-scheme-structure
+⠼ |        355 | age-scheme-structure
+⠋ |        361 | age-scheme-structure
+⠴ |        366 | age-scheme-structure
+⠙ |        372 | age-scheme-structure
+⠦ |        377 | age-scheme-structure
+⠹ |        383 | age-scheme-structure
+⠇ |        389 | age-scheme-structure
+⠸ |        394 | age-scheme-structure
+⠏ |        400 | age-scheme-structure
+⠴ |        406 | age-scheme-structure
+⠋ |        411 | age-scheme-structure
+⠦ |        417 | age-scheme-structure
+⠙ |        422 | age-scheme-structure
+⠧ |        428 | age-scheme-structure
+⠸ |        434 | age-scheme-structure
+⠇ |        439 | age-scheme-structure
+⠼ |        445 | age-scheme-structure
+⠋ |        451 | age-scheme-structure
+⠴ |        456 | age-scheme-structure
+⠙ |        462 | age-scheme-structure
+⠦ |        467 | age-scheme-structure
+⠹ |        473 | age-scheme-structure
+⠇ |        479 | age-scheme-structure
+⠸ |        484 | age-scheme-structure
+⠏ |        490 | age-scheme-structure
+⠴ |        496 | age-scheme-structure
+⠋ |        501 | age-scheme-structure
+⠦ |        507 | age-scheme-structure
+⠙ |        512 | age-scheme-structure
+⠧ |        518 | age-scheme-structure
+⠸ |        524 | age-scheme-structure
+⠇ |        529 | age-scheme-structure
+⠼ |        535 | age-scheme-structure
+⠋ |        541 | age-scheme-structure
+⠸ |        544 | age-scheme-structure
+⠦ |        547 | age-scheme-structure
+⠋ |        551 | age-scheme-structure
+⠸ |        554 | age-scheme-structure
+⠦ |        557 | age-scheme-structure
+⠋ |        561 | age-scheme-structure
+⠸ |        564 | age-scheme-structure
+⠧ |        568 | age-scheme-structure
+⠋ |        571 | age-scheme-structure
+⠸ |        574 | age-scheme-structure
+⠧ |        578 | age-scheme-structure
+⠋ |        581 | age-scheme-structure
+⠸ |        584 | age-scheme-structure
+⠧ |        588 | age-scheme-structure
+⠋ |        591 | age-scheme-structure
+⠴ |        596 | age-scheme-structure
+⠋ |        601 | age-scheme-structure
+⠦ |        607 | age-scheme-structure
+⠹ |        613 | age-scheme-structure
+⠧ |        618 | age-scheme-structure
+⠸ |        624 | age-scheme-structure
+⠇ |        629 | age-scheme-structure
+⠼ |        635 | age-scheme-structure
+⠋ |        641 | age-scheme-structure
+⠙ |        662 | age-scheme-structure
+⠼ |        675 | age-scheme-structure
+⠇ |        689 | age-scheme-structure
+✔ |        693 | age-scheme-structure [14.3s]
+
+⠏ |          0 | age-summary                                                    <age summary (year)>
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+   1.20    1.50    1.80    1.83    2.15    2.50
+Observations: 5 | Nonmissing: 3 | Missing: 2
+
+⠇ |         29 | age-summary
+⠏ |         50 | age-summary
+⠼ |         85 | age-summary
+⠦ |        117 | age-summary
+⠙ |        152 | age-summary
+✔ |        178 | age-summary
+
+⠏ |          0 | age-unit-accessors
+⠙ |         32 | age-unit-accessors
+⠹ |         63 | age-unit-accessors
+⠧ |         98 | age-unit-accessors
+⠧ |        128 | age-unit-accessors
+⠋ |        161 | age-unit-accessors
+✔ |        177 | age-unit-accessors
+
+⠏ |          0 | auto-weeks
+✔ |          9 | auto-weeks
+
+⠏ |          0 | calculated-age-class
+⠸ |         24 | calculated-age-class
+✔ |         38 | calculated-age-class
+
+⠏ |          0 | calendar-boundaries
+⠦ |         17 | calendar-boundaries
+⠸ |         34 | calendar-boundaries
+⠋ |         41 | calendar-boundaries
+✔ |         43 | calendar-boundaries
+
+⠏ |          0 | calendar-conversion
+⠧ |          8 | calendar-conversion
+⠏ |         20 | calendar-conversion
+⠴ |         26 | calendar-conversion
+⠙ |         32 | calendar-conversion
+⠧ |         38 | calendar-conversion
+⠸ |         44 | calendar-conversion
+⠏ |         50 | calendar-conversion
+⠼ |         55 | calendar-conversion
+⠏ |         60 | calendar-conversion
+⠴ |         66 | calendar-conversion
+⠋ |         71 | calendar-conversion
+⠴ |         76 | calendar-conversion
+⠙ |         82 | calendar-conversion
+⠧ |         88 | calendar-conversion
+⠸ |         94 | calendar-conversion
+⠏ |        100 | calendar-conversion
+⠴ |        106 | calendar-conversion
+⠙ |        112 | calendar-conversion
+⠧ |        118 | calendar-conversion
+⠸ |        124 | calendar-conversion
+⠏ |        130 | calendar-conversion
+⠴ |        136 | calendar-conversion
+⠙ |        142 | calendar-conversion
+⠧ |        148 | calendar-conversion
+⠸ |        154 | calendar-conversion
+⠏ |        160 | calendar-conversion
+⠴ |        166 | calendar-conversion
+⠹ |        173 | calendar-conversion
+⠏ |        180 | calendar-conversion
+✔ |        180 | calendar-conversion [3.4s]
+
+⠏ |          0 | categorize-dates
+⠸ |          4 | categorize-dates
+⠼ |         15 | categorize-dates
+⠦ |         27 | categorize-dates
+⠦ |         37 | categorize-dates
+⠴ |         46 | categorize-dates
+⠼ |         55 | categorize-dates
+⠸ |         64 | categorize-dates
+⠹ |         73 | categorize-dates
+⠋ |         81 | categorize-dates
+⠏ |         90 | categorize-dates
+⠧ |         98 | categorize-dates
+⠦ |        107 | categorize-dates
+⠦ |        117 | categorize-dates
+⠏ |        120 | categorize-dates
+⠴ |        126 | categorize-dates
+⠹ |        133 | categorize-dates
+✔ |        137 | categorize-dates [1.9s]
+
+⠏ |          0 | categorize-output
+⠇ |          9 | categorize-output
+⠼ |         15 | categorize-output
+⠋ |         31 | categorize-output
+✔ |         42 | categorize-output
+
+⠏ |          0 | classification-diagnostics
+⠋ |         11 | classification-diagnostics
+⠼ |         15 | classification-diagnostics
+⠙ |         22 | classification-diagnostics
+✔ |         26 | classification-diagnostics
+
+⠏ |          0 | classification-fast-path
+⠧ |         28 | classification-fast-path
+⠋ |         61 | classification-fast-path
+⠋ |         91 | classification-fast-path
+⠹ |        123 | classification-fast-path
+⠸ |        154 | classification-fast-path
+⠦ |        187 | classification-fast-path
+⠦ |        217 | classification-fast-path
+⠇ |        249 | classification-fast-path
+⠋ |        281 | classification-fast-path
+✔ |        309 | classification-fast-path [1.0s]
+
+⠏ |          0 | cli-diagnostics
+⠴ |          6 | cli-diagnostics
+⠋ |         11 | cli-diagnostics
+⠦ |         17 | cli-diagnostics
+✔ |         25 | cli-diagnostics
+
+⠏ |          0 | date-validation
+⠴ |         16 | date-validation
+⠙ |         32 | date-validation
+✔ |         33 | date-validation
+
+⠏ |          0 | dimensional-validation
+⠼ |          5 | dimensional-validation
+⠏ |         10 | dimensional-validation
+⠸ |         14 | dimensional-validation
+⠇ |         19 | dimensional-validation
+⠸ |         24 | dimensional-validation
+⠇ |         29 | dimensional-validation
+⠸ |         34 | dimensional-validation
+⠇ |         39 | dimensional-validation
+⠸ |         44 | dimensional-validation
+⠇ |         49 | dimensional-validation
+⠸ |         54 | dimensional-validation
+⠇ |         59 | dimensional-validation
+⠸ |         64 | dimensional-validation
+⠇ |         69 | dimensional-validation
+⠸ |         74 | dimensional-validation
+⠇ |         79 | dimensional-validation
+⠸ |         84 | dimensional-validation
+⠇ |         89 | dimensional-validation
+⠸ |         94 | dimensional-validation
+⠇ |         99 | dimensional-validation
+⠸ |        104 | dimensional-validation
+⠇ |        109 | dimensional-validation
+⠸ |        114 | dimensional-validation
+⠧ |        118 | dimensional-validation
+⠙ |        122 | dimensional-validation
+⠦ |        127 | dimensional-validation
+⠙ |        132 | dimensional-validation
+⠦ |        137 | dimensional-validation
+⠙ |        142 | dimensional-validation
+⠦ |        147 | dimensional-validation
+⠙ |        152 | dimensional-validation
+⠴ |        156 | dimensional-validation
+⠋ |        161 | dimensional-validation
+⠴ |        166 | dimensional-validation
+⠋ |        171 | dimensional-validation
+⠴ |        176 | dimensional-validation
+⠋ |        181 | dimensional-validation
+⠴ |        186 | dimensional-validation
+⠏ |        190 | dimensional-validation
+⠼ |        195 | dimensional-validation
+⠇ |        199 | dimensional-validation
+⠸ |        204 | dimensional-validation
+⠇ |        209 | dimensional-validation
+⠸ |        214 | dimensional-validation
+⠹ |        223 | dimensional-validation
+⠼ |        235 | dimensional-validation
+⠦ |        247 | dimensional-validation
+⠏ |        260 | dimensional-validation
+⠴ |        276 | dimensional-validation
+⠇ |        289 | dimensional-validation
+⠋ |        301 | dimensional-validation
+⠧ |        318 | dimensional-validation
+⠏ |        330 | dimensional-validation
+⠙ |        342 | dimensional-validation
+⠦ |        357 | dimensional-validation
+⠏ |        370 | dimensional-validation
+⠹ |        383 | dimensional-validation
+⠴ |        396 | dimensional-validation
+⠇ |        409 | dimensional-validation
+⠋ |        421 | dimensional-validation
+⠦ |        437 | dimensional-validation
+⠏ |        450 | dimensional-validation
+⠼ |        465 | dimensional-validation
+⠦ |        477 | dimensional-validation
+⠧ |        488 | dimensional-validation
+⠋ |        501 | dimensional-validation
+⠋ |        511 | dimensional-validation
+⠴ |        516 | dimensional-validation
+⠋ |        521 | dimensional-validation
+⠴ |        526 | dimensional-validation
+⠋ |        531 | dimensional-validation
+⠴ |        536 | dimensional-validation
+✔ |        538 | dimensional-validation [8.1s]
+
+⠏ |          0 | explicit-cut-boundaries
+⠙ |         22 | explicit-cut-boundaries
+⠏ |         30 | explicit-cut-boundaries
+✔ |         39 | explicit-cut-boundaries
+
+⠏ |          0 | floating-point-boundaries
+⠧ |          8 | floating-point-boundaries
+⠴ |         16 | floating-point-boundaries
+✔ |         21 | floating-point-boundaries
+
+⠏ |          0 | fractional-groups
+✔ |          6 | fractional-groups
+
+⠏ |          0 | fused-calendar-classification
+⠋ |         11 | fused-calendar-classification
+⠹ |         23 | fused-calendar-classification
+⠼ |         35 | fused-calendar-classification
+⠦ |         47 | fused-calendar-classification
+⠇ |         59 | fused-calendar-classification
+⠋ |         71 | fused-calendar-classification
+⠹ |         83 | fused-calendar-classification
+⠼ |         95 | fused-calendar-classification
+⠦ |        107 | fused-calendar-classification
+⠇ |        119 | fused-calendar-classification
+⠋ |        131 | fused-calendar-classification
+⠙ |        142 | fused-calendar-classification
+⠹ |        153 | fused-calendar-classification
+⠙ |        162 | fused-calendar-classification
+⠹ |        173 | fused-calendar-classification
+⠹ |        183 | fused-calendar-classification
+⠸ |        194 | fused-calendar-classification
+⠸ |        204 | fused-calendar-classification
+⠹ |        213 | fused-calendar-classification
+⠹ |        223 | fused-calendar-classification
+⠹ |        233 | fused-calendar-classification
+⠙ |        242 | fused-calendar-classification
+⠋ |        251 | fused-calendar-classification
+⠦ |        257 | fused-calendar-classification
+⠴ |        266 | fused-calendar-classification
+⠙ |        272 | fused-calendar-classification
+⠋ |        281 | fused-calendar-classification
+⠦ |        287 | fused-calendar-classification
+⠸ |        294 | fused-calendar-classification
+⠙ |        302 | fused-calendar-classification
+⠇ |        309 | fused-calendar-classification
+⠦ |        317 | fused-calendar-classification
+⠼ |        325 | fused-calendar-classification
+⠙ |        332 | fused-calendar-classification
+⠸ |        334 | fused-calendar-classification
+⠼ |        335 | fused-calendar-classification
+⠦ |        337 | fused-calendar-classification
+⠴ |        346 | fused-calendar-classification
+✔ |        350 | fused-calendar-classification [4.2s]
+
+⠏ |          0 | has-overlaps
+⠸ |         14 | has-overlaps
+⠋ |         21 | has-overlaps
+⠇ |         49 | has-overlaps
+⠦ |         77 | has-overlaps
+⠹ |        103 | has-overlaps
+✔ |        121 | has-overlaps
+
+⠏ |          0 | mudnester
+⠸ |         14 | mudnester
+⠸ |         34 | mudnester
+⠙ |         52 | mudnester
+⠹ |         73 | mudnester
+⠼ |         85 | mudnester
+⠏ |         90 | mudnester
+⠼ |         95 | mudnester
+⠏ |        100 | mudnester
+⠼ |        105 | mudnester
+⠦ |      1 116 | mudnester
+⠇ |      1 128 | mudnester
+✔ |      1 137 | mudnester [1.5s]
+
+⠏ |          0 | named-groups
+⠙ |         22 | named-groups
+⠏ |         30 | named-groups
+✔ |         32 | named-groups
+
+⠏ |          0 | options
+⠋ |         11 | options
+⠸ |         24 | options
+⠼ |         35 | options
+⠦ |         47 | options
+⠧ |         58 | options
+⠋ |         71 | options
+⠦ |         77 | options
+⠴ |         86 | options
+⠹ |        103 | options
+⠋ |        111 | options
+⠇ |        119 | options
+⠙ |        122 | options
+⠏ |        130 | options
+⠼ |        135 | options
+⠋ |        141 | options
+⠇ |        149 | options
+⠙ |        152 | options
+⠇ |        159 | options
+⠸ |        164 | options
+⠏ |        170 | options
+⠦ |        177 | options
+⠹ |        183 | options
+⠇ |        189 | options
+⠼ |        195 | options
+⠋ |        201 | options
+⠦ |        207 | options
+✔ |        211 | options [3.0s]
+
+⠏ |          0 | presets-migration
+⠼ |          5 | presets-migration
+✔ |         14 | presets-migration
+
+⠏ |          0 | public-constructor
+✔ |          9 | public-constructor
+
+⠏ |          0 | release-api
+⠏ |         10 | release-api
+⠹ |         13 | release-api
+⠧ |         18 | release-api
+⠹ |         23 | release-api
+⠴ |         26 | release-api
+⠇ |         29 | release-api
+✔ |         30 | release-api
+
+⠏ |          0 | release-correctness
+⠼ |          5 | release-correctness
+⠹ |         13 | release-correctness
+⠇ |         29 | release-correctness
+⠋ |         31 | release-correctness
+⠹ |         33 | release-correctness
+⠼ |         35 | release-correctness
+✔ |         36 | release-correctness [9.8s]
+
+⠏ |          0 | release-validation
+⠼ |          5 | release-validation
+⠏ |         10 | release-validation
+⠼ |         15 | release-validation
+⠏ |         20 | release-validation
+⠋ |         31 | release-validation
+⠏ |         40 | release-validation
+⠇ |         49 | release-validation
+⠇ |         59 | release-validation
+⠧ |         68 | release-validation
+⠧ |         78 | release-validation
+⠧ |         88 | release-validation
+⠦ |         97 | release-validation
+✔ |        106 | release-validation [1.4s]
+
+⠏ |          0 | s3-class-prefix
+⠼ |         25 | s3-class-prefix
+⠧ |         38 | s3-class-prefix
+⠇ |         49 | s3-class-prefix
+✔ |         50 | s3-class-prefix
+
+⠏ |          0 | scheme-warnings
+⠧ |          8 | scheme-warnings
+⠹ |         13 | scheme-warnings
+⠧ |         18 | scheme-warnings
+⠇ |         29 | scheme-warnings
+✔ |         34 | scheme-warnings
+
+⠏ |          0 | shared-scheme
+⠋ |         11 | shared-scheme
+⠙ |         22 | shared-scheme
+⠦ |         37 | shared-scheme
+⠇ |         49 | shared-scheme
+⠏ |         70 | shared-scheme
+⠧ |         98 | shared-scheme
+⠋ |        121 | shared-scheme
+✔ |        127 | shared-scheme
+
+⠏ |          0 | unit-conversion-performance
+⠏ |         10 | unit-conversion-performance
+⠇ |         19 | unit-conversion-performance
+⠇ |         29 | unit-conversion-performance
+⠇ |         39 | unit-conversion-performance
+⠦ |         47 | unit-conversion-performance
+⠦ |         57 | unit-conversion-performance
+⠦ |         67 | unit-conversion-performance
+⠼ |         75 | unit-conversion-performance
+⠇ |         79 | unit-conversion-performance
+⠋ |         91 | unit-conversion-performance
+⠸ |        104 | unit-conversion-performance
+⠇ |        119 | unit-conversion-performance
+⠼ |        125 | unit-conversion-performance
+✔ |        126 | unit-conversion-performance [1.5s]
+
+⠏ |          0 | vector-metadata
+⠇ |         19 | vector-metadata
+⠋ |         31 | vector-metadata
+⠼ |         35 | vector-metadata
+⠦ |         47 | vector-metadata
+✔ |         52 | vector-metadata
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 76.6 s
+
+── Skipped tests (1) ───────────────────────────────────────────────────────────
+• {mudnester} is not installed (1): 'test-mudnester.R:103:3'
+
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 6065 ]

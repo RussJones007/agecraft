@@ -1,0 +1,4 @@
+"design","result","interpretation"
+"subclass","FALSE","Inherited comparison ignores heterogeneous metadata"
+"unified_existing_methods","2556.69539146875,365.24219878125","Existing scalar unit controls conversion; every relevant method needs audit"
+"independent_record","0","Explicit semantic comparison recognizes equal fixed durations"

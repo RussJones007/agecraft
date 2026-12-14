@@ -25,16 +25,13 @@ The naming refactor was implemented in two phases on the same branch.
 | Assignment age_category() | age_category() | age_group() |
 | is_age_category() | is_age_category() | is_age_group() |
 | category_groups() | category_intervals() | group_intervals() |
-| age_group_presets | age_interval_presets | age_interval_presets |
 
 `age_group()` has a different meaning from the old interval constructor. Supply
 labels and their definitions, not lower and upper bounds. The class is an ordered
 factor with level-aligned intervals. Use `age_interval()` to construct ranges.
 The phase-one assignment function names are not retained as aliases.
 
-The data names `age_group_presets` and `age.groups` remain identical aliases of
-`age_interval_presets`. `age_cat()`, `age.cat()` and `calc_age()` retain their
-existing deprecation policy. `categorize_age()` returns `age_group` unless interval output is requested.
+`categorize_age()` returns `age_group` unless interval output is requested.
 
 ## Construct and classify
 
@@ -60,10 +57,7 @@ retain their meanings and names. Scheme intervals remain `age_interval` vectors.
 ## Existing scripts and saved objects
 
 Review scripts for constructor calls, class checks, accessors, named arguments,
-methods and direct metadata access. The installed script at
-`system.file("tools", "migrate-age-groups.R", package = "agecraft")` provides
-`migrate_age_interval_presets()` for preset names only. Preview is the default;
-`write = TRUE` creates backups. It does not migrate classes or saved objects.
+methods and direct metadata access.
 
 An old interval record carrying `age_group` is not a categorical assignment.
 `is_age_group()` returns FALSE for it, and dispatched group methods report a

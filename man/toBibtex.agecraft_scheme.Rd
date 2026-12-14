@@ -35,7 +35,7 @@ This exports recorded metadata, without verifying or fetching external sources.
 Use \code{\link[=summary]{summary()}} to inspect all scheme metadata and coverage programmatically.
 }
 \examples{
-s <- get_age_scheme("legacy_ili")
+s <- get_age_scheme("cdc_ilinet_2025")
 summary(s)
 utils::toBibtex(s)
 }

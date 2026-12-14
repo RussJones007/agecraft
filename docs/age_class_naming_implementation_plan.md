@@ -9,12 +9,6 @@ version 0.1.0.9020. No implementation or fresh test results are claimed here.
 
 ## Scope and authorization
 
-Approved naming direction: interval age_group becomes age_interval;
-assignment age_category becomes age_group; age_group_presets becomes
-age_interval_presets. Prepare the inventory and plan before modifying package
-code. Target branch: refactor/age-class-names. Both implementation phases belong
-on that branch and must each produce a coherent working checkpoint.
-
 The user created refactor/age-class-names locally; the active branch was verified
 on 2026-11-12. Planning documents and implementation are present on that branch.
 Do not implement on main. Do not publish or merge an intermediate API. No remote
@@ -61,11 +55,6 @@ accepted inputs or remove unrelated deprecated APIs during this work.
 3. Apply reviewed interval argument/field/accessor names consistently, including
    nested definition access and scheme replacement transactions. Preserve
    derivative provenance behavior and metadata equality after reconstruction.
-4. Rename preset generation and canonical packaged data to age_interval_presets.
-   Regenerate RDA contents. Preserve the old alias policy explicitly; verify
-   `data()` loading in a private environment and registry access in an installed
-   package. Update the installed migration script so it recommends the final
-   dataset name while preserving preview, backups and token-aware safeguards.
 5. Move the interval contract to docs/age_interval.md. Update roxygen examples,
    README, vignettes, pkgdown, API policy, architecture, current state, NEWS and
    contributor instructions. Keep age_category documentation accurate for this

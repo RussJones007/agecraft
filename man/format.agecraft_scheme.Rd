@@ -25,7 +25,7 @@ for coverage and provenance, \code{as.data.frame()} for group rows, and
 \code{\link[utils:toBibtex]{utils::toBibtex()}} for recorded attribution.
 }
 \examples{
-format(get_age_scheme("legacy_yr_5"))
+format(get_age_scheme("cdc_wonder_population_5yr_county_v2024"))
 }
 \seealso{
 \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=summary.agecraft_interval]{summary.agecraft_interval()}}, \code{\link[=age_intervals]{age_intervals()}}

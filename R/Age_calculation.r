@@ -71,7 +71,7 @@
 #'   a completed-age units vector; with output = "numeric", completed ages as doubles.
 #' @seealso [categorize_age_from_dates()] for direct date classification;
 #'   [age()] for numeric age values; [age_scheme()] for reusable definitions;
-#'   [age_interval_presets] for legacy reporting cut points.
+#'   [list_age_schemes()] for documented reporting classifications.
 #' @export
 #' @examples
 #'  # create 10 random birth dates
@@ -330,7 +330,7 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #' data.frame(age = age_vec, grp10)
 #'
 #' # special age groups with a different age separator
-#' categorize_age(ages = age_vec,  sep = " to ", by = age_interval_presets$Spec)
+#' categorize_age(ages = age_vec,  sep = " to ", by = c(0, 1, 5, 18, 65, Inf))
 #'
 #' @export
 categorize_age <- function(ages, lower = 0, upper = 70, by = 10,

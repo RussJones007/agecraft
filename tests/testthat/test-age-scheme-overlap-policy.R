@@ -34,7 +34,7 @@ test_that('overlap permission is a strict logical independent of completeness', 
 
 test_that('saved development policies are read quietly and upgraded only on edits', {
   for (old_policy in c('partition', 'classification')) {
-    current <- get_age_scheme('legacy_ili')
+    current <- get_age_scheme('cdc_ilinet_2025')
     old <- unclass(current)
     names(old)[names(old) == 'allow_overlap'] <- 'type'
     old$type <- old_policy

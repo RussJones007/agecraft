@@ -156,9 +156,11 @@ The [observed generic matrix](audits/function-review-2026-12-11/generic-matrix.m
 
 ## Additional public surface
 
-### Data and compatibility names
+### Built-in scheme catalog
 
-`age_interval_presets`, `age_group_presets`, and `age.groups` are three publicly accessible dataset names for identical eight-entry lists: ILI, IMM, Yr.5, Yr.10, Spec, Annual, School and Covid. They are data API despite not appearing as explicit function export directives. Cut points lack attached units; they inherit caller interpretation when used numerically. Registry schemes make years explicit. Keep values and aliases through the promised release; numeric presets are historical conventions, not verified current guidance. The installed extdata provenance CSV is a documented resource, not an R function export.
+`list_age_schemes()` exposes ten classifications, with explicit year units,
+separate identifiers, display names and descriptions, and source metadata.
+`get_age_scheme()` constructs fresh validated schemes. See `age_scheme_catalog.md`.
 
 ### Session options
 

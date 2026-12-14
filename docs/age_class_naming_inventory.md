@@ -13,11 +13,6 @@ created it locally. These planning documents do not amend current API policy.
 | ivs interval vector | age_group | age_interval | 1 |
 | ordered-factor assignments | age_category | age_group | 2 |
 | reusable classification definition | age_scheme | age_scheme | unchanged |
-| numeric cut-point dataset | age_group_presets | age_interval_presets | 1 |
-
-The user explicitly selected the preset rename. Presets remain numeric lists,
-not interval vectors; preserve all eight entries, names, values and ordering.
-Other mappings below are implementation proposals for review.
 
 ## Public names
 
@@ -29,24 +24,12 @@ Other mappings below are implementation proposals for review.
 | compare_age_groups() | compare_age_intervals() | Phase 1; preserve operations/result columns |
 | age_group_to_char() | age_interval_to_char() | Phase 1; retain role; prefer as.character() |
 | valid_age_group_symbol() | valid_age_interval_symbol() | Phase 1; preserve parser rules |
-| age_group_presets | age_interval_presets | Phase 1; data(), help and data generation |
 | age_category(x, groups) | age_group(x, intervals) | Phase 2; explicitly changed formal name |
 | is_age_category() | is_age_group() | Phase 2 |
 | category_groups() | category_intervals() → group_intervals() | Phase 1 then phase 2; returns level-aligned intervals |
 | scheme_groups() | scheme_intervals() | Phase 1; interval accessor |
 | age_scheme(groups, ...) | age_scheme(intervals, ...) | Proposed phase 1 formal rename |
 | age_cat_iv(age, age_group, ...) | age_cat_iv(age, intervals, ...) | Proposed phase 1 formal rename; retain generic name |
-
-Retain calculate_age(), age(), as_age(), is_age(), age_auto_unit(),
-categorize_age(), classify_age_scheme(), age_scheme(), is_age_scheme(),
-validate_age_scheme(), get_age_scheme(), list_age_schemes(),
-import_mudnester_scheme(), mudnester_catalogue() and toBibtex.age_scheme().
-Retain categorize_age() arguments, including by, output and conversion controls.
-Retain output = "factor" and "interval"; document the renamed return classes.
-Retain legacy age_cat(), calc_age(), age.cat(), and age.groups through the
-currently promised release window. Propose retaining age_group_presets as a
-nonconflicting deprecated data alias during that window, with all new examples
-using age_interval_presets. Decide this explicitly before implementing aliases.
 
 ## Methods and internal identifiers
 
@@ -99,10 +82,6 @@ scientific definition. Do not rename external upstream dataset fields.
 | R/Age_calculation.r, R/age-class.R | Update classification calls and dispatch |
 | R/age-scheme-*.R | Update interval validation, access, registry, import and replacement paths |
 | R/misc.r, R/utils.r | Update data help, formatting bridges and interval consumers |
-| data-raw/DATASET.R | Generate new canonical dataset and explicitly retained aliases |
-| data/*.rda | Regenerate with correctly named contained objects; renaming files alone is insufficient |
-| inst/tools/migrate-age-groups.R | Extend/replace with reviewed token-aware preset migration to final name |
-| inst/extdata/age-group-provenance.csv | Retain path initially; source provenance describes reporting groups |
 | tests/testthat/test-agegroup*.R | Rename to test-age-interval*.R and update interval expectations |
 | tests/testthat/test-age-category.R | Update definitions in phase 1; rename to test-age-group.R in phase 2 |
 | Other tests, snapshots and fixtures | Review all references; preserve independent behavioral assertions |
@@ -159,10 +138,6 @@ are recommendations within that direction, not additional user approvals.
 - Retain conversion option values age_to_group/group_to_age, the by argument,
   result category-index columns and group labels. These describe operations and
   classification concepts rather than a concrete class identifier.
-- Retain age.groups and age_group_presets as documented data aliases through the
-  existing compatibility window. They must equal age_interval_presets exactly;
-  data aliases do not imply an interval class alias. Describe aliases as legacy
-  in help rather than promise access-time warnings for ordinary lazy datasets.
 - Do not introduce new aliases for old interval functions or age_category APIs.
   Provide a migration map instead. Existing unrelated deprecated wrappers retain
   their current promises. This keeps the final API vocabulary unambiguous.

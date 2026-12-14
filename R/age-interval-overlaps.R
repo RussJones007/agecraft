@@ -20,7 +20,7 @@
 #' @examples
 #' has_overlaps(age_interval(breaks = c(0, 5, 10)))
 #' has_overlaps(age_interval(c(0, 3), c(5, 10)))
-#' has_overlaps(get_age_scheme("legacy_yr_5"))
+#' has_overlaps(get_age_scheme("cdc_wonder_population_5yr_county_v2024"))
 #' @export
 has_overlaps <- function(x, ...) {
   UseMethod("has_overlaps")

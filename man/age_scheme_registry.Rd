@@ -4,40 +4,60 @@
 \alias{age_scheme_registry}
 \alias{list_age_schemes}
 \alias{get_age_scheme}
-\title{Discover legacy age schemes}
+\title{Choose a documented age scheme}
 \usage{
 list_age_schemes()
 
 get_age_scheme(id)
 }
 \arguments{
-\item{id}{Exact registry identifier from \code{list_age_schemes()}.}
+\item{id}{Exact, case-sensitive identifier from \code{list_age_schemes()}.}
 }
 \value{
-\code{list_age_schemes()} returns a data frame with registry identifiers,
-names, legacy preset keys, overlap permission, unit, source/version, verification flag,
-purpose, and reference. \code{get_age_scheme()} returns a validated \code{agecraft_scheme}.
+\code{list_age_schemes()} returns a data frame with one row per scheme.
+It separates \code{id}, display \code{name}, and detailed \code{description}, and includes
+source type, organization, jurisdiction, programs, purpose, source title,
+reference URL, version, locator, publication date (when established),
+effective period, verification date, discovery method, normalization, source
+status and notes. \code{cut_points} and \code{category_labels} are semicolon-separated
+strings. \code{unit}, \code{allow_overlap} and \code{complete} describe the partition.
+Unestablished source dates and inapplicable references are \code{NA}.
+\code{get_age_scheme()} constructs an independent validated \code{agecraft_scheme}.
 }
 \description{
-Discover legacy age schemes
+Discover ten complete, nonoverlapping classifications in years. Choose a
+source-specific scheme for its reporting system, or an Agecraft-defined scheme
+for the stated analytical purpose. Matching numerator and denominator age
+definitions remains the analyst's responsibility.
 }
 \details{
-The eight built-ins preserve the historical cut points of
-\link{age_interval_presets}. They use explicit year units; classify unit-bearing
-ages, such as \code{age(x, unit = "year")}, rather than silently treating plain
-numbers as years. The original numeric presets and \code{age.groups} alias are
-unchanged. Several source editions are unknown. These definitions are
-legacy reporting conventions, not verified current clinical guidance.
+Every built-in covers \verb{[0, Inf)} in years using left-closed,
+right-open intervals. Completed-age labels such as 5--9 mean \verb{[5, 10)};
+Under 1 means \verb{[0, 1)}. Unknown age is not an interval.
 
-Registry IDs are stable and prefixed \code{legacy_}. \code{version} records the
-package snapshot of the legacy definition, not an authoritative source
-edition. See the installed \code{extdata/age-group-provenance.csv} table for
-source uncertainty. Each lookup constructs an independent scheme.
+External definitions have \code{verified = TRUE} following primary-source review
+on the recorded date; this verifies the documented bands and stated edition,
+not their suitability for every analysis or their continued use after that
+date. Agecraft-defined schemes have \code{verified = FALSE} because no external
+specification is asserted. Their organization is Agecraft and version is 1.
+Publication date, reporting period, release date and verification date are
+distinct. Source inconsistencies are recorded explicitly in \code{notes}.
+
+Scheme \code{name} is the concise display title; \code{purpose} is analytical use.
+The catalog description and source details are retained as labeled paragraphs
+in the scheme's existing \code{notes} property, including after serialization.
+The complete machine-readable catalog is installed at
+\code{system.file("extdata", "age-schemes.csv", package = "agecraft")}.
+
+Classify unit-bearing ages, for example \code{age(x, unit = "year")}.
+For arbitrary regular bands use \code{\link[=age_interval]{age_interval()}} and \code{\link[=age_scheme]{age_scheme()}}.
 }
 \examples{
-list_age_schemes()
-s <- get_age_scheme("legacy_ili")
+catalog <- list_age_schemes()
+catalog[c("id", "name", "source_type")]
+s <- get_age_scheme("cdc_ilinet_2025")
 categorize_age(age(c(2, 15, 70), unit = "year"), by = s)
+s$notes
 }
 \seealso{
 \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}

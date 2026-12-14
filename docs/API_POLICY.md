@@ -77,9 +77,8 @@ A class tag alone does not establish the new representation. Arbitrary base or
 inherited operations cannot all be intercepted; old objects must be reconstructed
 before use. See `age_class_naming_migration.md`.
 
-`age_interval_presets` remains canonical. `age_group_presets` and `age.groups`
-remain identical data aliases under the existing compatibility policy. No
-interval algorithms, numerical defaults or scheme provenance rules change.
+The built-in catalog consists of ten documented schemes, with no numeric preset
+datasets, compatibility aliases or migration mappings. See `age_scheme_catalog.md`.
 
 # Public interface and compatibility
 
@@ -296,9 +295,8 @@ that arbitrary third-party operations preserve metadata.
 
 `age_cat()` warns once per session. `calc_age()` and `age.cat()` retain their
 once-per-session messages and direct users to the primary functions. All three
-remain available through the next non-development release. `age.groups` remains
-a compatibility alias for `age_interval_presets` through that release. Removal
-requires a later announced breaking release; no removal date is set.
+remain available through the next non-development release. The built-in catalog
+is independent and contains only the documented current identifiers.
 
 Agecraft does not register `as.character()` or `summary()` methods for bare
 `ivs_iv` objects. Their behavior is supplied by ivs, vctrs and base R; those
@@ -383,10 +381,12 @@ rejected by the new all-membership interface. Intervals require full containment
 Unit-bearing schemes do not silently assign units to plain numeric observations.
 Existing explicit conversion and approximation controls apply.
 
-The initial registry contains eight legacy schemes with year units and stable
-`legacy_` identifiers. It preserves preset boundaries and provenance uncertainty;
-legacy numeric lists and aliases retain their existing behavior. Verification
-metadata records a caller's claim, not external validation by the constructor.
+The registry contains ten complete, nonoverlapping year-based schemes. Seven
+are independently checked external classifications; three are explicitly
+Agecraft-defined. IDs, names and descriptions are distinct. Detailed source
+metadata is exposed by the catalog and retained in scheme notes. Source-specific
+identifiers encode editions where appropriate. Constructor verification metadata
+records a caller's claim, not automatic external validation.
 Ordinary `$<-`, `[[<-` and `[<-` edits now validate the completed candidate and
 track derivatives. Bounds, units, ordered labels, category order, overlap permission and domain
 changes capture first ancestry in protected `derived_from`,
@@ -434,7 +434,7 @@ invalid expression and supported simple-time requirement.
 Additive public APIs `import_mudnester_scheme(id)` and `mudnester_catalogue()`
 read the optional package's public dataset using `utils::data()` in a private
 environment. Exact upstream IDs are required; returned IDs use `mudnester_`.
-The legacy registry and numeric presets are unchanged. Adjacent numeric breaks
+Imports are separate from the built-in catalog. Adjacent numeric breaks
 construct validated right-open groups; years/days map to year/day without
 coordinate conversion. Schema, breaks, labels and band counts are validated.
 Imported definitions are unverified; organization and external edition remain

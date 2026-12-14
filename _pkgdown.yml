@@ -25,7 +25,6 @@ reference:
       - as.character.agecraft_interval
       - as.factor.agecraft_interval
       - as.ordered.agecraft_interval
-      - age_interval_presets
   - title: Advanced analytical interfaces
     contents:
       - classify_age_scheme

@@ -1,0 +1,33 @@
+Baseline main: 93032cc88db3beae2ece27d69cc559cf38f78878; version 0.1.0.9005.
+The full grid saved all 3,021 successful timing rows and 378 object measurements.
+The 72 benchmark errors are expected unsupported B raw/integer record grouping
+cases (six sizes through one million, six distributions, two record types).
+
+The initial benchmark process reported a trailing parser error after exporting
+all data and both session-info.txt/machine.txt. Its source file had been edited
+while Rscript still had the input stream open. This is retained in benchmark.log.
+The saved grid passed explicit coverage, uniqueness and range checks. The current
+benchmark.R parses cleanly and ran to exit status 0 in an isolated N=10 smoke run;
+results/smoke/ and smoke-run.log retain that evidence without replacing full data.
+Environment files were independently confirmed and package versions recorded.
+
+After final correctness refinements, native D timing was rerun with the calendar
+overflow guard and the original input generator/seed; native-initial.csv and
+native-final.csv retain both sets. Validated constructors were rerun after the
+zero-length invalid-unit safeguard; constructors-initial.csv and constructors-final.csv
+retain both sets. Both refresh runners exited 0. The final timings.csv assembles
+refreshed target rows with unchanged bulk operation rows. Three iterations per
+case are exploratory; unchanged baseline construction also varied between runs.
+
+The initial main memory export used lobstr and omitted large unit attributes in
+some numeric-vector cases. objects-initial.csv labels that measurement explicitly.
+The independent object.size/lobstr audit is authoritative: objects-audited.csv,
+also copied to objects.csv. No omitted-attribute result is treated as compression.
+
+All inputs are synthetic. Scripts record fixed generation seeds, distributions,
+versions and hardware. Aggregate R allocations are not peak RSS or comprehensive
+native malloc measurements. No production code, dependency, version or main ref
+was changed, and no merge or production implementation is authorized here.
+
+Text logs and printed metadata have terminal line endings and trailing whitespace
+normalized for review. Message contents, numerical CSVs and test outcomes are retained.

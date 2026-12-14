@@ -28,14 +28,7 @@ test_that("renamed classes reproduce captured classification and interval defini
                    old_scheme[setdiff(names(old_scheme), c("groups", "complete"))])
   expect_identical(s$complete, summary(s)$complete)
   expect_null(s$derived_from)
-  expect_identical(age_interval_presets, old$presets)
-  expect_identical(age_group_presets, old$presets)
-  expect_identical(age.groups, old$presets)
-  for (name in c("age_interval_presets", "age_group_presets", "age.groups")) {
-    e <- new.env(parent = emptyenv())
-    utils::data(list = name, package = "agecraft", envir = e)
-    expect_identical(e[[name]], old$presets)
-  }
+
 })
 
 test_that("final API exposes interval names and keeps factor assignments separate", {

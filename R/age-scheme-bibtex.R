@@ -20,7 +20,7 @@
 #' Use [summary()] to inspect all scheme metadata and coverage programmatically.
 #' @seealso [age_scheme()], [age_scheme_methods], [utils::bibentry()]
 #' @examples
-#' s <- get_age_scheme("legacy_ili")
+#' s <- get_age_scheme("cdc_ilinet_2025")
 #' summary(s)
 #' utils::toBibtex(s)
 #' @importFrom utils toBibtex
