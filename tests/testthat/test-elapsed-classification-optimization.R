@@ -22,7 +22,7 @@ test_that("fixed durations retain second arithmetic and completed output", {
 })
 
 test_that("classification preserves complete definitions and assignment methods", {
-  withr::local_options(agecraft.classify.unmatched="allow")
+  rlang::local_options(agecraft.classify.unmatched="allow")
   g <- age_interval(breaks=c(0,5,18,65,Inf),unit="year")
   names(g) <- c("young","school","adult","older")
   x <- age(c(0,5-1e-14,5,18,65,NA),"year")
@@ -46,7 +46,7 @@ test_that("classification preserves complete definitions and assignment methods"
 })
 
 test_that("disjoint classification agrees with independent containment", {
-  withr::local_options(agecraft.classify.unmatched="allow")
+  rlang::local_options(agecraft.classify.unmatched="allow")
   set.seed(12016)
   for (i in seq_len(30)) {
     starts <- c(0,sort(runif(10,1,100)))
