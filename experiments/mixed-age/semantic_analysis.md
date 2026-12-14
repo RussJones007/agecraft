@@ -29,8 +29,8 @@ Explicit `normalize_mixed(..., allow_approx=TRUE)` delegates to existing `as_age
 and units factors; it does not reinterpret a month as an exact fixed duration.
 The default rejects ambiguous conversion. `mixed_compare()` supports same-unit
 coordinates and cross-fixed-unit elapsed comparisons; ambiguous comparisons error.
-Record equality is reporting identity: 7 days and 1 week remain distinct source
-reports even though explicit duration comparison returns equality. Missing values
+For present values, record equality is reporting identity: 7 days and 1 week remain distinct source
+reports even though explicit duration comparison returns equality. Missing-valued records collapse under vctrs equality/missingness even when stored original unit labels differ; group by separate value/unit columns to retain that reporting distinction. Missing values
 are not assigned invented durations.
 
 ## What precision problems are actually addressed

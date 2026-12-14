@@ -13,3 +13,8 @@ if(!file.exists(file.path(p,"objects-initial.csv"))) {
   write.csv(m,file.path(p,"objects-initial.csv"),row.names=FALSE)
 }
 write.csv(read.csv(file.path(p,"objects-audited.csv")),file.path(p,"objects.csv"),row.names=FALSE)
+# Normalize terminal whitespace in textual evidence; numerical CSVs stay unchanged.
+for(file in list.files(p,pattern="[.](txt|log)$",recursive=TRUE,full.names=TRUE)) {
+  lines<-readLines(file,warn=FALSE)
+  writeLines(sub("[ \t]+$","",lines),file)
+}

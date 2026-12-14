@@ -1,0 +1,4 @@
+timing rows: 3021
+audited object rows: 378
+expected unsupported grouping rows: 72
+All seven sizes, six distributions, nine constructors and uniqueness checks passed.

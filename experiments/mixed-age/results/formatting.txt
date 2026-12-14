@@ -1,0 +1,6 @@
+# A tibble: 3 × 1
+  reported_age
+     <mix_raw>
+1        7 day
+2     0.5 year
+3     NA month

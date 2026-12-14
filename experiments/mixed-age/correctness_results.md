@@ -50,4 +50,6 @@ that users should call. Separate-column grouping/joining assertions pass.
   distributional representativeness, clinical validity or external source authority
   is claimed for these synthetic age schemes and inputs.
 
+The current benchmark runner also passed a complete isolated N=10 smoke run, including its final exports. The original full-grid run saved all measurements and both environment files before a trailing parser error from an in-flight source edit; results/provenance.txt records that issue. Full-grid verification passes with 3,021 timing rows, 378 audited objects and 72 expected unsupported grouping cases. Final native and validated-constructor timings were refreshed successfully.
+
 These limits are adoption constraints, not silently supported operations.

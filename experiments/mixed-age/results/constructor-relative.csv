@@ -1,0 +1,10 @@
+"n","distribution","representation","operation","seconds","allocated_bytes","gc","iterations","ms","relative_to_baseline"
+1e+06,"random","baseline","validated_constructor",0.0247020780807361,44000432,4,3,24.7020780807361,1
+1e+06,"random","A_raw","validated_constructor",0.0348161240108311,41000480,2,3,34.8161240108311,1.40944109629313
+1e+06,"random","A_integer","validated_constructor",0.0339756751200184,40000432,3,3,33.9756751200184,1.37541768789543
+1e+06,"random","A_double","validated_constructor",0.0359593010507524,48000480,4,3,35.9593010507524,1.4557196739976
+1e+06,"random","A_character","validated_constructor",0.0420099530601874,48000480,5,3,42.0099530601874,1.70066473447628
+1e+06,"random","A_factor","validated_constructor",0.0351468831067905,48000528,4,3,35.1468831067905,1.42283102627709
+1e+06,"random","B_raw","validated_constructor",0.0341788090299815,41001768,3,3,34.1788090299815,1.38364104097929
+1e+06,"random","B_integer","validated_constructor",0.0319721578853205,40001720,2,3,31.9721578853205,1.29431045359111
+1e+06,"random","C_adaptive","validated_constructor",0.064818267012015,119860008,9,3,64.818267012015,2.6240005719423

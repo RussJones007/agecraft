@@ -1,0 +1,6 @@
+n=10 distribution=homogeneous
+n=10 distribution=95pct_year
+n=10 distribution=equal
+n=10 distribution=random
+n=10 distribution=runs
+n=10 distribution=epidemiologic

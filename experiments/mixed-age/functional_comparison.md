@@ -37,7 +37,7 @@ installed dplyr/vctrs versions, arrange, group_by/summarise and left_join can re
 ordering and therefore error even though record equality is defined. Defining a
 reporting-key order could enable these workflows, but it must be clearly distinct
 from chronological order. Separate value/unit columns already support reporting
-counts and joins without that overload. The prototype does not silently invent a
+counts and joins without that overload. Missing values use a collapsed equality key for vctrs missingness, while their stored original units remain available in separate columns. The prototype does not silently invent a
 calendar total order to make these operations run.
 
 A/C probes show why successful execution alone is insufficient. Numeric fallback

@@ -18,6 +18,8 @@ classes carry the `agecraft_` prefix and are sourced locally, not exported.
 | C random units | About 9 MB | Raw fallback | Mode selection scan still costs time |
 | D small boundary definition | Independent of observation count | Direct exact date classification | Context-specific validation and separate date API |
 
+The existing mixed reporting output uses numeric values with character unit names: measured at about 16 MB per million. Converting those completed reports to B raw retains their reported values and labels in about 9 MB, with assertions in legacy-reporting.R. This is a real reporting-storage benefit, distinct from the 8 MB homogeneous baseline. It does not recover the fractions already discarded by age_auto_unit().
+
 These are payload expectations, not substituted for actual measurement. See
 memory_results.md and objects-audited.csv for measured object overhead and the
 lobstr discrepancy. One byte is practical for seven units: codes 1..7 and 0 as
@@ -60,7 +62,7 @@ could share selected utilities without introducing a superclass.
 A's custom subset, concatenation and assignment methods work for their tested base
 operations but do not establish full vctrs restoration. C's compact storage saves
 payload for homogeneous vectors and long runs, but expansion and recompression
-add scans and temporary allocation. Its successful class retention in bind_rows
+add scans and temporary allocation. The RLE selection heuristic compares payload bytes, not header overhead, so small objects can lose space even when the payload estimate favors RLE. Three-bit packing could theoretically hold seven codes plus a missing sentinel in 0.375 MB per million, versus 1 MB for raw, but would require specialized extraction/slicing and cannot be an ordinary equal-length rcrd field. That roughly 0.625 MB saving per million is not measured here and does not justify another prototype layer on the demonstrated evidence. Its successful class retention in bind_rows
 conceals corrupted unit values. Complete A/C vector support would require most
 of the same protocol work as B, with more invariants to maintain.
 
