@@ -124,8 +124,19 @@ calculate_age <- function(start,
       res <- calendar_age_r(civil_start, civil_end, yearly, fractional, leap_day)
     }
   } else {
-    res <- as.numeric(difftime(end, start, units = "secs")) /
-      switch(unit, second = 1, minute = 60, hour = 3600, day = 86400, week = 604800)
+    # Preserve difftime's seconds arithmetic (including fractional Date
+    # rounding), while avoiding temporary POSIXct and difftime vectors.
+    if (identical(class(start), "Date") && identical(class(end), "Date")) {
+      seconds <- as.numeric(end) * 86400 - as.numeric(start) * 86400
+    } else if (identical(class(start), c("POSIXct", "POSIXt")) &&
+               identical(class(end), c("POSIXct", "POSIXt"))) {
+      seconds <- as.numeric(end) - as.numeric(start)
+    } else {
+      # Retain dispatch for date/time subclasses.
+      seconds <- as.numeric(difftime(end, start, units = "secs"))
+    }
+    res <- seconds / switch(unit, second = 1, minute = 60, hour = 3600,
+                            day = 86400, week = 604800)
   }
   if (output == "age") return(age(as.numeric(res), unit))
   completed <- floor(as.numeric(res))
