@@ -1,0 +1,7 @@
+Development version 0.1.0.9006, integrated into main on 2026-12-14.
+Installed tests: 6137 passed; 0 failures; 0 warnings; 1 optional mudnester skip.
+devtools::check(document = FALSE): 0 errors, 0 warnings, 2 previously recorded notes.
+Notes: purrr_eval symbol inspection and host compiler flag -mno-omit-leaf-frame-pointer.
+Examples, installed tests and all nine vignette rebuilds passed.
+Production-source hashes match the measured optimization implementation.
+All six investigation reports and both figures regenerate identically from saved results.

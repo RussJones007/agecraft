@@ -1,6 +1,6 @@
 # Faster elapsed ages and classification of existing ages
 
-This investigation retains Agecraft's public API, S3/vctrs/ivs representations, exact half-open boundaries, units, validation and diagnostics. It starts from local main 93032cc (version 0.1.0.9005). Work is isolated on optimization/elapsed-and-classification and has not been merged.
+This investigation retains Agecraft's public API, S3/vctrs/ivs representations, exact half-open boundaries, units, validation and diagnostics. It starts from local main 93032cc (version 0.1.0.9005). Work was isolated on optimization/elapsed-and-classification through 36fd3b5 and integrated into main for development version 0.1.0.9006 after maintainer approval on 2026-12-14. Measurements retain their original 0.1.0.9005 source identities.
 
 The main classification costs were observation-sized factor/character reconstruction and membership-table preparation. The optimized implementation constructs age groups from integer identifiers, using the existing private constructor, and reuses the fused calendar engine's binary interval search for disjoint definitions. Overlap, interval-observation and diagnostic cases retain the general path. Current definitions are checked on every call; no mutable-S3 validity cache is introduced.
 
@@ -60,4 +60,4 @@ Complete attributes, levels, unused categories, ordered behavior, missing assign
 
 Arithmetic classification was rejected after 13 decimal-boundary differences. Removing scheme validation and adding another same-unit branch were rejected: validation must remain safe for modified S3 objects, and alignment already allocates no observation vector. R arithmetic was retained for elapsed ages because it improves the existing implementation with less maintenance than another compiled kernel. A debug-object pilot is preserved but excluded from accepted results.
 
-Recommendation: the measured gains support integration after maintainer review of the correctness evidence and acceptance measurements. No merge was performed. Remaining limits include host timing variability, one platform, a single peak-RSS run per selected case, and potentially unchanged or noisy fallback workloads. Detailed scripts, raw data and six reports are retained in this directory.
+The maintainer reviewed the evidence and approved integration into main on 2026-12-14 for development version 0.1.0.9006. Remaining limits include host timing variability, one platform, a single peak-RSS run per selected case, and potentially unchanged or noisy fallback workloads. Detailed scripts, raw data and six reports are retained in this directory.

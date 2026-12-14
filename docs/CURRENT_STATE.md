@@ -1,3 +1,53 @@
+# Development version 0.1.0.9006 — 2026-12-14
+
+## Elapsed-age and existing-age classification optimization
+
+The maintainer approved integration of `optimization/elapsed-and-classification`
+on 2026-12-14. The complete branch through 36fd3b5 has been merged into main.
+The development version is incremented from 0.1.0.9005 to 0.1.0.9006; the recorded
+performance measurements retain their original 0.1.0.9005 source identities.
+
+Classification avoids observation-sized character/factor reconstruction and
+membership tables for eligible disjoint numeric inputs. It constructs groups
+from integer identifiers and shares binary interval search with the fused date
+classifier. Current definitions and unit policies are still checked; overlaps,
+interval observations and unmatched diagnostics retain the general path.
+Fixed-duration Date/POSIXct calculations use vectorized seconds arithmetic,
+retaining fractional rounding, subclass dispatch, recycling and all return types.
+Calendar algorithms, public APIs, classes and runtime dependencies are unchanged.
+
+On this host, one million five-year classifications under the default unmatched
+policy improved from 254.9 to 43.9 ms and 210.5 to 11.5 MiB cumulative allocation.
+With unmatched values allowed, time improved from 125.6 to 45.0 ms. Numeric days
+and weeks at 100,000 observations improved from approximately 2.47 to 1.98 ms,
+with allocation decreasing from 9.54 to 6.49 MiB. No meaningful regression was
+found across 206 paired sweep cases; balanced acceptance found calendar and
+fused-date calculations effectively unchanged. External comparisons retain
+explicit distinctions between return values and metadata.
+
+The optimization source passed 6,137 development assertions (zero failures or
+warnings, one optional mudnester skip), 1,914 complete-result/diagnostic
+comparisons, unchanged exports/formals/S3 registrations, and package check with
+zero errors, zero warnings and two previously recorded purrr/compiler notes.
+Version 0.1.0.9006 passed a fresh `devtools::check(document = FALSE)` with
+0 errors, 0 warnings and the same two notes. Its installed test suite passed
+6,137 assertions with zero failures/warnings and one optional mudnester skip.
+Examples and all nine vignette rebuilds passed. Production-source hashes still
+match the measured optimization implementation; all six reports and both figures
+regenerate identically. The [integration validation record](../benchmarks/elapsed_and_classification/results/integration_0.1.0.9006_validation.txt)
+links this version to the separately preserved check and installed-test logs.
+
+The [investigation summary](../benchmarks/elapsed_and_classification/reports/optimization_summary.md)
+and [reproduction guide](../benchmarks/elapsed_and_classification/README.md)
+link all six reports, profiling, experiments, raw results and scripts. Original
+comparative reports could not be located locally; historical figures were used
+as context. Arithmetic indexing was rejected after boundary mismatches, and no
+scheme-validation cache or compiled elapsed engine was adopted. The worktree
+`.git` file is excluded from source builds. The separate mixed-age experiment
+and untracked comparative pilot remain untouched.
+
+---
+
 # Development version 0.1.0.9005 — 2026-12-12
 
 ## Completed integration validation — 2026-12-12

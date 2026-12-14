@@ -1,6 +1,6 @@
 # Elapsed calculation and existing-age classification
 
-This investigation starts at local main, `93032cc88db3beae2ece27d69cc559cf38f78878`
+This investigation started at local main, `93032cc88db3beae2ece27d69cc559cf38f78878`
 (version 0.1.0.9005), on branch `optimization/elapsed-and-classification`.
 The original mixed-age checkout and its untracked comparative directory are preserved.
 The primary review report is [optimization_summary.md](reports/optimization_summary.md).
@@ -61,3 +61,16 @@ Review reports:
 - [Benchmark tables and figures](reports/optimization_benchmarks.md)
 - [Correctness and regression](reports/correctness_and_regression.md)
 - [Implementation review](reports/implementation_review.md)
+
+## Integration status
+
+The maintainer approved integration on 2026-12-14. The investigation branch through
+36fd3b5 has been merged into main for development version 0.1.0.9006. All saved
+performance data retain the original measured 0.1.0.9005 source revisions and
+hashes. Later release-summary and version changes do not alter the algorithms.
+
+Version 0.1.0.9006 passed a fresh package check with zero errors, zero warnings,
+the two previously recorded notes, and 6,137 passing installed assertions
+(one optional skip). Examples and all nine vignette rebuilds passed. See the
+[integration validation record](results/integration_0.1.0.9006_validation.txt)
+and the accompanying version-specific check and installed-test logs.

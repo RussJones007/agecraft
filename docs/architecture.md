@@ -5,6 +5,24 @@
 
 # Agecraft architecture
 
+## Elapsed-age and existing-age classification performance — 2026-12-14
+
+Development version 0.1.0.9006 integrates the approved optimization investigation.
+Single-assignment classification constructs age groups from integer group
+identifiers, resolving duplicate labels and validating definitions at category
+size. Eligible disjoint numeric inputs share the fused calendar engine's binary
+interval search, avoiding membership tables. Eligibility checks read current
+bounds on every call; no scheme-validity cache is trusted. Interval observations,
+overlaps and unmatched-value diagnostics retain the general path.
+
+Ordinary Date/POSIXct fixed-duration calculations use vectorized seconds
+arithmetic with the existing Date rounding order, validation and result
+constructors. Subclasses retain difftime dispatch. Calendar arithmetic, public
+signatures, S3/ivs/vctrs representations, units, metadata and dependencies remain
+unchanged. See the investigation's
+[implementation review](../benchmarks/elapsed_and_classification/reports/implementation_review.md)
+for measured tradeoffs and maintenance details.
+
 ## Shared scheme architecture — 2026-12-12
 
 New age schemes have class vector `c("agecraft_scheme", "agecraft_interval_scheme")`.

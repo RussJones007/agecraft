@@ -1,3 +1,43 @@
+# agecraft 0.1.0.9006 (development version)
+
+## Existing-age classification and elapsed-age performance
+
+* `categorize_age()` constructs categorical assignments directly from integer
+  group identifiers, avoiding observation-sized label vectors and repeated
+  factor construction. Disjoint numeric classification shares the compiled
+  binary interval search used by `categorize_age_from_dates()`.
+* Matching retains exact left-closed, right-open boundaries, fractional ages,
+  missing values, unused levels, ordered-factor behavior, interval definitions,
+  observation units and names. Overlapping definitions, interval observations
+  and unmatched-value diagnostics retain the general classification path.
+  Current scheme definitions are validated on each call; no validity cache is
+  introduced for mutable S3 objects.
+* `calculate_age()` uses vectorized seconds arithmetic for ordinary Date and
+  POSIXct inputs in seconds, minutes, hours, days and weeks. Fractional Date
+  rounding, time-zone/DST conventions, recycling, reversed-date handling and
+  numeric, age and units outputs are preserved. Date/time subclasses retain
+  `difftime()` dispatch. Calendar year/month calculations are unchanged.
+* On the investigation host, classification of one million ages into five-year
+  groups with the default unmatched-value policy decreased from 254.9 to
+  43.9 ms; cumulative R-visible allocation decreased from 210.5 to 11.5 MiB.
+  With unmatched values allowed, time decreased from 125.6 to 45.0 ms and
+  allocation from 118.3 to 11.5 MiB. Numeric day/week calculations for 100,000
+  dates decreased from approximately 2.47 to 1.98 ms, with allocation falling
+  from 9.54 to 6.49 MiB. These are host-specific measurements, not guarantees.
+* Added 72 regression assertions, 1,914 complete-result differential comparisons,
+  profiling evidence, 206 paired scaling cases through ten million observations,
+  external package comparisons, peak-memory measurements, six reports and
+  resumable reproduction scripts under `benchmarks/elapsed_and_classification/`.
+  Arithmetic classification was rejected after decimal-boundary errors; elapsed
+  arithmetic remains in R rather than adding another compiled calculation engine.
+* Integration checks for version 0.1.0.9006 passed 6,137 installed assertions,
+  examples and all nine vignette rebuilds. Package check reported zero errors,
+  zero warnings and the two previously recorded dependency/compiler notes;
+  one optional mudnester test was skipped.
+* Public function signatures, formal classes, metadata, unit-conversion policies,
+  interval semantics and runtime dependencies are unchanged. Source builds
+  exclude the `.git` file used by linked Git worktrees.
+
 # agecraft 0.1.0.9005 (development version)
 
 ## Scheme overlap permission and completeness
