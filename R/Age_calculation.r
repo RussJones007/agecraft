@@ -360,8 +360,11 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   aligned <- age_align_units(ages, groups, convert_units, allow_approx)
   haystack <- aligned$haystack %||% groups
   domain <- age_classification_domain(scheme, ages, convert_units)
-  locations <- age_interval_locations(aligned$age, haystack, domain)
-  idx <- age_match_indices(locations, length(ages), multiple)
+  idx <- age_disjoint_indices(aligned$age, haystack)
+  if (is.null(idx)) {
+    locations <- age_interval_locations(aligned$age, haystack, domain)
+    idx <- age_match_indices(locations, length(ages), multiple)
+  }
   if (output == "interval") return(aligned$intervals[idx])
   labels <- age_interval_labels(groups)
   # Resolve duplicate labels at definition size, retaining legacy factor
