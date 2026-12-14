@@ -1,0 +1,40 @@
+$by.self
+                       self.time self.pct total.time total.pct mem.total
+".POSIXct"                  0.37    34.91       0.37     34.91     458.1
+"difftime"                  0.33    31.13       0.70     66.04     790.1
+"age_end_before_start"      0.18    16.98       0.25     23.58     336.6
+"calculate_age"             0.05     4.72       1.06    100.00    1374.9
+"as.vector"                 0.03     2.83       0.03      2.83      64.9
+"is.na"                     0.03     2.83       0.03      2.83      34.4
+"NextMethod"                0.03     2.83       0.03      2.83       0.0
+".External2"                0.02     1.89       0.02      1.89      30.7
+"c"                         0.01     0.94       0.01      0.94      53.4
+"sum"                       0.01     0.94       0.01      0.94      26.7
+
+$by.total
+                            total.time total.pct mem.total self.time self.pct
+"calculate_age"                   1.06    100.00    1374.9      0.05     4.72
+"fun"                             1.06    100.00    1374.9      0.00     0.00
+"difftime"                        0.70     66.04     790.1      0.33    31.13
+".POSIXct"                        0.37     34.91     458.1      0.37    34.91
+"as.POSIXct.Date"                 0.37     34.91     458.1      0.00     0.00
+"as.POSIXct"                      0.37     34.91     458.1      0.00     0.00
+"age_end_before_start"            0.25     23.58     336.6      0.18    16.98
+"as.vector"                       0.03      2.83      64.9      0.03     2.83
+"is.na"                           0.03      2.83      34.4      0.03     2.83
+"NextMethod"                      0.03      2.83       0.0      0.03     2.83
+"<.Date"                          0.03      2.83       0.0      0.00     0.00
+"as.double.difftime"              0.03      2.83      64.9      0.00     0.00
+"as.numeric"                      0.03      2.83      64.9      0.00     0.00
+".External2"                      0.02      1.89      30.7      0.02     1.89
+"vctrs::vec_recycle_common"       0.02      1.89      30.7      0.00     0.00
+"c"                               0.01      0.94      53.4      0.01     0.94
+"sum"                             0.01      0.94      26.7      0.01     0.94
+"eval"                            0.01      0.94      53.4      0.00     0.00
+"match.arg"                       0.01      0.94      53.4      0.00     0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 1.06

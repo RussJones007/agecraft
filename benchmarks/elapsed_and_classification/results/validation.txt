@@ -1,0 +1,14 @@
+Full development test suite:
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 6137 ]
+
+Established devtools::check(document=FALSE) workflow:
+* checking R files for syntax errors ... OK
+Status: 2 NOTEs
+0 errors ✔ | 0 warnings ✔ | 2 notes ✖
+
+Check notes and warnings (see package_check.txt for full context):
+* checking foreign function calls ... NOTE
+* checking compilation flags used ... NOTE
+Status: 2 NOTEs
+❯ checking foreign function calls ... NOTE
+❯ checking compilation flags used ... NOTE

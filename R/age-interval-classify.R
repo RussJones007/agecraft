@@ -206,6 +206,19 @@ age_interval_locations <- function(ages, intervals, domain = NULL) {
   locations
 }
 
+# Single-assignment search avoids membership tables for disjoint definitions.
+# Check current bounds on every call; no scheme-validity cache is trusted.
+# NULL delegates overlaps, interval observations and diagnostics to ivs/R.
+age_disjoint_indices <- function(ages, intervals) {
+  if (inherits(ages, "ivs_iv")) return(NULL)
+  starts <- ivs::iv_start(intervals)
+  ends <- ivs::iv_end(intervals)
+  if (!length(starts) || anyNA(starts) || anyNA(ends) ||
+      is.unsorted(starts) || age_interval_has_overlaps(intervals)) return(NULL)
+  policy <- get_option("agecraft.classify.unmatched", "warn", c("allow", "warn", "error"))
+  age_classify_cpp(as.numeric(ages), starts, ends, policy == "allow")
+}
+
 # Express an explicit scheme domain in the same coordinates used for matching.
 # NULL leaves enclosing-span inference to the shared diagnostic helper.
 age_classification_domain <- function(scheme, ages, convert_units) {

@@ -1,0 +1,1 @@
+30 exports, public formals and S3 registrations identical

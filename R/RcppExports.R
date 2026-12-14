@@ -9,3 +9,7 @@ calendar_classify_cpp <- function(start, end, yearly, march_first, starts, ends,
     .Call(`_agecraft_calendar_classify_cpp`, start, end, yearly, march_first, starts, ends, allow_unmatched)
 }
 
+age_classify_cpp <- function(values, starts, ends, allow_unmatched) {
+    .Call(`_agecraft_age_classify_cpp`, values, starts, ends, allow_unmatched)
+}
+

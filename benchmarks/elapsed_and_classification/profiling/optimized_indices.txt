@@ -1,0 +1,14 @@
+$by.self
+                       self.time self.pct total.time total.pct mem.total
+"ns$age_match_indices"      0.16      100       0.16       100      61.2
+
+$by.total
+                       total.time total.pct mem.total self.time self.pct
+"ns$age_match_indices"       0.16       100      61.2      0.16      100
+"fun"                        0.16       100      61.2      0.00        0
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 0.16

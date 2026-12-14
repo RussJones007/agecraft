@@ -6,6 +6,14 @@
 
 namespace {
 
+// Sorted, present, disjoint definitions are checked by the R caller.
+R_xlen_t interval_index(double value, const Rcpp::NumericVector& starts,
+                       const Rcpp::NumericVector& ends) {
+  const auto upper = std::upper_bound(starts.begin(), starts.end(), value);
+  const R_xlen_t index = upper - starts.begin();
+  return index > 0 && value < ends[index - 1] ? index : 0;
+}
+
 date::sys_days anniversary(date::year_month month, date::day birth_day,
                            bool roll_to_first) {
   const auto birthday = month / birth_day;
@@ -111,9 +119,8 @@ SEXP calendar_classify_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end,
     }
     const double age = calendar_age_value(birth_day, reference_day, yearly,
                                           true, march_first);
-    const auto upper = std::upper_bound(starts.begin(), starts.end(), age);
-    const R_xlen_t index = upper - starts.begin();
-    if (index > 0 && age < ends[index - 1]) {
+    const R_xlen_t index = interval_index(age, starts, ends);
+    if (index > 0) {
       indices[i] = static_cast<int>(index);
     } else {
       if (!allow_unmatched) return R_NilValue;
@@ -122,4 +129,20 @@ SEXP calendar_classify_cpp(Rcpp::NumericVector start, Rcpp::NumericVector end,
   }
   return Rcpp::List::create(Rcpp::Named("indices") = indices,
                             Rcpp::Named("unmatched") = unmatched);
+}
+
+// [[Rcpp::export(rng = false)]]
+SEXP age_classify_cpp(Rcpp::NumericVector values, Rcpp::NumericVector starts,
+                      Rcpp::NumericVector ends, bool allow_unmatched) {
+  if (starts.size() != ends.size() || starts.size() > INT_MAX) return R_NilValue;
+  Rcpp::IntegerVector indices(Rcpp::no_init(values.size()));
+  for (R_xlen_t i = 0; i < values.size(); ++i) {
+    if (i % 65536 == 0) Rcpp::checkUserInterrupt();
+    indices[i] = NA_INTEGER;
+    if (std::isnan(values[i])) continue;
+    const R_xlen_t index = interval_index(values[i], starts, ends);
+    if (index > 0) indices[i] = static_cast<int>(index);
+    else if (!allow_unmatched) return R_NilValue;
+  }
+  return indices;
 }

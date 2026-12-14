@@ -124,8 +124,19 @@ calculate_age <- function(start,
       res <- calendar_age_r(civil_start, civil_end, yearly, fractional, leap_day)
     }
   } else {
-    res <- as.numeric(difftime(end, start, units = "secs")) /
-      switch(unit, second = 1, minute = 60, hour = 3600, day = 86400, week = 604800)
+    # Preserve difftime's seconds arithmetic (including fractional Date
+    # rounding), while avoiding temporary POSIXct and difftime vectors.
+    if (identical(class(start), "Date") && identical(class(end), "Date")) {
+      seconds <- as.numeric(end) * 86400 - as.numeric(start) * 86400
+    } else if (identical(class(start), c("POSIXct", "POSIXt")) &&
+               identical(class(end), c("POSIXct", "POSIXt"))) {
+      seconds <- as.numeric(end) - as.numeric(start)
+    } else {
+      # Retain dispatch for date/time subclasses.
+      seconds <- as.numeric(difftime(end, start, units = "secs"))
+    }
+    res <- seconds / switch(unit, second = 1, minute = 60, hour = 3600,
+                            day = 86400, week = 604800)
   }
   if (output == "age") return(age(as.numeric(res), unit))
   completed <- floor(as.numeric(res))
@@ -360,12 +371,22 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
   aligned <- age_align_units(ages, groups, convert_units, allow_approx)
   haystack <- aligned$haystack %||% groups
   domain <- age_classification_domain(scheme, ages, convert_units)
-  locations <- age_interval_locations(aligned$age, haystack, domain)
-  idx <- age_match_indices(locations, length(ages), multiple)
+  idx <- age_disjoint_indices(aligned$age, haystack)
+  if (is.null(idx)) {
+    locations <- age_interval_locations(aligned$age, haystack, domain)
+    idx <- age_match_indices(locations, length(ages), multiple)
+  }
   if (output == "interval") return(aligned$intervals[idx])
-  ret <- factor(idx, levels = seq_along(groups), labels = age_interval_labels(groups), ordered = TRUE)
-  definitions <- aligned$intervals[match(levels(ret), age_interval_labels(groups))]
-  ret <- age_group(as.character(ret), definitions)
+  labels <- age_interval_labels(groups)
+  # Resolve duplicate labels at definition size, retaining legacy factor
+  # collapsing and missing-level behavior without observation-sized strings.
+  prototype <- factor(seq_along(groups), levels = seq_along(groups),
+                      labels = labels, ordered = TRUE)
+  definitions <- aligned$intervals[match(levels(prototype), labels)]
+  validated <- age_group(character(), definitions)
+  codes <- as.integer(prototype)
+  if (!identical(codes, seq_along(groups))) idx <- codes[idx]
+  ret <- new_age_group(idx, definitions, levels(validated))
   names(ret) <- names(ages)
   unit <- age_observation_unit(ages)
   if (!is.null(unit)) attr(ret, "units") <- unit

@@ -1,0 +1,31 @@
+$by.self
+                       self.time self.pct total.time total.pct mem.total
+"calculate_age"             0.25    26.32       0.95    100.00     772.0
+"age_end_before_start"      0.21    22.11       0.45     47.37     259.8
+"is.na"                     0.19    20.00       0.19     20.00      68.9
+".External2"                0.14    14.74       0.14     14.74      54.1
+"as.numeric"                0.10    10.53       0.10     10.53     145.0
+"NextMethod"                0.05     5.26       0.05      5.26      49.7
+"sum"                       0.01     1.05       0.01      1.05       3.8
+
+$by.total
+                            total.time total.pct mem.total self.time self.pct
+"calculate_age"                   0.95    100.00     772.0      0.25    26.32
+"fun"                             0.95    100.00     772.0      0.00     0.00
+"age_end_before_start"            0.45     47.37     259.8      0.21    22.11
+"is.na"                           0.19     20.00      68.9      0.19    20.00
+".External2"                      0.14     14.74      54.1      0.14    14.74
+"vctrs::vec_recycle_common"       0.14     14.74      54.1      0.00     0.00
+"as.numeric"                      0.10     10.53     145.0      0.10    10.53
+"NextMethod"                      0.05      5.26      49.7      0.05     5.26
+"<.Date"                          0.05      5.26      49.7      0.00     0.00
+"sum"                             0.01      1.05       3.8      0.01     1.05
+"checkmate::assert_true"          0.01      1.05      15.3      0.00     0.00
+"checkTRUE"                       0.01      1.05      15.3      0.00     0.00
+"isTRUE"                          0.01      1.05      15.3      0.00     0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 0.95
