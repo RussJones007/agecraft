@@ -32,6 +32,13 @@ for (n in c(100L,1000L,10000L,100000L,1000000L,10000000L)) {
     measure("categorize",n,22,scenario,function() categorize_age(g$ages,by=g$scheme,multiple="first"))
   }
   if(n <= 1e6) {
+    scheme_cuts <- list(broad=c(0,18,65,Inf), pediatric=c(0,28/365.25,1,2,5,12,18,Inf), five_year=c(seq(0,110,5),Inf), ten_year=c(seq(0,110,10),Inf), annual=c(0:110,Inf))
+    for (scheme_name in names(scheme_cuts)) {
+      groups <- age_interval(breaks=scheme_cuts[[scheme_name]],unit="year")
+      names(groups) <- paste0("category",seq_along(groups))
+      scheme <- age_scheme(groups,paste0("synthetic_",scheme_name),paste("Synthetic",scheme_name),warn_overlap=FALSE,warn_incomplete=FALSE)
+      measure("categorize_named",n,length(groups),scheme_name,function() categorize_age(f$ages,by=scheme))
+    }
     for(k in c(3L,5L,11L,111L,1000L)) {
       g <- benchmark_fixture(n,k)
       measure("categorize_k",n,k,"equal",function() categorize_age(g$ages,by=g$scheme))
@@ -55,4 +62,4 @@ for (n in c(100L,1000L,10000L,100000L,1000000L,10000000L)) {
     }
   }
 }
-writeLines(c(capture.output(sessionInfo()),capture.output(system("uname -a",intern=TRUE)),capture.output(system("git rev-parse HEAD",intern=TRUE))),file.path(root,"results",paste0(phase,"_environment.txt")))
+writeLines(c(capture.output(sessionInfo()),capture.output(system("uname -a",intern=TRUE)),"Harness checkout Git revision (not the installed package source):",capture.output(system("git rev-parse HEAD",intern=TRUE)),"Measured production source:",if(phase=="baseline") "93032cc88db3beae2ece27d69cc559cf38f78878" else readLines(file.path(root,"results","optimized_source.txt"))),file.path(root,"results",paste0(phase,"_environment.txt")))

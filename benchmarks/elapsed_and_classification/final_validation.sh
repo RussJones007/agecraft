@@ -13,3 +13,6 @@ for variant in baseline optimized; do
 done
 Rscript -e 'devtools::test()' > /tmp/agecraft-elapsed-full-tests.log 2>&1
 Rscript -e 'devtools::check(document=FALSE, check_dir="/tmp/agecraft-elapsed-check")' > /tmp/agecraft-elapsed-check.log 2>&1
+Rscript "$root/collect_validation.R"
+Rscript "$root/verify_api.R" baseline /tmp/agecraft-elapsed-baseline
+Rscript "$root/verify_api.R" optimized /tmp/agecraft-elapsed-optimized

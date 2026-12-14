@@ -1,0 +1,49 @@
+$by.self
+              self.time self.pct total.time total.pct mem.total
+".External2"       0.01    33.33       0.02     66.67       3.8
+"iv_proxy"         0.01    33.33       0.02     66.67       7.8
+"new_bare_iv"      0.01    33.33       0.01     33.33       3.8
+
+$by.total
+                                total.time total.pct mem.total self.time
+"age_intervals.agecraft_scheme"       0.03    100.00       7.8      0.00
+"age_scheme_assess"                   0.03    100.00       7.8      0.00
+"fun"                                 0.03    100.00       7.8      0.00
+"interval_scheme_assess_impl"         0.03    100.00       7.8      0.00
+"interval_scheme_coverage"            0.03    100.00       7.8      0.00
+"scheme_intervals"                    0.03    100.00       7.8      0.00
+"validate_age_scheme"                 0.03    100.00       7.8      0.00
+".External2"                          0.02     66.67       3.8      0.01
+"iv_proxy"                            0.02     66.67       7.8      0.01
+"iv_span"                             0.02     66.67       7.8      0.00
+"ivs::iv_set_difference"              0.02     66.67       7.8      0.00
+"new_bare_iv"                         0.01     33.33       3.8      0.01
+"<Anonymous>"                         0.01     33.33       3.8      0.00
+"ivs::iv"                             0.01     33.33       0.0      0.00
+"vec_c"                               0.01     33.33       3.8      0.00
+"vec_cast_common"                     0.01     33.33       0.0      0.00
+"vec_ptype"                           0.01     33.33       3.8      0.00
+                                self.pct
+"age_intervals.agecraft_scheme"     0.00
+"age_scheme_assess"                 0.00
+"fun"                               0.00
+"interval_scheme_assess_impl"       0.00
+"interval_scheme_coverage"          0.00
+"scheme_intervals"                  0.00
+"validate_age_scheme"               0.00
+".External2"                       33.33
+"iv_proxy"                         33.33
+"iv_span"                           0.00
+"ivs::iv_set_difference"            0.00
+"new_bare_iv"                      33.33
+"<Anonymous>"                       0.00
+"ivs::iv"                           0.00
+"vec_c"                             0.00
+"vec_cast_common"                   0.00
+"vec_ptype"                         0.00
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 0.03

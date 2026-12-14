@@ -3,30 +3,33 @@ Platform: x86_64-pc-linux-gnu
 Running under: Linux Mint 22.1
 
 Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
 LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
 
 locale:
- [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
- [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
- [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
-[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C
 
 time zone: America/Chicago
 tzcode source: system (glibc)
 
 attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
+[1] stats     graphics  grDevices utils     datasets  methods   base
 
 other attached packages:
 [1] agecraft_0.1.0.9005
 
 loaded via a namespace (and not attached):
- [1] backports_1.5.1  lubridate_1.9.5  magrittr_2.0.5   ivs_0.2.0       
- [5] glue_1.8.1       stringr_1.6.0    tibble_3.3.1     pkgconfig_2.0.3 
- [9] timechange_0.4.0 generics_0.1.4   lifecycle_1.0.5  profmem_0.7.0   
-[13] bench_1.1.4      cli_3.6.6        vctrs_0.7.4      compiler_4.6.2  
-[17] purrr_1.2.2      tools_4.6.2      checkmate_2.3.4  pillar_1.11.1   
-[21] Rcpp_1.1.2       rlang_1.3.0      units_1.0-1      stringi_1.8.9   
+ [1] magrittr_2.0.5  ivs_0.2.0       glue_1.8.1      stringr_1.6.0
+ [5] tibble_3.3.1    pkgconfig_2.0.3 generics_0.1.4  lifecycle_1.0.5
+ [9] profmem_0.7.0   cli_3.6.6       bench_1.1.4     vctrs_0.7.4
+[13] compiler_4.6.2  purrr_1.2.2     tools_4.6.2     pillar_1.11.1
+[17] Rcpp_1.1.2      rlang_1.3.0     stringi_1.8.9
 [1] "Linux rj 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux"
-[1] "a763def320ca9c89b33f5c1895f4fc19c65973fc"
+[1] "2814b325fbff162afcd3f7ca308736fb8cabfcba"
+
+The Git revision above identifies the harness checkout.
+Measured installed production source: 93032cc88db3beae2ece27d69cc559cf38f78878
+Subsequent tests/reports/build-ignore changes do not alter measured algorithms.

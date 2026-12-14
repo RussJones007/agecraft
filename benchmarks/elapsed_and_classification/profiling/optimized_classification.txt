@@ -1,0 +1,136 @@
+$by.self
+                        self.time self.pct total.time total.pct mem.total
+"age_classify_cpp"           0.89       89       0.89        89     209.1
+"%in%"                       0.01        1       0.02         2       2.6
+"structure"                  0.01        1       0.02         2       2.2
+"character"                  0.01        1       0.01         1       1.5
+"eval"                       0.01        1       0.01         1       0.1
+"names"                      0.01        1       0.01         1       0.9
+"order"                      0.01        1       0.01         1       0.7
+"paste0"                     0.01        1       0.01         1       0.0
+"sub"                        0.01        1       0.01         1       0.1
+"unclass"                    0.01        1       0.01         1       1.6
+"vctrs::new_data_frame"      0.01        1       0.01         1       1.1
+"vec_cast"                   0.01        1       0.01         1       1.3
+
+$by.total
+                                 total.time total.pct mem.total self.time
+"categorize_age"                       1.00       100     218.6      0.00
+"fun"                                  1.00       100     218.6      0.00
+"age_classify_cpp"                     0.89        89     209.1      0.89
+"age_disjoint_indices"                 0.89        89     209.1      0.00
+"<Anonymous>"                          0.04         4       5.6      0.00
+"age_interval_labels"                  0.04         4       0.9      0.00
+"age_intervals.agecraft_scheme"        0.04         4       4.8      0.00
+"age_scheme_assess"                    0.04         4       4.8      0.00
+"scheme_intervals"                     0.04         4       4.8      0.00
+"validate_age_scheme"                  0.04         4       4.8      0.00
+"interval_scheme_assess_impl"          0.03         3       3.9      0.00
+"%in%"                                 0.02         2       2.6      0.01
+"structure"                            0.02         2       2.2      0.01
+"[.vctrs_rcrd"                         0.02         2       3.3      0.00
+"["                                    0.02         2       3.3      0.00
+"age_group"                            0.02         2       1.2      0.00
+"interval_scheme_coverage"             0.02         2       2.8      0.00
+"ivs::iv_set_difference"               0.02         2       2.8      0.00
+"ivs::new_iv"                          0.02         2       2.2      0.00
+"new_age_interval"                     0.02         2       2.2      0.00
+"sort.default"                         0.02         2       3.3      0.00
+"sort"                                 0.02         2       3.3      0.00
+"trimws"                               0.02         2       0.2      0.00
+"vec_proxy"                            0.02         2       2.7      0.00
+"vec_slice"                            0.02         2       3.3      0.00
+"character"                            0.01         1       1.5      0.01
+"eval"                                 0.01         1       0.1      0.01
+"names"                                0.01         1       0.9      0.01
+"order"                                0.01         1       0.7      0.01
+"paste0"                               0.01         1       0.0      0.01
+"sub"                                  0.01         1       0.1      0.01
+"unclass"                              0.01         1       1.6      0.01
+"vctrs::new_data_frame"                0.01         1       1.1      0.01
+"vec_cast"                             0.01         1       1.3      0.01
+".External2"                           0.01         1       1.3      0.00
+"age_interval_to_char"                 0.01         1       0.0      0.00
+"as.character.agecraft_interval"       0.01         1       0.0      0.00
+"as.character"                         0.01         1       0.0      0.00
+"data.frame"                           0.01         1       0.7      0.00
+"interval_scheme_current"              0.01         1       0.9      0.00
+"iv_set_complement"                    0.01         1       1.5      0.00
+"length.vctrs_rcrd"                    0.01         1       1.1      0.00
+"length"                               0.01         1       1.1      0.00
+"make.names"                           0.01         1       0.7      0.00
+"match.arg"                            0.01         1       0.1      0.00
+"mysub"                                0.01         1       0.1      0.00
+"new_iv"                               0.01         1       1.5      0.00
+"normalize_age_unit"                   0.01         1       1.7      0.00
+"unique"                               0.01         1       0.7      0.00
+"validate_age_interval"                0.01         1       0.5      0.00
+"validate_intervals"                   0.01         1       1.1      0.00
+"vec_cast_common"                      0.01         1       1.3      0.00
+"vec_cast.ivs_iv.ivs_iv"               0.01         1       1.3      0.00
+"vec_restore_dispatch"                 0.01         1       1.7      0.00
+"vec_restore.agecraft_interval"        0.01         1       1.7      0.00
+"vec_size"                             0.01         1       1.1      0.00
+                                 self.pct
+"categorize_age"                        0
+"fun"                                   0
+"age_classify_cpp"                     89
+"age_disjoint_indices"                  0
+"<Anonymous>"                           0
+"age_interval_labels"                   0
+"age_intervals.agecraft_scheme"         0
+"age_scheme_assess"                     0
+"scheme_intervals"                      0
+"validate_age_scheme"                   0
+"interval_scheme_assess_impl"           0
+"%in%"                                  1
+"structure"                             1
+"[.vctrs_rcrd"                          0
+"["                                     0
+"age_group"                             0
+"interval_scheme_coverage"              0
+"ivs::iv_set_difference"                0
+"ivs::new_iv"                           0
+"new_age_interval"                      0
+"sort.default"                          0
+"sort"                                  0
+"trimws"                                0
+"vec_proxy"                             0
+"vec_slice"                             0
+"character"                             1
+"eval"                                  1
+"names"                                 1
+"order"                                 1
+"paste0"                                1
+"sub"                                   1
+"unclass"                               1
+"vctrs::new_data_frame"                 1
+"vec_cast"                              1
+".External2"                            0
+"age_interval_to_char"                  0
+"as.character.agecraft_interval"        0
+"as.character"                          0
+"data.frame"                            0
+"interval_scheme_current"               0
+"iv_set_complement"                     0
+"length.vctrs_rcrd"                     0
+"length"                                0
+"make.names"                            0
+"match.arg"                             0
+"mysub"                                 0
+"new_iv"                                0
+"normalize_age_unit"                    0
+"unique"                                0
+"validate_age_interval"                 0
+"validate_intervals"                    0
+"vec_cast_common"                       0
+"vec_cast.ivs_iv.ivs_iv"                0
+"vec_restore_dispatch"                  0
+"vec_restore.agecraft_interval"         0
+"vec_size"                              0
+
+$sample.interval
+[1] 0.01
+
+$sampling.time
+[1] 1

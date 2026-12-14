@@ -1,9 +1,9 @@
 $by.self
-[1] self.time  self.pct   total.time total.pct  mem.total 
+[1] self.time  self.pct   total.time total.pct  mem.total
 <0 rows> (or 0-length row.names)
 
 $by.total
-[1] total.time total.pct  mem.total  self.time  self.pct  
+[1] total.time total.pct  mem.total  self.time  self.pct
 <0 rows> (or 0-length row.names)
 
 $sample.interval
@@ -11,4 +11,3 @@ $sample.interval
 
 $sampling.time
 [1] 0
-

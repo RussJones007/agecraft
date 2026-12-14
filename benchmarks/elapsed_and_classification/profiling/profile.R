@@ -23,7 +23,7 @@ funcs$construction <- function() {
 rows <- list()
 for(name in names(funcs)) {
  fun <- funcs[[name]]; fun()
- Rprof(file.path(root,paste0(phase,"_",name,".out")),interval=.001,memory.profiling=TRUE)
+ Rprof(file.path(root,paste0(phase,"_",name,".out")),interval=.01,memory.profiling=TRUE)
  for(i in 1:20) invisible(fun())
  Rprof(NULL)
  writeLines(capture.output(summaryRprof(file.path(root,paste0(phase,"_",name,".out")),memory="both")),file.path(root,paste0(phase,"_",name,".txt")))

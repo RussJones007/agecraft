@@ -1,0 +1,2 @@
+1224 complete edge results and diagnostics compared
+Differences: 0

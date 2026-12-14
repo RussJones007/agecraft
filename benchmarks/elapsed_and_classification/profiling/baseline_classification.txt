@@ -209,4 +209,3 @@ $sample.interval
 
 $sampling.time
 [1] 2.89
-

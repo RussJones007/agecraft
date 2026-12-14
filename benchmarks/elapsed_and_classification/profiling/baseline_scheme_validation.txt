@@ -49,4 +49,3 @@ $sample.interval
 
 $sampling.time
 [1] 0.03
-

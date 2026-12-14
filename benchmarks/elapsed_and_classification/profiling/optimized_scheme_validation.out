@@ -1,0 +1,4 @@
+memory profiling: sample.interval=10000
+:643672:15241221:49901880:1694:".External2" "vec_cast_common" "ivs::iv" "interval_scheme_coverage" "interval_scheme_assess_impl" "age_scheme_assess" "validate_age_scheme" "age_intervals.agecraft_scheme" "scheme_intervals" "fun"
+:664511:15246177:53829384:1735:"iv_proxy" "iv_span" "ivs::iv_set_difference" "interval_scheme_coverage" "interval_scheme_assess_impl" "age_scheme_assess" "validate_age_scheme" "age_intervals.agecraft_scheme" "scheme_intervals" "fun"
+:684607:15250770:57640408:1685:"new_bare_iv" "vec_ptype" "<Anonymous>" ".External2" "vec_c" "iv_proxy" "iv_span" "ivs::iv_set_difference" "interval_scheme_coverage" "interval_scheme_assess_impl" "age_scheme_assess" "validate_age_scheme" "age_intervals.agecraft_scheme" "scheme_intervals" "fun"
