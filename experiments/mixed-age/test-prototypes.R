@@ -116,3 +116,18 @@ test_that("fixed schemes normalize exactly and ambiguous schemes reject implicit
   expect_equal(one-twelve,1)
   expect_error(mixed_compare(record_age(30,"day"),record_age(1,"month")),"context")
 })
+
+
+test_that("native mixed boundaries reject calendar overflow", {
+  s<-mixed_scheme(c(0,70000,Inf),"year")
+  expect_error(mixed_classify_cpp(as.numeric(as.Date("2020-01-01")),
+    as.numeric(as.Date("2020-01-01")),s$value,s$code),"calendar range")
+})
+
+test_that("fixed membership retains sub-boundary fractional precision", {
+  s<-mixed_scheme(c(0,7,28,Inf),"day")
+  iv<-fixed_scheme_intervals(s)
+  x<-record_age(c(7-1e-10,7,7+1e-10,28),"day")
+  result<-agecraft::categorize_age(normalize_mixed(x,"second"),by=iv)
+  expect_equal(as.integer(result),c(1L,2L,2L,3L))
+})

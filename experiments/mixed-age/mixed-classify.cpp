@@ -32,6 +32,11 @@ Rcpp::IntegerVector mixed_classify_cpp(Rcpp::NumericVector birth,
       else if (codes[j] <= 5) boundary = b + values[j] * days[codes[j]];
       else {
         const int steps = static_cast<int>(values[j]) * (codes[j] == 7 ? 12 : 1);
+        const double target_year = std::floor((static_cast<int>(civil.year()) * 12.0 +
+          static_cast<unsigned>(civil.month()) - 1 + steps) / 12.0);
+        if (target_year < static_cast<int>(date::year::min()) ||
+            target_year > static_cast<int>(date::year::max()))
+          Rcpp::stop("Anniversary outside calendar range");
         auto month = civil.year() / civil.month() + date::months{steps};
         if (!month.year().ok()) Rcpp::stop("Anniversary outside calendar range");
         boundary = anniversary(month, civil.day(), codes[j] == 7 && march_first).time_since_epoch().count();
