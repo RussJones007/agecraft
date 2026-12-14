@@ -378,23 +378,36 @@ these labels or an additional ordering guarantee. Its factor output can retain
 both labels as levels but assigns one category per observation. Use the long
 table when all memberships are needed.
 
-## A legacy surveillance scheme
+## Choose a built-in classification
+
+The catalog contains seven externally documented classifications and three
+Agecraft-defined classifications. They are complete, nonoverlapping partitions
+of `[0, Inf)` in years. Each catalog row distinguishes machine identifier,
+display name and description. Publication dates, reporting periods, source
+versions and verification dates are separate.
 
 ```{r registry}
-list_age_schemes()[, c("id", "preset", "unit", "verified")]
-ili <- get_age_scheme("legacy_ili")
+list_age_schemes()[, c("id", "name", "source_type", "unit", "verified")]
+ili <- get_age_scheme("cdc_ilinet_2025")
 ili
 categorize_age(age(c(2, 15, 40, 70), unit = "year"), by = ili)
 ili$source
 ili$notes
 ```
 
-All eight historical numeric presets have equivalent year-based schemes. The
-numeric `age_interval_presets` list and its `age.groups` alias remain unchanged.
-The registry preserves their original boundaries and records source uncertainty;
-these legacy bands are not verified current clinical or surveillance standards.
-A package-snapshot version identifies the preserved definition, not an official
-external edition. New authoritative definitions require source verification.
+External schemes were checked against primary documentation on December 14,
+2026. ILINet identifies the December 2, 2025 methodology for the 2025–2026 season;
+NNDSS retains the specified 2016–2022 period despite inconsistent year ranges on
+the source page. WONDER state five-year groups use 55–59 consistently with the
+source code and sequence; the source's contradictory 54–59 label is recorded in
+notes. The respiratory reporting groups took effect January 16, 2026.
+
+Agecraft-defined broad, educational-stage and COVID-19 classifications have
+`verified = FALSE`: they do not claim an authoritative external specification.
+Their version is 1. Educational-stage categories approximate ages rather than
+official grade assignments; the COVID-19 scheme is not an official CDC scheme.
+See [Choosing age groups](v06-age_scheme_selection.html) for the complete catalog
+and intended uses. All detailed source context remains in each scheme's `notes`.
 
 ## Inspecting and changing a definition
 
@@ -407,10 +420,10 @@ Schemes use ordinary R copy-on-modify semantics. Modifying a retrieved copy
 changes neither the local original nor the package catalog:
 
 ```{r derivative-label}
-original <- get_age_scheme("legacy_ili")
+original <- get_age_scheme("cdc_ilinet_2025")
 modified <- original
 names(modified$intervals)[1] <- "Revised youngest category"
-modified$id                         # legacy_ili_derived
+modified$id                         # cdc_ilinet_2025_derived
 modified$verified                   # FALSE
 modified$derived_from               # original ID, version and source information
 names(original$intervals)[1]            # original category label
@@ -456,14 +469,15 @@ class removal, `unclass()` or arbitrary reconstruction bypasses automatic tracki
 The implementation stores no definition snapshots, timestamps or full history.
 Structural validation checks actual interval metadata and ancestry shape; it
 cannot prove source authenticity or detect valid changes made through such
-bypasses. Catalog presets remain unverified historical definitions.
+bypasses. Built-in external verification applies only to the documented source
+and edition; local derivatives require their own source assessment.
 
 ## Optional mudnester catalogue imports
 
 Install `mudnester` separately to use its public catalogue. Imports preserve
 numeric coordinates, labels and their order, including known inconsistencies.
 Use namespace-qualified discovery because both packages export `list_age_schemes()`:
-`agecraft::list_age_schemes()` still lists only the eight legacy schemes;
+`agecraft::list_age_schemes()` lists only the ten built-in schemes;
 `mudnester::list_age_schemes()` describes the external catalogue.
 
 ```{r mudnester-import, eval=requireNamespace("mudnester", quietly=TRUE)}
@@ -503,7 +517,7 @@ Use the standard generics to retrieve provenance for an analysis plan and export
 its reference. Summary fields remain directly accessible.
 
 ```{r scheme-reference}
-s <- get_age_scheme("legacy_ili")
+s <- get_age_scheme("cdc_ilinet_2025")
 summary(s)
 summary(s)$source
 utils::toBibtex(s)

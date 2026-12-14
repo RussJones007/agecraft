@@ -66,7 +66,7 @@ test_that('shared coverage retains Date coordinates', {
   explicit <- interval_scheme_coverage(g, c(start[1] - 1, end[2] + 1), function(x) FALSE)
   expect_s3_class(ivs::iv_start(explicit$gaps), 'Date')
   expect_error(age_scheme(g, 'dates', 'Dates'), 'age_interval')
-  expect_error(age_scheme(get_age_scheme('legacy_ili')$intervals,
+  expect_error(age_scheme(get_age_scheme('cdc_ilinet_2025')$intervals,
     'dates', 'Dates', domain = c(start[1], end[2])), 'numeric bounds')
 })
 
@@ -95,7 +95,7 @@ test_that('baseline serialized objects retain outputs without inspection mutatio
 })
 
 test_that('new parent dispatch preserves concrete behavior and scalar storage', {
-  s <- get_age_scheme('legacy_ili')
+  s <- get_age_scheme('cdc_ilinet_2025')
   expect_identical(class(s), c('agecraft_scheme', 'agecraft_interval_scheme'))
   expect_false(inherits(s, 'ivs_iv'))
   expect_false(inherits(s, 'vctrs_vctr'))
@@ -129,7 +129,7 @@ test_that('public exports and signatures match the pre-change snapshot', {
 })
 
 test_that('definition keys preserve coordinate identity', {
-  s <- get_age_scheme('legacy_ili')
+  s <- get_age_scheme('cdc_ilinet_2025')
   expect_identical(interval_scheme_definition(s)$coordinate_class, 'agecraft_scheme')
   expect_identical(interval_scheme_definition(s)$definition, age_scheme_definition(s))
   g <- ivs::iv(as.Date('2000-01-01'), as.Date('2001-01-01'))
@@ -139,7 +139,7 @@ test_that('definition keys preserve coordinate identity', {
 })
 
 test_that('parent methods inherit without calling age validators directly', {
-  s <- get_age_scheme('legacy_ili')
+  s <- get_age_scheme('cdc_ilinet_2025')
   class(s) <- 'agecraft_interval_scheme'
   # Stand-in extension hooks test dispatch independently of a second domain class.
   calls <- 0L

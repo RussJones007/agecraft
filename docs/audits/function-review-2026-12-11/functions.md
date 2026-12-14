@@ -516,42 +516,6 @@ Class data.frame; structure(list(x_id = 1:2, y_id = 1:2, x_label = c("0-4", "5+"
 
 **Documented purpose:** See linked help topic.
 
-## `get_age_scheme()`
-
-**Role:** registry factory. **Source:** [R/age-scheme-registry.R](../../../R/age-scheme-registry.R#L40). **Help:** [age_scheme_registry.Rd](../../../man/age_scheme_registry.Rd).
-
-```r
-function (id)
-```
-
-**Accepted inputs:** Exact scalar registry ID from list_age_schemes.
-
-**Return contract:** Fresh validated year-based age_scheme using packaged legacy cuts.
-
-**Implementation dependencies:** `age_scheme_registry_info`, `age_abort`, `age_interval`, `age_scheme` Consult the method inventory for dispatched implementations.
-
-**Observed behavior:** Probe `get.scheme`:
-
-```text
-Class age_scheme; structure(list(intervals = structure(list(start = c(0, 5, 10, 
-15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70), end = c(5, 10, 
-15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, Inf)), symbols = list(
-    below = "0-", sep = "-", above = "+"), unit = "year", class = c("age_interval", 
-"ivs_iv", "vctrs_rcrd", "vctrs_vctr"), group_names = c("0-4", 
-"5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", 
-"40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70+")), 
-    id = "legacy_yr_5", name = "Legacy five-year reporting bands", 
-    type = "partition", domain = c(0, Inf), complete = TRUE, 
-    purpose = "General five-year reporting band
-```
-
-**Review and disposition:** Retain. Retrieval differs from construction, optional import, and registry discovery. Preserve explicit year units and unverified source claims. A universal import/get with provider guessing would complicate validation and reproducibility.
-
-**Related interfaces:** list_age_schemes, age_interval_presets.
-
-**Relevant existing tests:** `tests/testthat/test-age-scheme-inspection.R`; `tests/testthat/test-age-scheme-provenance.R`; `tests/testthat/test-age-scheme-registry.R`; `tests/testthat/test-age-scheme-structure.R`; `tests/testthat/test-mudnester.R`.
-
-**Documented purpose:** See linked help topic.
 
 ## `group_intervals()`
 
@@ -752,42 +716,6 @@ Class logical; c(TRUE, TRUE, TRUE, TRUE)
 
 **Documented purpose:** See linked help topic.
 
-## `list_age_schemes()`
-
-**Role:** registry discovery. **Source:** [R/age-scheme-registry.R](../../../R/age-scheme-registry.R#L28). **Help:** [age_scheme_registry.Rd](../../../man/age_scheme_registry.Rd).
-
-```r
-function ()
-```
-
-**Accepted inputs:** No arguments.
-
-**Return contract:** Eight-row base data frame of registry identity, type, unit, source/version/purpose/reference.
-
-**Implementation dependencies:** `age_scheme_registry_info` Consult the method inventory for dispatched implementations.
-
-**Observed behavior:** Probe `list.scheme`:
-
-```text
-Class data.frame; structure(list(id = c("legacy_ili", "legacy_imm", "legacy_yr_5", 
-"legacy_yr_10", "legacy_spec", "legacy_annual", "legacy_school", 
-"legacy_covid"), name = c("Legacy influenza-like-illness bands", 
-"Legacy immunization bands", "Legacy five-year reporting bands", 
-"Legacy ten-year reporting bands", "Legacy special reporting bands", 
-"Legacy annual-report bands", "Legacy school reporting bands", 
-"Legacy COVID-19 reporting bands"), preset = c("ILI", "IMM", 
-"Yr.5", "Yr.10", "Spec", "Annual", "School", "Covid"), type = c("partition", 
-"partition", "partition", "partition", "partition", "partition", 
-"partition", "partition"), unit = c("year", "y
-```
-
-**Review and disposition:** Retain. Listing must not instantiate every object or trigger applicability warnings. Keep registry version/package snapshot distinction explicit; avoid implying version is an independently verified external edition.
-
-**Related interfaces:** get_age_scheme, mudnester_catalogue.
-
-**Relevant existing tests:** `tests/testthat/test-age-scheme-inspection.R`; `tests/testthat/test-age-scheme-provenance.R`; `tests/testthat/test-age-scheme-registry.R`; `tests/testthat/test-age-scheme-structure.R`; `tests/testthat/test-mudnester.R`.
-
-**Documented purpose:** See linked help topic.
 
 ## `mudnester_catalogue()`
 
@@ -818,42 +746,6 @@ import its catalogue.
 
 **Documented purpose:** See linked help topic.
 
-## `scheme_intervals()`
-
-**Role:** validated accessor. **Source:** [R/age-scheme-class.R](../../../R/age-scheme-class.R#L189). **Help:** [age_scheme.Rd](../../../man/age_scheme.Rd).
-
-```r
-function (x)
-```
-
-**Accepted inputs:** Valid age_scheme.
-
-**Return contract:** Its named unit-bearing age_interval category definitions.
-
-**Implementation dependencies:** `validate_age_scheme` Consult the method inventory for dispatched implementations.
-
-**Observed behavior:** Probe `get.scheme`:
-
-```text
-Class age_scheme; structure(list(intervals = structure(list(start = c(0, 5, 10, 
-15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70), end = c(5, 10, 
-15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, Inf)), symbols = list(
-    below = "0-", sep = "-", above = "+"), unit = "year", class = c("age_interval", 
-"ivs_iv", "vctrs_rcrd", "vctrs_vctr"), group_names = c("0-4", 
-"5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", 
-"40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70+")), 
-    id = "legacy_yr_5", name = "Legacy five-year reporting bands", 
-    type = "partition", domain = c(0, Inf), complete = TRUE, 
-    purpose = "General five-year reporting band
-```
-
-**Review and disposition:** Retain for release, with future forwarding to one shared definition accessor. Current validation protects users from corrupted persisted fields. An as_age_interval.age_scheme coercion would imply representation conversion and could encourage losing provenance; an accessor states intent more clearly.
-
-**Related interfaces:** group_intervals, validate_age_scheme.
-
-**Relevant existing tests:** `tests/testthat/test-age-interval-naming.R`; `tests/testthat/test-age-scheme-class.R`; `tests/testthat/test-age-scheme-coverage.R`; `tests/testthat/test-age-scheme-registry.R`; `tests/testthat/test-age-scheme-structure.R`; `tests/testthat/test-mudnester.R`.
-
-**Documented purpose:** See linked help topic.
 
 ## `valid_age_interval_symbol()`
 

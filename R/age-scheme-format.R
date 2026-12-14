@@ -13,7 +13,7 @@
 #'   coverage. Formatting validates without changing identity, provenance or
 #'   verification, and does not certify external sources. It is not serialization.
 #' @examples
-#' format(get_age_scheme("legacy_yr_5"))
+#' format(get_age_scheme("cdc_wonder_population_5yr_county_v2024"))
 #' @seealso [age_scheme()], [summary.agecraft_interval()], [age_intervals()]
 #' @exportS3Method
 format.agecraft_scheme <- function(x, ...) {

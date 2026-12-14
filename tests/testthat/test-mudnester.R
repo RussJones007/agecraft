@@ -96,7 +96,7 @@ test_that("public imports are independent and edits track ancestry", {
   expect_identical(names(b$intervals), f$labels[[which(f$scheme == "abs_5yr")]])
   table <- mudnester_catalogue(); table$source[1L] <- "Edited"
   expect_identical(mudnester_catalogue()$source, f$source)
-  expect_identical(length(list_age_schemes()$id), 8L)
+  expect_identical(length(list_age_schemes()$id), 10L)
 })
 
 test_that("optional installed catalogue has exact import parity", {
@@ -112,23 +112,5 @@ test_that("optional installed catalogue has exact import parity", {
     expect_identical(ivs::iv_end(s$intervals), tail(f$breaks[[i]], -1L))
     expect_identical(names(s$intervals), f$labels[[i]])
     expect_false(s$verified)
-  }
-})
-
-test_that("all eight legacy schemes and numeric presets retain parity", {
-  env <- new.env(parent = emptyenv())
-  utils::data("age_interval_presets", "age.groups", package = "agecraft", envir = env)
-  expect_identical(env$age_interval_presets, env$age.groups)
-  ids <- list_age_schemes()$id
-  keys <- c("ILI", "IMM", "Yr.5", "Yr.10", "Spec", "Annual", "School", "Covid")
-  expect_length(ids, 8L)
-  for (i in seq_along(ids)) {
-    s <- get_age_scheme(ids[i])
-    cuts <- env$age_interval_presets[[keys[i]]]
-    expect_identical(ivs::iv_start(s$intervals), head(cuts, -1L))
-    expect_identical(ivs::iv_end(s$intervals), tail(cuts, -1L))
-    values <- sort(unique(c(head(cuts, -1L), head(cuts, -1L) + 0.1)))
-    expect_identical(as.integer(categorize_age(age(values, unit = "year"), by = s)),
-                     as.integer(categorize_age(values, by = cuts)))
   }
 })

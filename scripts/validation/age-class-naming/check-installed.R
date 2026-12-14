@@ -16,12 +16,7 @@ stopifnot(identical(as.character(x), old$labels), identical(as.integer(x), old$c
           identical(vctrs::vec_c(g, g), c(g, g)),
           identical(ivs::iv_start(g[c(3, 1)]), c(18, 0)),
           inherits(compare_age_intervals(g, g, operation = "union"), "age_interval"))
-for (nm in c("age_interval_presets", "age_group_presets", "age.groups")) {
-  e <- new.env(parent = emptyenv())
-  utils::data(list = nm, package = "agecraft", envir = e)
-  stopifnot(identical(e[[nm]], old$presets))
-}
-stopifnot(nrow(list_age_schemes()) == 8L)
+stopifnot(nrow(list_age_schemes()) == 10L)
 for (id in list_age_schemes()$id) {
   stopifnot(is_age_interval(scheme_intervals(get_age_scheme(id))))
 }
@@ -29,4 +24,4 @@ exports <- getNamespaceExports("agecraft")
 stopifnot(!any(c("age_group", "as.age_group", "is.age_group", "category_groups",
                 "scheme_groups", "compare_age_groups") %in% exports))
 writeLines(sort(exports), "scripts/validation/age-class-naming/phase1-exports.txt")
-cat("Installed phase-one dispatch, baseline parity, all registry schemes, exports and data aliases passed.\n")
+cat("Installed phase-one dispatch, baseline parity, all registry schemes and exports passed.\n")

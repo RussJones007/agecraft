@@ -207,16 +207,22 @@ include an explicit `Inf` to define an open-ended top category. Nonempty numeric
 input needs at least two boundaries. Character `"18"` instead denotes the
 completed-age interval `[18, 19)`.
 
-### Supplied age-group definitions
+### Supplied age scheme definitions
 
-`age_interval_presets` is a named list of numeric cut points: `ILI`, `IMM`, `Yr.5`, `Yr.10`, `Spec`, `Annual`, `School`, and `Covid`. Assign their intended unit when constructing groups:
+`list_age_schemes()` separates seven authoritative external classifications from
+three Agecraft-defined classifications. Each has an identifier, concise display
+name, detailed description and source metadata. All cover `[0, Inf)` in years.
 
-``` r
-reporting_groups <- age_interval(breaks = age_interval_presets$Yr.5, unit = "year")
-categorize_age(visits$age, by = reporting_groups)
+```r
+catalog <- list_age_schemes()
+catalog[c("id", "name", "source_type")]
+reporting_scheme <- get_age_scheme("cdc_ilinet_2025")
+categorize_age(visits$age, by = reporting_scheme)
 ```
 
-These are inherited reporting conventions. Their provenance and limitations are recorded in `inst/extdata/age-group-provenance.csv` and the `age_interval_presets` help page. Confirm that a definition fits your reporting requirements.
+See the [built-in catalog](docs/age_scheme_catalog.md) for exact definitions,
+analytical uses, primary references and verification details. Use a scheme whose
+age boundaries match your reporting system and population denominators.
 
 ## Classification and interval analysis
 
@@ -258,34 +264,18 @@ age_auto_unit(birth, events, allowed_units = c("day", "week", "month", "year"))
 
 By default, allowed units are day/month/year: ages through 30 days remain in days, then completed years are preferred, followed by completed months, otherwise days. Include `"week"` to select completed years, then calendar months, then weeks, then days. Omit `"month"` for day/week/year reporting. `"day"` is required. Missing ages have blank unit names; automatic hours are unsupported.
 
-## Migrating existing code
+## Construct regular age bands
 
-The package was renamed from `rage`. Replace `library(rage)` with `library(agecraft)` and update package-qualified calls.
+Regular five-year, ten-year or other bands need no additional preset:
 
-| Previous interface           | Current recommendation      |
-|:-----------------------------|:----------------------------|
-| `calc_age()`                 | `calculate_age()`           |
-| `age.cat()`, `age_cat()`     | `categorize_age()`          |
-| `age.groups$Yr.5`            | `age_interval_presets$Yr.5` |
-| Label or interval conversion | `as_age_interval()`         |
-| Direct start/end bounds      | `age_interval()`            |
-
-`calculate_age()` now defaults to fractional `agecraft_age` output. Use `output = "units"` for the previous completed-age units vector, or `output = "numeric"` for plain completed ages. `calc_age()` and `age_auto_unit()` retain completed-age outputs.
-
-The deprecated wrappers and `age.groups` remain available through the next non-development release; removal requires a later announced breaking release. `age_cat()` warns once per session. `calc_age()` and `age.cat()` emit messages once per session.
-
-For targeted preset-reference changes in R scripts, preview the installed helper:
-
-``` r
-tool <- system.file("tools", "migrate-age-groups.R", package = "agecraft")
-source(tool)
-script <- tempfile(fileext = ".R")
-writeLines("groups <- age.groups$Yr.5", script)
-migrate_age_interval_presets(script) # preview without changing the script
-unlink(script)
+```r
+bands <- age_interval(breaks = c(seq(0, 85, 5), Inf), unit = "year")
+names(bands) <- as.character(bands)
+my_scheme <- age_scheme(bands, "my_five_year", "My five-year bands",
+                        domain = c(0, Inf))
 ```
 
-The helper preserves list entry selections, comments, strings, and line endings. Strings, local bindings, member names, and other package namespaces are flagged for review. Writes keep `.bak` backups and refuse to overwrite existing backups. It is a targeted R-script helper; edit R Markdown/Quarto chunks manually.
+Choose the terminal open-ended group explicitly for your analysis.
 
 ## Development
 
@@ -307,16 +297,16 @@ Use `is_age_scheme()` to identify them; older saved schemes remain supported.
 Wrap named, unit-bearing groups in `age_scheme()` to document a classification with purpose and provenance. `allow_overlap = FALSE` (the default) rejects overlaps; TRUE permits them. Neither setting requires complete coverage. By default, the domain is inferred from the interval span and completeness is calculated. Supply an explicit domain to assess intended coverage beyond that span. `summary(scheme)` reports effective bounds, `domain_inferred`, gaps, and calculated `complete`. Use `stopifnot(isTRUE(summary(scheme)$complete))` when your workflow requires full coverage.
 
 ``` r
-legacy_ili <- get_age_scheme("legacy_ili")
+cdc_ilinet_2025 <- get_age_scheme("cdc_ilinet_2025")
 ages <- age(c(2, 15, 40, 70, NA), unit = "year")
-categorize_age(ages, by = legacy_ili)
-classify_age_scheme(ages, legacy_ili)
-format(legacy_ili)
-age_intervals(legacy_ili)
-units(legacy_ili)
+categorize_age(ages, by = cdc_ilinet_2025)
+classify_age_scheme(ages, cdc_ilinet_2025)
+format(cdc_ilinet_2025)
+age_intervals(cdc_ilinet_2025)
+units(cdc_ilinet_2025)
 ```
 
-`list_age_schemes()` lists eight legacy definitions with unchanged cut points and unverified external editions. Unit-bearing schemes require unit-bearing ages. Existing numeric presets and classification defaults remain available. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
+`list_age_schemes()` lists ten documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
 
 Unit-bearing observations must use a supported simple time unit (second, minute, hour, day, week, month or year, including supported aliases). `as_age()` and classification functions reject compound, squared, inverse, dimensionless and non-time quantities before conversion or matching. For plain numeric ages with a known unit, use `age(x, unit = "year")` (or the appropriate supported unit).
 
@@ -326,7 +316,7 @@ Ordinary edits to local scheme copies now track minimal derivative ancestry. For
 
 ### Optional external catalogue
 
-With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a validated, unverified scheme; `mudnester_catalogue()` exposes upstream provenance, package snapshot version and known issues. Imports warn about applicability and preserve numeric boundaries and labels faithfully. The eight legacy schemes and numeric presets are unchanged. See the age-schemes vignette for caveats.
+With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a validated, unverified scheme; `mudnester_catalogue()` exposes upstream provenance, package snapshot version and known issues. Imports warn about applicability and preserve numeric boundaries and labels faithfully. Imported classifications are separate from the built-in catalog. See the age-schemes vignette for caveats.
 
 ## Age-category assignments
 
@@ -349,9 +339,9 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. The canonical cut-point list is `age_interval_presets`; its two earlier names remain data aliases. See the [class-naming migration guide](docs/age_class_naming_migration.md) for renamed functions, arguments and saved-object handling.
+Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. See the class guides for constructors and retained definitions.
 
-The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and explicit reconstruction is required for legacy records. See the migration guide above.
+The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and explicit reconstruction is required for legacy records. See the [class reconstruction guide](docs/age_class_naming_migration.md).
 
 ## Citation, license, and contributions
 

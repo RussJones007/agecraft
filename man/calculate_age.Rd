@@ -192,11 +192,11 @@ grp10
 data.frame(age = age_vec, grp10)
 
 # special age groups with a different age separator
-categorize_age(ages = age_vec,  sep = " to ", by = age_interval_presets$Spec)
+categorize_age(ages = age_vec,  sep = " to ", by = c(0, 1, 5, 18, 65, Inf))
 
 }
 \seealso{
 \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} for direct date classification;
 \code{\link[=age]{age()}} for numeric age values; \code{\link[=age_scheme]{age_scheme()}} for reusable definitions;
-\link{age_interval_presets} for legacy reporting cut points.
+\code{\link[=list_age_schemes]{list_age_schemes()}} for documented reporting classifications.
 }

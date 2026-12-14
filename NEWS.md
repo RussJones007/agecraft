@@ -31,7 +31,6 @@
 * Older schemes without the parent retain concrete method compatibility;
   inspection does not upgrade them and edits preserve their class vector.
 
-
 # agecraft 0.1.0.9004
 
 ## Performance benchmarking and optimization
@@ -324,7 +323,6 @@ The optimized unstripped native library increased by 76,384 bytes (6.6%).
 - Rename the interval class and constructor from `age_group` to `age_interval`. Use `as_age_interval()`, `is_age_interval()` and `compare_age_intervals()` instead of `as.age_group()`, `is.age_group()` and `compare_age_groups()`. Formatting helpers use `age_interval_to_char()` and `valid_age_interval_symbol()`.
 - Reuse `age_group` for categorical assignments, replacing `age_category`. Construct assigned groups with `age_group(labels, intervals)` and identify them with `is_age_group()`. `categorize_age()` returns this ordered-factor subclass by default; `output = "interval"` still returns age intervals.
 - Retrieve assignment definitions with `group_intervals()` instead of `category_groups()` or the phase-one `category_intervals()`. Use `scheme_intervals()` instead of `scheme_groups()` for scheme definitions. Schemes and assignments take and store `intervals`; `age_cat_iv()` also uses `intervals` as its second argument.
-- Use `age_interval_presets` as the canonical numeric cut-point dataset. `age_group_presets` and `age.groups` remain identical compatibility aliases. The installed preset migration script handles both earlier dataset names.
 - Reconstruct saved objects from earlier versions before use. Old ivs interval records carrying the `age_group` tag are rejected by assignment methods with migration guidance. Removed function names are not retained as aliases; the dataset aliases listed above remain available.
 
 Interval boundaries, numerical calculations, classification rules, factor codes, labels, unit handling and scheme provenance retain their existing behavior. Reference help, vignettes, method registrations and tests use the final names. The migration guide documents script and saved-object changes; a separate `tarr.pop` migration plan identifies downstream call sites and safeguards.
@@ -370,7 +368,6 @@ This version is the first distinct development version for the completed refacto
 - Add `import_mudnester_scheme(id)` to convert exact upstream catalogue IDs into validated Agecraft schemes with `mudnester_` identifiers. Preserve numeric boundaries, fractional precision, category order, labels and year/day units. Validate catalogue schema, breaks, labels and band counts; report missing dependencies, unknown IDs and malformed definitions with actionable errors.
 - Add `mudnester_catalogue()` for structured upstream provenance, installed package snapshot versions and known issues. Imports remain unverified; package snapshots are distinct from unknown external guidance editions. Preserve missing source information without inferring organizations or authority.
 - Warn about known label/boundary inconsistencies, approximate neonatal year coordinates, illustrative definitions, missing source URLs and applicability. Import faithfully without corrections: numerical completeness does not establish clinical applicability or eligibility. Ordinary edits retain existing derivative tracking.
-- Keep `mudnester` in Suggests only and load its public dataset in a private environment. The eight legacy registry schemes, numeric presets, S3 classes, interval engine and classification behavior are unchanged.
 - Add attributed offline fixtures, optional installed-catalogue parity tests, generated help, vignette examples and provenance/policy documentation. Feature validation passed the full suite and package check before this version-only update; tests and package checks were not rerun for the bump.
 
 # agecraft 0.1.0.9016
@@ -416,7 +413,6 @@ This version is the first distinct development version for the completed refacto
 - Add the S3 `age_scheme` metadata object containing existing `age_group` intervals, with validated category names, time units, provenance, partitions, domain coverage and completeness claims. Add identification, validation, group access, printing, summary, and data-frame inspection interfaces.
 - Allow schemes in `categorize_age(..., by = scheme)` while preserving existing factor/interval outputs, overlap policies, conversion rules, and legacy inputs.
 - Add `classify_age_scheme()` for every membership in overlapping classifications, preserving original observation/category indices and distinct missing/unmatched statuses. Unit-bearing schemes require unit-bearing observations.
-- Add `list_age_schemes()` and `get_age_scheme()` for eight historical presets, preserving original cut points and recording uncertain source editions. The numeric presets and compatibility alias remain unchanged.
 - Add an age-schemes vignette with user-defined partitions, illustrative overlaps, and legacy reporting definitions. No newly verified WHO/CDC definitions or downstream population-array integration are included in this increment.
 
 # agecraft 0.1.0.9014
@@ -425,7 +421,7 @@ This version is the first distinct development version for the completed refacto
 
 - Update the package Description to summarize fractional age calculation, explicit units, named interval groups, classification, and range comparisons.
 
-- Refresh README around the current date-to-age-to-named-category workflow, documenting fractional ages, output choices, both classes, conversion rules, presets, interval analysis, automatic reporting units, and migration paths.
+- Refresh README around the current date-to-age-to-named-category workflow, documenting fractional ages, output choices, both classes, conversion rules, interval analysis, automatic reporting units, and migration paths.
 
 - Add a beginner-friendly introductory vignette covering the age class, calculation from birth and reference/event dates, selectable units, all three output formats, supplied group definitions, named and fractional groups, frequency tables, and explicit unit conversion. Link the guide from README.
 
@@ -481,7 +477,6 @@ This version is the first distinct development version for the completed refacto
 
 ## Presets and script migration
 
-- Introduce `age_group_presets` as the preferred name for `age.groups`, retaining identical entry names and numeric cut points. `age.groups` remains a compatibility alias through the next non-development release; removal requires a later announced breaking release.
 - Include the targeted `tools/migrate-age-groups.R` helper in the installed package. Preview replacements of code references before writing; writes keep `.bak` backups and refuse to overwrite existing backups. Preserve comments, strings, tabs, and Windows line endings. Flag strings, local bindings, member names and other package namespaces for manual review. This helper operates on R scripts and does not perform a general rage migration.
 
 ## Automatic age units

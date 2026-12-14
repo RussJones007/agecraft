@@ -63,7 +63,7 @@ If documents disagree, **do not silently choose a new behavior**. Preserve the c
 - Use established S3 generics and register methods correctly. Do not add methods to bare `ivs_iv` without an explicit design decision; the former bare inspection registrations have been removed.
 - Use validated constructors rather than setting class or internal record fields ad hoc. Keep internal helpers private unless a public use case justifies export.
 - Handle length-zero vectors, missing values, and incompatible types deliberately.
-- `agecraft_scheme` is a metadata-bearing S3 object **containing** an `agecraft_interval` vector, not inheriting from `agecraft_interval` and not attached to every observation. Consult `docs/age_scheme.md` section 15 for implemented constructors, registry accessors, and validation contracts.
+- `agecraft_scheme` is a metadata-bearing S3 object **containing** an `agecraft_interval` vector, not inheriting from `agecraft_interval` and not attached to every observation. Consult `docs/age_scheme.md` for implemented constructors, registry accessors, and validation contracts.
 
 ## 4. Age values and interval semantics
 
@@ -95,13 +95,13 @@ These are correctness requirements, not display preferences:
 
 ## 7. Age-scheme implementation rules
 
-When extending the initial implementation in `docs/age_scheme.md` section 15:
+When extending the initial implementation in `docs/age_scheme.md`:
 
 - Reuse `agecraft_interval` for boundaries, units, labels, and matching. Scheme metadata should describe identity, purpose, provenance, and validation policy without duplicating interval coordinates.
 - Distinguish an individually valid interval from a valid **partition** and from a potentially overlapping **classification**. Treat coverage completeness as a separate, explicit property.
 - Define how sorting, subsetting, relabeling, combining, and set operations affect scheme validity and provenance. Do not silently retain claims of completeness or official identity after altering boundaries.
 - Provide stable identifiers, human-readable names, source/edition/date where known, and explicit uncertainty where not known. Do not present historical presets as current official clinical guidance.
-- Preserve all eight `age_interval_presets` cut-point definitions and the `age.groups` compatibility alias under the documented deprecation policy. Migrate through an additive interface rather than replacing numeric presets abruptly.
+- Maintain the ten source-specific or Agecraft-defined classifications in `inst/extdata/age-schemes.csv`; independently verify primary sources before asserting external authority. No preset aliases or migration mappings are maintained.
 - Keep scheme definitions lightweight and reusable. Prefer a small curated registry with clear provenance and user-defined schemes over hard-coded assumptions about a single universal CDC or WHO standard.
 - Confirm any proposed function name, signature, and S3 dispatch approach before treating it as a public contract.
 
@@ -119,7 +119,7 @@ Use `testthat` edition 3 and add focused tests under `tests/testthat/` alongside
 - Unit inheritance, incompatibility, explicit conversion, and approximate-conversion guards.
 - Names, factor level order, interval equality, class restoration, and metadata retention after slicing/combining.
 - Multiple matches, missing/unmatched classifications, and partition-versus-classification validation.
-- Compatibility of legacy wrappers, presets, and documented defaults.
+- Compatibility of existing wrappers, source-specific definitions, and documented defaults.
 
 Run `devtools::test()` for implementation changes and `devtools::check()` before calling a release-ready change complete. For documentation changes, run `devtools::document()` and relevant example/vignette checks. Record the commands and outcomes; **never claim a test or check passed if it was not executed**. Do not copy historical assertion counts from `CURRENT_STATE.md` as if they were new results.
 

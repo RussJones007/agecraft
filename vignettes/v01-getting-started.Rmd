@@ -193,20 +193,24 @@ the completed-age format as a *units* vector from the `units` package.
 
 ## Group ages using the supplied definitions
 
-The package includes ready-to-use cut points in the `age_interval_presets` list. Start by looking at their names, then
-select a definition:
+The package includes ten documented schemes. Inspect their intended use and
+choose one with appropriate boundaries:
 
 ```{r supplied-groups}
-names(age_interval_presets)
-reporting_groups <- age_interval(breaks = age_interval_presets$Yr.5, unit = "year")
+list_age_schemes()[c("id", "name", "source_type")]
+reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
+reporting_groups <- age_intervals(reporting_scheme)
 head(reporting_groups)
 
-categories <- categorize_age(ages, by = reporting_groups)
+categories <- categorize_age(ages, by = reporting_scheme)
 categories
 table(categories)
 ```
 
-`age_interval(breaks = ...)` turns consecutive cut points into an `agecraft_interval` vector. Each pair defines one interval, with no extra boundary appended. Here we explicitly say that the supplied cut points represent years. Choose a definition that fits your analysis; the presets are inherited reporting conventions, and their names and provenance are documented in the package.
+This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year
+units. Its metadata identifies CDC WONDER Vintage 2024 population estimates.
+Read `reporting_scheme$notes` for the description, source locator and verification
+context. A source-specific reporting scheme is not a universal age standard.
 
 `categorize_age()` returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `agecraft_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 

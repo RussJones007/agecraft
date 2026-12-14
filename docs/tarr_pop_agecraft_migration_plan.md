@@ -72,7 +72,6 @@ Apply mappings only after determining what an occurrence means.
 | compare_age_groups() | compare_age_intervals() | Preserve operation/result semantics |
 | age_group_to_char() | age_interval_to_char() | Prefer ordinary as.character() where already used |
 | valid_age_group_symbol() | valid_age_interval_symbol() | Only if found during inventory |
-| age_group_presets / age.groups | age_interval_presets | Old data aliases remain; use canonical name in current code/docs |
 | Assignment age_category(x, intervals) | age_group(x, intervals) | Only for actual assignments, not age dimension ranges |
 | is_age_category() | is_age_group() | Assignment predicate |
 | category_groups() / category_intervals() | group_intervals() | Definitions associated with assignment levels |

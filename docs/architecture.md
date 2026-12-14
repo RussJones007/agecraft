@@ -96,7 +96,7 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Age value | S3 `agecraft_age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
 | Age interval | S3 `agecraft_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
 | Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
-| Reusable definitions | `age_interval_presets` (legacy alias `age.groups`) | Numeric cut points for eight conventional reporting groupings |
+| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Ten documented source-specific or Agecraft-defined schemes |
 | Scheme | S3 `agecraft_scheme` object | Compose an `agecraft_interval` vector with purpose, validation policy, provenance, and registry identity |
 
 **Design principle:** An `agecraft_scheme` **contains** an `agecraft_interval` vector. It does not inherit from `agecraft_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
@@ -139,22 +139,17 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 
 **Analytical safety:** Overlapping classifications cannot be treated as additive partitions. For population denominators, incidence rates, or other summed quantities, validate disjointness and coverage separately from whether the intervals are individually valid.
 
-## 6. Preset definitions and provenance — Current
+## 6. Built-in definitions and provenance
 
-`age_interval_presets` is a named list of numeric cut points used by `categorize_age()` or `cut()`. The legacy `age.groups` is an identical compatibility alias. Documented entries:
-
-| Key | Described purpose |
-| --- | --- |
-| `ILI` | Legacy ESSENCE/CDC influenza-like illness reporting groups |
-| `IMM` | Immunization reporting |
-| `Yr.5` | Five-year bands |
-| `Yr.10` | Ten-year bands |
-| `Spec` | Specialized reporting |
-| `Annual` | Annual disease report |
-| `School` | School-oriented reporting |
-| `Covid` | COVID-19 reporting |
-
-These are **historical cut-point conventions**, not necessarily current authoritative CDC/clinical standards. Their original source editions/dates are partly unknown. Preserve cut points unchanged during migration; provenance is recorded in `inst/extdata/age-group-provenance.csv`. Do not infer source authority from the name alone.
+`list_age_schemes()` exposes ten classifications from
+`inst/extdata/age-schemes.csv`: seven authoritative external classifications and
+three Agecraft-defined classifications. Each is a complete nonoverlapping
+partition of `[0, Inf)` in years. `get_age_scheme()` uses the existing interval
+and scheme constructors. IDs, display names and detailed descriptions are
+separate. Primary references, editions, source locators, review dates and
+normalization context accompany the definitions. See `age_scheme_catalog.md`.
+No numeric preset datasets, compatibility aliases or migration mappings are
+part of this catalog. Regular bands use the ordinary construction API.
 
 ## 7. Implemented `agecraft_scheme` layer
 
@@ -184,16 +179,12 @@ returns all memberships, preserving original observation/category indices and
 distinguishing missing from unmatched observations. Both use the same private
 interval matching helper. Unitless observations are not silently assigned years.
 
-`get_age_scheme()` and `list_age_schemes()` expose eight legacy definitions via
-private factories using existing packaged cut points and provenance. The numeric
-presets and alias remain unchanged. These schemes use explicit year units and
-record uncertain source editions rather than claim current official authority.
-Published definitions beyond this registry require separate verification.
-
-The source modules are `R/age-scheme-class.R`, `age-scheme-validation.R`,
-`age-scheme-methods.R`, `age-scheme-classify.R`, and `age-scheme-registry.R`.
-See `age_scheme.md` section 15 for the adopted contract and
-`age_scheme_implementation_plan.md` for milestone results.
+`get_age_scheme()` and `list_age_schemes()` expose the documented catalog.
+The existing scheme schema retains detailed descriptions and source context in
+`notes`; the catalog also exposes them as structured columns. Every retrieval
+constructs a fresh validated value. Source modules remain `R/age-scheme-class.R`,
+`age-scheme-validation.R`, `age-scheme-methods.R`, `age-scheme-classify.R`, and
+`age-scheme-registry.R`. See `age_scheme.md` for the current contract.
 
 ## 8. `tarr.pop` integration — Proposed downstream behavior
 
@@ -203,7 +194,7 @@ Agecraft defines intervals and classification semantics; `tarr.pop` owns HDF5-ba
 
 `API_POLICY.md` identifies the primary public workflow as `calculate_age()`, `age()`, `as_age()`, `is_age()`, `categorize_age()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`, `age_auto_unit()`, and `compare_age_intervals()`. S3 registrations are supporting infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` remain exported for compatibility but are not preferred for new usage.
 
-The deprecated `age_cat()`, `calc_age()`, `age.cat()` and the `age.groups` alias must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. The separately approved bare `as.character.ivs_iv()` and `summary.ivs_iv()` registrations have been removed. Use dependency/base behavior for bare intervals and `format()` for their display; specialize Agecraft classes for domain behavior.
+The deprecated `age_cat()`, `calc_age()` and `age.cat()` wrappers must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. The separately approved bare `as.character.ivs_iv()` and `summary.ivs_iv()` registrations have been removed. Use dependency/base behavior for bare intervals and `format()` for their display; specialize Agecraft classes for domain behavior.
 
 Scheme implementation should be additive and must not silently change `calculate_age()` output defaults, age precision, group equality, label behavior, overlap errors, or unit conversion rules. Document any proposed API change before coding.
 
@@ -217,15 +208,13 @@ Scheme implementation should be additive and must not silently change `calculate
 
 ## 11. Remaining design and validation concerns
 
-1. **Published definitions:** External editions for historical presets remain
-   unknown; do not relabel them as current official standards. New authoritative
-   schemes require verified boundaries, editions, references and dates.
+1. **Published definitions:** Source-specific schemes require independently
+   verified boundaries, editions, references and dates.
 2. **Transformations:** Ordinary replacement now tracks derivative ancestry.
    Coverage/set operations on extracted intervals do not transfer provenance;
    deliberate reconstruction remains outside automatic tracking.
-3. **Unit migration:** Legacy numeric presets retain caller-unit behavior.
-   Equivalent registry schemes have explicit year units and require explicit
-   observation units. This difference is intentional and documented.
+3. **Units:** Built-in schemes declare years and require explicit observation
+   units. Numeric cuts use the observation coordinate unit.
 4. **Aggregation:** Membership overlap cannot justify splitting aggregate counts
    or summing overlapping categories as an additive denominator.
 5. **Validation:** Historical validation statements above remain dated baseline
@@ -233,7 +222,7 @@ Scheme implementation should be additive and must not silently change `calculate
 
 ## 12. Further work
 
-- Curate source-verified published schemes independently of legacy migration.
+- Extend the source-verified catalog only for documented analytical needs.
 - Add validated scheme transformations only when use cases require them.
 - Coordinate downstream lazy population-array integration separately.
 
@@ -244,8 +233,8 @@ Scheme implementation should be additive and must not silently change `calculate
 - [`DESCRIPTION`](../DESCRIPTION) — package metadata and dependencies.
 - [`R/age-class.R`](../R/age-class.R), [`R/Age_calculation.r`](../R/Age_calculation.r) — age values and calculations.
 - [`R/age-interval-class.R`](../R/age-interval-class.R), [`R/age-interval-coerce.R`](../R/age-interval-coerce.R), [`R/age-interval-classify.R`](../R/age-interval-classify.R), [`R/age-interval-compare.R`](../R/age-interval-compare.R) — interval class, coercion, classification, comparisons.
-- [`R/misc.r`](../R/misc.r), [`inst/extdata/age-group-provenance.csv`](../inst/extdata/age-group-provenance.csv) — legacy presets and provenance.
-- [`age_scheme.md`](age_scheme.md) — detailed scheme proposal, if placed alongside this file.
+- [`R/age-scheme-registry.R`](../R/age-scheme-registry.R), [`inst/extdata/age-schemes.csv`](../inst/extdata/age-schemes.csv) — built-in classifications and source metadata.
+- [`age_scheme.md`](age_scheme.md) — current scheme contract.
 
 This document summarizes repository state and our design discussions. It does not certify external CDC/WHO scheme editions or claim that proposed functions already exist.
 
@@ -254,7 +243,7 @@ This document summarizes repository state and our design discussions. It does no
 Additive public APIs `import_mudnester_scheme(id)` and `mudnester_catalogue()`
 read the optional package's public dataset using `utils::data()` in a private
 environment. Exact upstream IDs are required; returned IDs use `mudnester_`.
-The legacy registry and numeric presets are unchanged. Adjacent numeric breaks
+Imports are separate from the built-in catalog. Adjacent numeric breaks
 construct validated right-open groups; years/days map to year/day without
 coordinate conversion. Schema, breaks, labels and band counts are validated.
 Imported definitions are unverified; organization and external edition remain

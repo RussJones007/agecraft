@@ -203,20 +203,18 @@ Pairwise comparisons can produce `length(x) * length(y)` rows before filtering. 
 
 For `tarr.pop` or other aggregate population systems, do not reallocate counts between incompatible age partitions without sufficiently fine source data or an explicitly documented modeling assumption.
 
-## 9. Legacy presets and the implemented `agecraft_scheme`
+## 9. Documented age schemes
 
-`age_interval_presets` remains a named list of numeric cut points and `age.groups`
-remains its compatibility alias. The eight presets are unchanged. Equivalent
-unit-bearing schemes are now available through `get_age_scheme()` and
-`list_age_schemes()`, recording uncertainty from
-`inst/extdata/age-group-provenance.csv`. They are not verified current standards.
+The S3 `agecraft_scheme` contains the existing interval vector plus identity,
+purpose, provenance and validation policy. `list_age_schemes()` and
+`get_age_scheme()` expose ten documented classifications from
+`inst/extdata/age-schemes.csv`. Each declares year units and complete,
+nonoverlapping coverage of `[0, Inf)`. Seven cite primary external specifications;
+three are explicitly Agecraft-defined. See `age_scheme_catalog.md`.
 
-The S3 `agecraft_scheme` contains the existing interval vector plus identity, purpose,
-provenance, and validation policy. Logical allow_overlap selects whether overlaps are permitted. Completeness is
-calculated independently against a domain.
-`categorize_age()` now accepts a scheme through its `by` argument without changing
-existing defaults. `classify_age_scheme()` returns all memberships explicitly.
-See `docs/age_scheme.md` section 15 for the implemented contract.
+`categorize_age()` accepts a scheme through `by`; `classify_age_scheme()` returns
+all memberships. Logical `allow_overlap` controls permission independently of
+calculated domain completeness. See `age_scheme.md` for the contract.
 
 ## 10. Tests and change-management requirements
 
@@ -229,9 +227,9 @@ When changing the class or its methods, add or update `testthat` tests covering:
 - Matching age values exactly at boundaries, missing/unmatched ages, interval-valued ages, and multiple-match policy.
 - Explicit unit conversion and rejection of incompatible or approximate conversions without permission.
 - Pairwise crosswalk semantics, coverage set operations, and protection against inferred aggregate count allocation.
-- Scheme validation, legacy preset parity, and classification with overlapping groups.
+- Scheme validation, built-in catalog boundaries, and classification with overlapping groups.
 
-Relevant existing test files include `tests/testthat/test-age-interval.R`, `test-age-interval-contract.R`, `test-age-interval-compare.R`, `test-fractional-groups.R`, `test-named-groups.R`, `test-vector-metadata.R`, `test-categorize-output.R`, and `test-presets-migration.R`.
+Relevant existing test files include `tests/testthat/test-age-interval.R`, `test-age-interval-contract.R`, `test-age-interval-compare.R`, `test-fractional-groups.R`, `test-named-groups.R`, `test-vector-metadata.R`, `test-categorize-output.R` and `test-age-scheme-registry.R`.
 
 Run `devtools::test()` and `devtools::check()` after implementation changes. The repository's `CURRENT_STATE.md` reports prior successful checks, but those are historical results, **not** a claim that this documentation review reran them.
 
