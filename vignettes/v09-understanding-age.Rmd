@@ -113,6 +113,73 @@ rules need a stated convention too, for example when someone born on 29 February
 is observed in a non-leap year. More decimal places won't settle a calendar rule
 that nobody specified.
 
+### Gregorian calendar age and elapsed time
+
+The familiar birthday count usually follows the **Gregorian calendar**, the
+calendar with January through December used in many civil records. It has months
+of different lengths and leap years with an extra day in February. Within this
+calendar, there are two useful ways to describe how long someone has lived.
+
+**Elapsed time** answers “How much time has passed?” Think of a stopwatch running
+from birth to the observation. Its units fit together in fixed steps: 60 seconds
+make a minute, 60 minutes make an hour, 24 hours make a day, and seven such days
+make a week. In this family, a day means exactly 86,400 seconds and a week means
+604,800 seconds. Dividing a measured number of hours by 24 changes the unit
+without changing the amount of time being described.
+
+**Calendar age** answers “How far have we moved through the calendar since
+birth?” Months and years belong to this family. One calendar month after
+1 February is 1 March, whether February has 28 or 29 days. One calendar month
+after 1 March is 1 April, 31 days later. A birthday year can contain 365 or 366
+days. There is no single number of seconds that makes every calendar month or
+every birthday year.
+
+| Starting date | Observation date | Calendar months completed | Elapsed days |
+| --- | --- | ---: | ---: |
+| 1 February 2021 | 1 March 2021 | 1 | 28 |
+| 1 March 2021 | 1 April 2021 | 1 | 31 |
+| 1 February 2020 | 1 March 2020 | 1 | 29 |
+
+All three children in this example would be one calendar month old. They have
+not lived the same number of days. Likewise, a child's first birthday is the
+calendar anniversary of birth; it is not necessarily the moment a stopwatch
+reaches 365 days. Dividing days lived by 365 or by an average year length can
+therefore give a different answer near a birthday.
+
+This matters when a boundary decides which group someone enters. “Under one
+month” and “under 30 days” describe different groups. A child born on
+1 February 2021 has reached one calendar month on 1 March but is still under
+30 days old. If a reporting definition asks for months, calculate months from
+the dates. If it asks for days, calculate days. An average month length cannot
+recover the calendar answer after the original dates have been discarded.
+
+There is also a distinction between a fixed 24-hour day and a date on a local
+calendar. Where clocks change for daylight saving time, noon on one date to
+noon on the next can span 23 or 25 hours. Keep the time zone and time of day
+when the question depends on hours lived. Date-only records cannot supply that
+detail.
+
+In agecraft, `calculate_age()` uses elapsed time for seconds through weeks and
+calendar anniversaries for months and years. Calendar calculations use dates in
+the birth time zone and ignore time of day. Fractional years describe progress
+from the last birthday to the next; fractional months describe progress between
+month anniversaries. They are not fixed lengths of time in disguise. The default
+age vector retains those fractions even though its printed display shows
+completed units; use `as.numeric()` to see the fractions.
+
+Calendar rules still need decisions at unusual dates. Agecraft uses 1 March for
+a 29 February birthday in a non-leap year by default, with `leap_day = "feb28"`
+available when that is the intended rule. Month anniversaries fall on the last
+day of a shorter month when the birth day is unavailable. These are calculation
+conventions; choose and record the rule appropriate to your data.
+
+For this reason, numerical conversions involving months or years require
+`allow_approx = TRUE`. This includes multiplying a fractional year age by 12:
+it need not reproduce the fractional month age calculated from the dates.
+Keep the birth and reference dates and calculate directly in the unit you need
+when exact calendar boundaries matter. The [age workflow](v02-age-workflow.html)
+shows how to carry those choices into an analysis.
+
 ### Historical East Asian age reckoning
 
 Dong and colleagues describe historical Chinese, Japanese, and Korean population

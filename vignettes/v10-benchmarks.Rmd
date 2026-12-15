@@ -1,0 +1,182 @@
+---
+title: "10. Computing ages and age intervals: benchmarks"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{10. Computing ages and age intervals: benchmarks}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(agecraft)
+results <- read.csv("benchmark-data/final-selected.csv")
+show_results <- function(operations, labels) {
+  x <- results[match(operations, results$operation), ]
+  knitr::kable(data.frame(
+    Operation = labels,
+    `Median (ms)` = round(x$median_seconds * 1000, 3),
+    `Allocated (MiB)` = round(x$allocated_bytes / 1024^2, 3),
+    check.names = FALSE
+  ))
+}
+```
+
+An analysis may need an age for every person, a category for every person, or a
+comparison between age ranges. These tasks produce different results and do
+different amounts of work. This vignette uses saved measurements to help you
+choose a workflow and understand its cost. It does not run benchmarks while
+building the documentation.
+
+Before comparing speed, decide what age means. Calendar years and months follow
+birthdays and month anniversaries; seconds through weeks measure elapsed time.
+The [age conventions vignette](v09-understanding-age.html#gregorian-calendar-age-and-elapsed-time)
+explains why dividing days lived by a fixed year length cannot always reproduce
+calendar age. A fast calculation is useful only if it answers your question.
+
+## What was measured
+
+These results come from the saved 12 December 2026 performance evaluation,
+using agecraft 0.1.0.9003, production commit `3e07bfe`, R 4.6.2, GCC 13.3.0,
+and Linux Mint 22.1 on an AMD Ryzen 5 1600 six-core processor. They are historical
+measurements, not measurements of whichever package version you have installed.
+
+Inputs were generated outside timed calls with seed 20261212. Five measured
+calls followed three warmups, using `bench` and retaining garbage collection in
+timings. Compilation was excluded and used a normal optimized build. Tables
+show medians and cumulative R-visible allocation per call. Allocation is the
+amount allocated during a calculation, not the size of the final object, peak
+process memory, or a complete account of native memory.
+
+The full suite varies observations from 100 to one million and definitions from
+5 to 1,000 intervals on separate axes. It includes gaps, overlaps, nesting,
+missing values, boundary observations and sorted inputs. The tables here select
+the equal-width scenario with 20 definitions. These are synthetic examples,
+not published reporting standards. Five iterations support broad comparisons;
+small timing differences should not drive a design decision.
+
+The bundled `benchmark-data/final-selected.csv` contains unchanged selected rows
+from `benchmarks/results/final/measurements.csv` in the source repository. The
+[full evaluation](https://github.com/RussJones007/agecraft/blob/389fe0a/benchmarks/reports/performance_summary.md)
+and repository `benchmarks/` directory provide the wider experiment, scripts,
+environment records and paired optimization results. The tables below use the
+final complete sweep rather than mixing it with the separately run paired tests.
+
+## Calculate an age for every observation
+
+`calculate_age()` returns an `agecraft_age` vector by default. It keeps a unit
+and fractional values, while displaying completed units. These million-pair
+measurements include the public calculation and result construction, with a
+single reference date recycled across birth dates.
+
+```{r age-table, echo=FALSE}
+show_results(
+  c("calculate_year", "calculate_month", "calculate_day", "calculate_second"),
+  c("Calendar years", "Calendar months", "Elapsed days", "Elapsed seconds")
+)
+```
+
+Year and month ages need calendar rules. Elapsed ages measure the difference
+between the dates or times and express it in a fixed unit. Their timing
+difference is not a reason to substitute one definition for the other.
+
+A plain number records a value; an age vector also records what that value
+means in units. A `units` vector represents quantities more generally, while
+`Date` and `POSIXct` represent starting and ending points rather than ages.
+The saved suite does not provide a controlled comparison of constructing every
+one of these classes with identical meaning and output. These tables therefore
+do not establish that one class is universally faster than another.
+
+## Assign observations to age intervals
+
+An `agecraft_interval` vector stores boundaries, such as ages from 5 up to but
+not including 10. An `agecraft_group` stores assignments to those definitions.
+An `agecraft_scheme` adds a definition's purpose and provenance. For one million
+observations and 20 equal-width definitions, the saved results are:
+
+```{r classification-table, echo=FALSE}
+show_results(
+  c("public_interval", "public_scheme", "from_dates",
+    "ivs_between", "findInterval_checked"),
+  c("Classify existing ages using intervals",
+    "Classify existing ages using a scheme",
+    "Calculate and classify directly from dates",
+    "ivs: locate numeric points between boundaries",
+    "Base R: findInterval plus upper-bound checks")
+)
+```
+
+The first two operations begin with ages already calculated. The date workflow
+starts with birth dates and also calculates calendar age. It can avoid creating
+a separate age vector when only categories are needed. Its time should not be
+interpreted as classification alone.
+
+The `ivs` operation returns matching locations. The checked base R operation
+returns integer indices and checks exclusive upper boundaries; it does not
+construct Agecraft's ordered categorical result or preserve its interval and
+unit metadata. Those operations help explain the cost of finding matches, but
+they are not interchangeable public workflows. Agecraft uses `ivs` for its
+interval representation and interval operations; this is not a comparison of
+unrelated storage engines.
+
+When you need ages for modeling as well as a grouped report, calculate and retain
+them. When the report needs only categories, use `categorize_age_from_dates()`
+with an explicit reference date and units matching the scheme. See the
+[age workflow](v02-age-workflow.html) for a worked analysis and
+[age schemes](v07-age-schemes.html) for definition and provenance choices.
+
+## Work with age intervals themselves
+
+Testing containment asks whether an observation's whole interval fits inside a
+category. Comparing definitions asks how two sets of categories relate. These
+are different from locating a single numerical age.
+
+```{r interval-table, echo=FALSE}
+show_results(
+  c("containment_locations", "has_overlaps", "intersection", "union",
+    "difference", "membership", "ordering", "crosswalk"),
+  c("Locate containment of 10,000 observation intervals",
+    "Detect overlap in 20 definitions",
+    "Intersect two sets of 20 definitions",
+    "Unite two sets of 20 definitions",
+    "Subtract two sets of 20 definitions",
+    "Pairwise membership for 20 by 20 definitions",
+    "Pairwise ordering for 20 by 20 definitions",
+    "Crosswalk for 20 by 20 definitions")
+)
+```
+
+Only the containment row uses 10,000 observation intervals. The overlap test
+uses the 20 definitions; the other comparisons use two sets of 20 definitions.
+Containment here measures location finding, not final categorical construction.
+Pairwise membership and ordering can produce 400 rows at this size and a million
+rows for 1,000 by 1,000 definitions. Asking for every relationship can therefore
+cost much more than asking whether any overlap exists. Choose the result you
+need before increasing category counts.
+
+Overlapping categories can also return several memberships per person. The full
+suite caps dense all-membership cases where observations times categories exceeds
+one million. These selected disjoint results do not predict the cost of an
+arbitrarily large overlapping result. The
+[range comparison vignette](v08-age-range-comparisons.html) explains what the
+comparison outputs mean.
+
+## Apply the results to your analysis
+
+Match age meaning, boundaries and output before comparing timings. Keep units
+consistent when possible; conversion involving months or years needs explicit
+approximation consent and may change membership near a boundary. Keep dates so
+you can calculate directly in the required calendar unit.
+
+For an important performance decision, rerun the repository scripts on your
+hardware with representative input sizes and more iterations. Record package
+versions, compiler settings, time zones, missingness, overlap and output size.
+Measure the whole operation your analysis needs, including result construction.
+The earlier evaluation found substantial garbage-collection-related variation
+between runs, including unchanged operations. These historical numbers support
+workflow choices, not a promise of the same runtime or uniform speedups on
+another computer.
