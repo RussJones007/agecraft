@@ -77,7 +77,7 @@ age_conversion_is_approximate <- function(from_unit, to_unit) {
 
 age_align_units <- function(age, intervals,
                                    convert_units = c("age_to_group", "group_to_age", "none"),
-                                   allow_approx = FALSE) {
+                                   allow_approx = FALSE, conversion_rules = NULL) {
   convert_units <- match.arg(convert_units)
   age_unit <- age_observation_unit(age)
   group_unit <- normalize_age_unit(get_unit(intervals))
@@ -103,6 +103,10 @@ age_align_units <- function(age, intervals,
 
   from_unit <- if(convert_units == "age_to_group") age_unit else group_unit
   to_unit <- if(convert_units == "age_to_group") group_unit else age_unit
+  if (!is.null(conversion_rules)) {
+    return(mixed_scheme_align(age, intervals, age_unit, group_unit,
+                              convert_units, conversion_rules))
+  }
   if(age_conversion_is_approximate(from_unit, to_unit) && !isTRUE(allow_approx)) {
     age_abort(paste("Age unit conversion is approximate. Calendar month and year coordinates",
                "cannot generally be converted exactly without the original dates.",
@@ -212,8 +216,13 @@ age_classification_domain <- function(scheme, ages, convert_units) {
   if (is.null(scheme) || is.null(scheme$domain)) return(NULL)
   domain <- scheme$domain
   if (convert_units == "group_to_age") {
-    domain <- age_convert_values(domain, get_unit(scheme$intervals),
-                                        age_observation_unit(ages))
+    if (is_mixed_age_scheme(scheme)) {
+      domain <- mixed_scheme_convert(domain, get_unit(scheme$intervals),
+                                     age_observation_unit(ages), scheme$conversion_rules)
+    } else {
+      domain <- age_convert_values(domain, get_unit(scheme$intervals),
+                                   age_observation_unit(ages))
+    }
   }
   domain
 }

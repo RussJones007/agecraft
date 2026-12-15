@@ -512,3 +512,35 @@ Age summaries describe stored fractional measurements. Interval summaries descri
 bounds, overlap and gaps inside their observed span. Only a scheme can assess
 coverage against its intended domain. An interval summary now returns a list,
 with Min, Max and Unique_n retained as named fields.
+
+## Bands expressed in different units
+
+A duration-based scheme can combine day, month and year endpoints. This is useful
+when fine infant bands and broader later bands need one reusable definition.
+The following bands are illustrative, not an external reporting standard.
+
+```{r mixed-unit-scheme}
+bands <- data.frame(
+  start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
+  start_unit = c("day", "day", "day", "month", "year"),
+  end_unit = c("day", "day", "month", "year", "year"),
+  label = c("Early neonatal", "Late neonatal", "Young infant",
+            "Older infant", "One year and older")
+)
+mixed <- mixed_age_scheme(bands, "mixed_example", "Illustrative duration bands",
+                          domain = c(0, Inf))
+mixed$conversion_rules
+categorize_age(age(c(6, 7, 28, 200, 400), "day"), by = mixed)
+```
+
+The seventh day begins the second band; day 28 begins the third. Month and year
+boundaries use the saved fixed-duration factors, not birthday anniversaries.
+Retain elapsed-day ages for later classification without birth dates. An age
+previously calculated in calendar months or years can be converted under this
+policy, but that cannot reconstruct its exact elapsed duration.
+
+`age_intervals(mixed)` exposes normalized day intervals. `as.data.frame(mixed)`
+shows both normalized and original endpoints. Keep the scheme with analysis
+outputs: categorical assignments retain day intervals, not original units or
+conversion assumptions. See `?mixed_age_scheme` for rule metadata and validated
+edits.

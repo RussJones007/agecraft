@@ -60,6 +60,10 @@ time of day; finer units use elapsed time. A Date birth vector converts
 reference dates through \code{as.Date()} as in \code{\link[=calculate_age]{calculate_age()}}. POSIXct births
 require POSIXct reference dates. No current-date default is used.
 
+Mixed-unit schemes created by \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} use elapsed days and
+their saved duration rules, including for month/year source boundaries.
+No calendar-month or yearly-anniversary calculation is used for these schemes.
+
 Existing \code{agecraft.end_before_start} and \code{agecraft.classify.unmatched}
 options control reversed dates and unmatched ages. Missing date pairs do
 not themselves warn. Scheme construction warnings are not repeated.

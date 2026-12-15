@@ -353,3 +353,12 @@ its recorded provenance without independently verifying it.
 agecraft uses the MIT license; see [LICENSE](LICENSE). For bug reports and
 contributions, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [issue tracker](https://github.com/RussJones007/agecraft/issues).
+
+### Mixed-unit duration schemes
+
+Use `mixed_age_scheme()` when band endpoints are expressed in different units.
+It preserves source units and saves a fixed-duration conversion policy, while
+classifying on normalized day intervals. Month and year durations are approximate;
+they do not represent calendar anniversaries. Birth dates need not be retained.
+See `?mixed_age_scheme` for construction and examples. Existing `age_scheme()`
+conversion safeguards are unchanged.

@@ -81,3 +81,25 @@ operations may discard metadata attributes; retain the source scheme separately.
 Use `age_interval(breaks = c(seq(0, 85, 5), Inf), unit = "year")`, assign names,
 and pass the result to `age_scheme()` for a local five-year scheme. Other widths
 and terminal bands use the same API and do not require extra constructors.
+
+## Mixed-unit duration schemes
+
+`mixed_age_scheme(bands, id, name, ...)` adds an `agecraft_mixed_scheme`
+subclass of the existing age scheme. Source bands have `start`, `end`,
+`start_unit`, `end_unit` and `label` columns. Normalized intervals retain the
+existing ivs-backed age interval representation in days. Separate `bands` and
+`conversion_rules` fields preserve original units and explicit assumptions.
+
+Construction chooses fixed-duration semantics; months and years are approximate
+unit durations, not anniversaries. Default factors are captured from units and
+saved, with provider/version metadata. They are reused for observation conversion
+and after serialization. Explicit saved or alternative rule lists can be supplied.
+Changing bands or rules through validated replacement rebuilds intervals and
+creates derivative provenance. Direct interval replacement is prohibited.
+
+Both classification interfaces reuse the existing engine and honor conversion
+direction; the new class supplies approximation consent through its stored
+policy. Ordinary schemes retain `allow_approx = FALSE`. Date classification uses
+elapsed days and does not retain dates. Assignments store normalized definitions,
+so retain the scheme separately for original units and conversion provenance.
+See `?mixed_age_scheme` and [the implementation report](mixed_unit_scheme.md).

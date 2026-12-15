@@ -160,6 +160,10 @@ time of day; smaller units measure elapsed time, so a daylight-saving day
 may be 23 or 25 hours. Days use 24 hours and weeks use seven such days.
 Missing pairs return NA; empty recyclable inputs return zero-length vectors.
 calc_age() retains its legacy completed-unit units output.
+
+A \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} explicitly selects fixed-duration conversions.
+Its stored rules apply without additional approximation consent;
+\code{convert_units = "none"} still requires matching day coordinates.
 }
 \examples{
  # create 10 random birth dates

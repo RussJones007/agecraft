@@ -120,7 +120,8 @@ test_that('public exports and signatures match the pre-change snapshot', {
   baseline <- readRDS(test_path('fixtures', 'scheme-baseline-api.rds'))
   names(baseline$age_scheme)[names(baseline$age_scheme) == 'type'] <- 'allow_overlap'
   baseline$age_scheme$allow_overlap <- FALSE
-  exports <- sort(getNamespaceExports('agecraft'))
+  exports <- sort(setdiff(getNamespaceExports('agecraft'),
+                         c('mixed_age_scheme', 'is_mixed_age_scheme')))
   expect_identical(exports, sort(names(baseline)))
   for (n in exports) {
     x <- getExportedValue('agecraft', n)

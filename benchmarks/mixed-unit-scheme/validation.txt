@@ -1,0 +1,14 @@
+Validation on Linux, R 4.6.2, 2026-12-15:
+- devtools::document(): regenerated help and NAMESPACE; existing-style private
+  scheme-hook annotation advisories remain.
+- New mixed-scheme tests: 151 assertions included in the full suite.
+- devtools::test(): 6773 passes, zero failures/warnings, one optional mudnester skip.
+- devtools::check(document = FALSE): 0 errors, 0 warnings, 3 existing notes.
+- Installed tests, examples and all nine vignette rebuilds passed.
+- Initial worktree .git pointer note fixed by .Rbuildignore; final hidden-file check OK.
+- Original 30 public exports/signatures and 112 registrations/method formals
+  asserted unchanged before adding two exports and three methods to the snapshot.
+- Paired benchmark output identity passed at 10, 1000, 100000 and 1000000 rows.
+- Generated help rendered to text/HTML and inspected.
+- git diff --check passed.
+No remote CI, merge, version increment or dependency change.

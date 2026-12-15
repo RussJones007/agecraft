@@ -13,6 +13,9 @@
 #'   `"group_to_age"`, or `"none"`. Near-boundary results can depend on conversion
 #'   direction through floating-point rounding; see the Floating-point precision
 #'   section in [age()] for consistent-unit guidance and the limits of `"none"`.
+#' @details A [mixed_age_scheme()] explicitly selects fixed-duration conversions.
+#'   Its stored rules apply without additional approximation consent;
+#'   `convert_units = "none"` still requires matching day coordinates.
 #' @param allow_approx Allow potentially approximate numerical conversion between
 #'   month and year, or between either calendar unit and finer units. Defaults to
 #'   FALSE, as in [categorize_age()]. Calendar month and year coordinates cannot
@@ -84,7 +87,9 @@ classify_age_scheme <- function(ages, scheme,
       age_abort("present ages must be finite and nonnegative")
     }
   }
-  aligned <- age_align_units(ages, groups, convert_units, allow_approx)
+  rules <- if (is_mixed_age_scheme(scheme)) scheme$conversion_rules else NULL
+  aligned <- age_align_units(ages, groups, convert_units, allow_approx,
+                             conversion_rules = rules)
   domain <- age_classification_domain(scheme, ages, convert_units)
   locations <- age_interval_locations(aligned$age, aligned$haystack %||% groups, domain)
   keep <- !is.na(locations$haystack) & !missing[locations$needles]
