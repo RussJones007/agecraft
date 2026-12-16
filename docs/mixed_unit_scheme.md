@@ -151,3 +151,18 @@ registration and the local compiler flag. Installed tests, examples and all nine
 vignette rebuilds passed. Hidden-file checking is now OK. Evidence is retained in
 `benchmarks/mixed-unit-scheme/package-check.log` and `validation.txt`.
 `git diff --check` passed. The branch is for review and has not been merged.
+
+## Retention and integration decision — 2026-12-15
+
+The maintainer approved retaining this implementation and merging it into main.
+The addition supplies mixed-unit source bands with a separate fixed-duration
+conversion policy, normalized ivs-backed day intervals, and the existing
+age-scheme classification/provenance workflows. It deliberately preserves
+ordinary-scheme approximation safeguards. Birth dates need not be retained when
+elapsed-day ages are saved. Calendar-anniversary mixed schemes remain outside
+this implementation.
+
+The implementation is committed as 3f5bb78. Its initial measurements and checks
+above describe the original branch baseline. Integration must preserve main's
+subsequent classification optimizations and documentation, and refresh validation
+and benchmarks against that combined implementation before publishing main.
