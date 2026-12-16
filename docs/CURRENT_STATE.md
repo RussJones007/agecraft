@@ -1,3 +1,24 @@
+# Mixed-unit scheme integration: 0.1.0.9007 — 2026-12-15
+
+The maintainer approved retaining and publishing mixed-unit duration schemes.
+Main now includes `mixed_age_scheme()` and `is_mixed_age_scheme()`, a concrete
+age-scheme subclass with separately stored source bands and conversion rules.
+Normalized day intervals reuse ivs and main's optimized classification engine.
+Fixed-duration defaults apply only to the new class; ordinary age/scheme
+approximation safeguards remain unchanged. Scheme serialization retains the
+conversion factors; elapsed-day observations allow later classification without
+retained birth dates. Policy/band edits rebuild intervals and track provenance.
+
+Integration preserves main's classification/elapsed-age optimizations and local
+age-conventions/benchmarking-vignette work. Version/date are 0.1.0.9007 and
+2026-12-15. Initial evidence is archived separately from refreshed integrated
+benchmarks. See [the integration report](mixed_unit_scheme.md) for results and
+validation. The integrated development suite passed 6,845 assertions with no
+failures/warnings and one optional skip. Package check passed with zero errors
+and warnings, three existing notes, installed tests, examples and vignette
+rebuilds. Historical branch-only status below
+describes the pre-merge work.
+
 # Mixed-unit duration scheme branch — 2026-12-15
 
 Implemented on `codex/mixed-unit-scheme`, in an attached isolated worktree.

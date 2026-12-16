@@ -16,3 +16,8 @@ class's full contract.
 See [the implementation report](../../docs/mixed_unit_scheme.md) for the
 architecture choice, interpretation, limitations and results table. No timing
 thresholds are imposed on tests.
+
+The current files describe the integrated optimized engine. `initial-branch/`
+retains the original branch's measurements and validation. Integration timings
+were collected before the metadata-only version increment from 0.1.0.9006 to
+0.1.0.9007; the session record intentionally retains the measured version.

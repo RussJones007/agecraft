@@ -19,7 +19,7 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base
 
 other attached packages:
-[1] agecraft_0.1.0.9005 testthat_3.3.2
+[1] agecraft_0.1.0.9006 testthat_3.3.2
 
 loaded via a namespace (and not attached):
  [1] compiler_4.6.2    brio_1.1.5        Rcpp_1.1.2        stringr_1.6.0

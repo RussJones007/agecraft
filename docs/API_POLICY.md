@@ -9,7 +9,8 @@ conversion consent for this class only. Existing public signatures, ordinary
 scheme conversion defaults, age/interval representations and date calculations
 are unchanged. The release API fixture was extended only after asserting that
 all existing exports, signatures, registrations and method formals were intact.
-This branch does not change the package version or authorize integration.
+The maintainer subsequently authorized integration into main as development
+version 0.1.0.9007. Existing ordinary-class defaults remain unchanged.
 
 ## Approved pre-CRAN scheme policy simplification — 2026-12-12
 

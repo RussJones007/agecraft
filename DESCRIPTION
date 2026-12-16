@@ -1,8 +1,8 @@
 Package: agecraft
 Type: Package
 Title: Age Calculation and Grouping
-Version: 0.1.0.9006
-Date: 2026-12-14
+Version: 0.1.0.9007
+Date: 2026-12-15
 Authors@R: person(
     "Russ", "Jones",
     role = c("aut", "cre"),

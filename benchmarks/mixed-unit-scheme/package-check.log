@@ -7,7 +7,7 @@ Setting env vars:
 • CXX17FLAGS: -Wall -pedantic
 • CXX20FLAGS: -Wall -pedantic
 ── R CMD build ─────────────────────────────────────────────────────────────────
-* checking for file ‘/home/russ/.codex/worktrees/mixed-unit-scheme/agecraft/DESCRIPTION’ ... OK
+* checking for file ‘/home/russ/.codex/worktrees/elapsed-and-classification/agecraft/DESCRIPTION’ ... OK
 * preparing ‘agecraft’:
 * checking DESCRIPTION meta-information ... OK
 * cleaning src
@@ -16,7 +16,7 @@ Setting env vars:
 * cleaning src
 * checking for LF line-endings in source and make files and shell scripts
 * checking for empty or unneeded directories
-* building ‘agecraft_0.1.0.9005.tar.gz’
+* building ‘agecraft_0.1.0.9007.tar.gz’
 
 ══ Checking ════════════════════════════════════════════════════════════════════
 Setting env vars:
@@ -27,7 +27,7 @@ Setting env vars:
 • _R_CHECK_PACKAGES_USED_IGNORE_UNUSED_IMPORTS_: FALSE
 • NOT_CRAN                                     : true
 ── R CMD check ─────────────────────────────────────────────────────────────────
-* using log directory ‘/tmp/RtmpLrjep9/filef7a5498a83b/agecraft.Rcheck’
+* using log directory ‘/tmp/Rtmpc79mZh/file311a5fa2e19a/agecraft.Rcheck’
 * using R version 4.6.2 (2026-10-29)
 * using platform: x86_64-pc-linux-gnu
 * R was compiled by
@@ -35,11 +35,11 @@ Setting env vars:
     GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 * running under: Linux Mint 22.1
 * using session charset: UTF-8
-* current time: 2026-12-15 17:49:28 UTC
+* current time: 2026-12-16 02:28:51 UTC
 * using options ‘--no-manual --as-cran’
 * checking for file ‘agecraft/DESCRIPTION’ ... OK
 * checking extension type ... Package
-* this is package ‘agecraft’ version ‘0.1.0.9005’
+* this is package ‘agecraft’ version ‘0.1.0.9007’
 * package encoding: UTF-8
 * checking package namespace information ... OK
 * checking package dependencies ... INFO
@@ -50,7 +50,7 @@ Package suggested but not available for checking: ‘mudnester’
 * checking for hidden files and directories ... OK
 * checking for portable file names ... OK
 * checking for sufficient/correct file permissions ... OK
-* checking whether package ‘agecraft’ can be installed ... [17s/11s] OK
+* checking whether package ‘agecraft’ can be installed ... [17s/12s] OK
 * used C++ compiler: ‘x86_64-linux-gnu-g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
 * checking installed package size ... OK
 * checking package directory ... OK
@@ -114,21 +114,21 @@ Compilation used the following non-portable flag(s):
 * checking examples ... OK
 * checking for unstated dependencies in ‘tests’ ... OK
 * checking tests ...
-  Running ‘testthat.R’ [78s/78s]
- [80s/78s] OK
+  Running ‘testthat.R’ [83s/82s]
+ [84s/82s] OK
 * checking for unstated dependencies in vignettes ... OK
 * checking package vignettes ... OK
-* checking re-building of vignette outputs ... [25s/16s] OK
+* checking re-building of vignette outputs ... [28s/18s] OK
 * checking for non-standard things in the check directory ... OK
 * checking for detritus in the temp directory ... OK
 * DONE
 
 Status: 3 NOTEs
 See
-  ‘/tmp/RtmpLrjep9/filef7a5498a83b/agecraft.Rcheck/00check.log’
+  ‘/tmp/Rtmpc79mZh/file311a5fa2e19a/agecraft.Rcheck/00check.log’
 for details.
-── R CMD check results ──────────────────────────────── agecraft 0.1.0.9005 ────
-Duration: 2m 16.8s
+── R CMD check results ──────────────────────────────── agecraft 0.1.0.9007 ────
+Duration: 2m 26.8s
 
 ❯ checking top-level files ... NOTE
   Non-standard file/directory found at top level:

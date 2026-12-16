@@ -1,9 +1,12 @@
 # Mixed-unit duration schemes
 
+The initial sections record the original branch evaluation. The integration
+section at the end describes the approved addition to main and refreshed results.
+
 Branch: `codex/mixed-unit-scheme`, based on `852c6f1` from the current validated
 scheme checkout. The original checkout and its untracked comparative benchmarks
-were left untouched. The new worktree is attached to the chat. No merge, version
-increment, dependency change or native algorithm change is included.
+were left untouched. The new worktree is attached to the chat. At that stage, no merge, version
+increment, dependency change or native algorithm change was included.
 
 ## Architecture decision
 
@@ -166,3 +169,51 @@ The implementation is committed as 3f5bb78. Its initial measurements and checks
 above describe the original branch baseline. Integration must preserve main's
 subsequent classification optimizations and documentation, and refresh validation
 and benchmarks against that combined implementation before publishing main.
+
+
+## Integration into main — 2026-12-15
+
+The retained implementation and summary commit 90ab46f were merged into main as
+3fec42f. Main's newer compiled classification/elapsed-age optimizations and its
+local age-conventions/benchmarking-vignette commit were preserved. Remote research
+exclusions were reconciled first. Conflicts were limited to the NEWS introduction
+and a duplicate worktree build exclusion; both intended behaviors were retained.
+
+The initial benchmark/check files are archived under
+`benchmarks/mixed-unit-scheme/initial-branch/`. Refreshed measurements and checks
+at the parent directory describe integration with the optimized engine. The
+historical table above describes the initial branch, not current main throughput.
+
+### Refreshed integration benchmarks
+
+Paired synthetic workloads, identical normalized definitions, one million
+observations, seven attempted iterations. GC filtering retained only one
+non-GC sample for ordinary month conversion, so its timing is particularly
+uncertain; retained iteration/GC counts are in the CSV. The run used main's optimized engine before the
+metadata-only version increment to 0.1.0.9007; session information retains the
+measured 0.1.0.9006 version. Output identity passed at every tested size.
+
+| Operation | Mixed ms | Ordinary ms | Mixed allocated MB | Ordinary allocated MB |
+| --- | ---: | ---: | ---: | ---: |
+| day classification | 125.2 | 124.6 | 12.0 | 12.0 |
+| month conversion and classification | 132.2 | 134.3 | 36.0 | 72.0 |
+| elapsed-date classification | 177.1 | 170.7 | 116.0 | 116.0 |
+| all memberships | 468.5 | 478.9 | 610.0 | 610.0 |
+
+The integrated single-assignment paths benefit from main's newer engine.
+Scheme storage remains 8,832 versus 4,720 bytes. Timings remain host- and
+GC-sensitive; these are comparative measurements, not performance guarantees.
+No benchmark timing threshold or existing semantic test was weakened.
+
+### Integration validation
+
+`devtools::test()` on the combined implementation at version 0.1.0.9007 passed
+6,845 assertions with zero failures/warnings and one optional mudnester skip.
+Main's 72 optimization assertions and all 151 mixed-scheme assertions are
+included. The merge preserves main's native source and Rcpp exports unchanged.
+`devtools::check(document = FALSE)` passed with zero errors/warnings and three
+existing notes (experiments directory, purrr_eval registration and compiler flag).
+Installed tests, examples and vignette rebuilds passed. Refreshed evidence is in
+`benchmarks/mixed-unit-scheme/package-check.log` and `validation.txt`. The final
+summary/version commit contains metadata, documentation and evidence changes;
+production code matches the checked merge. No remote CI result is asserted.
