@@ -274,6 +274,133 @@ dates. This safeguard also applies to `units` inputs whose calculation basis is
 unknown. Existing month/year conversion calls must explicitly opt in if numerical
 conversion is intended.
 
+## Mixed-unit bands without retaining birth dates
+
+For duration-based reporting, a single scheme can express newborn bands in days,
+infant bands in months, and later bands in years. `mixed_age_scheme()` preserves
+those source units and stores a conversion policy separately from its normalized
+day intervals. The following pediatric bands are illustrative, not an official
+reporting standard.
+
+```{r mixed-scheme-create}
+pediatric_bands <- data.frame(
+  start = c(0, 28, 6, 1),
+  end = c(28, 6, 1, Inf),
+  start_unit = c("day", "day", "month", "year"),
+  end_unit = c("day", "month", "year", "year"),
+  label = c("Neonatal", "Young infant", "Older infant", "One year and older")
+)
+pediatric <- mixed_age_scheme(
+  pediatric_bands,
+  id = "example_pediatric",
+  name = "Illustrative pediatric duration bands",
+  domain = c(0, Inf)
+)
+pediatric
+```
+
+All bands include their lower boundary and exclude their upper boundary.
+The declared domain is in normalized days. Inspect the original bands alongside
+the normalized definitions and the saved conversion assumptions:
+
+```{r mixed-scheme-inspect}
+pediatric$bands
+as.data.frame(pediatric)
+pediatric$conversion_rules
+pediatric$conversion_rules$factors[c("month", "year")]
+```
+
+The default factors are captured from `units`: approximately 30.43685 days per
+month and 365.24220 days per year on this backend. They are stored with the
+scheme, together with their provider and version, and reused after serialization.
+These are fixed-duration approximations, not calendar anniversaries. Creating a
+mixed-unit scheme explicitly selects that policy; ordinary `age_scheme()`
+conversion safeguards described above are unchanged. `age_intervals(pediatric)`
+returns the normalized day intervals, and `summary(pediatric)` includes coverage,
+provenance and conversion metadata.
+
+### Retain elapsed-day ages
+
+When birth and reference dates are initially available, calculate elapsed-day
+ages before discarding the dates. These synthetic observations include day 28,
+which starts the second band, and day 180, which will expose the effect of a
+changed month definition.
+
+```{r mixed-scheme-retain-ages}
+birth_date <- as.Date("2025-01-01") + 0:4
+reference_date <- birth_date + c(7, 28, 180, 200, 400)
+elapsed_ages <- calculate_age(birth_date, reference_date, unit = "day")
+rm(birth_date, reference_date)
+
+assigned <- categorize_age(elapsed_ages, by = pediatric, convert_units = "none")
+as.character(assigned)
+```
+
+The assignments are Neonatal, Young infant, Young infant, Older infant, and
+One year and older. No birth dates are needed to classify these retained ages.
+`convert_units = "none"` keeps observations and definitions on the same day
+coordinate. Retaining only an assigned category would lose the age detail needed
+for arbitrary later schemes. Conversely, elapsed days cannot reconstruct exact
+calendar-month or calendar-year ages without the original date context.
+
+### Change the conversion rules
+
+Suppose the reporting convention instead defines a month as 30 days and a year
+as 360 days. Copy the scheme and replace its rule metadata, retaining an explicit
+record of that local convention:
+
+```{r mixed-scheme-change-rules}
+pediatric_30_360 <- pediatric
+rules <- pediatric$conversion_rules
+rules$factors["month"] <- 30
+rules$factors["year"] <- 360
+rules$provider <- "Local convention"
+rules$provider_version <- "1"
+pediatric_30_360$conversion_rules <- rules
+
+data.frame(
+  age_days = as.numeric(elapsed_ages),
+  original = as.character(assigned),
+  revised = as.character(categorize_age(
+    elapsed_ages, by = pediatric_30_360, convert_units = "none"
+  ))
+)
+```
+
+Day 180 changes from Young infant to Older infant: six months now equals exactly
+180 days, and the boundary belongs to the later band. The original scheme remains
+unchanged. Replacing the rules validates the candidate, rebuilds day intervals,
+recalculates coverage, and records a derivative in
+`pediatric_30_360$derived_from`. Edit the source `bands` or `conversion_rules`
+rather than replacing normalized mixed-scheme intervals directly.
+
+### Save inputs for later classification
+
+Save both the elapsed ages and the selected scheme. This temporary file makes
+the example runnable without writing to a personal directory; use a chosen RDS
+path for an actual analysis archive.
+
+```{r mixed-scheme-save-reclassify}
+classification_file <- tempfile("agecraft-classification-", fileext = ".rds")
+saveRDS(
+  list(ages = elapsed_ages, scheme = pediatric_30_360),
+  classification_file
+)
+
+saved_inputs <- readRDS(classification_file)
+later_assigned <- categorize_age(
+  saved_inputs$ages, by = saved_inputs$scheme, convert_units = "none"
+)
+as.character(later_assigned)
+unlink(classification_file)
+```
+
+The restored scheme retains the chosen factors, source bands and provenance;
+the saved list contains no birth or reference dates. Category assignments retain
+normalized interval definitions, not the complete conversion policy, so keep the
+scheme with the analysis inputs or results. See `?mixed_age_scheme` for the full
+rule metadata and editing contract.
+
 ## An overlapping classification
 
 The following bands are invented to illustrate overlapping memberships. They
