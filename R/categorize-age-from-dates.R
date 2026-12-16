@@ -34,6 +34,10 @@
 #'   reference dates through `as.Date()` as in [calculate_age()]. POSIXct births
 #'   require POSIXct reference dates. No current-date default is used.
 #'
+#'   Mixed-unit schemes created by [mixed_age_scheme()] use elapsed days and
+#'   their saved duration rules, including for month/year source boundaries.
+#'   No calendar-month or yearly-anniversary calculation is used for these schemes.
+#'
 #'   Existing `agecraft.end_before_start` and `agecraft.classify.unmatched`
 #'   options control reversed dates and unmatched ages. Missing date pairs do
 #'   not themselves warn. Scheme construction warnings are not repeated.

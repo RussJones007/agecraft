@@ -216,6 +216,7 @@ validate_age_scheme <- function(x) {
 
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
+  if (is_mixed_age_scheme(x)) return(mixed_scheme_assess(x))
   x <- interval_scheme_current(x)
   interval_scheme_assess_impl(x, is_age_scheme, age_scheme_validate_intervals,
                               age_scheme_validate_domain, age_interval_has_overlaps,

@@ -1,3 +1,13 @@
+# Branch development: mixed-unit duration schemes
+
+* Add `mixed_age_scheme()` as an age-scheme subclass with original endpoint units
+  and separate, serialized fixed-duration conversion metadata. Reuse day-based
+  ivs intervals, validation, classification, coverage and derivative tracking.
+* Capture default conversion factors from units. The new scheme explicitly opts
+  into duration approximations; ordinary scheme defaults remain unchanged.
+* Support inspection, policy/band replacement and date classification using
+  elapsed days without retaining birth or reference dates.
+
 # agecraft 0.1.0.9006 (development version)
 
 ## Existing-age classification and elapsed-age performance

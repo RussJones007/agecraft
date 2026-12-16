@@ -51,6 +51,10 @@ is not replicated per observation; retain the scheme separately.
 Return every membership in an age scheme
 }
 \details{
+A \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} explicitly selects fixed-duration conversions.
+Its stored rules apply without additional approximation consent;
+\code{convert_units = "none"} still requires matching day coordinates.
+
 Multiple rows for an observation are intentional. Overlapping groups
 cannot be summed as mutually exclusive population categories. This interface
 never silently selects the first matching group. For a single factor or

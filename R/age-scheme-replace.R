@@ -27,6 +27,13 @@ interval_scheme_update <- function(x, fields, values) {
   }
   candidate <- before
   candidate[fields] <- values
+  if (is_mixed_age_scheme(x)) {
+    if ("intervals" %in% fields) {
+      age_abort("Replace bands rather than normalized mixed-scheme intervals")
+    }
+    candidate$bands <- mixed_scheme_bands(candidate$bands)
+    candidate$intervals <- mixed_scheme_intervals(candidate$bands, candidate$conversion_rules)
+  }
   if (identical(candidate, before)) return(x)
   if (!"derived_from" %in% names(candidate)) candidate["derived_from"] <- list(NULL)
   substantive <- !identical(interval_scheme_definition(x, before),

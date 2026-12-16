@@ -1,3 +1,16 @@
+## Mixed-unit duration scheme extension — 2026-12-15
+
+The requested experimental branch adds `mixed_age_scheme()` and
+`is_mixed_age_scheme()`, plus print, format and data-frame methods. Its class vector
+is `c("agecraft_mixed_scheme", "agecraft_scheme", "agecraft_interval_scheme")`.
+It stores normalized day intervals plus separate source-band and conversion-rule
+metadata. Construction explicitly selects fixed-duration semantics and supplies
+conversion consent for this class only. Existing public signatures, ordinary
+scheme conversion defaults, age/interval representations and date calculations
+are unchanged. The release API fixture was extended only after asserting that
+all existing exports, signatures, registrations and method formals were intact.
+This branch does not change the package version or authorize integration.
+
 ## Approved pre-CRAN scheme policy simplification — 2026-12-12
 
 `age_scheme(..., allow_overlap = FALSE)` replaces the former character `type`

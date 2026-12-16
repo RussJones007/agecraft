@@ -1,3 +1,12 @@
+## Mixed-unit duration schemes — 2026-12-15
+
+`agecraft_mixed_scheme` descends from `agecraft_scheme`: its normalized day
+intervals satisfy the existing concrete age-scheme contract. Separate original
+bands and frozen conversion metadata extend the definition. It is not a new
+observation vector or a replacement interval representation. See
+[mixed-unit implementation](mixed_unit_scheme.md) for the sibling comparison,
+validation, limitations and measured performance.
+
 > Current formal S3 identifiers (2026-12-12): `agecraft_age`,
 > `agecraft_interval`, `agecraft_group`, `agecraft_scheme`. Constructors and
 > predicates retain their public names. See [the naming policy](API_POLICY.md)

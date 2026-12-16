@@ -1,3 +1,20 @@
+# Mixed-unit duration scheme branch — 2026-12-15
+
+Implemented on `codex/mixed-unit-scheme`, in an attached isolated worktree.
+`mixed_age_scheme()` creates an `agecraft_mixed_scheme` subclass of the existing
+age scheme, with source bands and separate saved fixed-duration conversion
+metadata. The existing ivs day-coordinate engine handles classification and
+coverage. The new class chooses duration conversion explicitly; ordinary scheme
+and age defaults remain unchanged. Dates need not be retained. Validated policy
+or band edits rebuild definitions and track derivatives atomically.
+
+Full development suite: 6,773 passes, zero failures/warnings, one optional skip.
+Paired synthetic benchmarks through one million observations and the class
+architecture decision are in [the implementation report](mixed_unit_scheme.md).
+No merge, version increment or dependency change is included. Package-check
+passed with zero errors/warnings and three existing notes; installed tests,
+examples and all nine vignette rebuilds passed. Details are in that report.
+
 # Built-in scheme catalog
 
 The package supplies ten complete nonoverlapping year-based partitions:

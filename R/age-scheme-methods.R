@@ -82,6 +82,10 @@ print.agecraft_summary_scheme <- function(x, ...) {
       paste(value, collapse = ", ")
     cat(field, ": ", text, "\n", sep = "")
   }
+  if (!is.null(x$conversion_rules)) {
+    cat("Conversion policy:", x$conversion_rules$policy, "\n")
+    print(x$conversion_rules$factors)
+  }
   cat("Uncovered domain intervals:\n")
   if (is.null(x$gaps)) cat("unknown\n") else print(x$gaps)
   if (!is.null(x$derived_from)) {
