@@ -16,19 +16,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(agecraft)
 ```
 
-Calculating ages from one date to another and categorizing those into defined useful groups is a common data analysis
-task. An age is an *interval* of time between a beginning date and some ending date and commonly stated as a whole
-number. For example, a birth date of November 30, 1987 and an ending date at graduation on May 30, 2005 results in an
-age of 18 years. Technically it is 18.5 years, but it is usually stated as just the whole number - 18 .  Using the
-calendar to calculate an age involving birthdays, leap years, time units, and age group boundaries can make the
-calcuation details surprisingly fiddly.
+Calculating ages from dates and categorizing them into useful groups is a common data analysis task. **Age** is a duration of time measured from a beginning date to a reference date and is commonly expressed as a whole number of completed time units years. For example, a birth date of November 30, 1987, and a reference date of May 30, 2005, yields an age of 18 years. The elapsed time is approximately 18.5 years, but is usually reported as the whole number of completed years: 18. Calculating age correctly can be surprisingly complex because factors such as birthdays, leap years, time units, and age-group boundaries must all be handled consistently.
 
-**agecraft** provides functions and classes for calculating ages, defining age groups, and assigning ages to those
-groups. It handles those fiddly details in a flexible framework built around vectors, keeping track of whether ages are
-measured in days, weeks, months, or years. It also preserves information about the groups so you can use them in tables
-and analyses. This introduction walks through a simple workflow using ordinary R vectors and data frames.
-
-## Load the package
+The **agecraft** package provides functions and classes for calculating ages from dates, defining age groups, and assigning ages to those groups. It handles the subtle details involved in age calculations within a flexible framework built around vectors, while keeping track of whether ages are measured in seconds, minutes, hours, days, weeks, months, or years. The package also preserves information about age groups so it can be carried forward into tables, summaries, and analyses. This introduction walks through a simple workflow using ordinary R vectors and data frames.
 
 Once agecraft is installed, load it with:
 
@@ -36,13 +26,13 @@ Once agecraft is installed, load it with:
 library(agecraft)
 ```
 
-The main functions we will use in this introduction are `calculate_age()` and `categorize_age()`.
 
 ## Meet the age class
 
-The `agecraft_age` class is a type of numeric vector with "ages" that have one common time unit, such as day, week, month, or
-year. The class tells R how to display the values and how supported operations should handle them. It is the class that
-lets R display a calculated age of **2.75 years** as **2**, while keeping the full value.
+The agecraft_age class is a type of numeric vector that stores ages expressed in a common time unit, such as days,
+weeks, months, or years. The class tells R how to display the values and how supported operations should handle them.
+For display purposes, ages are shown as completed units. For example, an age of **2.75** years is displayed as **2
+years**, while the full value of **2.75** years is retained internally.
 
 An `agecraft_age` vector can:
 
@@ -52,24 +42,30 @@ An `agecraft_age` vector can:
 - Retain its unit when you select, sort, or combine observations.
 - Supply its stored fractional values when you classify ages into groups.
 
-If you have a vector of numbers representing ages, you can construct a vector of **age** directly using the `age()` function:
+You can easily convert a numeric vector to an agecraft_age vector using a time unit loike 'yaer' and the `age()` function:
 
 ```{r meet-age}
 # ages as a numeric vector
 ages_vec <- c(1, 2.75, 5.025, 6.8, 10, 4, 15.780258)
+
 # Directly create the age vector
 example_age <- age(ages_vec, unit = "year")
 example_age
+
 as.numeric(example_age)
 as.integer(example_age)
+
+# The time units of the the age
 units(example_age)
+
 summary(example_age)
 ```
 
-The ages are printed as whole numbers, with the time unit (year) and vector length [7] shown above them. The stored
-values retain their fractional parts. Use `as.numeric()` to extract those values, including the fractional parts, or
-`as.integer()` to extract only the completed whole units. To display the ages as character strings that include the
-fractional parts, you can use he `format()` function with the `fractional` argument set to `TRUE`:
+When an age vector is displayed it shows the class name, time unit (year) and vector length [7], followed by the age
+values as completed units, in this case 'years' . The `as.numeric()` function converts the vector back to an ordinary
+numeric vector revealing the original values including any fractional parts.  You can also use `as.integer()`
+to extract only the completed whole units. To display the ages as character strings that include the fractional values,
+you can use the `format()` function with the `fractional` argument set to `TRUE`:
 
 ```{r show-fractions}
 format(example_age, fractional = TRUE)
@@ -84,7 +80,7 @@ The dates used should be actual "Date" or 'POSIXct' (date-time) objects, not ord
 ### Age on a reference date
 
 If you wanted to calculate the age for each person who visited a clinic on July 2, 2024, you can do so
-by using the one visit date for the `end` argument in `calculate_age()`.
+by using the visit date for the `end` argument in `calculate_age()`.
 
 ```{r reference-date}
 birth_dates <- as.Date(c("2024-01-01", "2022-01-01", "2020-01-01", "2010-01-01", "1985-01-01"))
@@ -93,15 +89,13 @@ ages <- calculate_age(start = birth_dates, end = reference_date)
 ages
 ```
 
-Notice how the ages arep rinted with information of the class `agecraft_age`, the time unit `(year)` and length `[7]`.
-
 One reference date was used for every birth date. In this case the `end` argument has a length of one and is recycled
 to the same length as the start dates. The R tidyverse recycling rule convention is used, that is, if either argument
 has a length of one and the other has a length greater than one, then the single argument will be recycled to the same
 size as the larger length argument. Otherwise the length of both arguments must be the same.
 
-The calculate_age() default time unit is **year**.  You can change the time to other scales including day, week,month,
-hour, etc.  You can read about the other arguments and details fo the function by entering `?calculate_age`.
+The calculate_age() function has a 'unit' argument.  It defaults to  **year** but other time units can be specified
+including; second, minute, hour, day, week,month, hour, etc.  
 
 ### Age today
 
@@ -117,8 +111,8 @@ based on "today" naturally change with every day that the calculate_age() functi
 
 ### Age at an event
 
-For age at a visit, enrollment, or another event, give each observation its own event date. The birth dates and event
-dates should have the same length, or one of the two vectors must have length one as stated in the previous section.
+For ages at a visit, enrollment, or another event, give each observation its own event date. The start (birth dates) and 
+end (event dates) should have the same length, or one of the two vectors must have length one as stated in the previous section.
 
 ```{r event-dates}
 event_birth_date <- as.Date("2001-09-11")
@@ -130,7 +124,7 @@ data.frame(birth_date = event_birth_date, event_date = event_dates,
            age_at_event = ages_at_event)
 ```
 
-An end date before its corresponding start date is not condiered valid and produces `NA` for that entry. A warning is
+An end date before its corresponding start date is not considered valid and produces `NA` for that entry. A warning is
 issued reporting the number of entries where the date ordering is invalid. Missing dates also produce `NA`,
 without contributing to the warning count.
 
