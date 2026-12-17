@@ -3,6 +3,8 @@
 #library(agecraft)
 devtools::load_all(recompile = FALSE, debug = FALSE)
 
+c(10, 10.5, 6.276, 40.214, NA) |> summary()
+
 bdays <- sample(1:as.integer(as.Date("2026-09-30")), replace = TRUE, size = 10^6)
 event_days <- sample(35:as.integer(365.2478 * 90), replace = TRUE, size = 10^6)
 head(bdays) |> class()
