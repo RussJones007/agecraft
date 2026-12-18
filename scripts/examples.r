@@ -11,7 +11,11 @@ head(bdays) |> class()
 head(event_days) |> class()
 event_dates <- (bdays + event_days) |> as.Date()
 event_dates |> head()
+getOption(x = "agecraft.end_before_start")
+options(agecraft.end_before_start = "error")
 
+rnorm(n = 10, mean = 3, sd = 2)
+rnorm(n = 10, mean = 3, sd = 2)
 
 library(microbenchmark)
 library(lubridate)

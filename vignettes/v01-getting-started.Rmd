@@ -1,5 +1,5 @@
 ---
-title: "01. Getting started with agecraft"
+title: "01. Getting started with  = craft"
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -42,10 +42,10 @@ An `agecraft_age` vector can:
 - Retain its unit when you select, sort, or combine observations.
 - Supply its stored fractional values when you classify ages into groups.
 
-You can easily convert a numeric vector to an agecraft_age vector using a time unit loike 'yaer' and the `age()` function:
+You can easily convert a numeric vector to an agecraft_age vector using a time unit like 'year' and the `age()` function:
 
 ```{r meet-age}
-# ages as a numeric vector
+# Simulated ages as a numeric vector
 ages_vec <- c(1, 2.75, 5.025, 6.8, 10, 4, 15.780258)
 
 # Directly create the age vector
@@ -65,7 +65,7 @@ When an age vector is displayed it shows the class name, time unit (year) and ve
 values as completed units, in this case 'years' . The `as.numeric()` function converts the vector back to an ordinary
 numeric vector revealing the original values including any fractional parts.  You can also use `as.integer()`
 to extract only the completed whole units. To display the ages as character strings that include the fractional values,
-you can use the `format()` function with the `fractional` argument set to `TRUE`:
+you can use the `format()` method with the `fractional` argument set to `TRUE`:
 
 ```{r show-fractions}
 format(example_age, fractional = TRUE)
@@ -75,7 +75,6 @@ format(example_age, fractional = TRUE)
 
 Most age calculation workflows start with dates rather than numeric ages. The `calculate_age()` function is used for
 that purpose. It needs a `start`, like a birth date and an `end` date or time at which point you want to know the age. 
-The dates used should be actual "Date" or 'POSIXct' (date-time) objects, not ordinary text.
 
 ### Age on a reference date
 
@@ -83,19 +82,19 @@ If you wanted to calculate the age for each person who visited a clinic on July 
 by using the visit date for the `end` argument in `calculate_age()`.
 
 ```{r reference-date}
-birth_dates <- as.Date(c("2024-01-01", "2022-01-01", "2020-01-01", "2010-01-01", "1985-01-01"))
+birth_dates    <- as.Date(c("2024-01-02", "2022-01-01", "2020-03-02", "2010-05-19", "1985-08-28", "2023-07-01"))
 reference_date <- as.Date("2024-07-02")
-ages <- calculate_age(start = birth_dates, end = reference_date)
+ages           <- calculate_age(start = birth_dates, end = reference_date)
 ages
 ```
 
-One reference date was used for every birth date. In this case the `end` argument has a length of one and is recycled
+One reference date was used for the 'end' date. In this case the `end` argument has a length of one and was recycled
 to the same length as the start dates. The R tidyverse recycling rule convention is used, that is, if either argument
 has a length of one and the other has a length greater than one, then the single argument will be recycled to the same
 size as the larger length argument. Otherwise the length of both arguments must be the same.
 
 The calculate_age() function has a 'unit' argument.  It defaults to  **year** but other time units can be specified
-including; second, minute, hour, day, week,month, hour, etc.  
+including; second, minute, hour, day, week, month, hour, etc.  
 
 ### Age today
 
@@ -105,7 +104,7 @@ To calculate ages as of today, supply today's date:
 calculate_age(start = birth_dates, end = Sys.Date())
 ```
 
-You can also omit `end` entirely: `calculate_age(start = birth_dates)` uses the current date-time by default. Results
+If you omit the `end`, the function will default to using the current date-time. Results
 based on "today" naturally change with every day that the calculate_age() function is run. This example was created on
 `r format(Sys.Date(), "%m/%d/%Y")` so each calculated age is based on using that date.
 
@@ -115,33 +114,32 @@ For ages at a visit, enrollment, or another event, give each observation its own
 end (event dates) should have the same length, or one of the two vectors must have length one as stated in the previous section.
 
 ```{r event-dates}
-event_birth_date <- as.Date("2001-09-11")
-event_dates <- as.Date(c("2019-09-01", "2019-08-15", "2023-12-09", "2024-04-01", "2024-11-01"))
+event_birth_date   <- as.Date("2001-09-11")
+event_dates        <- as.Date(c("2019-09-01", "2019-08-15", "2023-12-09", "2024-04-01", "2024-11-01"))
 names(event_dates) <- c("hs_grad", "college_start", "college_grad", "grad_trip", "job")
-ages_at_event <- calculate_age(start = event_birth_date, end = event_dates)
+ages_at_event      <- calculate_age(start = event_birth_date, end = event_dates)
 
 data.frame(birth_date = event_birth_date, event_date = event_dates,
            age_at_event = ages_at_event)
 ```
 
 An end date before its corresponding start date is not considered valid and produces `NA` for that entry. A warning is
-issued reporting the number of entries where the date ordering is invalid. Missing dates also produce `NA`,
-without contributing to the warning count.
+issued reporting the number of entries where the date ordering is invalid. Missing dates in either `start` or `end`  also produce `NA`, but do not issue a warning. 
 
 ```{r reversed-dates, warning=TRUE}
 calculate_age(as.Date("2024-01-01"),
               as.Date(c("2023-12-31", "2025-01-01", NA)))
 ```
 
-The default is getOption("agecraft.end_before_start", "warn"). Sometimes, you may want to stop when an end date comes
-before its start date so you can check whether the dates were reversed. Set options(agecraft.end_before_start = "error")
-to apply this behavior throughout a validation session. Use options(agecraft.end_before_start = "warn") to restore
-warnings. Incorrect input types and incompatible vector lengths still raise errors.
+By default, when an `end` date occurs before its corresponding `start` date the function issues a warning and continues
+execution . For data validation or quality-control workflows, you may prefer the function to stop with an error so the
+issue can be investigated immediately. Set options(agecraft.end_before_start = "error") to enable this behavior. To restore the
+default warning behavior, set the option to "warn".
 
 ### Choose a unit
 
-Use the `unit` argument in the `calculate_age()` function to ask for year, month, week, day, hour, minute, or second.
-The default is "year". Note that a 'singular' unit name is used :
+Use the `unit` argument in the `calculate_age()` function to ask for `year`, `month`, `week`, `day`, `hour`, `minute`,
+or `second`. The default is "year". Note that a 'singular' unit name is used :
 
 ```{r choose-unit}
 calculate_age(birth_dates, reference_date, unit = "month")
@@ -163,7 +161,7 @@ daylight-saving transition may give a fraction of a day.
 | `output` | Returned object | Values stored |
 |:-----------------------|:-----------------------|:-----------------------|
 | `"age"` (default) | An `agecraft_age` vector with a unit | Fractional ages; completed units displayed |
-| `"units"` | A vector from the units package | Completed whole units, with a unit |
+| `"units"` | A vector from the units package | Completed whole units, with a `unit` |
 | `"numeric"` | A plain numeric vector | Completed whole units, without a unit |
 
 ```{r output-options}
@@ -185,19 +183,57 @@ as.integer(ages) # completed whole units
 Use the default `agecraft_age` output when you want to retain fractions for later classification. `output = "units"` preserves
 the completed-age format as a *units* vector from the `units` package.
 
-## Group ages using the supplied definitions
+## Group ages
+  
+One of the simplest and most familiar ways to group ages is to specify a set of numeric cut points that define the
+boundaries between age groups. Similar to the base R cut() function, categorize_age() allows users to supply their own
+cut points to create age groups appropriate for their analysis. The input can be either an age vector created by
+agecraft or an ordinary numeric vector representing ages. For example, cut points of `c(0, 18, 35, 50, 65, Inf)` define
+five age groups: 0–17, 18–34, 35–49, 50–64, and 65 years and older, when expressed in completed years. Each interval
+includes its lower boundary but excludes its upper boundary. This approach provides a convenient way to create custom
+age groups without first defining a formal age scheme.
 
-The package includes ten documented schemes. Inspect their intended use and
-choose one with appropriate boundaries:
+The `categorize_age()` function returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose
+levels follow interval order. You can inspect the age group levels by using using `age_intervals()` on the agecraft_group
+object. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default
+result straight into `table()` or add it to a data frame.
+
+
+```{r categorize}
+# Categorize ages using custom cut points
+grouped <- categorize_age(ages, breaks = c(0, 18, 35, 50, 65, Inf))
+grouped
+
+# Intervals used 
+age_intervals(grouped)
+
+# Frequency table
+table(grouped)
+
+```
+
+
+### Group ages using the supplied definitions
+
+Age grouping involves analysis decisions based on the questions being asked. The package includes ten pre-defined and
+ documented age group *schemes*. These objects include the interval  bands and  meta data with purpose, source, version number, and notes. The age group scheme can be supplied to the `by` argument of the `age_categorization()`function.  Inspect their intended use and choose one with appropriate boundaries:
 
 ```{r supplied-groups}
+
+# List the age_group_schemes
 list_age_schemes()[c("id", "name", "source_type")]
+
+# Retrieve a scheme
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
+
+# See the age_interval bands 
 reporting_groups <- age_intervals(reporting_scheme)
 head(reporting_groups)
 
 categories <- categorize_age(ages, by = reporting_scheme)
 categories
+
+# Frequency table
 table(categories)
 ```
 
@@ -206,7 +242,6 @@ units. Its metadata identifies CDC WONDER Vintage 2024 population estimates.
 Read `reporting_scheme$notes` for the description, source locator and verification
 context. A source-specific reporting scheme is not a universal age standard.
 
-`categorize_age()` returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `agecraft_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 
 ## Make and name your own groups
 
@@ -221,7 +256,10 @@ child_category <- categorize_age(ages, by = child_groups)
 child_category
 ```
 
-Each interval **includes its start and excludes its end**. The toddler group, `[1, 3)`, starts on the first birthday and ends just before the third birthday. The ordinary interval display is `1-2`, meaning completed ages 1 and 2. If you want completed ages 1 through 3, use `[1, 4)` instead. These labels and boundaries are examples; choose definitions for your use case.
+Each interval **includes its start and excludes its end**. The toddler group, `[1, 3)`, starts on the first birthday and
+ends just before the third birthday. The ordinary interval display is `1-2`, meaning completed ages 1 and 2. If you want
+completed ages 1 through 3, use `[1, 4)` instead. These labels and boundaries are examples; create or choose definitions
+for your use case.
 
 The group names become the labels in the classified result, and they carry through to a frequency table:
 
@@ -231,7 +269,7 @@ table(child_category)
 data.frame(birth_date = birth_dates, age = ages, category = child_category)
 ```
 
-Without names, the categories display interval labels such as `1-2`. Missing or blank names fall back to those interval labels. Give distinct intervals unique labels so that separate categories stay distinguishable.
+When no interval names are provided, categories are displayed using interval labels such as 1-2. If names are assigned to some intervals but not others, the unnamed intervals fall back to their interval labels.
 
 ### Fractional boundaries for finer categories
 
@@ -248,7 +286,7 @@ fine_category
 table(fine_category)
 ```
 
-Classification uses the stored fractions, even when both a neonatal age and an infant age print as `0` under a year header. The cutoff `0.077` years approximates 28 days; it is not an exact calendar-day boundary. If an exact 28-day cutoff matters, calculate the ages in days and define groups in days.
+Classification uses the stored fractions of the age.  So both a neonatal age and an infant age print as `0` but are classified differently in the age groups because the fractional part of age is used. The cutoff `0.077` years approximates 28 days; it is not an exact calendar-day boundary. If an exact 28-day cutoff matters, calculate the ages in days and define groups in days.
 
 Keep groups non-overlapping when each person should belong to one category. An age outside all intervals, or a missing age, returns `NA`. Overlapping matches raise an error by default, helping you spot ambiguous definitions.
 
