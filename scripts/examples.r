@@ -4,21 +4,22 @@
 devtools::load_all(recompile = FALSE, debug = FALSE)
 
 c(10, 10.5, 6.276, 40.214, NA) |> summary()
+knitr:::knit(input = "vignettes/v01-getting-started.Rmd.orig",
+             output = "vignettes/v01-getting-started.Rmd"
+              )
 
-bdays <- sample(1:as.integer(as.Date("2026-09-30")), replace = TRUE, size = 10^6)
+bdays <- sample(1:as.integer(as.Date("2026-09-30")), replace = TRUE, size = 10^6) |> as.Date()
 event_days <- sample(35:as.integer(365.2478 * 90), replace = TRUE, size = 10^6)
 head(bdays) |> class()
 head(event_days) |> class()
 event_dates <- (bdays + event_days) |> as.Date()
 event_dates |> head()
 getOption(x = "agecraft.end_before_start")
-options(agecraft.end_before_start = "error")
-
-rnorm(n = 10, mean = 3, sd = 2)
-rnorm(n = 10, mean = 3, sd = 2)
+options(agecraft.end_before_start = "warn")
 
 library(microbenchmark)
 library(lubridate)
+class(bdays)
 
 microbenchmark(times = 20,
 yrs   = calculate_age(start = bdays, end = event_dates),
@@ -100,11 +101,14 @@ groups <- age_interval(
 groups
 
 names(groups) <- c("Under 5", "5 to under 18", "18 and older")
-
+ages <- age(c(4.5, 5, 17.9, 18, 65, 20, 3,10.5))
 categorize_age(
-  age(c(4.5, 5, 17.9, 18), "year"),
+  ages,
   by = groups
 )
+
+categorize_age(ages, by = )
+
 # Under 5, 5 to under 18, 5 to under 18, 18 and older
 
 categorize_age(age(4.5, "year") + 0.5, by = groups)
