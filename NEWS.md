@@ -1,4 +1,4 @@
-# agecraft 0.1.0.9005 (development version)
+# agecraft 0.1.0.9008 (development version)
 
 ## Consistent interval construction
 
@@ -12,6 +12,29 @@
   changes from 70 to 80; specify `upper = 70` for the previous bands
   (`.upper = 70` in `age.cat()`).
   For example, `age_interval(by = 5, upper = 85, unit = "year")`.
+
+* Update the Getting Started vignette to introduce regular widths and custom
+  cut points before supplied schemes. Update reference help, README and
+  workflow vignettes to use the current API.
+
+## Validated built-in age schemes
+
+* Replace the legacy preset catalog with ten named schemes, including seven
+  externally documented classifications and three Agecraft-defined schemes.
+  Use `list_age_schemes()` to inspect their metadata and `get_age_scheme(id)`
+  to retrieve the validated definition. Legacy numeric preset datasets and
+  their aliases are removed; use `age_interval(by = ...)` for custom bands.
+* Document source context, boundaries, labels, units and verification in the
+  catalog and scheme-selection vignette.
+
+## Validation
+
+* Before the version bump, development and installed tests each passed 6,671
+  assertions, with zero failures or warnings and one optional mudnester skip.
+  R CMD check completed with zero errors, zero warnings and four unrelated
+  notes. Examples and all nine vignette rebuilds passed.
+
+# agecraft 0.1.0.9005 (development version)
 
 ## Scheme overlap permission and completeness
 

@@ -1,4 +1,10 @@
-# Consistent grouping specifications — 2026-12-22
+# Development version 0.1.0.9008 — 2026-12-22
+
+The validated-schemes branch advances from 0.1.0.9005 to 0.1.0.9008, above
+main's 0.1.0.9007. NEWS groups the catalog and grouping API changes under
+the new version. This version bump does not merge main or alter package code.
+
+## Consistent grouping specifications
 
 `age_interval()` uses `by = NULL` in place of `breaks` and accepts a
 positive scalar width or a vector of exact cut points. Scalar widths use
