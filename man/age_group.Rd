@@ -70,7 +70,7 @@ Objects with old class tags do not dispatch to the current group methods.
 }
 
 \examples{
-bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
 groups <- age_group(c("Adult", "Preschool", NA), intervals = bands)
 as.character(groups)     # One assignment per observation

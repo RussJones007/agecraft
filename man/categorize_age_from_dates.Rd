@@ -68,7 +68,7 @@ in coverage gaps. Set \code{agecraft.classify.unmatched = "allow"} to opt out
 or \code{"error"} to require successful classification of all present ages.
 }
 \examples{
-groups <- age_interval(breaks = c(0, 1, 18, Inf), unit = "year")
+groups <- age_interval(by = c(0, 1, 18, Inf), unit = "year")
 names(groups) <- c("Infant", "Child", "Adult")
 births <- as.Date(c("2020-02-29", "2000-01-01", NA))
 categorize_age_from_dates(births, as.Date("2021-02-28"), by = groups)

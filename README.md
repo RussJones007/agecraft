@@ -50,7 +50,7 @@ visits <- data.frame(
 visits$age <- calculate_age(visits$birth_date, visits$visit_date, unit = "year")
 
 # Include each lower bound and exclude each upper bound.
-groups <- age_interval(breaks = c(0, 1, 3, 6), unit = "year")
+groups <- age_interval(by = c(0, 1, 3, 6), unit = "year")
 names(groups) <- c("Infant", "Toddler", "Young child")
 
 visits$category <- categorize_age(visits$age, by = groups)
@@ -182,10 +182,10 @@ The fractional part is now a fraction of a day. Conversion uses the units packag
 
 ## Define groups with boundaries, units, and names
 
-`age_interval(breaks = cuts, unit = "year")` constructs adjacent right-open intervals from strictly increasing nonnegative cut points. Each consecutive pair defines one interval; no boundary is appended. Include a final `Inf` for an open-ended group. Use `age_interval(start, end, unit)` for paired bounds, including gaps or overlaps. Fractional bounds are preserved without rounding; `[0, 0.077)` displays explicitly, while whole-number intervals retain completed-age labels such as `1-4` for `[1, 5)`. One unit applies to every interval in a group vector; `NULL` leaves the unit unspecified. Only upper bounds may be infinite. A scalar `end` is recycled to the length of `start`; starts are not recycled. Missing intervals require both bounds to be missing.
+`age_interval(by = cuts, unit = "year")` constructs adjacent right-open intervals from strictly increasing nonnegative cut points. Each consecutive pair defines one interval; no boundary is appended. Include a final `Inf` for an open-ended group. For equal-width intervals, use `age_interval(by = 5, upper = 85, unit = "year")`, which creates five-year bands and an open-ended 85+ band. The default limits are 0 and 80; the last generated cut point at or below `upper` starts the final band. Use `age_interval(start, end, unit)` for paired bounds, including gaps or overlaps. Fractional bounds are preserved without rounding; `[0, 0.077)` displays explicitly, while whole-number intervals retain completed-age labels such as `1-4` for `[1, 5)`. One unit applies to every interval in a group vector; `NULL` leaves the unit unspecified. Only upper bounds may be infinite. A scalar `end` is recycled to the length of `start`; starts are not recycled. Missing intervals require both bounds to be missing.
 
 ``` r
-fine_groups <- age_interval(breaks = c(0, 0.077, 1, 3, 6), unit = "year")
+fine_groups <- age_interval(by = c(0, 0.077, 1, 3, 6), unit = "year")
 names(fine_groups) <- c("Neonate", "Infant", "Toddler", "Young child")
 fine_ages <- age(c(0.02, 0.5, 2, 4, NA), unit = "year")
 categorize_age(fine_ages, by = fine_groups)
@@ -202,7 +202,7 @@ as_age_interval(c(0, 5, 10, Inf), unit = "year")
 ```
 
 Numeric cuts define only consecutive intervals in both `as_age_interval()` and
-`age_interval(breaks = cuts)`. A finite final cut is the exclusive upper bound;
+`age_interval(by = cuts)`. A finite final cut is the exclusive upper bound;
 include an explicit `Inf` to define an open-ended top category. Nonempty numeric
 input needs at least two boundaries. Character `"18"` instead denotes the
 completed-age interval `[18, 19)`.
@@ -225,6 +225,16 @@ analytical uses, primary references and verification details. Use a scheme whose
 age boundaries match your reporting system and population denominators.
 
 ## Classification and interval analysis
+
+Use a scalar width or a vector of cut points directly in `categorize_age()`.
+For regular bands, the default lower and upper limits are 0 and 80, with an
+open-ended final band. For instance:
+
+```r
+categorize_age(visits$age, by = 10)
+categorize_age(visits$age, by = 5, upper = 85)
+categorize_age(visits$age, by = c(0, 5, 18, 65, Inf))
+```
 
 `categorize_age()` returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `age_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
@@ -269,7 +279,7 @@ By default, allowed units are day/month/year: ages through 30 days remain in day
 Regular five-year, ten-year or other bands need no additional preset:
 
 ```r
-bands <- age_interval(breaks = c(seq(0, 85, 5), Inf), unit = "year")
+bands <- age_interval(by = 5, upper = 85, unit = "year")
 names(bands) <- as.character(bands)
 my_scheme <- age_scheme(bands, "my_five_year", "My five-year bands",
                         domain = c(0, Inf))
@@ -323,7 +333,7 @@ With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a valid
 `categorize_age()` returns an `agecraft_group` ordered factor with readable labels and retained interval definitions.
 
 ``` r
-groups <- age_interval(breaks = c(0, 5, 10, Inf), sep = " to ")
+groups <- age_interval(by = c(0, 5, 10, Inf), sep = " to ")
 categories <- categorize_age(c(2, 7, NA), by = groups)
 age_intervals(categories)
 age_intervals(droplevels(categories[1]))

@@ -78,6 +78,6 @@ operations may discard metadata attributes; retain the source scheme separately.
 
 ## Regular age classifications
 
-Use `age_interval(breaks = c(seq(0, 85, 5), Inf), unit = "year")`, assign names,
+Use `age_interval(by = 5, upper = 85, unit = "year")`, assign names,
 and pass the result to `age_scheme()` for a local five-year scheme. Other widths
 and terminal bands use the same API and do not require extra constructors.

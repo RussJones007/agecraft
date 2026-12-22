@@ -1,5 +1,18 @@
 # agecraft 0.1.0.9005 (development version)
 
+## Consistent interval construction
+
+* Replace the named `age_interval(breaks = ...)` argument with `by`; existing
+  paired-bound and positional calls remain valid. Explicit cut-point vectors
+  retain their boundary semantics.
+* A single positive `by` now specifies a regular interval width, using
+  `lower = 0` and `upper = 80` by default, with an open-ended final interval.
+  `categorize_age()` and `age_interval()` share this boundary generation.
+  The default upper limit for categorization (including legacy wrappers)
+  changes from 70 to 80; specify `upper = 70` for the previous bands
+  (`.upper = 70` in `age.cat()`).
+  For example, `age_interval(by = 5, upper = 85, unit = "year")`.
+
 ## Scheme overlap permission and completeness
 
 * Replace `type = "partition"` with `allow_overlap = FALSE` (the default),

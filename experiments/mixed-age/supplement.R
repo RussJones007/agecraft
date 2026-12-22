@@ -23,8 +23,8 @@ for(n in 10^(1:6)) {
   measure(function() classify_mixed_staged(b,r),n,"materialized_mixed_classification","B_raw")
   # Calendar-aware comparisons use exact anniversary dates resolved from births.
   measure(function() { d<-boundary_days(s,b); d[[5]]<d[[6]] },n,"calendar_anniversary_comparison","D_R")
-  measure(function() agecraft::age_interval(breaks=c(0,1,5,18,65,Inf),unit="year"),n,"interval_validation","baseline")
-  measure(function() { iv<-agecraft::age_interval(breaks=c(0,1,5,18,65,Inf),unit="year"); names(iv)<-letters[1:5]; agecraft::age_scheme(iv,id="experiment",name="Experiment") },n,"scheme_validation","baseline")
+  measure(function() agecraft::age_interval(by =c(0,1,5,18,65,Inf),unit="year"),n,"interval_validation","baseline")
+  measure(function() { iv<-agecraft::age_interval(by =c(0,1,5,18,65,Inf),unit="year"); names(iv)<-letters[1:5]; agecraft::age_scheme(iv,id="experiment",name="Experiment") },n,"scheme_validation","baseline")
 }
 write.csv(do.call(rbind,rows),"experiments/mixed-age/results/supplement.csv",row.names=FALSE)
 # Repeated conversion and distinguishable error sources.

@@ -1,5 +1,5 @@
 date_groups <- function(unit = "year") {
-  g <- age_interval(breaks = c(0, 0.5, 1, 18, Inf), unit = unit)
+  g <- age_interval(by = c(0, 0.5, 1, 18, Inf), unit = unit)
   names(g) <- c("Early", "Later", "Child", "Adult")
   g
 }

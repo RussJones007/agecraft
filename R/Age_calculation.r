@@ -234,7 +234,7 @@ calc_year <- function(start, end, leap_day = "mar1"){
 #'
 #' Use [categorize_age()] instead. The legacy wrapper emits a deprecation message.
 #' @param .ages Numeric ages, optionally carrying units.
-#' @param .lower,.upper Lower and upper cut points.
+#' @param .lower,.upper Limits for generating regular groups (defaults 0 and 80).
 #' @param .by Group width or numeric cut points.
 #' @param .sep Separator used in labels.
 #' @param .above.char Suffix for the open-ended upper group.
@@ -244,7 +244,7 @@ calc_year <- function(start, end, leap_day = "mar1"){
 #' @examples
 #' age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
 #' @export
-age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
+age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
                     .sep = "-", .above.char = " +") {
   show_message_once("age_dot_cat_deprecated",
                     paste("The age.cat() function is deprecated and will eventually be removed. \n",
@@ -287,7 +287,8 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #'   inputs match only when completely contained in a group. Named groups use
 #'   their nonblank names as factor labels; other groups use interval labels.
 #' @param lower is the lowest age (default is 0) to include
-#' @param upper is the max age (default is 70), above which the ages are aggregated
+#' @param upper The upper limit for generating regular bands (default 80).
+#'   The last cut point at or below this limit starts the open-ended band.
 #' @param by may be a single number for the span of ages in each age group (e.g. '5' creates five year age groups) or a
 #'   vector of cut points that defines each age group. It also accepts an age_interval
 #'   vector or a validated age_scheme; scheme units require unit-bearing ages. When a single number is given, the upper age group will always
@@ -322,7 +323,7 @@ age.cat <- function(.ages, .lower = 0, .upper=70, .by = 10,
 #' categorize_age(ages = age_vec,  sep = " to ", by = c(0, 1, 5, 18, 65, Inf))
 #'
 #' @export
-categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
+categorize_age <- function(ages, lower = 0, upper = 80, by = 10,
                            sep = "-", above.char = " +",
                            multiple = c("error", "first", "last"),
                            convert_units = c("age_to_group", "group_to_age", "none"),
@@ -345,15 +346,7 @@ categorize_age <- function(ages, lower = 0, upper = 70, by = 10,
     if (!is.numeric(by) || !length(by) || anyNA(by)) {
       age_abort("by must be a positive width, numeric cut points, or an age_interval")
     }
-    if (length(by) == 1L) {
-      if (!is.finite(by) || by <= 0 || length(lower) != 1L || length(upper) != 1L ||
-          !is.numeric(lower) || !is.numeric(upper) || is.na(lower) || is.na(upper) ||
-          !is.finite(lower) || !is.finite(upper) || lower < 0 || upper < lower) {
-        age_abort("Use a positive finite width and finite bounds with 0 <= lower <= upper")
-      }
-      cuts <- c(seq(lower, upper, by = by), Inf)
-    } else cuts <- by
-    groups <- age_interval(breaks = cuts,
+    groups <- age_interval(by = by, lower = lower, upper = upper,
                         unit = age_observation_unit(ages),
                         below = paste0(lower, "-"), sep = sep, above = above.char)
   }
@@ -453,7 +446,7 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
 #' @examples
 #' age_cat(c(0, 4.9, 5, NA), by = c(0, 5, Inf))
 #' @export
-age_cat <- function(ages, lower = 0, upper=70, by = 10,
+age_cat <- function(ages, lower = 0, upper = 80, by = 10,
                     sep = "-", above.char = " +") {
   warn_deprecated_once("age_cat_deprecated",
                         "The age_cat() function is deprecated; use categorize_age() instead.")

@@ -161,7 +161,7 @@ Date-based and all-membership interfaces retain their specialized roles.
 unchanged.
 
 `as_age_interval()` numeric input now defines only consecutive boundary pairs,
-matching `age_interval(breaks = cuts)` and explicit cut vectors in classification.
+matching `age_interval(by = cuts)` and explicit cut vectors in classification.
 A finite last cut is an exclusive upper bound, never an inferred top category.
 `Inf` must be explicit for an open-ended top band. Empty numeric input remains
 an empty vector; one numeric boundary errors. Integer and double inputs agree.
@@ -509,12 +509,25 @@ but does not verify external sources or fetch references. No new dependency,
 metadata field, generic or change to interval/classification semantics is added.
 
 
-## Interval construction from cut points — 2026-11-18
+## Interval construction and grouping argument — 2026-12-22
 
-`age_interval()` accepts an additive final argument `breaks = NULL`. Non-NULL
-breaks must contain at least two strictly increasing nonnegative numeric cut
-points, without missing values and with `Inf` allowed only last. Consecutive
-pairs define right-open intervals; no final boundary or one-unit interval is
-appended. Non-NULL breaks exclude explicitly supplied start/end arguments.
-Existing positional calls, empty construction, endpoint recycling and the legacy
-numeric behavior of `as_age_interval()` remain unchanged.
+Use `by` for widths and cut-point vectors in `age_interval()` and
+`categorize_age()`. The interval constructor replaces its former final
+`breaks` argument with `by = NULL` and appends `lower = 0, upper = 80`.
+This is an intentional pre-release named-argument change; replace
+`breaks = cuts` with `by = cuts`. Earlier positional arguments remain unchanged.
+The default upper limit for regular categorization (including legacy wrappers)
+is intentionally raised from 70 to 80. Pass `upper = 70` (or `.upper = 70`
+for `age.cat()`) to retain earlier default definitions. Explicit vectors and
+preset scheme boundaries do not change.
+
+Scalar `by` is a positive finite width. The finite nonnegative limits satisfy
+`lower <= upper`; generate `c(seq(lower, upper, by = by), Inf)`, exactly as
+in existing classification. The last generated cut point starts the open-ended
+group, so an unaligned upper limit does not create a shortened final interval.
+Explicit vectors require at least two increasing nonnegative numeric cut points,
+no missing values, and Inf only last. No boundary is appended to an explicit
+vector. Non-NULL `by` excludes explicit start/end arguments. Lower and upper
+are used only for scalar widths in the interval constructor. Paired bounds,
+empty construction, endpoint recycling, classes and numeric coercion remain
+unchanged. Categorization uses the same constructor for numeric specifications.

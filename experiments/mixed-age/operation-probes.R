@@ -9,7 +9,7 @@ for(kind in c("A","B_raw","B_integer","C")) {
     maximum=function() max(x,na.rm=TRUE), mean=function() mean(x,na.rm=TRUE),
     relational=function() x[1]<x[2], equality=function() x[1]==x[2],
     is_na=function() is.na(x), normalized_mean=function() mean(normalize_mixed(x,"day"),na.rm=TRUE),
-    normalized_classification=function() categorize_age(normalize_mixed(x,"day"),by=age_interval(breaks=c(0,7,28,Inf),unit="day")),
+    normalized_classification=function() categorize_age(normalize_mixed(x,"day"),by=age_interval(by =c(0,7,28,Inf),unit="day")),
     unit_aggregation=function() dplyr::summarise(dplyr::group_by(tibble::as_tibble(mixed_columns(x)),unit),mean=mean(value,na.rm=TRUE),.groups="drop"))
   for(op in names(ops)) {
     a<-tryCatch({z<-ops[[op]]();list(status="executes",result=paste(capture.output(print(z)),collapse=" "))},

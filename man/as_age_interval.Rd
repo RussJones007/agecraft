@@ -104,7 +104,7 @@ becoming an unintended open-ended interval. Numeric bounds can be supplied
 directly with \code{\link[=age_interval]{age_interval()}} when completed-age text is inappropriate.
 
 Numeric cut points define consecutive intervals, just as
-\code{age_interval(breaks = cuts)} does. No final boundary is appended.
+\code{age_interval(by = cuts)} does. No final boundary is appended.
 For example, \code{as_age_interval(c(0, 5, 18))} ends at 18; use
 \code{c(0, 5, 18, Inf)} to include ages 18 and older. A single numeric
 boundary errors; a character label such as \code{"18"} still denotes \verb{[18, 19)}.

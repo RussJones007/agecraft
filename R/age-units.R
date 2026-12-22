@@ -26,7 +26,7 @@
 #' @examples
 #' x <- age(c(2, 7), unit = "day")
 #' units(x)
-#' bands <- age_interval(breaks = c(0, 1, Inf), unit = "week")
+#' bands <- age_interval(by = c(0, 1, Inf), unit = "week")
 #' assigned <- categorize_age(x, by = bands)
 #' units(assigned) # Definition weeks, rather than observation days
 #' units(age_interval(0, 5)) # Unspecified

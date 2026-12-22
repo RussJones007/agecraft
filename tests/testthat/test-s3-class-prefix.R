@@ -1,5 +1,5 @@
 test_that("constructors use package-prefixed classes and preserve external parents", {
-  intervals <- age_interval(breaks = c(0, 5, Inf), unit = "year")
+  intervals <- age_interval(by = c(0, 5, Inf), unit = "year")
   names(intervals) <- c("Young", "Older")
   objects <- list(
     age = age(c(2.5, 5, NA)),

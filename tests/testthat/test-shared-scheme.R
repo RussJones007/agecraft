@@ -120,6 +120,13 @@ test_that('public exports and signatures match the pre-change snapshot', {
   baseline <- readRDS(test_path('fixtures', 'scheme-baseline-api.rds'))
   names(baseline$age_scheme)[names(baseline$age_scheme) == 'type'] <- 'allow_overlap'
   baseline$age_scheme$allow_overlap <- FALSE
+  # Apply the intentional grouping API changes to the historical snapshot.
+  names(baseline$age_interval)[names(baseline$age_interval) == 'breaks'] <- 'by'
+  baseline$age_interval <- as.pairlist(c(as.list(baseline$age_interval),
+                                        list(lower = 0, upper = 80)))
+  baseline$categorize_age$upper <- 80
+  baseline$age_cat$upper <- 80
+  baseline$age.cat$.upper <- 80
   exports <- sort(getNamespaceExports('agecraft'))
   expect_identical(exports, sort(names(baseline)))
   for (n in exports) {

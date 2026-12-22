@@ -1,3 +1,31 @@
+# Consistent grouping specifications — 2026-12-22
+
+`age_interval()` uses `by = NULL` in place of `breaks` and accepts a
+positive scalar width or a vector of exact cut points. Scalar widths use
+`lower = 0, upper = 80` by default and append Inf to the generated cut
+points. The last generated cut point starts the open-ended band, including
+when the upper limit is not aligned with the width. Explicit vectors retain
+their exact finite or infinite terminal boundary; paired endpoints retain
+their existing positional interface. `categorize_age()` delegates numeric
+group construction to the same constructor and defaults to upper 80, as
+do the legacy wrappers. Specify upper 70 explicitly for the former default.
+Scheme definitions and upstream mudnester fields remain unchanged.
+
+Updated the public API fixture and adapted the historical scheme signature
+test for the deliberate changes. Updated roxygen help, README, vignettes,
+active examples/benchmark scripts and API policy. The focused final tests
+passed 357 assertions, with no failures, warnings or skips. Roxygen help
+regenerated; its existing private-method export-tag diagnostics remain.
+The final development suite passed 6,671 assertions with zero failures or
+warnings and one optional mudnester skip. All nine vignettes built; the new
+Getting Started examples and rendered constructor help were inspected.
+The final R CMD check completed with zero errors, zero warnings and four
+notes (unverifiable remote clock, experiments directory, purrr_eval namespace
+analysis and compiler flag). Installed tests passed 6,671 assertions with one
+optional mudnester skip; examples and all vignette rebuilds passed.
+
+---
+
 # Built-in scheme catalog
 
 The package supplies ten complete nonoverlapping year-based partitions:

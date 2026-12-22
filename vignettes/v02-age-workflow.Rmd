@@ -84,7 +84,7 @@ to the final group. `Inf` gives the last group no finite upper limit.
 If you want to name and reuse those intervals, make an `agecraft_interval` vector:
 
 ```{r quick-named-intervals}
-broad_intervals <- age_interval(breaks = c(0, 18, 65, Inf), unit = "year")
+broad_intervals <- age_interval(by = c(0, 18, 65, Inf), unit = "year")
 names(broad_intervals) <- c("Under 18", "18–64", "65+")
 visits <- visits |>
   mutate(broad_group = categorize_age(age_at_visit, by = broad_intervals))
@@ -227,7 +227,7 @@ For a short illustration of a fractional boundary, compare two ages around
 
 ```{r fractional-boundary}
 example_ages <- age(c(4.4, 4.6), unit = "year")
-half_year_intervals <- age_interval(breaks = c(0, 4.5, Inf), unit = "year")
+half_year_intervals <- age_interval(by = c(0, 4.5, Inf), unit = "year")
 tibble(
   stored_years = as.numeric(example_ages),
   using_fractions = categorize_age(example_ages, by = half_year_intervals),
@@ -286,7 +286,7 @@ source of the definition. You can replace these groups with the applicable speci
 in a real reporting system.
 
 ```{r reporting-scheme}
-reporting_intervals <- age_interval(breaks = c(0, 5, 18, 45, 65, 85, Inf), unit = "year")
+reporting_intervals <- age_interval(by = c(0, 5, 18, 45, 65, 85, Inf), unit = "year")
 names(reporting_intervals) <- c("Under 5", "5–17", "18–44", "45–64", "65–84", "85+")
 reporting_scheme <- age_scheme(
   reporting_intervals,

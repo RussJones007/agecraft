@@ -10,7 +10,7 @@ n <- 1000000L
 birth <- as.Date("1920-01-01") + sample.int(37000L, n, replace = TRUE) - 1L
 birth[seq.int(1L, n, by = 101L)] <- NA
 reference <- as.Date("2026-02-28")
-g <- age_interval(breaks = c(seq(0, 100, 5), Inf), unit = "year")
+g <- age_interval(by = c(seq(0, 100, 5), Inf), unit = "year")
 names(g) <- paste0("Band ", seq_along(g))
 s <- age_scheme(g, "benchmark", "Benchmark")
 a <- calculate_age(birth, reference)

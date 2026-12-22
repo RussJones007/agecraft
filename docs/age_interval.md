@@ -73,20 +73,34 @@ does not independently verify provenance or source authority.
 
 ### Construction from cut points
 
-Use `age_interval(breaks = cuts, unit = "year")` for adjacent bands. Cut points
+Use `age_interval(by = cuts, unit = "year")` for adjacent bands. Cut points
 must be an unclassed numeric vector with at least two strictly increasing,
 nonnegative, nonmissing values; only the final value may be `Inf`. Each
 consecutive pair defines one interval, so `n` boundaries produce `n - 1`
 intervals. A finite last boundary remains exclusive; no boundary is appended.
-Names on cut points are ignored. `breaks = NULL` uses the paired-bound form.
-Non-NULL `breaks` cannot be combined with explicitly supplied `start` or `end`.
+Names on cut points are ignored. `by = NULL` uses the paired-bound form.
+Non-NULL `by` cannot be combined with explicitly supplied `start` or `end`.
 
 ```r
-groups <- age_interval(breaks = c(0, 1, 5, 18, 65, Inf), unit = "year")
+groups <- age_interval(by = c(0, 1, 5, 18, 65, Inf), unit = "year")
 ```
 
 These cut-point semantics agree with `categorize_age(..., by = cuts)` for
 vectors of at least two cuts. Numeric coercion uses the same consecutive-boundary rule.
+
+### Construction from a regular width
+
+A single positive finite `by` generates regular bands using
+`seq(lower, upper, by = by)`, with defaults `lower = 0` and `upper = 80`.
+The last generated cut point starts an open-ended band; `upper` is an
+upper limit, not necessarily a cut point. For example, `by = 5, upper = 72`
+ends at 70+; use explicit cut points to set an exact terminal boundary.
+
+```r
+groups <- age_interval(by = 5, upper = 85, unit = "year")
+```
+
+This uses the same regular-boundary generation as `categorize_age()`.
 
 ### Direct construction from paired bounds
 

@@ -63,7 +63,7 @@ get_age_scheme <- function(id) {
   }
   row <- info[match(id, info$id), , drop = FALSE]
   cuts <- as.double(strsplit(row$cut_points, ";", fixed = TRUE)[[1L]])
-  g <- age_interval(breaks = cuts, unit = row$unit)
+  g <- age_interval(by = cuts, unit = row$unit)
   names(g) <- strsplit(row$category_labels, ";", fixed = TRUE)[[1L]]
   fields <- c("description", "source_type", "jurisdiction", "programs",
               "source_locator", "source_publication_date", "effective_period",

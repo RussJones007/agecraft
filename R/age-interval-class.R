@@ -204,16 +204,20 @@ valid_age_interval_symbol <- function(x){
 
 #' Define age intervals from cut points or paired bounds
 #'
-#' Describe adjacent age bands with `breaks`, or supply paired `start` and
-#' `end` bounds for intervals with gaps or overlaps. Use these intervals to
+#' Describe adjacent age bands with `by` (a width or cut points), or supply
+#' paired `start` and `end` bounds for intervals with gaps or overlaps. Use these intervals to
 #' define reporting categories, record ages known only as ranges, or compare
 #' age coverage. Each interval includes `start` and excludes `end`: bounds
 #' 1 and 5 describe completed ages 1–4. Gaps and overlaps are allowed.
-#' @param breaks An unclassed numeric vector of at least two strictly increasing,
-#'   nonnegative cut points, or NULL (the default) to use paired bounds. Missing
-#'   values are not allowed. Only the final cut point may be Inf. Each consecutive
-#'   pair defines one interval; no boundary is appended. Supply `breaks` without
+#' @param by An unclassed numeric vector. A single positive finite number
+#'   specifies the width of regular intervals; two or more strictly increasing,
+#'   nonnegative cut points specify exact boundaries. Missing values are not
+#'   allowed; only the final explicit cut point may be Inf. Use NULL (the
+#'   default) for paired bounds. Non-NULL `by` cannot be combined with
 #'   `start` or `end`. Names on cut points are ignored.
+#' @param lower,upper Finite nonnegative limits for generating regular intervals,
+#'   with `lower <= upper` (defaults 0 and 80). Used only with scalar `by`.
+#'   The last generated cut point at or below `upper` starts an open-ended band.
 #' @param start,end Nonnegative numeric endpoints. A scalar end is recycled
 #'   to the length of start. Only end may be Inf. Missing pairs require two NAs.
 #' @param unit Optional time unit, such as "year" or "day".
@@ -235,10 +239,13 @@ valid_age_interval_symbol <- function(x){
 #' relative to an age domain.
 #' @details
 #'
-#' With `breaks`, `n` cut points create `n - 1` adjacent intervals. A finite
-#' final cut is the exclusive upper boundary of the final interval; append Inf
+#' With a vector of `n` cut points in `by`, the result contains `n - 1`
+#' adjacent intervals. A finite final cut is the exclusive upper boundary of the final interval; append Inf
 #' for an open-ended group. These rules agree with numeric cut points in
 #' [categorize_age()] and [as_age_interval()]; no final interval is inferred.
+#' With scalar `by`, cut points follow `seq(lower, upper, by = by)` and
+#' Inf is appended. For example, `by = 5, upper = 72` ends with 70+,
+#' not 72+. Use explicit cut points for a different terminal boundary.
 #'
 #' Fractional bounds are preserved. Intervals with fractional endpoints display
 #' as `[start, end)`; whole-number bounds retain completed-age labels such as 1-4.
@@ -253,40 +260,54 @@ valid_age_interval_symbol <- function(x){
 #' as native data.table columns. For those workflows, use ordinary start/end/unit
 #' columns and retain the original definition separately; use vctrs/dplyr for
 #' validated binding of interval vector columns.
-#' @return An `agecraft_interval` vector with `length(breaks) - 1` intervals when
-#'   using cut points, or one interval per element of `start` with paired bounds.
+#' @return An `agecraft_interval` vector with one interval per consecutive
+#'   pair of explicit or generated cut points, or one per element of `start`
+#'   with paired bounds.
 #'   It retains the supplied bounds and one common unit. Use `names()` to
 #'   assign optional labels and [categorize_age()] to classify observations.
 #' @seealso [as_age_interval()] for label conversion; [age_group()] for assignments;
 #'   [age_scheme()] for reusable definitions; [has_overlaps()] for overlap checks.
 #' @export
 #' @examples
-#' age_interval(breaks = c(0, 5, 18, 65, Inf), unit = "year")
-#' age_interval(breaks = c(0, 5, 18), unit = "year")
+#' age_interval(by = 5, upper = 85, unit = "year")
+#' age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
+#' age_interval(by = c(0, 5, 18), unit = "year")
 #' # Adjacent intervals: age 5 belongs only to the second interval.
 #' age_interval(start = c(0, 5), end = c(5, 10), unit = "year")
 #' # Overlapping intervals share ages from 5 up to, but excluding, 10.
 #' age_interval(start = c(0, 5), end = c(10, 15), unit = "year")
 #' # Gapped intervals leave ages from 5 up to 10 uncovered.
 #' age_interval(start = c(0, 10), end = c(5, 15), unit = "year")
-#' groups <- age_interval(breaks = c(0, 0.077, 1, 3), unit = "year")
+#' groups <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
 #' names(groups) <- c("Neonate", "Infant", "Toddler")
 #' categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 age_interval <- function(start = double(), end = double(), unit = NULL,
-                      below = "0-", sep = "-", above = "+", breaks = NULL) {
-  if (!is.null(breaks)) {
+                      below = "0-", sep = "-", above = "+", by = NULL,
+                      lower = 0, upper = 80) {
+  if (!is.null(by)) {
     if (!missing(start) || !missing(end)) {
-      age_abort("Supply `breaks` without `start` or `end`")
+      age_abort("Supply `by` without `start` or `end`")
     }
-    if (!is.numeric(breaks) || is.object(breaks) || !is.null(dim(breaks)) ||
-        length(breaks) < 2L || anyNA(breaks) || any(breaks < 0) ||
-        is.unsorted(breaks, strictly = TRUE) ||
-        any(!is.finite(utils::head(breaks, -1L)))) {
-      age_abort(paste("`breaks` must contain at least two strictly increasing,",
+    if (is.numeric(by) && !is.object(by) && is.null(dim(by)) &&
+        length(by) == 1L) {
+      if (!is.finite(by) || by <= 0 ||
+          !checkmate::test_number(lower, lower = 0, finite = TRUE) ||
+          !checkmate::test_number(upper, lower = lower, finite = TRUE) ||
+          is.object(lower) || is.object(upper) ||
+          !is.null(dim(lower)) || !is.null(dim(upper))) {
+        age_abort("Use a positive finite width and finite bounds with 0 <= lower <= upper")
+      }
+      by <- c(seq(lower, upper, by = by), Inf)
+    }
+    if (!is.numeric(by) || is.object(by) || !is.null(dim(by)) ||
+        length(by) < 2L || anyNA(by) || any(by < 0) ||
+        is.unsorted(by, strictly = TRUE) ||
+        any(!is.finite(utils::head(by, -1L)))) {
+      age_abort(paste("`by` must be a positive finite width or contain at least two strictly increasing,",
                  "nonmissing, nonnegative numeric cut points; only the final cut may be Inf"))
     }
-    start <- utils::head(breaks, -1L)
-    end <- utils::tail(breaks, -1L)
+    start <- utils::head(by, -1L)
+    end <- utils::tail(by, -1L)
   }
   new_age_interval(start, end, symbols = list(below = below, sep = sep, above = above),
                 unit = unit)

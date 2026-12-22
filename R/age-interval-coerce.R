@@ -136,7 +136,7 @@ as.integer.agecraft_interval <- function(x, ...){
 #' directly with [age_interval()] when completed-age text is inappropriate.
 #'
 #' Numeric cut points define consecutive intervals, just as
-#' `age_interval(breaks = cuts)` does. No final boundary is appended.
+#' `age_interval(by = cuts)` does. No final boundary is appended.
 #' For example, `as_age_interval(c(0, 5, 18))` ends at 18; use
 #' `c(0, 5, 18, Inf)` to include ages 18 and older. A single numeric
 #' boundary errors; a character label such as `"18"` still denotes `[18, 19)`.

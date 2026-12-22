@@ -11,7 +11,9 @@ age_interval(
   below = "0-",
   sep = "-",
   above = "+",
-  breaks = NULL
+  by = NULL,
+  lower = 0,
+  upper = 80
 )
 }
 \arguments{
@@ -22,21 +24,27 @@ to the length of start. Only end may be Inf. Missing pairs require two NAs.}
 
 \item{below, sep, above}{Display symbols, as in \code{\link[=as_age_interval]{as_age_interval()}}.}
 
-\item{breaks}{An unclassed numeric vector of at least two strictly increasing,
-nonnegative cut points, or NULL (the default) to use paired bounds. Missing
-values are not allowed. Only the final cut point may be Inf. Each consecutive
-pair defines one interval; no boundary is appended. Supply \code{breaks} without
+\item{by}{An unclassed numeric vector. A single positive finite number
+specifies the width of regular intervals; two or more strictly increasing,
+nonnegative cut points specify exact boundaries. Missing values are not
+allowed; only the final explicit cut point may be Inf. Use NULL (the
+default) for paired bounds. Non-NULL \code{by} cannot be combined with
 \code{start} or \code{end}. Names on cut points are ignored.}
+
+\item{lower, upper}{Finite nonnegative limits for generating regular intervals,
+with \code{lower <= upper} (defaults 0 and 80). Used only with scalar \code{by}.
+The last generated cut point at or below \code{upper} starts an open-ended band.}
 }
 \value{
-An \code{agecraft_interval} vector with \code{length(breaks) - 1} intervals when
-using cut points, or one interval per element of \code{start} with paired bounds.
+An \code{agecraft_interval} vector with one interval per consecutive
+pair of explicit or generated cut points, or one per element of \code{start}
+with paired bounds.
 It retains the supplied bounds and one common unit. Use \code{names()} to
 assign optional labels and \code{\link[=categorize_age]{categorize_age()}} to classify observations.
 }
 \description{
-Describe adjacent age bands with \code{breaks}, or supply paired \code{start} and
-\code{end} bounds for intervals with gaps or overlaps. Use these intervals to
+Describe adjacent age bands with \code{by} (a width or cut points), or supply
+paired \code{start} and \code{end} bounds for intervals with gaps or overlaps. Use these intervals to
 define reporting categories, record ages known only as ranges, or compare
 age coverage. Each interval includes \code{start} and excludes \code{end}: bounds
 1 and 5 describe completed ages 1–4. Gaps and overlaps are allowed.
@@ -45,10 +53,13 @@ age coverage. Each interval includes \code{start} and excludes \code{end}: bound
 \code{agecraft_interval} is an S3 subclass of \code{ivs_iv}. Classification accepts
 supported \code{units} objects and performs explicit unit conversion.
 
-With \code{breaks}, \code{n} cut points create \code{n - 1} adjacent intervals. A finite
-final cut is the exclusive upper boundary of the final interval; append Inf
+With a vector of \code{n} cut points in \code{by}, the result contains \code{n - 1}
+adjacent intervals. A finite final cut is the exclusive upper boundary of the final interval; append Inf
 for an open-ended group. These rules agree with numeric cut points in
 \code{\link[=categorize_age]{categorize_age()}} and \code{\link[=as_age_interval]{as_age_interval()}}; no final interval is inferred.
+With scalar \code{by}, cut points follow \code{seq(lower, upper, by = by)} and
+Inf is appended. For example, \verb{by = 5, upper = 72} ends with 70+,
+not 72+. Use explicit cut points for a different terminal boundary.
 
 Fractional bounds are preserved. Intervals with fractional endpoints display
 as \verb{[start, end)}; whole-number bounds retain completed-age labels such as 1-4.
@@ -80,15 +91,16 @@ relative to an age domain.
 }
 
 \examples{
-age_interval(breaks = c(0, 5, 18, 65, Inf), unit = "year")
-age_interval(breaks = c(0, 5, 18), unit = "year")
+age_interval(by = 5, upper = 85, unit = "year")
+age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
+age_interval(by = c(0, 5, 18), unit = "year")
 # Adjacent intervals: age 5 belongs only to the second interval.
 age_interval(start = c(0, 5), end = c(5, 10), unit = "year")
 # Overlapping intervals share ages from 5 up to, but excluding, 10.
 age_interval(start = c(0, 5), end = c(10, 15), unit = "year")
 # Gapped intervals leave ages from 5 up to 10 uncovered.
 age_interval(start = c(0, 10), end = c(5, 15), unit = "year")
-groups <- age_interval(breaks = c(0, 0.077, 1, 3), unit = "year")
+groups <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
 names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 }

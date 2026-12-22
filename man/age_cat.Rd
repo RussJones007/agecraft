@@ -4,7 +4,7 @@
 \alias{age_cat}
 \title{Classify ages into ordered groups (deprecated)}
 \usage{
-age_cat(ages, lower = 0, upper = 70, by = 10, sep = "-", above.char = " +")
+age_cat(ages, lower = 0, upper = 80, by = 10, sep = "-", above.char = " +")
 }
 \arguments{
 \item{ages}{A numeric, \code{agecraft_age}, \code{units}, or interval vector. \code{units} observations
@@ -17,7 +17,8 @@ matching unit-bearing groups or schemes.}
 
 \item{lower}{is the lowest age (default is 0) to include}
 
-\item{upper}{is the max age (default is 70), above which the ages are aggregated}
+\item{upper}{The upper limit for generating regular bands (default 80).
+The last cut point at or below this limit starts the open-ended band.}
 
 \item{by}{may be a single number for the span of ages in each age group (e.g. '5' creates five year age groups) or a
 vector of cut points that defines each age group. It also accepts an age_interval

@@ -7,7 +7,7 @@
 age.cat(
   .ages,
   .lower = 0,
-  .upper = 70,
+  .upper = 80,
   .by = 10,
   .sep = "-",
   .above.char = " +"
@@ -16,7 +16,7 @@ age.cat(
 \arguments{
 \item{.ages}{Numeric ages, optionally carrying units.}
 
-\item{.lower, .upper}{Lower and upper cut points.}
+\item{.lower, .upper}{Limits for generating regular groups (defaults 0 and 80).}
 
 \item{.by}{Group width or numeric cut points.}
 

@@ -12,7 +12,7 @@ record <- function(label, expression, limitation = FALSE) {
   )
 }
 a <- age(c(0.5, 7, NA), "year")
-bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School", "Adult")
 observed <- age_interval(c(0, 5, NA_real_), c(1, 10, NA_real_), unit = "year")
 groups <- categorize_age(a, by = bands)

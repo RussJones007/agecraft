@@ -36,7 +36,7 @@ methods <- as.data.frame(s3, stringsAsFactors = FALSE)
 methods$signature <- vapply(s3[, 3], function(n)
   sub(" NULL$", "", paste(deparse(args(get(n, asNamespace("agecraft")))), collapse = " ")), character(1))
 write.csv(methods, file.path(args[1], "s3-methods.csv"), row.names = FALSE)
-g <- age_interval(breaks = c(0, 5, Inf), unit = "year")
+g <- age_interval(by = c(0, 5, Inf), unit = "year")
 names(g) <- c("Young", "Older")
 objects <- list(age = age(c(1, NA)), age_interval = g,
                 age_group = categorize_age(age(c(1, NA)), by = g),

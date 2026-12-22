@@ -24,7 +24,7 @@ test_that("interval diagnostics retain bounds and literal user text", {
 test_that("classification retains condition metadata and actionable indices", {
   old <- options(agecraft.classify.unmatched = "error")
   on.exit(options(old), add = TRUE)
-  groups <- age_interval(breaks = c(0, 5), unit = "year")
+  groups <- age_interval(by = c(0, 5), unit = "year")
   e <- tryCatch(categorize_age(age(c(1, 6)), by = groups), error = identity)
   expect_s3_class(e, "agecraft_unmatched_error")
   expect_identical(unname(e$counts), c(1L, 0L, 0L))
@@ -38,7 +38,7 @@ test_that("successful operations are quiet with ASCII and no colour", {
                  agecraft.classify.unmatched = "warn")
   on.exit(options(old), add = TRUE)
   expect_silent(age(c(0, 2, NA)))
-  expect_silent(groups <- age_interval(breaks = c(0, 5), unit = "year"))
+  expect_silent(groups <- age_interval(by = c(0, 5), unit = "year"))
   expect_silent(categorize_age(age(c(1, NA)), by = groups))
   expect_silent(calculate_age(as.Date("2000-01-01"), as.Date("2001-01-01")))
   e <- tryCatch(age(-1), error = identity)

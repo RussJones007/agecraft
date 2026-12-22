@@ -160,6 +160,23 @@ as.integer(ages) # completed whole units
 
 Use the default `agecraft_age` output when you want to retain fractions for later classification. `output = "units"` preserves the completed-age format as a *units* vector from the `units` package.
 
+## Categorize ages using your own cut points
+
+Use `categorize_age()` to group the ages you calculated. Supply a single
+number to `by` for equally spaced age bands, or a numeric vector for exact
+cut points. Regular bands default to ages 0 through 80, with an open-ended
+top band starting at the last generated cut point. For example:
+
+```{r simple-categories}
+categorize_age(ages, by = 10) # 0-9 through 70-79, then 80+
+categorize_age(ages, by = 5, upper = 85)
+categorize_age(ages, by = c(0, 5, 18, 65, Inf))
+```
+
+The vector defines consecutive intervals, so include `Inf` to cover all ages
+at or above the last finite cut point. If a recurring reporting definition is
+needed, you can also choose a supplied scheme or construct reusable intervals.
+
 ## Group ages using the supplied definitions
 
 The package includes ten documented schemes. Inspect their intended use and choose one with appropriate boundaries:
@@ -181,10 +198,20 @@ This population scheme covers ages 0–4 through 80–84 and 85+, with explicit 
 
 ## Make and name your own groups
 
+Use a single width to define reusable, regularly spaced age intervals. For
+example, five-year bands from birth with a final 85+ band are:
+
+```{r regular-intervals}
+five_year_bands <- age_interval(by = 5, upper = 85, unit = "year")
+five_year_bands
+```
+
+To make irregular bands instead, supply a vector of exact cut points to `by`.
+
 Suppose you want categories called Infant, Toddler, and 3 and older. Construct the interval boundaries, then give each interval a name:
 
 ```{r named-groups}
-child_groups <- age_interval(breaks = c(0, 1, 3, Inf), unit = "year")
+child_groups <- age_interval(by = c(0, 1, 3, Inf), unit = "year")
 child_groups
 names(child_groups) <- c("Infant", "Toddler", "3 and older")
 
@@ -209,7 +236,7 @@ Without names, the categories display interval labels such as `1-2`. Missing or 
 Groups can also have fractional boundaries. For example, you could split the first year into an approximate neonatal period and later infancy:
 
 ```{r fractional-groups}
-fine_groups <- age_interval(breaks = c(0, 0.077, 1, 3, 6), unit = "year")
+fine_groups <- age_interval(by = c(0, 0.077, 1, 3, 6), unit = "year")
 names(fine_groups) <- c("Neonate", "Infant", "Toddler", "Young child")
 
 fine_ages <- calculate_age(as.Date("2024-01-01"),
