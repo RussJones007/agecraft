@@ -5,5 +5,6 @@ devtools::document()
 devtools::check()
 source_pkg <- build(vignettes = TRUE, binary = FALSE)
 binary_pkg <- build(pkg = source_pkg, binary = TRUE)
+install.packages(binary_pkg)
 
 devtools::build()
