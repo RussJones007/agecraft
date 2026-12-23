@@ -215,15 +215,15 @@ completed-age interval `[18, 19)`.
 
 ### Supplied age scheme definitions
 
-`list_age_schemes()` separates eleven published external classifications from
+`age_schemes()` returns eleven published external classifications and
 three Agecraft-defined classifications. Each has an identifier, concise display
 name, purpose, provenance and source citation. EPA covers birth to <21 years;
 the others cover nonnegative ages. Units are years, months or days. The Diaz
 proposal uses an explicit 365-day year approximation; inspect normalization notes.
 
 ```r
-catalog <- list_age_schemes()
-catalog[c("id", "name", "provenance")]
+schemes <- age_schemes()
+names(schemes)
 reporting_scheme <- get_age_scheme("cdc_ilinet_2025")
 categorize_age(visits$age, by = reporting_scheme)
 ```
@@ -355,7 +355,7 @@ age_intervals(cdc_ilinet_2025)
 units(cdc_ilinet_2025)
 ```
 
-`list_age_schemes()` lists fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
+`age_schemes()` returns a named list of fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
 
 Unit-bearing observations must use a supported simple time unit (second, minute, hour, day, week, month or year, including supported aliases). `as_age()` and classification functions reject compound, squared, inverse, dimensionless and non-time quantities before conversion or matching. For plain numeric ages with a known unit, use `age(x, unit = "year")` (or the appropriate supported unit).
 

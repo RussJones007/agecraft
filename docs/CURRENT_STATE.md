@@ -49,12 +49,11 @@ Summary, data-frame metadata and BibTeX expose the recorded provenance and date.
 
 `inst/extdata/age-schemes.rds` contains a named list of fourteen complete scheme
 objects. `data-raw/age-schemes.R` constructs those objects and derives list keys
-from their IDs, generating the bundled artifact reproducibly. Catalog tables
-are derived from objects; no separate catalog metadata is maintained.
+from their IDs, generating the bundled artifact reproducibly. Each object
+contains its metadata; no separate catalog metadata is maintained.
 
 `age_schemes()` reads the list for direct use and IDE completion after local
-assignment. `get_age_scheme(id)` retrieves one object; `list_age_schemes()`
-derives a metadata/coverage table. All three select the entire registry with
+assignment. `get_age_scheme(id)` retrieves one object. Both select the entire registry with
 `getOption("agecraft.schemes_file")`; NULL uses the bundled file. Every call reads
 the file afresh and validates all objects and unique matching IDs. Invalid files
 or keys error without fallback. Empty registries are valid. Local copies are

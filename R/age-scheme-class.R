@@ -43,7 +43,7 @@
 #'   not part of its definition or provenance.
 #' @param verified Logical scalar; TRUE requires source, reference and version.
 #'   This records the caller's verification claim; the constructor cannot verify
-#'   an external source. See [list_age_schemes()] for built-in source verification details.
+#'   an external source. See [age_schemes()] for built-in source verification details.
 #' @return `age_scheme()` returns a validated S3 scheme. `is_age_scheme()` returns
 #'   a logical scalar. `validate_age_scheme()` invisibly returns the valid object
 #'   or errors. `scheme_intervals()` returns its `agecraft_interval` vector. Replacement

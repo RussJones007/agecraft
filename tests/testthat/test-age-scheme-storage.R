@@ -13,8 +13,7 @@ test_that("shared RDS registries supply all discovery and lookup functions", reg
   options(agecraft.schemes_file = file)
   expect_identical(age_schemes(), shared)
   expect_identical(get_age_scheme(s$id), s)
-  expect_identical(list_age_schemes()$id, s$id)
-  expect_identical(list_age_schemes()$domain_end, 252)
+  expect_identical(names(age_schemes()), s$id)
   expect_error(get_age_scheme("cdc_ilinet_2025"), "Unknown scheme id")
   # Every call reads the selected file; an assigned local list is a snapshot.
   snapshot <- age_schemes()
@@ -41,23 +40,11 @@ test_that("catalog metadata is derived from objects with their actual policies",
   on.exit(unlink(file))
   saveRDS(list(local = s), file)
   options(agecraft.schemes_file = file)
-  tab <- list_age_schemes()
-  expect_identical(tab$provenance, s$provenance)
-  expect_identical(tab$publication_date, "2024-02")
-  expect_identical(tab$notes, s$notes)
-  expect_true(tab$allow_overlap)
-  expect_false(tab$complete)
-  expect_identical(tab$n_groups, 2L)
-  expect_identical(tab$domain_start, 0)
-  expect_identical(tab$domain_end, 30)
-  expect_identical(tab$unit, "day")
+  expect_identical(age_schemes(), list(local = s))
   expect_identical(get_age_scheme("local"), s)
   saveRDS(list(), file)
   expect_identical(age_schemes(), list())
-  empty <- list_age_schemes()
-  expect_identical(nrow(empty), 0L)
-  expect_identical(names(empty), names(tab))
-  expect_identical(vapply(empty, typeof, ""), vapply(tab, typeof, ""))
+
 }))
 
 test_that("bad paths and invalid registry contents fail without fallback", registry_test_options({
@@ -89,7 +76,6 @@ test_that("bad paths and invalid registry contents fail without fallback", regis
   class(malformed) <- class(s)
   saveRDS(stats::setNames(list(malformed), s$id), file)
   expect_error(age_schemes(), "Invalid scheme.*registry")
-  expect_error(list_age_schemes(), "Invalid scheme.*registry")
   expect_error(get_age_scheme(s$id), "Invalid scheme.*registry")
 }))
 

@@ -116,6 +116,7 @@ test_that('public exports and signatures match the pre-change snapshot', {
   baseline$age_scheme <- as.pairlist(fields)
   baseline$age_schemes <- NULL
   baseline["age_schemes"] <- list(NULL)
+  baseline <- baseline[setdiff(names(baseline), "list_age_schemes")]
   # Apply the intentional grouping API changes to the historical snapshot.
   names(baseline$age_interval)[names(baseline$age_interval) == 'breaks'] <- 'by'
   baseline$age_interval <- as.pairlist(c(as.list(baseline$age_interval),

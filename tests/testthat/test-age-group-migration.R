@@ -49,7 +49,7 @@ test_that("phase-two assignments match the committed phase-one results", {
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
   # Account for reviewed additions and removal alongside the historical baseline.
   expect_identical(sort(getNamespaceExports("agecraft")),
-                   sort(c(setdiff(expected_exports, "age_cat_iv"), "has_overlaps", "categorize_age_from_dates",
+                   sort(c(setdiff(expected_exports, c("age_cat_iv", "list_age_schemes")), "has_overlaps", "categorize_age_from_dates",
                           "age_intervals", "map_age_intervals", "age_schemes")))
 })
 

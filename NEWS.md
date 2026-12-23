@@ -14,7 +14,7 @@
 
 * Store the bundled registry as a named list of scheme objects in RDS, with
   machine identifiers as list keys. `age_schemes()` returns the list for direct
-  use and IDE completion. `list_age_schemes()` derives its table from objects.
+  use and IDE completion. Each scheme contains its own metadata.
 * Select a complete shared registry with `options(agecraft.schemes_file = path)`;
   NULL selects the bundled file. Calls read and validate the selected file
   without caching. Local edits require an explicit save to publish them.
@@ -77,7 +77,7 @@
 
 * Replace the legacy preset catalog with ten named schemes, including seven
   externally documented classifications and three Agecraft-defined schemes.
-  Use `list_age_schemes()` to inspect their metadata and `get_age_scheme(id)`
+  Use `age_schemes()` to inspect their metadata and `get_age_scheme(id)`
   to retrieve the validated definition. Legacy numeric preset datasets and
   their aliases are removed; use `age_interval(by = ...)` for custom bands.
 * Document source context, boundaries, labels, units and verification in the

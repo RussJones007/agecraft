@@ -54,18 +54,12 @@ registry_expected <- function() {
 
 test_that("the catalog has exactly fourteen independent, explicitly named definitions", {
   expected <- registry_expected()
-  listing <- list_age_schemes()
-  expect_identical(listing$id, expected$ids)
-  expect_identical(listing$name, expected$names)
-  expect_false(anyDuplicated(listing$id) > 0L)
-  expect_identical(listing$unit, expected$units)
-  expect_identical(listing$allow_overlap, rep(FALSE, 14))
-  expect_identical(listing$complete, rep(TRUE, 14))
-  expect_identical(listing$verified,
+  schemes <- age_schemes()
+  expect_identical(names(schemes), expected$ids)
+  expect_identical(unname(vapply(schemes, `[[`, "", "name")), expected$names)
+  expect_identical(unname(vapply(schemes, function(s) get_unit(s$intervals), "")), expected$units)
+  expect_identical(unname(vapply(schemes, `[[`, TRUE, "verified")),
     c(rep(TRUE, 5), rep(FALSE, 3), rep(TRUE, 6)))
-  expect_false(any(c("description", "source_type", "programs", "jurisdiction",
-    "source_locator", "verification_date", "discovery_method", "normalization",
-    "source_status", "effective_period") %in% names(listing)))
   for (i in seq_along(expected$ids)) {
     s <- get_age_scheme(expected$ids[i])
     g <- scheme_intervals(s)
@@ -125,15 +119,7 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
 })
 
 test_that("catalog metadata survives inspection, serialization and reconstruction", {
-  listing <- list_age_schemes()
-  fields <- c("name", "purpose", "provenance", "source", "reference",
-              "version", "publication_date", "verified", "notes")
-  for (i in seq_len(nrow(listing))) {
-    s <- get_age_scheme(listing$id[i])
-    for (field in fields) {
-      expected <- listing[[field]][i]
-      expect_identical(s[[field]], if (is.na(expected)) NULL else expected)
-    }
+  for (s in age_schemes()) {
     expect_false("description" %in% names(s))
     expect_identical(s, age_schemes()[[s$id]])
     expect_identical(unserialize(serialize(s, NULL)), s)

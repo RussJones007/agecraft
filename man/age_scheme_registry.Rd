@@ -3,41 +3,34 @@
 \name{age_scheme_registry}
 \alias{age_scheme_registry}
 \alias{age_schemes}
-\alias{list_age_schemes}
 \alias{get_age_scheme}
 \title{Choose and share documented age schemes}
 \usage{
 age_schemes()
 
-list_age_schemes()
-
 get_age_scheme(id)
 }
 \arguments{
-\item{id}{Exact, case-sensitive identifier from \code{list_age_schemes()}.}
+\item{id}{Exact, case-sensitive identifier from \code{names(age_schemes())}.}
 }
 \value{
 \code{age_schemes()} returns a named list of validated \code{agecraft_scheme}
 objects. Each list name equals the corresponding object's \code{id}.
-\code{get_age_scheme()} returns one scheme. \code{list_age_schemes()} returns a data
-frame with one row per scheme, containing identity, purpose, provenance,
-citation, reference, version, publication date, attestation, notes, unit,
-group count, domain bounds, overlap policy and completeness. Unknown optional
-metadata is \code{NA}. The table is derived from the objects on every call.
+\code{get_age_scheme()} returns one scheme.
 }
 \description{
-Read a named list of \code{\link[=age_scheme]{age_scheme()}} objects, inspect a catalog derived from
-those objects, or retrieve one scheme by its machine identifier.
+Read a named list of \code{\link[=age_scheme]{age_scheme()}} objects or retrieve one scheme by its
+machine identifier.
 }
 \details{
 The bundled registry is installed at
 \code{system.file("extdata", "age-schemes.rds", package = "agecraft")}.
 Set \code{options(agecraft.schemes_file = "/shared/path/age-schemes.rds")} to
 select a different registry. Set the option to NULL to use the bundled file.
-The selected file supplies the entire registry. All three functions use the
+The selected file supplies the entire registry. Both functions use the
 same option, read the file on each call, and validate every scheme and key.
 Missing, unreadable or invalid configured files error; no fallback is used.
-An empty named list is permitted and produces a catalog with zero rows.
+An empty list is permitted.
 
 Assign \code{schemes <- age_schemes()} to use IDE completion on \verb{schemes$}.
 This local list is a snapshot: call \code{age_schemes()} again to read an updated
@@ -56,8 +49,6 @@ fixed 365-day year approximation thereafter. WHO 2001 supplies age bands
 without standard-population weights.
 }
 \examples{
-catalog <- list_age_schemes()
-catalog[c("id", "name", "unit", "verified")]
 schemes <- age_schemes()
 epa <- schemes$epa_childhood_exposure_2005
 categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)

@@ -15,8 +15,8 @@ in the documented coordinate; use a context-specific definition when exact
 calendar boundaries are required.
 
 ```r
-catalog <- list_age_schemes()
-catalog[c("id", "name", "provenance")]
+schemes <- age_schemes()
+names(schemes)
 chosen <- get_age_scheme("tx_dshs_reportable_disease_2022")
 as.data.frame(chosen)
 chosen$notes
@@ -25,8 +25,7 @@ chosen$notes
 The bundled registry is a named list of scheme objects stored at
 `system.file("extdata", "age-schemes.rds", package = "agecraft")`. Each scheme
 contains its citation, provenance, edition, publication date where known,
-verification attestation and explanatory notes. `list_age_schemes()` derives
-its table from these objects; `age_schemes()` returns the list for direct use.
+verification attestation and explanatory notes. `age_schemes()` returns the list for direct use.
 
 ```r
 schemes <- age_schemes()
