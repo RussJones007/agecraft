@@ -1,3 +1,19 @@
+# agecraft 0.1.0.9010 (development version)
+
+## Scheme objects and shared registries
+
+* Store the bundled registry as a named list of scheme objects in RDS, with
+  machine identifiers as list keys. `age_schemes()` returns the list for direct
+  use and IDE completion. `list_age_schemes()` derives its table from objects.
+* Select a complete shared registry with `options(agecraft.schemes_file = path)`;
+  NULL selects the bundled file. Calls read and validate the selected file
+  without caching. Local edits require an explicit save to publish them.
+* Scheme metadata comprises identity, intervals and coverage policy, analytical
+  purpose, combined provenance, citation, reference, edition, optional
+  publication date, verification attestation and general notes. Partial dates
+  retain their precision; source-field edits participate in derivative tracking.
+
+
 # agecraft 0.1.0.9009 (development version)
 
 ## Additional published age schemes

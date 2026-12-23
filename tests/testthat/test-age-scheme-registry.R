@@ -1,4 +1,4 @@
-# Independent expected definitions: do not derive these from the production CSV.
+# Independent source definitions: do not derive these from the bundled registry.
 registry_expected <- function() {
   cuts <- list(
     c(0, 5, 25, 50, 65, Inf),
@@ -58,15 +58,14 @@ test_that("the catalog has exactly fourteen independent, explicitly named defini
   expect_identical(listing$id, expected$ids)
   expect_identical(listing$name, expected$names)
   expect_false(anyDuplicated(listing$id) > 0L)
-  expect_true(all(nzchar(listing$description)))
-  expect_true(all(listing$description != listing$name))
   expect_identical(listing$unit, expected$units)
   expect_identical(listing$allow_overlap, rep(FALSE, 14))
   expect_identical(listing$complete, rep(TRUE, 14))
-  expect_identical(listing$source_type,
-    c(rep("external", 5), rep("package_defined", 3), rep("external", 6)))
-  expect_identical(listing$verified, listing$source_type == "external")
-  expect_false(any(c("preset", "type", "covered") %in% names(listing)))
+  expect_identical(listing$verified,
+    c(rep(TRUE, 5), rep(FALSE, 3), rep(TRUE, 6)))
+  expect_false(any(c("description", "source_type", "programs", "jurisdiction",
+    "source_locator", "verification_date", "discovery_method", "normalization",
+    "source_status", "effective_period") %in% names(listing)))
   for (i in seq_along(expected$ids)) {
     s <- get_age_scheme(expected$ids[i])
     g <- scheme_intervals(s)
@@ -127,28 +126,16 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
 
 test_that("catalog metadata survives inspection, serialization and reconstruction", {
   listing <- list_age_schemes()
-  fields <- c("name", "purpose", "organization", "source", "version", "verified")
-  details <- c("description", "source_type", "jurisdiction", "programs",
-    "source_locator", "source_publication_date", "effective_period",
-    "verification_date", "discovery_method", "normalization", "source_status", "notes")
+  fields <- c("name", "purpose", "provenance", "source", "reference",
+              "version", "publication_date", "verified", "notes")
   for (i in seq_len(nrow(listing))) {
     s <- get_age_scheme(listing$id[i])
-    for (field in fields) expect_identical(s[[field]], listing[[field]][i])
-    expect_identical(s$reference, if (is.na(listing$reference[i])) NULL else listing$reference[i])
-    for (field in details) {
-      value <- listing[[field]][i]
-      if (!is.na(value)) expect_match(s$notes, paste0(field, ": ", value), fixed = TRUE)
+    for (field in fields) {
+      expected <- listing[[field]][i]
+      expect_identical(s[[field]], if (is.na(expected)) NULL else expected)
     }
-    if (s$verified) {
-      expect_identical(listing$verification_date[i],
-        if (i <= 10L) "2026-12-14" else "2026-12-22")
-      expect_match(s$reference, "^https://")
-    } else {
-      expect_identical(s$organization, "Agecraft")
-      expect_identical(s$version, "1")
-      expect_null(s$reference)
-      expect_true(is.na(listing$verification_date[i]))
-    }
+    expect_false("description" %in% names(s))
+    expect_identical(s, age_schemes()[[s$id]])
     expect_identical(unserialize(serialize(s, NULL)), s)
     args <- unclass(s)[setdiff(names(s), c("complete", "derived_from"))]
     rebuilt <- do.call(age_scheme, args)

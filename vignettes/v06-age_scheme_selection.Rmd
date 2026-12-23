@@ -32,7 +32,7 @@ classes](v03-classes.html) for those concepts.
 Use the fourteen schemes below to choose a classification for the reporting
 purpose. All are nonoverlapping and complete within their declared domain.
 EPA covers birth to less than 21 years; the others cover nonnegative ages.
-Coordinates are years, months or days: inspect `unit` and `normalization` before
+Coordinates are years, months or days: inspect `unit` and scheme notes before
 classifying observations. A completed-year category a–b becomes `[a, b+1)` years.
 Unknown age is missing information, not a numeric interval.
 
@@ -45,18 +45,27 @@ calendar boundaries are required.
 
 ```r
 catalog <- list_age_schemes()
-catalog[c("id", "name", "source_type")]
+catalog[c("id", "name", "provenance")]
 chosen <- get_age_scheme("tx_dshs_reportable_disease_2022")
 as.data.frame(chosen)
 chosen$notes
 ```
 
-The original seven external definitions were checked on **December 14, 2026**;
-the four additions below were checked on **December 22, 2026**. The date records
-review of the cited source, not a guarantee of continuing use. The CSV installed
-at `system.file("extdata", "age-schemes.csv", package = "agecraft")` records
-locators, editions, discovery methods, normalization and unresolved source
-limitations. The same context accompanies retrieved schemes in `notes`.
+The bundled registry is a named list of scheme objects stored at
+`system.file("extdata", "age-schemes.rds", package = "agecraft")`. Each scheme
+contains its citation, provenance, edition, publication date where known,
+verification attestation and explanatory notes. `list_age_schemes()` derives
+its table from these objects; `age_schemes()` returns the list for direct use.
+
+```r
+schemes <- age_schemes()
+schemes$epa_childhood_exposure_2005
+```
+
+To share a registry, save the complete named list with `saveRDS()` and set
+`options(agecraft.schemes_file = "/shared/path/age-schemes.rds")`.
+The file supplies all schemes. Calls read it afresh; an assigned local list is
+a snapshot. Set the option to NULL to use the bundled registry.
 
 ### Authoritative external classifications
 
@@ -188,7 +197,7 @@ Broad age categories with separate infant and early childhood groups and an open
 
 Categories: Under 1; 1–4; 5–9; 10–19; 20–39; 40–59; 60+.
 
-Organization: Agecraft. Version: 1. External verification is not asserted.
+Provenance: Agecraft. Version: 1. External verification is not asserted.
 
 No authoritative external specification established.
 
@@ -198,7 +207,7 @@ Age categories approximating educational stages during childhood and young adult
 
 Categories: 0–4; 5–10; 11–13; 14–18; 19–23; 24–29; 30–39; 40–49; 50–59; 60–69; 70+.
 
-Organization: Agecraft. Version: 1. External verification is not asserted.
+Provenance: Agecraft. Version: 1. External verification is not asserted.
 
 These categories do not represent official grade assignments or school enrollment classifications. No authoritative external specification established.
 
@@ -208,7 +217,7 @@ Age categories for COVID-19 reporting that distinguish pediatric age groups and 
 
 Categories: 0–4; 5–11; 12–17; 18–19; 20–29; 30–39; 40–49; 50–59; 60–69; 70+.
 
-Organization: Agecraft. Version: 1. External verification is not asserted.
+Provenance: Agecraft. Version: 1. External verification is not asserted.
 
 This is not an official CDC COVID-19 reporting scheme. No authoritative external specification established.
 
@@ -291,7 +300,7 @@ childhood <- age_scheme(
   id = "cdc_childhood_teaching", name = "CDC childhood teaching pattern",
   domain = c(0, Inf),
   purpose = "Preserve infant and childhood distinctions in a teaching analysis",
-  organization = "Centers for Disease Control and Prevention",
+  provenance = "Centers for Disease Control and Prevention",
   source = "Principles of Epidemiology, Lesson 5, Section 5 (archived)",
   reference = paste0("https://archive.cdc.gov/www_cdc_gov/csels/dsepd/",
                      "ss1978/lesson5/section5.html"),

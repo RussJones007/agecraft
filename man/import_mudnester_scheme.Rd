@@ -20,7 +20,7 @@ character-list column. Upstream column types and missing values are retained.
 }
 \description{
 Reads the public \code{mudnester::age_schemes} dataset without calling private
-mudnester helpers. The legacy Agecraft registry is unchanged.
+mudnester helpers. Save imported schemes in a named registry list when needed.
 }
 \details{
 Numeric breaks, category order and labels are preserved exactly.
@@ -28,7 +28,7 @@ Adjacent breaks define right-open intervals. \code{years} and \code{days} map to
 \code{year} and \code{day} without conversion; other units error. Malformed catalogue
 schemas, breaks, labels and band counts error rather than being repaired.
 
-Imported IDs start with \code{mudnester_}. \code{verified} is always FALSE, organization
+Imported IDs start with \code{mudnester_}. \code{verified} is always FALSE, provenance
 and guidance edition (\code{version}) are unknown (NULL). The package snapshot is
 recorded separately in the companion table and scheme notes. \code{source} and
 \code{reference} use upstream source and source URL, with missing/blank values
@@ -44,7 +44,7 @@ recognized label/boundary discrepancies or approximate neonatal coordinates.
 In 0.7.8 these include \code{covid19_severity_strata}, \code{unicef_child_bands}, and
 \code{paediatric_developmental}. No labels or coordinates are silently corrected.
 These diagnostics are conservative, not an exhaustive guidance audit.
-\code{last_checked}, FALSE \code{is_illustrative}, and organization-like IDs do not
+\code{last_checked}, FALSE \code{is_illustrative}, and provenance-like IDs do not
 independently verify guidance. Edit a local copy to create a derivative
 using the ordinary scheme replacement/ancestry behavior.
 

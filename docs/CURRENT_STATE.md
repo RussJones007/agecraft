@@ -1,44 +1,59 @@
-# Additional published age schemes — 2026-12-22
+# Development version 0.1.0.9010 — 2026-12-23
 
-The built-in catalog now contains fourteen schemes: the original ten plus
-EPA childhood exposure (2005), National Academies Dietary Reference Intake
-life-stage ages (2019 summary tables), Diaz et al. health-data disaggregation
-(2021), and WHO world standard population age bands (2001). Each addition
-records its purpose, primary source, edition, locator, review date and explicit
-normalization. See [the catalog](age_scheme_catalog.md).
+## Scheme objects and shared RDS registries
 
-EPA and DRI use month coordinates. EPA retains its finite [0,252) month domain;
-lookup now derives the explicit domain from the cut points. DRI infant bands
-are normalized to two six-month periods. Diaz et al. uses exact neonatal day
-cuts and a documented fixed 365-day year approximation for later ages; this is
-not calendar birthday classification or the units package conversion. The
-full 24-group table is used, with 100+ following 95–99. WHO 2001 contains the
-21 age bands through 100+, without standard-population weights. The original
-ten CSV definitions are unchanged byte for byte. Function signatures, scheme
-classes and representations are unchanged; catalog consumers must inspect each
-row's units and coverage rather than assume universal year coordinates and
-adult coverage.
+Schemes contain identity (`id`, `name`), named ivs-backed age intervals with
+units, domain and overlap policy, calculated completeness, analytical `purpose`,
+combined issuer/geographic `provenance`, bibliographic `source`, URL/DOI
+`reference`, edition `version`, optional `publication_date`, creator attestation
+`verified`, general `notes`, and tracked `derived_from` ancestry. Publication
+dates preserve known precision as YYYY, YYYY-MM or YYYY-MM-DD strings; unknown
+metadata remains NULL. Source-field edits track ancestry and clear verification.
+Summary, data-frame metadata and BibTeX expose the recorded provenance and date.
 
-Validation on the final implementation:
+`inst/extdata/age-schemes.rds` contains a named list of fourteen complete scheme
+objects. `data-raw/age-schemes.R` constructs those objects and derives list keys
+from their IDs, generating the bundled artifact reproducibly. Catalog tables
+are derived from objects; no separate catalog metadata is maintained.
 
-- Full `devtools::test()` passed 7,556 assertions, zero failures or warnings,
-  with one optional installed-mudnester test skipped because it is unavailable.
-- `devtools::document()` regenerated registry help. Its two existing private
-  S3-method export-tag diagnostics remain; generated help was rendered to HTML.
-- Both affected vignettes (v06 and v07) rendered successfully; their rendered
-  catalog content and registry help were inspected.
+`age_schemes()` reads the list for direct use and IDE completion after local
+assignment. `get_age_scheme(id)` retrieves one object; `list_age_schemes()`
+derives a metadata/coverage table. All three select the entire registry with
+`getOption("agecraft.schemes_file")`; NULL uses the bundled file. Every call reads
+the file afresh and validates all objects and unique matching IDs. Invalid files
+or keys error without fallback. Empty registries are valid. Local copies are
+snapshots with ordinary R value semantics; publishing changes requires explicit
+`saveRDS()`. Notes document storage-system-dependent atomic replacement for
+shared-file updates.
+
+The bundled fourteen definitions retain their names, IDs, units, interval
+boundaries, labels and domains, including EPA's finite childhood scope and the
+explicit Diaz fixed-year approximation. Help, package overview, README, four
+guides, catalog, architecture and API policy describe the current design.
+
+Validation on the completed implementation:
+
+- Development and installed suites each passed 7,512 assertions, with zero
+  failures or warnings and one optional installed-mudnester test skipped.
 - `devtools::check(document = FALSE, vignettes = FALSE, manual = FALSE,
-  cran = FALSE, args = c("--no-build-vignettes", "--no-tests"))` completed
-  Status: OK, with zero errors, warnings or notes. Tests ran separately above;
-  affected vignettes were rendered separately. `_R_CHECK_FORCE_SUGGESTS_=false`
-  allowed the unavailable optional mudnester suggestion. Examples passed.
-- `git diff --check` passed. An earlier full check identified an old test's
-  assumption that every scheme uses years; the corrected test and full suite
-  passed afterward.
+  cran = FALSE, args = "--no-build-vignettes")` completed Status: OK with zero
+  errors, warnings or notes, including installed tests and examples.
+  `_R_CHECK_FORCE_SUGGESTS_=false` allowed the unavailable optional suggestion.
+- `devtools::document()` regenerated help and registrations. Its two private
+  S3-method export-tag diagnostics remain; package checks report no warnings.
+- Four affected vignettes (v01, v03, v06, v07) and constructor/registry help
+  rendered successfully; the rendered usage, metadata and sharing guidance
+  were inspected. Vignette/manual rebuilding was disabled within package check.
+- Rebuilding the registry from constructor code produced a byte-identical RDS.
+  Independent expected definitions verify all fourteen schemes' boundaries,
+  labels and units. External-file, fresh-read, empty-registry, invalid-key,
+  date-precision, ancestry and serialization cases are covered.
+- `git diff --check` passed. The reviewed public API fixture includes
+  `age_schemes()` and the compact constructor signature.
 
-Logs: `/tmp/agecraft-catalog-final-tests.log`,
-`/tmp/agecraft-catalog-final-check.log`, `/tmp/agecraft-catalog-document.log`,
-and `/tmp/agecraft-catalog-render.log`.
+Logs: `/tmp/agecraft-rds-verified-tests.log`,
+`/tmp/agecraft-rds-verified-check.log`, `/tmp/agecraft-rds-render.log`,
+`/tmp/agecraft-rds-document.log`, `/tmp/agecraft-rds-reproducibility.log`.
 
 ---
 
@@ -122,22 +137,6 @@ analysis and compiler flag). Installed tests passed 6,671 assertions with one
 optional mudnester skip; examples and all vignette rebuilds passed.
 
 ---
-
-# Built-in scheme catalog
-
-The package supplies ten complete nonoverlapping year-based partitions:
-seven externally documented classifications and three Agecraft-defined schemes.
-See [the catalog](age_scheme_catalog.md) for definitions, primary sources and
-verification context. `list_age_schemes()` exposes structured metadata;
-`get_age_scheme()` constructs independent values through the existing classes.
-Detailed description and source context survive in scheme notes. General regular
-bands use `age_interval()` and `age_scheme()`.
-
-Current catalog validation: development and installed suites each passed 6,622
-assertions, with no failures/warnings and one optional mudnester skip. R CMD check
-completed with 0 errors, 0 warnings and three notes (existing experiments
-directory, purrr_eval analysis and compiler flag). Examples and all nine vignette
-rebuilds passed. See [the verification report](age_scheme_validation.md).
 
 # Development version 0.1.0.9005 — 2026-12-12
 

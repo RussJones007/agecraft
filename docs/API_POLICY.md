@@ -381,23 +381,26 @@ rejected by the new all-membership interface. Intervals require full containment
 Unit-bearing schemes do not silently assign units to plain numeric observations.
 Existing explicit conversion and approximation controls apply.
 
-The registry contains fourteen schemes, complete and nonoverlapping within
-their declared domains. Eleven are externally published classifications; three are explicitly
-Agecraft-defined. EPA ends at 252 months; others extend to infinity. Coordinates
-are years, months or days. The Diaz proposal explicitly approximates later
-years as 365 days; the DRI infant bands are two six-month periods. Existing
-IDs, definitions and public function signatures are unchanged. Callers must no
-longer assume that every catalog row uses years or covers all adult ages.
-IDs, names and descriptions are distinct. Detailed source
-metadata is exposed by the catalog and retained in scheme notes. Source-specific
-identifiers encode editions where appropriate. Constructor verification metadata
-records a caller's claim, not automatic external validation.
+The registry stores a named list of scheme objects in an RDS file. Keys match
+unique IDs. Compact metadata comprises ID, title, purpose, provenance (issuer
+and geographic context), bibliographic source, URL/DOI reference, edition,
+optional publication date, verification attestation and notes. Dates preserve
+known precision as YYYY, YYYY-MM or YYYY-MM-DD character scalars.
+
+`age_schemes()` returns the list, `get_age_scheme(id)` selects an object, and
+`list_age_schemes()` derives a table from the selected registry. The option
+`agecraft.schemes_file` selects an external file; NULL uses the bundled RDS.
+Every call reads and validates the registry without caching or fallback.
+Local edits do not write files. Invalid keys and objects error. Empty lists
+are valid. Provenance and publication-date edits track derivatives and clear
+verification under the ordinary asserted-source rules.
+
 Ordinary `$<-`, `[[<-` and `[<-` edits now validate the completed candidate and
 track derivatives. Bounds, units, ordered labels, category order, overlap permission and domain
 changes capture first ancestry in protected `derived_from`,
 assign a local `_derived` ID and clear current verification/version. Title,
 purpose, notes and cosmetic symbols preserve status. Identical definition
-assignments preserve status. Source/organization/reference/ID/version edits also
+assignments preserve status. Source/provenance/reference/publication-date/ID/version edits also
 capture ancestry and clear verification; explicit replacement IDs/versions are
 retained. A later explicit verification assignment remains a caller claim.
 Batch replacement supports jointly valid edits; recursive `[[<-` is rejected.
@@ -442,7 +445,7 @@ environment. Exact upstream IDs are required; returned IDs use `mudnester_`.
 Imports are separate from the built-in catalog. Adjacent numeric breaks
 construct validated right-open groups; years/days map to year/day without
 coordinate conversion. Schema, breaks, labels and band counts are validated.
-Imported definitions are unverified; organization and external edition remain
+Imported definitions are unverified; provenance and external edition remain
 unknown. Source/source URL populate source/reference when present. Package
 snapshot versions live in companion metadata and notes, separately from the
 scheme's guidance-edition field. Companion rows preserve upstream provenance
@@ -497,14 +500,14 @@ combination; category definition units must always match. See `age_group.md`.
 
 ## Scheme summaries and BibTeX export
 
-Use `summary(scheme)` to inspect source, organization, reference, version,
+Use `summary(scheme)` to inspect source, provenance, reference, version,
 verification claim, notes and derivative ancestry alongside interval coverage.
 The result remains a field-accessible list, now of class `agecraft_summary_scheme`
 with a readable print method. Existing field names and values are preserved;
 exact class comparisons and printed output intentionally change.
 
 `utils::toBibtex(scheme)` exports one `@Misc` entry identifying the current
-scheme by ID and name. Recorded organization/source appear in `howpublished`;
+scheme by ID and name. Recorded provenance/source appear in `howpublished`;
 reference, version, verification claim, purpose, notes and ancestor metadata
 appear in `note`. HTTP(S) references also populate `url`. Authors and publication
 years are not inferred, including from version strings. Unknown source,

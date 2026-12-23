@@ -182,7 +182,7 @@ needed, you can also choose a supplied scheme or construct reusable intervals.
 The package includes ten documented schemes. Inspect their intended use and choose one with appropriate boundaries:
 
 ```{r supplied-groups}
-list_age_schemes()[c("id", "name", "source_type")]
+list_age_schemes()[c("id", "name", "provenance")]
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
 reporting_groups <- age_intervals(reporting_scheme)
 head(reporting_groups)
@@ -192,7 +192,7 @@ categories
 table(categories)
 ```
 
-This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for the description, source locator and verification context.
+This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for source qualifications and interpretation.
 
 `categorize_age()` returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. Its level-aligned `agecraft_interval` definitions are available through `age_intervals()`. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 

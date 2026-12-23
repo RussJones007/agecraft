@@ -101,7 +101,7 @@ When extending the initial implementation in `docs/age_scheme.md`:
 - Distinguish an individually valid interval from a valid **partition** and from a potentially overlapping **classification**. Treat coverage completeness as a separate, explicit property.
 - Define how sorting, subsetting, relabeling, combining, and set operations affect scheme validity and provenance. Do not silently retain claims of completeness or official identity after altering boundaries.
 - Provide stable identifiers, human-readable names, source/edition/date where known, and explicit uncertainty where not known. Do not present historical presets as current official clinical guidance.
-- Maintain the ten source-specific or Agecraft-defined classifications in `inst/extdata/age-schemes.csv`; independently verify primary sources before asserting external authority. No preset aliases or migration mappings are maintained.
+- Maintain scheme objects in `data-raw/age-schemes.R` and generate the bundled `inst/extdata/age-schemes.rds`; independently verify primary sources before asserting external authority. Catalog tables are derived from the objects.
 - Keep scheme definitions lightweight and reusable. Prefer a small curated registry with clear provenance and user-defined schemes over hard-coded assumptions about a single universal CDC or WHO standard.
 - Confirm any proposed function name, signature, and S3 dispatch approach before treating it as a public contract.
 

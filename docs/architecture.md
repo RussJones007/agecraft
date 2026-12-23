@@ -147,18 +147,21 @@ aggregated values or a new class. See [the mapping design](age_interval_mapping.
 
 **Analytical safety:** Overlapping classifications cannot be treated as additive partitions. For population denominators, incidence rates, or other summed quantities, validate disjointness and coverage separately from whether the intervals are individually valid.
 
-## 6. Built-in definitions and provenance
+## 6. Scheme registry and provenance
 
-`list_age_schemes()` exposes fourteen classifications from
-`inst/extdata/age-schemes.csv`: eleven published external classifications and
-three Agecraft-defined classifications. Each is complete and nonoverlapping within its stated domain. EPA ends at
-252 months; others extend to infinity. Coordinates are years, months or days;
-the Diaz proposal documents an explicit fixed 365-day year approximation. `get_age_scheme()` uses the existing interval
-and scheme constructors. IDs, display names and detailed descriptions are
-separate. Primary references, editions, source locators, review dates and
-normalization context accompany the definitions. See `age_scheme_catalog.md`.
-No numeric preset datasets, compatibility aliases or migration mappings are
-part of this catalog. Regular bands use the ordinary construction API.
+`inst/extdata/age-schemes.rds` contains a named list of fourteen scheme objects.
+Each key matches its object's unique ID. `data-raw/age-schemes.R` is readable
+constructor code generating the artifact. Objects contain their own intervals
+and compact metadata: identity, purpose, provenance, citation, reference,
+version, publication date, attestation and notes.
+
+`age_schemes()` reads and validates the selected file. `get_age_scheme()` selects
+one object; `list_age_schemes()` derives its table from those objects. The option
+`agecraft.schemes_file` selects a complete external registry; NULL selects the
+bundled RDS. Reads are uncached, and invalid sources error without substitution.
+Local lists and edits have ordinary R value semantics. EPA ends at 252 months;
+other bundled schemes extend to infinity. Units and boundary qualifications
+remain explicit. See `age_scheme_catalog.md`.
 
 ## 7. Implemented `agecraft_scheme` layer
 
@@ -188,12 +191,9 @@ returns all memberships, preserving original observation/category indices and
 distinguishing missing from unmatched observations. Both use the same private
 interval matching helper. Unitless observations are not silently assigned years.
 
-`get_age_scheme()` and `list_age_schemes()` expose the documented catalog.
-The existing scheme schema retains detailed descriptions and source context in
-`notes`; the catalog also exposes them as structured columns. Every retrieval
-constructs a fresh validated value. Source modules remain `R/age-scheme-class.R`,
-`age-scheme-validation.R`, `age-scheme-methods.R`, `age-scheme-classify.R`, and
-`age-scheme-registry.R`. See `age_scheme.md` for the current contract.
+`age_schemes()`, `get_age_scheme()` and `list_age_schemes()` read the same
+selected RDS registry. Citation and source qualifications reside in the scheme
+objects. See `age_scheme.md` for the current contract.
 
 ## 8. `tarr.pop` integration — Proposed downstream behavior
 
@@ -242,7 +242,7 @@ Scheme implementation should be additive and must not silently change `calculate
 - [`DESCRIPTION`](../DESCRIPTION) — package metadata and dependencies.
 - [`R/age-class.R`](../R/age-class.R), [`R/Age_calculation.r`](../R/Age_calculation.r) — age values and calculations.
 - [`R/age-interval-class.R`](../R/age-interval-class.R), [`R/age-interval-coerce.R`](../R/age-interval-coerce.R), [`R/age-interval-classify.R`](../R/age-interval-classify.R), [`R/age-interval-compare.R`](../R/age-interval-compare.R) — interval class, coercion, classification, comparisons.
-- [`R/age-scheme-registry.R`](../R/age-scheme-registry.R), [`inst/extdata/age-schemes.csv`](../inst/extdata/age-schemes.csv) — built-in classifications and source metadata.
+- [`R/age-scheme-registry.R`](../R/age-scheme-registry.R), [`inst/extdata/age-schemes.rds`](../inst/extdata/age-schemes.rds) — built-in classifications and source metadata.
 - [`age_scheme.md`](age_scheme.md) — current scheme contract.
 
 This document summarizes repository state and our design discussions. It does not certify external CDC/WHO scheme editions or claim that proposed functions already exist.
@@ -255,7 +255,7 @@ environment. Exact upstream IDs are required; returned IDs use `mudnester_`.
 Imports are separate from the built-in catalog. Adjacent numeric breaks
 construct validated right-open groups; years/days map to year/day without
 coordinate conversion. Schema, breaks, labels and band counts are validated.
-Imported definitions are unverified; organization and external edition remain
+Imported definitions are unverified; provenance and external edition remain
 unknown. Source/source URL populate source/reference when present. Package
 snapshot versions live in companion metadata and notes, separately from the
 scheme's guidance-edition field. Companion rows preserve upstream provenance

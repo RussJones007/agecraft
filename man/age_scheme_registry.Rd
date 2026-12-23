@@ -2,10 +2,13 @@
 % Please edit documentation in R/age-scheme-registry.R
 \name{age_scheme_registry}
 \alias{age_scheme_registry}
+\alias{age_schemes}
 \alias{list_age_schemes}
 \alias{get_age_scheme}
-\title{Choose a documented age scheme}
+\title{Choose and share documented age schemes}
 \usage{
+age_schemes()
+
 list_age_schemes()
 
 get_age_scheme(id)
@@ -14,63 +17,58 @@ get_age_scheme(id)
 \item{id}{Exact, case-sensitive identifier from \code{list_age_schemes()}.}
 }
 \value{
-\code{list_age_schemes()} returns a data frame with one row per scheme.
-It separates \code{id}, display \code{name}, and detailed \code{description}, and includes
-source type, organization, jurisdiction, programs, purpose, source title,
-reference URL, version, locator, publication date (when established),
-effective period, verification date, discovery method, normalization, source
-status and notes. \code{cut_points} and \code{category_labels} are semicolon-separated
-strings. \code{unit}, \code{allow_overlap} and \code{complete} describe the partition.
-Unestablished source dates and inapplicable references are \code{NA}.
-\code{get_age_scheme()} constructs an independent validated \code{agecraft_scheme}.
+\code{age_schemes()} returns a named list of validated \code{agecraft_scheme}
+objects. Each list name equals the corresponding object's \code{id}.
+\code{get_age_scheme()} returns one scheme. \code{list_age_schemes()} returns a data
+frame with one row per scheme, containing identity, purpose, provenance,
+citation, reference, version, publication date, attestation, notes, unit,
+group count, domain bounds, overlap policy and completeness. Unknown optional
+metadata is \code{NA}. The table is derived from the objects on every call.
 }
 \description{
-Discover fourteen nonoverlapping classifications. Choose a
-source-specific scheme for its reporting system, or an Agecraft-defined scheme
-for the stated analytical purpose. Matching numerator and denominator age
-definitions remains the analyst's responsibility.
+Read a named list of \code{\link[=age_scheme]{age_scheme()}} objects, inspect a catalog derived from
+those objects, or retrieve one scheme by its machine identifier.
 }
 \details{
-Built-ins use explicit year, month or day coordinates and left-closed,
-right-open intervals. Coverage follows the published scope: EPA covers
-birth to less than 21 years; the other schemes cover nonnegative ages.
-Inspect \code{unit}, \code{cut_points} and \code{normalization} before classification.
-The Diaz et al. scheme keeps neonatal day boundaries exact but approximates
-later years as 365 days; it does not implement calendar birthdays.
-The DRI scheme normalizes infant labels to two six-month periods.
-WHO supplies age bands only, without standard-population weights.
-Completed-year labels such as 5--9 mean \verb{[5, 10)} years; Under 1 means
-\verb{[0, 1)} years. Unknown age is not an interval.
+The bundled registry is installed at
+\code{system.file("extdata", "age-schemes.rds", package = "agecraft")}.
+Set \code{options(agecraft.schemes_file = "/shared/path/age-schemes.rds")} to
+select a different registry. Set the option to NULL to use the bundled file.
+The selected file supplies the entire registry. All three functions use the
+same option, read the file on each call, and validate every scheme and key.
+Missing, unreadable or invalid configured files error; no fallback is used.
+An empty named list is permitted and produces a catalog with zero rows.
 
-External definitions have \code{verified = TRUE} following primary-source review
-on the recorded date; this verifies the documented bands, stated edition
-and recorded normalization,
-not their suitability for every analysis or their continued use after that
-date. Agecraft-defined schemes have \code{verified = FALSE} because no external
-specification is asserted. Their organization is Agecraft and version is 1.
-Publication date, reporting period, release date and verification date are
-distinct. Source inconsistencies are recorded explicitly in \code{notes}.
+Assign \code{schemes <- age_schemes()} to use IDE completion on \verb{schemes$}.
+This local list is a snapshot: call \code{age_schemes()} again to read an updated
+file. Local edits follow ordinary R value semantics and do not write to disk.
+Save a complete named list with \code{saveRDS(schemes, file)} to share it. When
+replacing a shared file, write a temporary file in the same directory first
+and rename it into place when the storage system supports atomic replacement,
+so readers do not encounter a partially written registry.
 
-Scheme \code{name} is the concise display title; \code{purpose} is analytical use.
-The catalog description and source details are retained as labeled paragraphs
-in the scheme's existing \code{notes} property, including after serialization.
-The complete machine-readable catalog is installed at
-\code{system.file("extdata", "age-schemes.csv", package = "agecraft")}.
-
-Classify unit-bearing ages, for example \code{age(x, unit = "year")}.
-For arbitrary regular bands use \code{\link[=age_interval]{age_interval()}} and \code{\link[=age_scheme]{age_scheme()}}.
+Each scheme carries its own metadata. \code{verified} records the creator's
+attestation, not automatic source validation or suitability for an analysis.
+Inspect its purpose, units, domain and notes before classifying observations.
+EPA covers birth to less than 21 years in months. DRI infant bands are two
+six-month periods. Diaz et al. uses exact neonatal day cuts and an explicit
+fixed 365-day year approximation thereafter. WHO 2001 supplies age bands
+without standard-population weights.
 }
 \examples{
 catalog <- list_age_schemes()
-catalog[c("id", "name", "source_type")]
-s <- get_age_scheme("cdc_ilinet_2025")
-categorize_age(age(c(2, 15, 70), unit = "year"), by = s)
-s$notes
-
-# EPA uses months and ends before age 21.
-epa <- get_age_scheme("epa_childhood_exposure_2005")
+catalog[c("id", "name", "unit", "verified")]
+schemes <- age_schemes()
+epa <- schemes$epa_childhood_exposure_2005
 categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
-epa$domain
+
+# Share a complete registry, then select it for this session.
+path <- tempfile(fileext = ".rds")
+saveRDS(schemes, path)
+previous <- options(agecraft.schemes_file = path)
+get_age_scheme("epa_childhood_exposure_2005")
+options(previous)
+unlink(path)
 }
 \seealso{
 \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}

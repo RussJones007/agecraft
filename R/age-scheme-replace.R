@@ -31,7 +31,7 @@ interval_scheme_update <- function(x, fields, values) {
   if (!"derived_from" %in% names(candidate)) candidate["derived_from"] <- list(NULL)
   substantive <- !identical(interval_scheme_definition(x, before),
                              interval_scheme_definition(x, candidate))
-  identity_fields <- c("id", "version", "source", "organization", "reference")
+  identity_fields <- c("id", "version", "source", "provenance", "reference", "publication_date")
   source_changed <- !identical(before[identity_fields], candidate[identity_fields])
   if (substantive || source_changed) {
     if (is.null(candidate$derived_from)) {

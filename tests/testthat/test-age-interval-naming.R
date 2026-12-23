@@ -24,6 +24,9 @@ test_that("renamed classes reproduce captured classification and interval defini
   # Constructor completeness is now calculated, while historical metadata stays
   # comparable independently of the class naming migration.
   old_scheme <- interval_scheme_current(unclass(old$scheme))
+  names(old_scheme)[names(old_scheme) == "organization"] <- "provenance"
+  old_scheme <- append(old_scheme, list(publication_date = NULL),
+                       after = match("version", names(old_scheme)))
   expect_identical(unclass(s)[setdiff(names(s), c("intervals", "complete"))],
                    old_scheme[setdiff(names(old_scheme), c("groups", "complete"))])
   expect_identical(s$complete, summary(s)$complete)

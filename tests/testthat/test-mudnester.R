@@ -14,7 +14,7 @@ test_that("offline imports preserve all coordinates and cut classification", {
     expect_identical(get_unit(g), unit)
     expect_false(s$verified)
     expect_null(s$version)
-    expect_null(s$organization)
+    expect_null(s$provenance)
     expect_true(s$complete)
     expect_identical(s$id, paste0("mudnester_", row$scheme))
     finite <- b[is.finite(b)]

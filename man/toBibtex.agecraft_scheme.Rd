@@ -24,10 +24,11 @@ ancestry, using the standard \code{\link[utils:toBibtex]{utils::toBibtex()}} gen
 }
 \details{
 The entry key is the scheme ID and its title is the scheme name. Source and
-organization are recorded in \code{howpublished}; reference, version, verification
+provenance are recorded in \code{howpublished}; reference, version, verification
 claim, purpose, notes and any \code{derived_from} metadata are recorded in \code{note}.
 An HTTP(S) reference is also included as \code{url}. No author or publication year
-is inferred from the organization, version, package release or current date.
+is inferred from provenance, version, package release or current date. A
+known publication date supplies the year and is retained in the note.
 Unknown source, reference and version are explicitly identified in the note.
 A derivative is identified as adapted from its recorded ancestor; exporting
 does not claim the modified scheme is the original published definition.

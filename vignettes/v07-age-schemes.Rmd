@@ -21,12 +21,11 @@ with an identifier, purpose, provenance, and validation rules. Store the scheme
 once and reuse it across observations. It is an S3 metadata object containing
 an interval vector, rather than another vector class attached to every age.
 
-Age schemes are scalar metadata objects containing interval definitions. New
-objects inherit from `agecraft_scheme` and `agecraft_interval_scheme`; the shared
+Age schemes are scalar metadata objects containing interval definitions.
+Objects inherit from `agecraft_scheme` and `agecraft_interval_scheme`; the shared
 parent supports citation, overlap inspection and validated replacement. Use
-`is_age_scheme()` to identify age schemes. Older saved schemes without the
-parent remain supported and are not changed by inspection. See `?age_scheme`
-for class and editing rules.
+`is_age_scheme()` to identify age schemes. See `?age_scheme` for class and
+editing rules.
 
 ## A user-defined five-year partition
 
@@ -91,12 +90,13 @@ Edits warn for changed overlapping bounds or changed gaps in an explicit domain;
 descriptive edits, inspection, and classification remain quiet. These diagnostics
 also leave raw interval construction and concatenation quiet.
 
-`organization` names the issuer of a classification; `source` identifies the
-document, dataset or specification that supplies its definitions. For example,
-an illustrative local definition might record `organization = "Example County
-Health Department"` and `source = "Annual surveillance reporting specification"`.
-Use `reference` for the URL or citation and `version` for its edition. Neither
-field implies external verification.
+`provenance` identifies the issuer and geographic context, for example
+`"Example County Health Department, Texas, USA"`. `source` gives the citation,
+including a table or page locator when useful. `reference` holds the URL or
+DOI, `version` identifies the edition, and `publication_date` preserves the
+known date precision, such as `"2025"` or `"2025-06"`. These are optional;
+unknown values remain NULL. `verified` records the creator's attestation.
+Use `notes` for additional explanation and consequential boundary assumptions.
 
 ```{r classification}
 a <- age(c(0, 4.9, 5, 84.9, 85, NA), unit = "year")
@@ -378,38 +378,52 @@ these labels or an additional ordering guarantee. Its factor output can retain
 both labels as levels but assigns one category per observation. Use the long
 table when all memberships are needed.
 
-## Choose a built-in classification
+## Choose and share a registry
 
-The catalog contains eleven externally documented classifications and three
-Agecraft-defined classifications. They are complete and nonoverlapping within
-their declared domains. EPA ends at 252 months; other schemes extend to infinity.
-Coordinates are years, months or days. The Diaz proposal uses exact neonatal
-day cutoffs and explicitly approximates later years as 365 days. Each catalog row distinguishes machine identifier,
-display name and description. Publication dates, reporting periods, source
-versions and verification dates are separate.
+A registry is a named list of complete scheme objects. The bundled list contains
+fourteen classifications. Each key is its object's machine-readable `id`;
+`name` supplies the familiar display title. `list_age_schemes()` derives a
+metadata table from the objects, while `get_age_scheme()` retrieves one by ID.
 
 ```{r registry}
-list_age_schemes()[, c("id", "name", "source_type", "unit", "verified")]
-ili <- get_age_scheme("cdc_ilinet_2025")
-ili
+list_age_schemes()[, c("id", "name", "provenance", "unit", "verified")]
+schemes <- age_schemes()
+ili <- schemes$cdc_ilinet_2025
 categorize_age(age(c(2, 15, 40, 70), unit = "year"), by = ili)
 ili$source
 ili$notes
 ```
 
-The original external schemes were checked on December 14, 2026; EPA, DRI,
-Diaz et al. and WHO 2001 were checked on December 22, 2026. ILINet identifies the December 2, 2025 methodology for the 2025–2026 season;
-NNDSS retains the specified 2016–2022 period despite inconsistent year ranges on
-the source page. WONDER state five-year groups use 55–59 consistently with the
-source code and sequence; the source's contradictory 54–59 label is recorded in
-notes. The respiratory reporting groups took effect January 16, 2026.
+The list supports IDE completion after `schemes$`. Its objects contain their
+own identity, analytical purpose, intervals, provenance, citation, edition,
+publication date, attestation and notes. No metadata table must be maintained.
+EPA ends at 252 months; other bundled schemes extend to infinity. Coordinates
+are years, months or days. The Diaz proposal uses exact neonatal day cutoffs
+and explicitly approximates later years as 365 days. Read notes before use.
 
-Agecraft-defined broad, educational-stage and COVID-19 classifications have
-`verified = FALSE`: they do not claim an authoritative external specification.
-Their version is 1. Educational-stage categories approximate ages rather than
-official grade assignments; the COVID-19 scheme is not an official CDC scheme.
-See [Choosing age groups](v06-age_scheme_selection.html) for the complete catalog
-and intended uses. All detailed source context remains in each scheme's `notes`.
+Save a complete named list to share schemes. An external file supplies the
+entire registry, including any local additions. All discovery functions read
+the file selected by `agecraft.schemes_file` on each call.
+
+```{r shared-registry}
+registry_file <- tempfile(fileext = ".rds")
+saveRDS(schemes, registry_file)
+previous <- options(agecraft.schemes_file = registry_file)
+get_age_scheme("cdc_ilinet_2025")
+options(previous)
+unlink(registry_file)
+```
+
+For a network share, use its path in the option, for example
+`options(agecraft.schemes_file = "/shared/age-schemes.rds")`.
+Set the option to NULL to use the bundled registry. Invalid files or scheme
+keys error. An assigned local list remains a snapshot, and editing it does
+not write to the shared file. When publishing changes, write a temporary file
+in the same directory and rename it into place when the storage system
+supports atomic replacement, avoiding partial reads.
+
+See [Choosing age groups](v06-age_scheme_selection.html) for the definitions,
+purposes, primary references and qualifications of the bundled schemes.
 
 ## Inspecting and changing a definition
 
@@ -443,7 +457,7 @@ The current ID receives an `_derived` suffix on the first substantive edit and
 the current version is cleared, while the original version remains in
 `derived_from`. IDs are local, predictable names, not globally unique; assign a
 distinct local ID if needed. Identity or asserted-source edits (ID, version,
-source, organization or reference) also capture first ancestry and clear current
+source, provenance or reference) also capture first ancestry and clear current
 verification. Explicitly supplied IDs/versions are retained; the current ID must
 remain distinct from the ancestor's ID. Source and citation fields retained on
 a derivative are attribution, not a claim that the changed definition was
@@ -465,9 +479,7 @@ state. `[[<-` accepts one exact field name or position and rejects recursive
 indices. `derived_from` cannot be replaced through the ordinary setters.
 Optional metadata can be cleared with NULL without deleting its schema field.
 
-Older RDS schemes without `derived_from` remain usable. The first tracked edit
-records their current metadata; it cannot reconstruct earlier changes. Deliberate
-class removal, `unclass()` or arbitrary reconstruction bypasses automatic tracking.
+Deliberate class removal, `unclass()` or arbitrary reconstruction bypasses automatic tracking.
 The implementation stores no definition snapshots, timestamps or full history.
 Structural validation checks actual interval metadata and ancestry shape; it
 cannot prove source authenticity or detect valid changes made through such

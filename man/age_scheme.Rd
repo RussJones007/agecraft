@@ -22,10 +22,11 @@ age_scheme(
   allow_overlap = FALSE,
   domain = NULL,
   purpose = NULL,
-  organization = NULL,
+  provenance = NULL,
   source = NULL,
   reference = NULL,
   version = NULL,
+  publication_date = NULL,
   verified = FALSE,
   notes = NULL,
   warn_overlap = TRUE,
@@ -71,19 +72,22 @@ within an explicit domain. NULL retains automatic inference after edits.}
 
 \item{purpose}{Optional nonblank character scalar describing the intended use.}
 
-\item{organization}{Optional nonblank character scalar naming the organization
-responsible for issuing the original classification, such as an agency,
-research institution or local health department. Use NULL when unknown.}
+\item{provenance}{Optional nonblank character scalar identifying the issuer
+and geographic context, such as "Tarrant County Public Health, Texas, USA".
+Use NULL when unknown.}
 
-\item{source}{Optional nonblank character scalar identifying the document,
-dataset or specification from which the interval definitions were obtained.
-This identifies the resource, whereas \code{organization} identifies its issuer.}
+\item{source}{Optional nonblank character scalar giving the bibliographic
+citation, including a table, figure or page locator when useful.}
 
-\item{reference}{Optional nonblank character scalar giving the source URL or
-citation.}
+\item{reference}{Optional nonblank character scalar giving the source URL
+or DOI.}
 
 \item{version}{Optional nonblank character scalar identifying the source
 edition or version, not a claim of current authority.}
+
+\item{publication_date}{Optional publication date as a character scalar in
+YYYY, YYYY-MM or YYYY-MM-DD form. Preserve the precision established by
+the source; use NULL when unknown.}
 
 \item{verified}{Logical scalar; TRUE requires source, reference and version.
 This records the caller's verification claim; the constructor cannot verify
@@ -95,7 +99,7 @@ an external source. See \code{\link[=list_age_schemes]{list_age_schemes()}} for 
 Warn about overlapping classification intervals, or gaps within an explicit
 domain, respectively. Use FALSE to acknowledge an intentional condition.
 These preferences are retained on the object for subsequent edits and are
-not part of its definition or provenance. Older objects use TRUE defaults.}
+not part of its definition or provenance.}
 
 \item{x}{An object to identify, validate, or inspect.}
 
@@ -114,15 +118,14 @@ methods return the validated updated scheme.
 }
 \description{
 A scheme contains an existing \code{\link[=age_interval]{age_interval()}} vector and scheme-level metadata like
-its purpose, organization that created it, reference URL or citation, version and notes.
+its purpose, issuer and geographic context, citation, edition and notes.
 It documents age definitions and their provenance; constructing a scheme does
 not assign observations to statistical groups. Intervals are left-closed and
 right-open \verb{[start, end)}. Schemes can contain overlaps, gaps, or both.
 }
 \details{
-Use \code{\link[=age_intervals]{age_intervals()}} as the common definition accessor and \code{\link[=units]{units()}} for
-definition units. The class-specific accessor remains supported without
-deprecation warnings.
+Use \code{\link[=age_intervals]{age_intervals()}} or \code{\link[=scheme_intervals]{scheme_intervals()}} for definitions and \code{\link[=units]{units()}}
+for their coordinate unit.
 
 Scheme units must be second, minute, hour, day, week, month or year.
 Completeness is calculated by subtracting the intervals' coverage from the
@@ -144,9 +147,6 @@ Newly constructed objects inherit from \code{agecraft_scheme} and
 containing interval definitions, rather than an interval vector. The parent
 supplies citation, overlap inspection and validated metadata replacement.
 Age schemes retain age-specific validation, units, display and classification.
-Older serialized schemes without the parent remain supported. Inspection
-leaves their classes unchanged; edits retain the input class. Reconstructing
-with \code{age_scheme()} creates the current class vector.
 }
 
 \section{Construction and edit warnings}{
@@ -210,12 +210,13 @@ are descriptive/cosmetic; valid changes to these preserve status. Identical
 definition assignments do not create derivatives or reset verification.
 
 New objects have \code{derived_from = NULL}. The first substantive edit records
-the parent's \code{id}, \code{version}, \code{source}, \code{organization} and \code{reference} there,
+the parent's \code{id}, \code{version}, \code{source}, \code{provenance}, \code{reference} and
+\code{publication_date} there,
 assigns an \verb{_derived} ID, clears the current version and sets \code{verified = FALSE}.
 Subsequent edits retain that first ancestry and do not restore verification,
 even when reverting the definition. Generated IDs are predictable local names,
 not globally unique. An explicitly supplied distinct ID or version in a batch
-is retained. Source, organization, reference, ID or version changes also create
+is retained. Source, provenance, reference, publication date, ID or version changes create
 ancestry on first change and clear verification. Inherited source/citation
 fields remain attribution, not verification of the derivative. A later explicit
 \code{verified = TRUE} remains a caller's claim requiring source, reference and version;
@@ -229,18 +230,8 @@ Each completed assignment must be valid; batch related policy/interval changes
 rather than relying on an invalid intermediate object. Optional fields can be
 cleared with NULL without deleting schema fields.
 
-Older serialized schemes with \code{type = "partition"} or
-\code{type = "classification"} remain readable: inspection interprets these as
-\code{allow_overlap = FALSE} or TRUE without changing the saved object. A validated
-edit writes \code{allow_overlap} in place of \code{type}. New constructor calls and
-named replacements require \code{allow_overlap}; there is no \code{type} argument alias.
-Older serialized schemes without \code{derived_from} remain readable and valid.
-Legacy unknown completeness is calculated in summaries and normalized on
-subsequent edits; inspection does not modify the original object.
-Their first tracked edit records their then-current metadata, not an invented
-historical lineage. Deliberate class removal, \code{unclass()} or reconstruction
-bypasses tracking. No definition snapshots or change histories are stored;
-validation checks structure and ancestry shape, not historical authenticity.
+Deliberate class removal, \code{unclass()} or reconstruction bypasses ancestry
+tracking. Validation checks structure, not historical authenticity.
 }
 
 \examples{
