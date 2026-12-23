@@ -15,7 +15,9 @@ Fractional values and boundaries are retained.
 gaps. `domain = NULL` infers the enclosing span; explicit bounds declare intended
 coverage. `complete` is calculated from gaps in that domain and is read-only.
 A partition is complete with no overlaps; summaries expose both properties.
-Built-ins declare `domain = c(0, Inf)`, have complete coverage, and forbid overlap.
+Built-ins declare their domain from their cut points, have complete coverage
+within that domain, and forbid overlap. EPA ends at 252 months; other built-ins
+extend to infinity.
 
 `validate_age_scheme()` validates structure, units, labels, bounds and metadata.
 It cannot independently verify an external source. `verified = TRUE` requires
@@ -35,7 +37,7 @@ discovery method, normalization and source status. These details are retained
 as labeled paragraphs in retrieved schemes' existing `notes` field. No new
 scheme schema properties or classes are needed. `list_age_schemes()` exposes
 the structured catalog; `get_age_scheme(id)` constructs an independent value.
-See [the catalog](age_scheme_catalog.md) for the ten definitions and references.
+See [the catalog](age_scheme_catalog.md) for the fourteen definitions and references.
 
 External classifications reproduce documented age bands for a stated program
 and edition. Agecraft-defined classifications assert no external specification.

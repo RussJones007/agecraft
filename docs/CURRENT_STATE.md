@@ -1,3 +1,47 @@
+# Additional published age schemes — 2026-12-22
+
+The built-in catalog now contains fourteen schemes: the original ten plus
+EPA childhood exposure (2005), National Academies Dietary Reference Intake
+life-stage ages (2019 summary tables), Diaz et al. health-data disaggregation
+(2021), and WHO world standard population age bands (2001). Each addition
+records its purpose, primary source, edition, locator, review date and explicit
+normalization. See [the catalog](age_scheme_catalog.md).
+
+EPA and DRI use month coordinates. EPA retains its finite [0,252) month domain;
+lookup now derives the explicit domain from the cut points. DRI infant bands
+are normalized to two six-month periods. Diaz et al. uses exact neonatal day
+cuts and a documented fixed 365-day year approximation for later ages; this is
+not calendar birthday classification or the units package conversion. The
+full 24-group table is used, with 100+ following 95–99. WHO 2001 contains the
+21 age bands through 100+, without standard-population weights. The original
+ten CSV definitions are unchanged byte for byte. Function signatures, scheme
+classes and representations are unchanged; catalog consumers must inspect each
+row's units and coverage rather than assume universal year coordinates and
+adult coverage.
+
+Validation on the final implementation:
+
+- Full `devtools::test()` passed 7,556 assertions, zero failures or warnings,
+  with one optional installed-mudnester test skipped because it is unavailable.
+- `devtools::document()` regenerated registry help. Its two existing private
+  S3-method export-tag diagnostics remain; generated help was rendered to HTML.
+- Both affected vignettes (v06 and v07) rendered successfully; their rendered
+  catalog content and registry help were inspected.
+- `devtools::check(document = FALSE, vignettes = FALSE, manual = FALSE,
+  cran = FALSE, args = c("--no-build-vignettes", "--no-tests"))` completed
+  Status: OK, with zero errors, warnings or notes. Tests ran separately above;
+  affected vignettes were rendered separately. `_R_CHECK_FORCE_SUGGESTS_=false`
+  allowed the unavailable optional mudnester suggestion. Examples passed.
+- `git diff --check` passed. An earlier full check identified an old test's
+  assumption that every scheme uses years; the corrected test and full suite
+  passed afterward.
+
+Logs: `/tmp/agecraft-catalog-final-tests.log`,
+`/tmp/agecraft-catalog-final-check.log`, `/tmp/agecraft-catalog-document.log`,
+and `/tmp/agecraft-catalog-render.log`.
+
+---
+
 # Development version 0.1.0.9009 — 2026-12-22
 
 ## Exact age interval mapping

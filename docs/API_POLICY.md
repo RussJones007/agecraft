@@ -77,7 +77,7 @@ A class tag alone does not establish the new representation. Arbitrary base or
 inherited operations cannot all be intercepted; old objects must be reconstructed
 before use. See `age_class_naming_migration.md`.
 
-The built-in catalog consists of ten documented schemes, with no numeric preset
+The built-in catalog consists of fourteen documented schemes, with no numeric preset
 datasets, compatibility aliases or migration mappings. See `age_scheme_catalog.md`.
 
 # Public interface and compatibility
@@ -381,9 +381,14 @@ rejected by the new all-membership interface. Intervals require full containment
 Unit-bearing schemes do not silently assign units to plain numeric observations.
 Existing explicit conversion and approximation controls apply.
 
-The registry contains ten complete, nonoverlapping year-based schemes. Seven
-are independently checked external classifications; three are explicitly
-Agecraft-defined. IDs, names and descriptions are distinct. Detailed source
+The registry contains fourteen schemes, complete and nonoverlapping within
+their declared domains. Eleven are externally published classifications; three are explicitly
+Agecraft-defined. EPA ends at 252 months; others extend to infinity. Coordinates
+are years, months or days. The Diaz proposal explicitly approximates later
+years as 365 days; the DRI infant bands are two six-month periods. Existing
+IDs, definitions and public function signatures are unchanged. Callers must no
+longer assume that every catalog row uses years or covers all adult ages.
+IDs, names and descriptions are distinct. Detailed source
 metadata is exposed by the catalog and retained in scheme notes. Source-specific
 identifiers encode editions where appropriate. Constructor verification metadata
 records a caller's claim, not automatic external validation.

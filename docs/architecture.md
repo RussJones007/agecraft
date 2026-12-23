@@ -96,7 +96,7 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Age value | S3 `agecraft_age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
 | Age interval | S3 `agecraft_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
 | Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
-| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Ten documented source-specific or Agecraft-defined schemes |
+| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Fourteen documented source-specific or Agecraft-defined schemes |
 | Scheme | S3 `agecraft_scheme` object | Compose an `agecraft_interval` vector with purpose, validation policy, provenance, and registry identity |
 
 **Design principle:** An `agecraft_scheme` **contains** an `agecraft_interval` vector. It does not inherit from `agecraft_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
@@ -149,10 +149,11 @@ aggregated values or a new class. See [the mapping design](age_interval_mapping.
 
 ## 6. Built-in definitions and provenance
 
-`list_age_schemes()` exposes ten classifications from
-`inst/extdata/age-schemes.csv`: seven authoritative external classifications and
-three Agecraft-defined classifications. Each is a complete nonoverlapping
-partition of `[0, Inf)` in years. `get_age_scheme()` uses the existing interval
+`list_age_schemes()` exposes fourteen classifications from
+`inst/extdata/age-schemes.csv`: eleven published external classifications and
+three Agecraft-defined classifications. Each is complete and nonoverlapping within its stated domain. EPA ends at
+252 months; others extend to infinity. Coordinates are years, months or days;
+the Diaz proposal documents an explicit fixed 365-day year approximation. `get_age_scheme()` uses the existing interval
 and scheme constructors. IDs, display names and detailed descriptions are
 separate. Primary references, editions, source locators, review dates and
 normalization context accompany the definitions. See `age_scheme_catalog.md`.
@@ -221,7 +222,7 @@ Scheme implementation should be additive and must not silently change `calculate
 2. **Transformations:** Ordinary replacement now tracks derivative ancestry.
    Coverage/set operations on extracted intervals do not transfer provenance;
    deliberate reconstruction remains outside automatic tracking.
-3. **Units:** Built-in schemes declare years and require explicit observation
+3. **Units:** Built-in schemes declare years, months or days and require explicit observation
    units. Numeric cuts use the observation coordinate unit.
 4. **Aggregation:** Membership overlap cannot justify splitting aggregate counts
    or summing overlapping categories as an additive denominator.

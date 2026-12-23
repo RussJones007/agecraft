@@ -25,18 +25,26 @@ Unestablished source dates and inapplicable references are \code{NA}.
 \code{get_age_scheme()} constructs an independent validated \code{agecraft_scheme}.
 }
 \description{
-Discover ten complete, nonoverlapping classifications in years. Choose a
+Discover fourteen nonoverlapping classifications. Choose a
 source-specific scheme for its reporting system, or an Agecraft-defined scheme
 for the stated analytical purpose. Matching numerator and denominator age
 definitions remains the analyst's responsibility.
 }
 \details{
-Every built-in covers \verb{[0, Inf)} in years using left-closed,
-right-open intervals. Completed-age labels such as 5--9 mean \verb{[5, 10)};
-Under 1 means \verb{[0, 1)}. Unknown age is not an interval.
+Built-ins use explicit year, month or day coordinates and left-closed,
+right-open intervals. Coverage follows the published scope: EPA covers
+birth to less than 21 years; the other schemes cover nonnegative ages.
+Inspect \code{unit}, \code{cut_points} and \code{normalization} before classification.
+The Diaz et al. scheme keeps neonatal day boundaries exact but approximates
+later years as 365 days; it does not implement calendar birthdays.
+The DRI scheme normalizes infant labels to two six-month periods.
+WHO supplies age bands only, without standard-population weights.
+Completed-year labels such as 5--9 mean \verb{[5, 10)} years; Under 1 means
+\verb{[0, 1)} years. Unknown age is not an interval.
 
 External definitions have \code{verified = TRUE} following primary-source review
-on the recorded date; this verifies the documented bands and stated edition,
+on the recorded date; this verifies the documented bands, stated edition
+and recorded normalization,
 not their suitability for every analysis or their continued use after that
 date. Agecraft-defined schemes have \code{verified = FALSE} because no external
 specification is asserted. Their organization is Agecraft and version is 1.
@@ -58,6 +66,11 @@ catalog[c("id", "name", "source_type")]
 s <- get_age_scheme("cdc_ilinet_2025")
 categorize_age(age(c(2, 15, 70), unit = "year"), by = s)
 s$notes
+
+# EPA uses months and ends before age 21.
+epa <- get_age_scheme("epa_childhood_exposure_2005")
+categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
+epa$domain
 }
 \seealso{
 \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}

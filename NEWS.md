@@ -1,5 +1,17 @@
 # agecraft 0.1.0.9009 (development version)
 
+## Additional published age schemes
+
+* Add EPA childhood exposure (2005), National Academies DRI life-stage ages
+  (2019 summary tables), Diaz et al. health-data disaggregation (2021), and
+  WHO world standard population age bands (2001), bringing the catalog to 14.
+* Preserve EPA's finite childhood domain and use months for EPA and DRI.
+  Normalize the DRI infant bands to two six-month periods. Diaz et al. uses
+  exact neonatal day boundaries and an explicitly documented 365-day year
+  approximation thereafter. WHO population weights are not included.
+* Existing scheme definitions and function signatures are unchanged. Catalog
+  consumers must inspect each row's unit, coverage and normalization.
+
 ## Exact age interval mapping
 
 * Add `map_age_intervals(source, target, unit = NULL)` to determine whether

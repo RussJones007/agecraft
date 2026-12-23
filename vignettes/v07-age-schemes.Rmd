@@ -380,9 +380,11 @@ table when all memberships are needed.
 
 ## Choose a built-in classification
 
-The catalog contains seven externally documented classifications and three
-Agecraft-defined classifications. They are complete, nonoverlapping partitions
-of `[0, Inf)` in years. Each catalog row distinguishes machine identifier,
+The catalog contains eleven externally documented classifications and three
+Agecraft-defined classifications. They are complete and nonoverlapping within
+their declared domains. EPA ends at 252 months; other schemes extend to infinity.
+Coordinates are years, months or days. The Diaz proposal uses exact neonatal
+day cutoffs and explicitly approximates later years as 365 days. Each catalog row distinguishes machine identifier,
 display name and description. Publication dates, reporting periods, source
 versions and verification dates are separate.
 
@@ -395,8 +397,8 @@ ili$source
 ili$notes
 ```
 
-External schemes were checked against primary documentation on December 14,
-2026. ILINet identifies the December 2, 2025 methodology for the 2025–2026 season;
+The original external schemes were checked on December 14, 2026; EPA, DRI,
+Diaz et al. and WHO 2001 were checked on December 22, 2026. ILINet identifies the December 2, 2025 methodology for the 2025–2026 season;
 NNDSS retains the specified 2016–2022 period despite inconsistent year ranges on
 the source page. WONDER state five-year groups use 55–59 consistently with the
 source code and sequence; the source's contradictory 54–59 label is recorded in
@@ -477,7 +479,7 @@ and edition; local derivatives require their own source assessment.
 Install `mudnester` separately to use its public catalogue. Imports preserve
 numeric coordinates, labels and their order, including known inconsistencies.
 Use namespace-qualified discovery because both packages export `list_age_schemes()`:
-`agecraft::list_age_schemes()` lists only the ten built-in schemes;
+`agecraft::list_age_schemes()` lists only the fourteen built-in schemes;
 `mudnester::list_age_schemes()` describes the external catalogue.
 
 ```{r mudnester-import, eval=requireNamespace("mudnester", quietly=TRUE)}
