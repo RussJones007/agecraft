@@ -1,3 +1,19 @@
+## Age interval endpoint tables — 2026-12-23
+
+`as.data.frame.agecraft_interval()` returns `start`, `end`, `unit`, and `label`
+columns in original interval order. Bounds remain doubles and use [start,end);
+units and labels remain character vectors. Unspecified units and absent names
+produce character NA. Explicit blank or missing names are preserved. Empty
+inputs have zero rows with stable types. No sorting, merging, conversion or
+formatting occurs. `row.names` and `optional` follow data-frame conventions;
+`stringsAsFactors` is accepted for base calls but character columns remain
+character. Other dots must be empty. Malformed stored intervals error.
+
+Base `data.frame()` expands interval arguments through this method. Native
+interval columns are created by assigning the vector to a data frame after
+construction, preserving class-aware binding and unit checks. The new S3
+registration and method signature are recorded in the release API fixture.
+
 ## Approved pre-CRAN scheme policy simplification — 2026-12-12
 
 `age_scheme(..., allow_overlap = FALSE)` replaces the former character `type`

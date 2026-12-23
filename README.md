@@ -65,6 +65,12 @@ Names become the labels in the ordered factor and its frequency table. The examp
 When only categories are needed, classify directly from birth and reference
 dates using the same interval definitions:
 
+Use `as.data.frame(groups)` to inspect numeric `start` and exclusive `end`
+bounds alongside `unit` and assigned `label` columns. This preserves gaps,
+overlaps, missing intervals and original order. Unnamed categories have NA
+labels. For a native interval vector column, create the table first and then
+assign the vector; base `data.frame(interval = groups)` expands endpoint columns.
+
 ```r
 categorize_age_from_dates(visits$birth_date, visits$visit_date, by = groups)
 ```

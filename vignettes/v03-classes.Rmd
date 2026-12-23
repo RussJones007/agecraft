@@ -512,3 +512,27 @@ Age summaries describe stored fractional measurements. Interval summaries descri
 bounds, overlap and gaps inside their observed span. Only a scheme can assess
 coverage against its intended domain. An interval summary now returns a list,
 with Min, Max and Unique_n retained as named fields.
+
+
+## Inspect interval endpoints
+
+Use a numeric endpoint table when you need the paired vectors used by the
+constructor. For example, these synthetic intervals deliberately include a gap
+and an overlap; conversion preserves both and keeps their original order.
+
+```{r interval-endpoint-table}
+endpoint_intervals <- age_interval(c(5, 0, 3), c(Inf, 1, 6), unit = "year")
+names(endpoint_intervals) <- c("Older", "Infant", "Overlapping")
+endpoints <- as.data.frame(endpoint_intervals)
+endpoints
+reconstructed <- age_interval(endpoints$start, endpoints$end, unit = "year")
+names(reconstructed) <- endpoints$label
+reconstructed
+```
+
+`start` is inclusive and `end` exclusive. The unit repeats on every row and
+`label` retains assigned names; it is NA for unnamed intervals. Reconstructing
+bounds alone does not restore labels or display symbols; the explicit name
+assignment above restores the labels.
+Base `data.frame()` uses the same endpoint expansion. To keep an interval
+vector as one column, assign it to an already constructed data frame instead.

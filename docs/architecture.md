@@ -130,6 +130,13 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 
 **Preserve this class and its `ivs` basis.** New scheme behavior should delegate to existing interval functions where possible rather than reimplement interval containment or boundary semantics.
 
+`as.data.frame()` on an interval vector exposes the paired numeric boundaries
+as `start` and `end`, alongside character `unit` and assigned `label` columns.
+It retains order, gaps, overlaps, missing intervals and open-ended bounds.
+Units and absent labels use NA when unknown. Base `data.frame()` uses this
+endpoint expansion; native interval columns are assigned after table creation
+to retain class-aware binding and unit validation.
+
 ## 5. Classification and comparison — Current
 
 `categorize_age()` accepts numeric cut points, widths, or `agecraft_interval` definitions. It classifies using fractional age values and returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `group_intervals()`, or matched `agecraft_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.

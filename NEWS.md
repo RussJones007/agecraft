@@ -1,3 +1,13 @@
+# agecraft 0.1.0.9012 (development version)
+
+* Add `as.data.frame()` for age intervals, returning paired `start` and `end`
+  numeric bounds, `unit`, and assigned `label`. Preserve order, precision,
+  gaps, overlaps, missing intervals and open ends. Unspecified units and
+  unnamed categories use character NA values; empty input has typed columns.
+* Base `data.frame()` expands interval arguments into endpoint columns. To
+  retain a native interval vector column, create the table and then assign
+  the vector with `$<-` or `[[<-`.
+
 # agecraft 0.1.0.9011 (development version)
 
 ## Scheme objects and shared registries

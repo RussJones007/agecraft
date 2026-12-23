@@ -28,7 +28,9 @@ test_that("names follow observations without changing interval identity", {
   expect_identical(names(rep(x, 2)), rep(names(x), 2))
   expect_identical(names(as_age_interval(x)), names(x))
   expect_identical(names(vctrs::vec_cast(x, x[0])), names(x))
-  bound <- vctrs::vec_rbind(data.frame(group = x), data.frame(group = x))
+  frame <- data.frame(row.names = seq_along(x))
+  frame$group <- x
+  bound <- vctrs::vec_rbind(frame, frame)
   expect_identical(names(bound$group), rep(names(x), 2))
   plain <- x
   names(plain) <- NULL

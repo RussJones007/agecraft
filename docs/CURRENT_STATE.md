@@ -1,3 +1,39 @@
+# Development version 0.1.0.9012 — 2026-12-23
+
+## Age interval endpoint tables
+
+`as.data.frame()` on an `agecraft_interval` returns four columns in original
+order: double `start` and exclusive `end`, character `unit` and assigned `label`.
+It preserves fractional precision, gaps, overlaps, duplicate definitions,
+missing intervals and infinite ends. Unspecified units and absent names become
+character NA. Explicit blank/missing names are retained. Empty inputs have zero
+rows with stable column types. Stored intervals are validated before extraction;
+no display symbols or arbitrary attributes are exported to the endpoint table.
+
+The method supports data-frame row names, optional column-name checking and
+base's stringsAsFactors argument while keeping character columns. Base
+`data.frame()` expands interval arguments through this method; native interval
+columns are assigned after table creation. Tests preserve class-aware binding
+and incompatible-unit rejection with that workflow. The S3 method and signature
+are included in the reviewed release API fixture. Help, README, the classes
+guide, interval contract, API policy and architecture describe the endpoint table.
+
+Validation: the development suite passed 7,544 assertions, zero failures or
+warnings, and one optional installed-mudnester skip. The installed suite also passed 7,544 assertions with the same optional skip.
+`devtools::check(document = FALSE, vignettes = FALSE, manual = FALSE, cran = FALSE,
+args = "--no-build-vignettes")` completed Status: OK with zero errors, warnings
+or notes; installed tests and examples passed. The affected vignette was rendered
+separately, and `_R_CHECK_FORCE_SUGGESTS_=false` allowed the unavailable optional
+suggestion.
+The new help topic and affected classes guide rendered successfully; the HTML
+usage and endpoint example were inspected. `git diff --check` passed.
+
+Logs: `/tmp/agecraft-interval-frame-tests.log`,
+`/tmp/agecraft-interval-frame-check.log`,
+`/tmp/agecraft-interval-frame-render-final.log`.
+
+---
+
 # Development version 0.1.0.9011 — 2026-12-23
 
 ## Scheme objects and shared RDS registries

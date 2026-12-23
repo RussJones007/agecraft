@@ -30,7 +30,8 @@ test_that("table workflows retain class definitions and validate incompatible bi
   names(bands) <- c("Preschool", "School", "Adult")
   observed <- age_interval(c(0, 5, NA_real_), c(1, 10, NA_real_), unit = "year")
   grouped <- categorize_age(a, by = bands)
-  df <- data.frame(id = 1:3, age = a, interval = observed, category = grouped)
+  df <- data.frame(id = 1:3, age = a, category = grouped)
+  df$interval <- observed
   for (column in c("age", "interval", "category")) {
     expect_identical(tibble::as_tibble(df)[[column]], df[[column]])
     expect_identical(dplyr::filter(df, id != 2)[[column]], df[[column]][c(1, 3)])
