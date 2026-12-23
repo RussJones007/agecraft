@@ -260,6 +260,24 @@ head(compare_age_intervals(reporting_groups, broad_groups, operation = "crosswal
 
 Comparison requires matching units. Widths use the interval's coordinate unit; they are not exact calendar-day durations. Crosswalks describe overlaps but cannot redistribute aggregate counts without additional information.
 
+To determine whether already grouped counts can be combined into requested
+age bands without splitting intervals, use `map_age_intervals()`:
+
+``` r
+mapping <- map_age_intervals(
+  c("0-4", "5-9", "10-14", "15-19"),
+  c("0-9", "10-17"),
+  unit = "year"
+)
+mapping$mapping[, c("target_label", "source_indices", "status")]
+```
+
+The first target has a unique exact mapping; the second cannot be derived
+without splitting the source band 15–19. The returned indices identify whole
+source intervals, not statistical values. Ambiguous mappings are reported
+without selecting contributors. Check that associated values are additive
+and otherwise comparable before summing them.
+
 For group vectors, slicing, sorting, concatenation, and casts preserve names and units. Combining groups requires matching units, including whether a unit is specified. Interval set operations can merge or split groups, so they discard category names. Explicit casting to a bare ivs interval discards age metadata.
 
 ## Select a reporting unit automatically

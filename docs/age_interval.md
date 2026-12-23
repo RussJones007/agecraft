@@ -217,6 +217,13 @@ Pairwise comparisons can produce `length(x) * length(y)` rows before filtering. 
 
 For `tarr.pop` or other aggregate population systems, do not reallocate counts between incompatible age partitions without sufficiently fine source data or an explicitly documented modeling assumption.
 
+For exact whole-interval mappings of pre-aggregated age categories, use
+`map_age_intervals(source, target, unit = NULL)`. Unlike a pairwise comparison,
+it tests whether a nonoverlapping combination of contained source intervals
+covers each target completely, and reports ambiguous alternatives without
+choosing contributors. It retains positional identity and never splits,
+converts or aggregates data values. See [the design](age_interval_mapping.md).
+
 ## 9. Documented age schemes
 
 The S3 `agecraft_scheme` contains the existing interval vector plus identity,

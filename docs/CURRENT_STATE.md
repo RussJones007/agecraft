@@ -1,3 +1,50 @@
+# Development version 0.1.0.9009 — 2026-12-22
+
+## Exact age interval mapping
+
+Added `map_age_intervals(source, target, unit = NULL)` on the validated-schemes
+branch. The maintainer-approved [design](age_interval_mapping.md) records the
+scope, return contract, ambiguity handling and deferred work. Use existing
+constructors/accessors and ivs overlap/set difference; for overlapping source
+candidates, count boundary paths up to two and recover a unique path only.
+The returned list retains normalized definitions and a target-ordered mapping
+data frame. Coverage, candidate overlap and exact derivability are separate.
+No statistical values are read or aggregated. No existing API signatures,
+S3 registrations, class representations or dependencies change; one new export
+is recorded in the release fixture and historical export checks.
+
+Reference help, README, comparison vignette, pkgdown index, API policy,
+architecture and interval documentation were updated. Development tests
+passed 7,124 assertions, with zero failures or warnings and one optional
+mudnester skip. The focused tests include an independent exhaustive-subset
+oracle over 120 randomized cases. All nine vignettes built, and the mapping
+examples in the rendered comparison vignette were inspected.
+
+Local source and Linux native binary were built in Git-ignored `build/`:
+`agecraft_0.1.0.9009.tar.gz` and
+`agecraft_0.1.0.9009_R_x86_64-pc-linux-gnu.tar.gz`.
+A fresh R 4.6.2 process loaded the staging installation from
+`build/map-install-library`, verified version, native library, mapping
+results and all nine vignettes.
+
+Final offline `R CMD check --no-manual --no-build-vignettes` on the built
+source archive finished Status: OK (zero errors, warnings or notes).
+Installed tests passed 7,124 assertions with the same optional skip; examples
+and all nine vignette code checks passed. Vignette rebuilding within check
+was skipped because the source build had already rendered them. The initial
+check required optional mudnester, which was unavailable, so the final check
+used `_R_CHECK_FORCE_SUGGESTS_=false`. Logs:
+`/tmp/agecraft-map-final-tests.log`, `/tmp/agecraft-map-check-offline.log`,
+`/tmp/agecraft-map-build.log` and `/tmp/agecraft-map-binary.log`.
+
+Git staging was blocked by the read-only .git mount; no commit or push was
+made. Installation into the ordinary first R library was denied by filesystem
+permissions; the staged copy is installed and verified, but the default library
+remains unchanged. Build artifacts are available for local installation.
+`git diff --check` passed.
+
+---
+
 # Development version 0.1.0.9008 — 2026-12-22
 
 The validated-schemes branch advances from 0.1.0.9005 to 0.1.0.9008, above

@@ -127,6 +127,7 @@ test_that('public exports and signatures match the pre-change snapshot', {
   baseline$categorize_age$upper <- 80
   baseline$age_cat$upper <- 80
   baseline$age.cat$.upper <- 80
+  baseline$map_age_intervals <- as.pairlist(alist(source = , target = , unit = NULL))
   exports <- sort(getNamespaceExports('agecraft'))
   expect_identical(exports, sort(names(baseline)))
   for (n in exports) {

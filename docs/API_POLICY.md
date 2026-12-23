@@ -148,7 +148,7 @@ deferred.
 The maintainer has lifted the release freeze for deliberate API simplification.
 The reviewed fixture still guards against accidental changes: intentional changes
 require an explicit difference review, regression tests and a fixture update.
-The current surface contains 30 function exports and 109 S3 registrations.
+The current surface contains 31 function exports and 109 S3 registrations.
 No additional removals or representation changes are implied by this decision.
 
 ## Explicit numeric boundaries and classification consolidation — 2026-12-11
@@ -531,3 +531,15 @@ vector. Non-NULL `by` excludes explicit start/end arguments. Lower and upper
 are used only for scalar widths in the interval constructor. Paired bounds,
 empty construction, endpoint recycling, classes and numeric coercion remain
 unchanged. Categorization uses the same constructor for numeric specifications.
+
+## Exact interval mapping — 2026-12-22
+
+Add the ordinary exported function `map_age_intervals(source, target, unit = NULL)`.
+It normalizes explicit cut points, completed-age labels and existing interval,
+group or scheme definitions. The result is a list containing both normalized
+vectors and a target-ordered mapping table. Exact derivability requires a
+whole-source, gap-free, nonoverlapping tiling; ambiguity is reported without
+selecting a mapping. The optional unit fills unspecified coordinates but never
+converts or overrides an existing unit. No change to existing signatures,
+S3 methods, class representations, comparison options or dependencies.
+See [the approved design](age_interval_mapping.md) for detailed contracts.

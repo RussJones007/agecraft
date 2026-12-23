@@ -1,3 +1,21 @@
+# agecraft 0.1.0.9009 (development version)
+
+## Exact age interval mapping
+
+* Add `map_age_intervals(source, target, unit = NULL)` to determine whether
+  whole source intervals can exactly reproduce target age bands without gaps,
+  overlap, or subdivision. Accept numeric cut points, character labels,
+  interval vectors, age-group definitions and age schemes.
+* Return normalized definitions and one mapping row per target, retaining
+  original source positions, containment and partial overlap diagnostics,
+  uncovered portions, complete coverage, candidate overlap and derivability.
+  Distinguish unique, ambiguous and nonderivable targets; never select a
+  mapping when multiple valid alternatives exist.
+* Require matching age units (or explicit resolution of unspecified units).
+  No conversions, statistical aggregation, new class or dependency are added.
+* Document the new interface and grouped-data workflow; preserve existing
+  public signatures and S3 registrations.
+
 # agecraft 0.1.0.9008 (development version)
 
 ## Consistent interval construction

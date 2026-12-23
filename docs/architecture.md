@@ -139,6 +139,12 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 - `compare_age_intervals()` provides crosswalk, definite/possible membership, ordering, age-gap bounds, coverage intersection/union/difference, and widths. It requires matching units and performs **no implicit conversion**.
 - Pairwise comparisons can produce `length(x) * length(y)` rows. Crosswalks express possible/definite interval relationships, **not allocation of aggregate counts**. Splitting an aggregated band into finer bands is not justified without additional data or assumptions.
 
+`map_age_intervals()` adds definition-to-definition mapping to the interval
+operations layer. It determines whether whole source intervals can reproduce
+each target exactly, distinguishing unique, ambiguous and nonderivable targets.
+It returns normalized interval vectors and positional mapping diagnostics, not
+aggregated values or a new class. See [the mapping design](age_interval_mapping.md).
+
 **Analytical safety:** Overlapping classifications cannot be treated as additive partitions. For population denominators, incidence rates, or other summed quantities, validate disjointness and coverage separately from whether the intervals are individually valid.
 
 ## 6. Built-in definitions and provenance
