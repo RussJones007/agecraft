@@ -1,4 +1,4 @@
-# Development version 0.1.0.9010 — 2026-12-23
+# Development version 0.1.0.9011 — 2026-12-23
 
 ## Scheme objects and shared RDS registries
 
@@ -30,6 +30,11 @@ The bundled fourteen definitions retain their names, IDs, units, interval
 boundaries, labels and domains, including EPA's finite childhood scope and the
 explicit Diaz fixed-year approximation. Help, package overview, README, four
 guides, catalog, architecture and API policy describe the current design.
+
+Version metadata was checked against DESCRIPTION and NEWS. This update changes
+version/status documentation only; the implementation validation below was
+completed for the scheme-registry implementation in 0.1.0.9010. The full suite
+was not repeated for this metadata update.
 
 Validation on the completed implementation:
 
