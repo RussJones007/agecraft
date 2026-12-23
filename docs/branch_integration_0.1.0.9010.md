@@ -200,8 +200,15 @@ cross-platform CI and PDF-manual validation are the limits stated above. Existin
 floating-point conversion-direction limits and the distinction between calendar
 ages and fixed durations remain. Mapping does not certify policy compatibility.
 
-The final Git review and latest-origin check precede committing and fast-forwarding
-main. The integration merge preserves both starting parents. The revision and
-recovery branches are retained. The final merge SHA will be recorded after the
-merge commit is created; a small report-only follow-up can identify it without
-attempting a self-referential commit hash.
+The validated integration merge is
+`e6d13e6c4d2004fed9458cebec9bc45ae1d4be81`, with parents
+`03d7f7ab686fbe65070890d330ddc5eb31754057` (starting main) and
+`539d44dfe500ab448368263df1424fa80ebacb9d` (revision). Final staged diff and
+whitespace review passed; no unresolved conflicts or unrelated local files
+remained. A fresh fetch confirmed origin/main still matched its starting tip.
+
+This report-only follow-up records the merge SHA; it changes no distributed
+package file. Publication fast-forwards the clean existing main worktree and
+pushes main without force. The revision and recovery branches are retained.
+Remote equality, version and final worktree state are verified after pushing
+and reported in the maintainer summary.
