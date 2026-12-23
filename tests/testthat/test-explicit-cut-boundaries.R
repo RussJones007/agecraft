@@ -1,7 +1,7 @@
 test_that("numeric conversion uses only explicitly supplied boundaries", {
   for (cuts in list(c(0, 5, 18), c(0, 5, 18, Inf), c(2.5, 2.75, 8),
                    c(0, Inf), c(5, 19), c(0L, 5L, 18L))) {
-    expected <- age_interval(breaks = cuts, unit = "day")
+    expected <- age_interval(by = cuts, unit = "day")
     expect_identical(as_age_interval(cuts, unit = "day"), expected)
     expect_length(as_age_interval(cuts), length(cuts) - 1L)
     expect_identical(ivs::iv_end(as_age_interval(cuts)), as.double(tail(cuts, -1)))

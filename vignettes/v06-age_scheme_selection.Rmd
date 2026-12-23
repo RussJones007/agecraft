@@ -160,7 +160,7 @@ Five-year, ten-year and other regular bands can be constructed through the
 existing API. Choose the upper open-ended category explicitly:
 
 ```{r regular-scheme}
-regular <- age_interval(breaks = c(seq(0, 90, 10), Inf), unit = "year")
+regular <- age_interval(by = 10, upper = 90, unit = "year")
 names(regular) <- as.character(regular)
 regular_scheme <- age_scheme(regular, "analysis_ten_year", "Analysis ten-year bands",
                              domain = c(0, Inf), purpose = "Population description")
@@ -216,7 +216,7 @@ terminal groups are explicit teaching choices.
 
 ```{r define-schemes}
 make_bands <- function(breaks, labels = NULL) {
-  intervals <- age_interval(breaks = breaks, unit = "year")
+  intervals <- age_interval(by = breaks, unit = "year")
   if (is.null(labels)) {
     starts <- head(breaks, -1)
     ends <- tail(breaks, -1)

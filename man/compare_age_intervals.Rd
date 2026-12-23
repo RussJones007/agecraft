@@ -76,5 +76,6 @@ compare_age_intervals(a, operation = "width")
 }
 \seealso{
 \code{\link[=age_interval]{age_interval()}} for definitions; \code{\link[=classify_age_scheme]{classify_age_scheme()}} for
-observation membership; \code{\link[=has_overlaps]{has_overlaps()}} for an overlap predicate.
+observation membership; \code{\link[=has_overlaps]{has_overlaps()}} for an overlap predicate;
+\code{\link[=map_age_intervals]{map_age_intervals()}} to establish exact mappings of aggregated age bands.
 }

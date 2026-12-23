@@ -44,7 +44,7 @@ print.agecraft_interval <- function(x, ...){
 #' @seealso [age_interval()] for construction; [as_age_interval()] for parsing
 #'   supported labels; [categorize_age()] for names with boundary-label fallback.
 #' @examples
-#' bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+#' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' age_interval_to_char(bands)
 #' age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
 #' @keywords internal

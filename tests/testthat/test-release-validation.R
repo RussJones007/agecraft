@@ -1,5 +1,5 @@
 test_that("classification rejects invalid public inputs before matching", {
-  bands <- age_interval(breaks = c(0, 5, Inf))
+  bands <- age_interval(by = c(0, 5, Inf))
   for (bad in list("5", TRUE, list(5), as.Date("2020-01-01"))) {
     expect_error(categorize_age(bad, by = bands), "numeric or an interval")
   }

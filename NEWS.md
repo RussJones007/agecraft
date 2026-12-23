@@ -1,3 +1,71 @@
+# agecraft 0.1.0.9010 (development version)
+
+## Parallel branch integration
+
+* Consolidate validated age schemes and exact interval mapping with main's
+  optimized elapsed-age calculations, compiled interval search and direct
+  categorical construction.
+* Retain mixed-unit duration schemes and their saved conversion rules alongside
+  the unified `by` API, scalar widths, explicit cuts and default upper limit 80.
+* Reconcile documentation, the reviewed API baseline and Getting Started's
+  precomputed vignette source and generated output.
+* Mapping mixed-unit schemes uses their stored day intervals exactly. It does
+  not convert units or establish compatibility of different conversion policies.
+
+# agecraft 0.1.0.9009 (development version)
+
+## Exact age interval mapping
+
+* Add `map_age_intervals(source, target, unit = NULL)` to determine whether
+  whole source intervals can exactly reproduce target age bands without gaps,
+  overlap, or subdivision. Accept numeric cut points, character labels,
+  interval vectors, age-group definitions and age schemes.
+* Return normalized definitions and one mapping row per target, retaining
+  original source positions, containment and partial overlap diagnostics,
+  uncovered portions, complete coverage, candidate overlap and derivability.
+  Distinguish unique, ambiguous and nonderivable targets; never select a
+  mapping when multiple valid alternatives exist.
+* Require matching age units (or explicit resolution of unspecified units).
+  No conversions, statistical aggregation, new class or dependency are added.
+* Document the new interface and grouped-data workflow; preserve existing
+  public signatures and S3 registrations.
+
+# agecraft 0.1.0.9008 (development version)
+
+## Consistent interval construction
+
+* Replace the named `age_interval(breaks = ...)` argument with `by`; existing
+  paired-bound and positional calls remain valid. Explicit cut-point vectors
+  retain their boundary semantics.
+* A single positive `by` now specifies a regular interval width, using
+  `lower = 0` and `upper = 80` by default, with an open-ended final interval.
+  `categorize_age()` and `age_interval()` share this boundary generation.
+  The default upper limit for categorization (including legacy wrappers)
+  changes from 70 to 80; specify `upper = 70` for the previous bands
+  (`.upper = 70` in `age.cat()`).
+  For example, `age_interval(by = 5, upper = 85, unit = "year")`.
+
+* Update the Getting Started vignette to introduce regular widths and custom
+  cut points before supplied schemes. Update reference help, README and
+  workflow vignettes to use the current API.
+
+## Validated built-in age schemes
+
+* Replace the legacy preset catalog with ten named schemes, including seven
+  externally documented classifications and three Agecraft-defined schemes.
+  Use `list_age_schemes()` to inspect their metadata and `get_age_scheme(id)`
+  to retrieve the validated definition. Legacy numeric preset datasets and
+  their aliases are removed; use `age_interval(by = ...)` for custom bands.
+* Document source context, boundaries, labels, units and verification in the
+  catalog and scheme-selection vignette.
+
+## Validation
+
+* Before the version bump, development and installed tests each passed 6,671
+  assertions, with zero failures or warnings and one optional mudnester skip.
+  R CMD check completed with zero errors, zero warnings and four unrelated
+  notes. Examples and all nine vignette rebuilds passed.
+
 # agecraft 0.1.0.9007 (development version)
 
 ## Mixed-unit duration age schemes

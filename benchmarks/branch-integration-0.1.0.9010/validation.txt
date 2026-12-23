@@ -1,0 +1,11 @@
+Development tests: 7383 passes, 0 failures, 0 warnings, 1 optional mudnester skip.
+Installed tests: 7383 passes, 0 failures, 0 warnings, 1 optional mudnester skip.
+Final R CMD check --no-manual: Status OK; 0 errors, 0 warnings, 0 notes.
+_R_CHECK_FORCE_SUGGESTS_=false; TZ=America/Chicago.
+All 10 vignette builds and rebuilds, documentation examples and S3 checks passed.
+Public API: 33 documented exports, 115 registered S3 methods.
+Interoperability: 26 supported probes and 4 documented boundary probes passed.
+Benchmark outputs identical; allocations identical; timing ratios 0.999 to 1.034.
+Final archive production R/native source, tests, help, catalog, NEWS, README and
+NAMESPACE match the integration checkout byte for byte.
+Source archive SHA-256: aa488213c2023afdc85ea2e415d4e0f3bee0af5913854c0f8a852851e923b130

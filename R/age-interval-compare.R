@@ -44,7 +44,8 @@
 #'   unmatched classifications. Invalid option values error when the default
 #'   is used, even if the requested operation cannot be ambiguous.
 #' @seealso [age_interval()] for definitions; [classify_age_scheme()] for
-#'   observation membership; [has_overlaps()] for an overlap predicate.
+#'   observation membership; [has_overlaps()] for an overlap predicate;
+#'   [map_age_intervals()] to establish exact mappings of aggregated age bands.
 #' @export
 #' @examples
 #' a <- age_interval(c(0, 18), c(18, 65), unit = "year")

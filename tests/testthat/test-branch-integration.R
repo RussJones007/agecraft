@@ -1,0 +1,80 @@
+test_that("regular grouping reaches the compiled path with the shared boundaries", {
+  for (width in c(5, 10, 7.5)) {
+    cuts <- c(seq(0, 80, by = width), Inf)
+    values <- c(0, cuts[is.finite(cuts)], 79.999, 80, 120, NA_real_)
+    groups <- age_interval(by = width, unit = "year")
+    expect_identical(ivs::iv_start(groups), head(cuts, -1L))
+    expect_identical(ivs::iv_end(groups), tail(cuts, -1L))
+    expected <- findInterval(values, cuts)
+    out <- categorize_age(age(values, "year"), by = width, above.char = "+")
+    expect_identical(as.integer(out), expected)
+    expect_identical(age_intervals(out), groups)
+    expect_identical(categorize_age(age(values, "year"), by = groups), out)
+    empty <- categorize_age(age(numeric(), "year"), by = width, above.char = "+")
+    expect_identical(age_intervals(empty), groups)
+  }
+})
+
+test_that("mixed schemes map their saved day intervals without conversion", {
+  bands <- data.frame(start = c(0, 7, 1), end = c(7, 1, Inf),
+                      start_unit = c("day", "day", "month"),
+                      end_unit = c("day", "month", "month"),
+                      label = c("early", "later", "older"))
+  initial <- mixed_age_scheme(bands, "integration", "Integration bands")
+  rules <- initial$conversion_rules
+  rules$factors[c("month", "year")] <- c(30, 360)
+  rules$provider <- "Explicit integration example"
+  mixed <- mixed_age_scheme(bands, "integration", "Integration bands", rules)
+  saved <- unserialize(serialize(mixed, NULL))
+  target <- age_interval(by = c(0, 30, Inf), unit = "day")
+  mapped <- map_age_intervals(saved, target)
+  expect_identical(mapped$source, age_intervals(saved))
+  expect_identical(mapped$mapping$status, c("unique", "unique"))
+  expect_identical(mapped$mapping$source_indices, list(1:2, 3L))
+  expect_identical(map_age_intervals(target, saved)$mapping$status,
+                   c("not_derivable", "not_derivable", "unique"))
+  expect_identical(as.integer(categorize_age(age(c(0, 7, 30, NA), "day"), by = saved)),
+                   c(1L, 2L, 3L, NA_integer_))
+  expect_identical(as.integer(categorize_age(age(c(0, 1, NA), "month"), by = saved)),
+                   c(1L, 3L, NA_integer_))
+  expect_identical(categorize_age_from_dates(as.Date("2024-01-01"),
+                                            as.Date("2024-01-01") + c(0, 7, 30, NA), saved),
+                   categorize_age(age(c(0, 7, 30, NA), "day"), by = saved))
+  expect_error(map_age_intervals(saved, age_interval(by = c(0, 1, Inf), unit = "month")),
+               "incompatible units", class = "agecraft_error")
+  expect_error(map_age_intervals(saved, target, unit = "month"),
+               class = "agecraft_error_unit_conversion")
+  ordinary <- age_scheme(age_intervals(saved), "ordinary", "Ordinary days")
+  expect_error(categorize_age(age(1, "month"), by = ordinary), "approximate")
+  corrupt <- unclass(saved)
+  corrupt$conversion_rules$factors[["month"]] <- 31
+  class(corrupt) <- class(saved)
+  expect_error(map_age_intervals(corrupt, target), "do not agree")
+})
+
+test_that("mapping does not assert compatibility of mixed duration policies", {
+  bands <- data.frame(start = c(0, 30), end = c(30, Inf),
+                      start_unit = c("day", "day"), end_unit = c("day", "day"),
+                      label = c("under30", "30plus"))
+  first <- mixed_age_scheme(bands, "first", "First policy")
+  rules <- first$conversion_rules
+  rules$factors[c("month", "year")] <- c(30, 360)
+  rules$provider <- "Alternative policy"
+  second <- mixed_age_scheme(bands, "second", "Second policy", rules)
+  expect_false(identical(first$conversion_rules, second$conversion_rules))
+  expect_identical(map_age_intervals(first, second)$mapping$source_indices,
+                   list(1L, 2L))
+  expect_identical(map_age_intervals(first, second)$mapping$status,
+                   c("unique", "unique"))
+})
+
+test_that("catalog mapping retains the explicit cut-point and aggregation contract", {
+  scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
+  target <- age_interval(by = c(0, 10, 18, Inf), unit = "year")
+  mapping <- map_age_intervals(scheme, target)$mapping
+  expect_identical(mapping$status, c("unique", "not_derivable", "not_derivable"))
+  expect_identical(mapping$source_indices[[1]], 1:2)
+  expect_length(mapping$partial_indices[[2]], 1L)
+  groups <- categorize_age(age(c(0, 5, 10, 18, NA), "year"), by = scheme)
+  expect_identical(map_age_intervals(groups, target)$mapping, mapping)
+})

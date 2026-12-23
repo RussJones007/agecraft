@@ -20,7 +20,7 @@ measure_pair <- function(n, operation, fun, iterations = 10L) {
   rows <<- c(rows, list(old, new))
   write.csv(do.call(rbind, rows), file.path(out, "measurements.csv"), row.names = FALSE)
 }
-groups <- age_interval(breaks = c(0, 24, 240, Inf), unit = "hour")
+groups <- age_interval(by = c(0, 24, 240, Inf), unit = "hour")
 for (n in c(100L, 1000L, 10000L, 100000L)) {
   values <- runif(n, 0, 100)
   values[seq.int(1L, n, by = 97L)] <- NA_real_

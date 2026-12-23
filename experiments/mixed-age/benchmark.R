@@ -74,7 +74,7 @@ for(n in sizes) for(distribution in distributions) {
     }
     if(name=="baseline") {
       measure(function() as_age(x,"month",allow_approx=TRUE),n,distribution,name,"normalize_approx_month")
-      measure(function() categorize_age(x,by=age_interval(breaks=c(0,1,5,18,65,Inf),unit="year")),n,distribution,name,"classification_homogeneous")
+      measure(function() categorize_age(x,by=age_interval(by =c(0,1,5,18,65,Inf),unit="year")),n,distribution,name,"classification_homogeneous")
       measure(function() record_age(as.numeric(x),"year"),n,distribution,name,"homogeneous_to_mixed")
     } else {
       measure(function() normalize_mixed(x,"month",TRUE),n,distribution,name,"normalize_approx_month")
@@ -96,7 +96,7 @@ for(n in sizes) for(distribution in distributions) {
       measure(function() mixed_classify_cpp(as.numeric(birth),as.numeric(ref),s$value,s$code),n,kind,"D_native","direct_classification")
       measure(function() classify_dates_r(birth,ref,s),n,kind,"D_R","direct_classification")
       measure(function() classify_staged(birth,ref,s),n,kind,"staged_native_units","mixed_classification")
-      measure(function() categorize_age_from_dates(birth,ref,by=age_interval(breaks=c(0,1,5,18,65,Inf),unit="year")),n,kind,"baseline","date_classification_homogeneous")
+      measure(function() categorize_age_from_dates(birth,ref,by=age_interval(by =c(0,1,5,18,65,Inf),unit="year")),n,kind,"baseline","date_classification_homogeneous")
     }
     measure(function() context_intervals(s,as.Date("2020-02-29")),n,"definition","D_ivs","interval_scheme_validation")
     rm(birth,reference)

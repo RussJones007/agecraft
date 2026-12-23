@@ -135,7 +135,7 @@ sort(x, decreasing = TRUE)
 ## 8. Classify ages into named groups
 ```{r}
 groups <- age_interval(
-  breaks = c(0, 5, 18, Inf),
+  by = c(0, 5, 18, Inf),
   unit = "year"
 )
 

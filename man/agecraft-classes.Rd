@@ -65,7 +65,7 @@ frame when categories can overlap.
 
 \examples{
 ages <- age(c(2, 10, 30, NA), unit = "year")
-bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
 groups <- categorize_age(ages, by = bands)
 as.character(groups)

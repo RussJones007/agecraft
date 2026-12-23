@@ -46,7 +46,7 @@ records <- data.frame(
   id = paste0("A", 1:5),
   age = age(c(2, 5, 8, 12, NA), unit = "year")
 )
-bands <- age_interval(breaks = c(0, 5, 10, Inf), unit = "year")
+bands <- age_interval(by = c(0, 5, 10, Inf), unit = "year")
 records$group <- categorize_age(records$age, by = bands)
 records
 ```
@@ -76,7 +76,7 @@ observed age. To see the difference, temporarily restrict coverage to ages
 below 10:
 
 ```{r incomplete-coverage}
-under_ten <- age_interval(breaks = c(0, 5, 10), unit = "year")
+under_ten <- age_interval(by = c(0, 5, 10), unit = "year")
 data.frame(
   id = records$id,
   age = records$age,
@@ -191,7 +191,7 @@ differ, classification can convert the observations to the definition's unit.
 For example, a separate infant report might use weeks for ages recorded in days:
 
 ```{r definition-units}
-weekly_bands <- age_interval(breaks = c(0, 1, Inf), unit = "week")
+weekly_bands <- age_interval(by = c(0, 1, Inf), unit = "week")
 infant_groups <- categorize_age(age(c(3, 8), unit = "day"), by = weekly_bands)
 infant_groups
 age_intervals(infant_groups)

@@ -51,7 +51,7 @@
 #' @seealso [age_group()] for construction; [age_intervals()] for definitions;
 #'   [agecraft-classes] for the other package classes.
 #' @examples
-#' bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+#' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- age_group(c("Adult", "Preschool", NA), bands)
 #' class(groups)
@@ -113,7 +113,7 @@ NULL
 #'   [age()], [age_interval()], [age_scheme()] for constructor and class contracts.
 #' @examples
 #' ages <- age(c(2, 10, 30, NA), unit = "year")
-#' bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+#' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- categorize_age(ages, by = bands)
 #' as.character(groups)

@@ -25,7 +25,7 @@ test_that("units methods use the existing generic and symbolic units", {
 })
 
 test_that("group units describe definitions and unusual labels remain inspectable", {
-  g <- age_interval(breaks = c(0, 1, Inf), unit = "week")
+  g <- age_interval(by = c(0, 1, Inf), unit = "week")
   x <- categorize_age(age(c(2, 8), "day"), by = g)
   expect_identical(attr(x, "units"), "day")
   expect_identical(units(x), units(g))

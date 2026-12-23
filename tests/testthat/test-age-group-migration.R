@@ -48,7 +48,8 @@ test_that("phase-two assignments match the committed phase-one results", {
   # Account for reviewed additions and removal alongside the historical baseline.
   expect_identical(sort(getNamespaceExports("agecraft")),
                    sort(c(setdiff(expected_exports, "age_cat_iv"), "has_overlaps", "categorize_age_from_dates",
-                          "age_intervals", "mixed_age_scheme", "is_mixed_age_scheme")))
+                          "age_intervals", "mixed_age_scheme", "is_mixed_age_scheme",
+                          "map_age_intervals")))
 })
 
 test_that("legacy interval records are not identified as assignments", {

@@ -141,8 +141,10 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 
 ## 4. `agecraft_interval` intervals — Current
 
-`age_interval(breaks = cuts, unit = NULL)` defines adjacent intervals from
-consecutive numeric cut points without appending a boundary. Paired
+`age_interval(by = cuts, unit = NULL)` defines adjacent intervals from
+consecutive numeric cut points without appending a boundary. Scalar `by` generates
+regular intervals using `lower` and `upper` and an open-ended final band, shared
+with `categorize_age()`. Paired
 `age_interval(start, end, unit = NULL, ...)` bounds also support gaps and overlaps.
 Both forms use `ivs::new_iv()` through the package's validated constructor. The interval convention is **`[start, end)`**: lower inclusive, upper exclusive. `[1,5)` represents completed ages 1–4; fractional boundaries are retained and displayed as explicit interval notation, e.g. `[0, 0.077)`.
 
@@ -163,6 +165,12 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 - Unspecified group units inherit the input ages' unit; unitless ages cannot be matched to explicitly unit-bearing groups without resolution. `convert_units` governs direction/denial of conversion; month/year conversions and approximate calendar-to-finer conversions require explicit permission.
 - `compare_age_intervals()` provides crosswalk, definite/possible membership, ordering, age-gap bounds, coverage intersection/union/difference, and widths. It requires matching units and performs **no implicit conversion**.
 - Pairwise comparisons can produce `length(x) * length(y)` rows. Crosswalks express possible/definite interval relationships, **not allocation of aggregate counts**. Splitting an aggregated band into finer bands is not justified without additional data or assumptions.
+
+`map_age_intervals()` adds definition-to-definition mapping to the interval
+operations layer. It determines whether whole source intervals can reproduce
+each target exactly, distinguishing unique, ambiguous and nonderivable targets.
+It returns normalized interval vectors and positional mapping diagnostics, not
+aggregated values or a new class. See [the mapping design](age_interval_mapping.md).
 
 **Analytical safety:** Overlapping classifications cannot be treated as additive partitions. For population denominators, incidence rates, or other summed quantities, validate disjointness and coverage separately from whether the intervals are individually valid.
 
@@ -305,3 +313,12 @@ rebuild factor columns and discard metadata. Use `generics::as.factor()` or
 `generics::as.ordered()` for ordinary factors; base coercers retain existing
 factor subclasses. Differing legacy observation-unit attributes are dropped on
 combination; category definition units must always match. See `age_group.md`.
+
+## Integrated interval mapping
+
+Mixed-unit schemes are mapped through their already stored day intervals.
+Mapping performs no conversion of source bands or observations and does not
+compare or reconcile saved conversion policies. Exact day-coordinate agreement
+does not establish that two duration policies or their associated values are
+analytically compatible. Retain the schemes and assess that compatibility
+separately before aggregation.

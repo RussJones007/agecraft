@@ -23,7 +23,7 @@ test_that("fixed durations retain second arithmetic and completed output", {
 
 test_that("classification preserves complete definitions and assignment methods", {
   rlang::local_options(agecraft.classify.unmatched="allow")
-  g <- age_interval(breaks=c(0,5,18,65,Inf),unit="year")
+  g <- age_interval(by=c(0,5,18,65,Inf),unit="year")
   names(g) <- c("young","school","adult","older")
   x <- age(c(0,5-1e-14,5,18,65,NA),"year")
   names(x) <- letters[1:6]

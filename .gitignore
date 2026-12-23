@@ -17,7 +17,6 @@ docs/*
 inst/doc/
 vignettes/*.html
 vignettes/*.R
-
 # Compiled native-code build outputs (rebuilt locally by R).
 src/*.o
 src/*.so
@@ -25,3 +24,4 @@ src/*.dll
 src/*.dylib
 /vignettes/references/
 /vignettes/References/
+benchmarks/*.*

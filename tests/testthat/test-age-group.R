@@ -68,7 +68,7 @@ test_that("categorize_age retains labels, definitions and matching policies", {
   expect_identical(as.character(x), c("0 to 4", "0 to 4", "5 to 9", "5 to 9", "10 +", NA))
   expect_identical(ivs::iv_start(group_intervals(x)), c(0, 5, 10))
   expect_identical(levels(x[1]), levels(x))
-  expect_length(group_intervals(categorize_age(numeric())), 8)
+  expect_length(group_intervals(categorize_age(numeric())), 9)
   g <- age_interval(c(0, 5), c(5, Inf), unit = "week")
   y <- categorize_age(age(c(1, 35), unit = "day"), by = g)
   expect_identical(attr(group_intervals(y), "unit"), "week")

@@ -217,3 +217,12 @@ Installed tests, examples and vignette rebuilds passed. Refreshed evidence is in
 `benchmarks/mixed-unit-scheme/package-check.log` and `validation.txt`. The final
 summary/version commit contains metadata, documentation and evidence changes;
 production code matches the checked merge. No remote CI result is asserted.
+
+## Mapping mixed-unit schemes — integration 0.1.0.9010
+
+Mixed-unit schemes are mapped through their already stored day intervals.
+Mapping performs no conversion of source bands or observations and does not
+compare or reconcile saved conversion policies. Exact day-coordinate agreement
+does not establish that two duration policies or their associated values are
+analytically compatible. Retain the schemes and assess that compatibility
+separately before aggregation.

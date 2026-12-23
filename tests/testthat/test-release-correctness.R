@@ -85,7 +85,7 @@ test_that("date classification matches independent membership at scale", {
   for (end in references) {
     for (unit in c("year", "month")) {
       values <- reference_calendar_age(birth, end, unit == "year", TRUE)
-      bands <- age_interval(breaks = cuts, unit = unit)
+      bands <- age_interval(by = cuts, unit = unit)
       expected <- cut(values, cuts, right = FALSE, labels = FALSE)
       expect_identical(as.integer(categorize_age_from_dates(birth, end, bands)), expected)
       expect_identical(as.integer(categorize_age(calculate_age(birth, end, unit), by = bands)),

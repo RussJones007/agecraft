@@ -30,7 +30,7 @@ test_that("scheme inspection preserves provenance and interval coordinates", {
 })
 
 test_that("scheme data frames contain only documented group columns", {
-  g <- age_interval(breaks = c(0, 5, Inf), unit = "year")
+  g <- age_interval(by = c(0, 5, Inf), unit = "year")
   names(g) <- c("Young", "Older")
   s <- age_scheme(g, "table", "Table", source = "Illustrative definition")
   columns <- c("scheme_id", "group_index", "label", "start", "end", "unit")

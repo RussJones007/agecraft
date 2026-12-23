@@ -61,7 +61,7 @@ test_that("interval output retains units inherited from observations", {
 })
 
 test_that("converted matching retains explicit definition coordinates in interval output", {
-  groups <- age_interval(breaks = c(0, 1, Inf), unit = "week")
+  groups <- age_interval(by = c(0, 1, Inf), unit = "week")
   names(groups) <- c("First week", "Later")
   ages <- age(c(2, 8, NA), "day")
   for (direction in c("age_to_group", "group_to_age")) {

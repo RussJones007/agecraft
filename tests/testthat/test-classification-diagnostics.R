@@ -54,7 +54,7 @@ test_that("diagnostic domains follow unit conversion and date classification", {
 test_that("interval containment failures are not described as point-age gaps", {
   old <- options(agecraft.classify.unmatched = "warn")
   on.exit(options(old), add = TRUE)
-  g <- age_interval(breaks = c(0, 5, 10), unit = "day")
+  g <- age_interval(by = c(0, 5, 10), unit = "day")
   observed <- age_interval(c(3, 9, NA_real_), c(7, 11, NA_real_), unit = "day")
   w <- capture_unmatched(categorize_age(observed, by = g))
   expect_identical(unname(w$counts), c(1L, 1L, 0L))

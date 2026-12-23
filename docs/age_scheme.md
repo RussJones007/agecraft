@@ -78,7 +78,7 @@ operations may discard metadata attributes; retain the source scheme separately.
 
 ## Regular age classifications
 
-Use `age_interval(breaks = c(seq(0, 85, 5), Inf), unit = "year")`, assign names,
+Use `age_interval(by = 5, upper = 85, unit = "year")`, assign names,
 and pass the result to `age_scheme()` for a local five-year scheme. Other widths
 and terminal bands use the same API and do not require extra constructors.
 
@@ -103,3 +103,12 @@ policy. Ordinary schemes retain `allow_approx = FALSE`. Date classification uses
 elapsed days and does not retain dates. Assignments store normalized definitions,
 so retain the scheme separately for original units and conversion provenance.
 See `?mixed_age_scheme` and [the implementation report](mixed_unit_scheme.md).
+
+## Mapping mixed-unit schemes — integration 0.1.0.9010
+
+Mixed-unit schemes are mapped through their already stored day intervals.
+Mapping performs no conversion of source bands or observations and does not
+compare or reconcile saved conversion policies. Exact day-coordinate agreement
+does not establish that two duration policies or their associated values are
+analytically compatible. Retain the schemes and assess that compatibility
+separately before aggregation.

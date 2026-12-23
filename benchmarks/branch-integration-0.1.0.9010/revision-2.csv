@@ -1,0 +1,2 @@
+"suite","operation","n","k","scenario","median_seconds","q25_seconds","q75_seconds","min_seconds","max_seconds","iterations_per_second","allocated_bytes","gc_per_second","iterations","garbage_collections"
+"revision","exact_mapping",1000,22,"integration",0.133381054038182,0.131893454003148,0.135025102936197,0.127788790967315,0.138970036990941,7.49183946350064,1158032,11.986943141601,15,24

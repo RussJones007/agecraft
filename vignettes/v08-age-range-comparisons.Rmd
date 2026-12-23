@@ -162,6 +162,47 @@ gap between them. The width of the original study interval is 47 years: the
 upper boundary of 65 minus the lower boundary of 18. This measures the span of
 the age range, rather than a population count or an exact elapsed-day duration.
 
+## Determine whether grouped data can be combined exactly
+
+Suppose an epidemiology report uses age bands 0–9 and 10–17, but population
+denominators are available only in five-year bands. An interval crosswalk
+identifies shared ages, but we also need to know whether whole source bands
+can reproduce each reporting band without omissions or double-counting.
+
+```{r exact-mapping}
+population_bands <- c("0-4", "5-9", "10-14", "15-19")
+report_bands <- c("0-9", "10-17")
+
+mapping <- map_age_intervals(population_bands, report_bands, unit = "year")
+mapping$mapping[, c("target_label", "source_indices", "status")]
+mapping$mapping$uncovered[[2]]
+```
+
+The 0–9 target can be reproduced by combining source positions 1 and 2.
+The 10–17 target cannot: ages 15–17 are part of the broader source band 15–19.
+The uncovered interval describes the part not covered by wholly contained
+sources, rather than the part absent from the original population data.
+A compatible denominator for 10–17 requires additional information.
+
+Sometimes a source includes both detailed age bands and a published total.
+Those are alternatives, not additional contributors.
+
+```{r ambiguous-mapping}
+alternatives <- map_age_intervals(
+  c(population_bands, "0-9"), "0-9", unit = "year"
+)
+alternatives$mapping[, c("exact_derivable", "source_indices", "status")]
+```
+
+The target is exactly derivable, but the mapping is ambiguous: either the
+published 0–9 band or the two five-year bands could be used. Agecraft does not
+select between them. The analyst must establish which values are appropriate
+and comparable. A valid interval mapping alone does not justify summing
+rates, percentages, medians or overlapping target bands.
+
+See `?map_age_intervals` for the full result structure and unit rules.
+The same function accepts existing interval objects and age schemes.
+
 ## Describe possible age differences
 
 Uncertain ages also limit what we can say about differences between people.

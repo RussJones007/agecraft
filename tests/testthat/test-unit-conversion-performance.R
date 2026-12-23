@@ -39,11 +39,11 @@ test_that("bulk conversion preserves public objects, interval membership and ari
   on.exit(options(old))
   x <- age(c(0, 1/24, 11/86400, 1, 2.5, NA), "day")
   names(x) <- letters[seq_along(x)]
-  groups <- age_interval(breaks = c(0, 1, 24, Inf), unit = "hour")
+  groups <- age_interval(by = c(0, 1, 24, Inf), unit = "hour")
   names(groups) <- c("first", "second", "third")
   scheme <- age_scheme(groups, "conversion", "Conversion")
   intervals <- age_interval(c(0, 1, 24, NA), c(1, 24, Inf, NA), unit = "hour")
-  day_groups <- age_interval(breaks = c(0, 1, Inf), unit = "day")
+  day_groups <- age_interval(by = c(0, 1, Inf), unit = "day")
   names(day_groups) <- c("first day", "later")
   target <- age_scheme(day_groups, "days", "Days")
   expressions <- list(

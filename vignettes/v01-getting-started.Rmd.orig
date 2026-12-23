@@ -1,5 +1,5 @@
 ---
-title: "01. Getting started with  = craft"
+title: "01. Getting started with agecraft"
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -19,7 +19,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(agecraft)
 ```
 
-Calculating ages from dates and categorizing them into useful groups is a common data analysis task. **Age** is a duration of time measured from a beginning date to a reference date and is commonly expressed as a whole number of completed time units years. For example, a birth date of November 30, 1987, and a reference date of May 30, 2005, yields an age of 18 years. The elapsed time is approximately 18.5 years, but is usually reported as the whole number of completed years: 18. Calculating age correctly can be surprisingly complex because factors such as birthdays, leap years, time units, and age-group boundaries must all be handled consistently.
+Calculating ages from dates and categorizing them into useful groups is a common data analysis task. **Age** is a duration of time measured from a beginning date to a reference date and is commonly expressed as a whole number of completed time units, usually years. For example, a birth date of November 30, 1986, and a reference date of May 30, 2005, yields an age of 18 years. The elapsed time is approximately 18.5 years, but is usually reported as the whole number of completed years: 18. Calculating age correctly can be surprisingly complex because factors such as birthdays, leap years, time units, and age-group boundaries must all be handled consistently.
 
 The **agecraft** package provides functions and classes for creating age vectors from numeric data and calculating ages from dates, defining age groups, and assigning ages to those groups. It handles the subtle details involved in age calculations within a flexible framework built around vectors, while keeping track of whether ages are measured in seconds, minutes, hours, days, weeks, months, or years. The package also preserves information about age groups so it can be carried forward into tables, summaries, and analyses. This introduction walks through a simple workflow using ordinary R vectors and data frames.
 
@@ -54,13 +54,13 @@ example_age
 as.numeric(example_age)
 as.integer(example_age)
 
-# The time units of the the age
+# The time units of the age
 units(example_age)
 
 summary(example_age)
 ```
 
-When an age vector is displayed it shows the class name, time unit (year) and vector length [`r length(age)`], followed by the age values as completed units, in this case 'years' . The `as.numeric()` function converts the vector back to an ordinary numeric vector revealing the original values including any fractional parts. You can also use `as.integer()` to extract only the completed whole units. To display the ages as character strings that include the fractional values, you can use the `format()` method with the `fractional` argument set to `TRUE`:
+When an age vector is displayed it shows the class name, time unit (year) and vector length [`r length(example_age)`], followed by the age values as completed units, in this case 'years' . The `as.numeric()` function converts the vector back to an ordinary numeric vector revealing the original values including any fractional parts. You can also use `as.integer()` to extract only the completed whole units. To display the ages as character strings that include the fractional values, you can use the `format()` method with the `fractional` argument set to `TRUE`:
 
 ```{r show-fractions}
 format(example_age, fractional = TRUE)
@@ -161,9 +161,22 @@ Use the default `agecraft_age` output when you want to retain fractions for late
 
 ## Group ages
 
+Use a single number for regularly spaced bands, or supply exact cut points.
+Regular bands default to ages 0 through 80, with an open-ended band beginning
+at the last generated cut point:
+
+```{r regular-categories}
+categorize_age(ages, by = 10) # 0-9 through 70-79, then 80+
+categorize_age(ages, by = 5, upper = 85)
+```
+
+For irregular bands, include `Inf` explicitly to cover every age above the last
+finite cut point. Each interval includes its lower boundary and excludes its
+upper boundary.
+
 One of the simplest and most familiar ways to group ages is to specify a set of numeric cut points that define the boundaries between age groups. Similar to the base R cut() function, categorize_age() allows users to supply their own cut points to create age groups appropriate for their analysis. The input can be either an age vector created by agecraft or an ordinary numeric vector representing ages. For example, cut points of `c(0, 18, 35, 50, 65, Inf)` define five age groups: 0–17, 18–34, 35–49, 50–64, and 65 years and older, when expressed in completed years. Each interval includes its lower boundary but excludes its upper boundary.
 
-The `categorize_age()` function returns an `agecraft_group` ordered-factor subclas: a vector of category labels whose levels follow interval order. You can inspect the age group levels by using using `age_intervals()` on the agecraft_group object. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
+The `categorize_age()` function returns an `agecraft_group` ordered-factor subclass: a vector of category labels whose levels follow interval order. You can inspect the age group levels by using `age_intervals()` on the agecraft_group object. With `output = "interval"`, it returns one matched `agecraft_interval` per observation. You can put the default result straight into `table()` or add it to a data frame.
 
 ```{r categorize}
 # Categorize ages using custom cut points
@@ -180,7 +193,7 @@ table(grouped)
 
 ### Group ages using the supplied definitions
 
-Age grouping involves analysis decisions based on the questions being asked. The package includes ten pre-defined and documented age group *schemes*. These objects include the interval bands and meta data with purpose, source, version number, and notes. The age group scheme can be supplied to the `by` argument of the `age_categorization()`function. Inspect their intended use and choose one with appropriate boundaries:
+Age grouping involves analysis decisions based on the questions being asked. The package includes ten pre-defined and documented age group *schemes*. These objects include the interval bands and metadata with purpose, source, version number, and notes. The age group scheme can be supplied to the `by` argument of the `categorize_age()` function. Inspect their intended use and choose one with appropriate boundaries:
 
 ```{r supplied-groups}
 
@@ -206,10 +219,17 @@ This population scheme covers ages 0–4 through 80–84 and 85+, with explicit 
 
 ## Make and name your own groups
 
+Use the same width or cut-point specification to construct reusable intervals:
+
+```{r regular-intervals}
+five_year_bands <- age_interval(by = 5, upper = 85, unit = "year")
+five_year_bands
+```
+
 Suppose you want categories called Infant, Toddler, and 3 and older. Construct the interval boundaries, then give each interval a name:
 
 ```{r named-groups}
-child_groups <- age_interval(breaks = c(0, 1, 3, Inf), unit = "year")
+child_groups <- age_interval(by = c(0, 1, 3, Inf), unit = "year")
 child_groups
 names(child_groups) <- c("Infant", "Toddler", "3 and older")
 
@@ -236,7 +256,7 @@ When no interval names are provided, categories are displayed using interval lab
 Groups can also have fractional boundaries. For example, you could split the first year into an approximate neonatal period and later infancy:
 
 ```{r fractional-groups}
-fine_groups <- age_interval(breaks = c(0, 0.077, 1, 3, 6), unit = "year")
+fine_groups <- age_interval(by = c(0, 0.077, 1, 3, 6), unit = "year")
 names(fine_groups) <- c("Neonate", "Infant", "Toddler", "Young child")
 
 fine_ages <- calculate_age(as.Date("2024-01-01"),
@@ -275,4 +295,4 @@ After conversion, the fractional part is a fraction of the **new** unit. For exa
 
 Keep the dates, calculate ages in the unit your analysis needs, and pass the result directly to `categorize_age()`. Supply an existing group definition or create your own intervals and names. The resulting ordered factor is ready for a table, a plot, or the next step in your analysis.
 
-For a one-step workflow from dates to categories, use `categorize_age_from_dates(birth_dates, reference_date, by = reporting_groups)`. Supply an explicit reference date; the function calculates ages in the definition's unit. Continue with the [age workflow](v02-age-workflow.html) to validate records and document a frequency table, or the [background guide](v00-understanding-age.html) to distinguish counting conventions and measurement limits.
+For a one-step workflow from dates to categories, use `categorize_age_from_dates(birth_dates, reference_date, by = reporting_groups)`. Supply an explicit reference date; the function calculates ages in the definition's unit. Continue with the [age workflow](v02-age-workflow.html) to validate records and document a frequency table, or the [background guide](v09-understanding-age.html) to distinguish counting conventions and measurement limits.

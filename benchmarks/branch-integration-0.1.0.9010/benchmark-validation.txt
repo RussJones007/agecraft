@@ -1,0 +1,22 @@
+Complete outputs identical across starting main and integration for all eight workloads.
+Mapping outputs identical across revision and integration.
+                    operation baseline_ms integrated_ms time_ratio
+                exact_mapping  132.983385    132.855941  0.9990417
+  existing_age_classification   46.240246     47.704080  1.0316571
+            fixed_day_numeric    1.988477      2.051438  1.0316632
+               fixed_week_age    3.413776      3.531439  1.0344671
+        mixed_all_memberships  449.517457    450.396453  1.0019554
+     mixed_day_classification   29.280567     29.608990  1.0112164
+          mixed_elapsed_dates   72.202628     73.969730  1.0244742
+   mixed_month_classification   37.704743     38.271221  1.0150241
+ regular_width_classification   41.772504     42.461631  1.0164971
+ allocation_ratio
+                1
+                1
+                1
+                1
+                1
+                1
+                1
+                1
+                1

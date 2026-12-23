@@ -43,7 +43,7 @@ definitions with \code{\link[=age_interval]{age_interval()}} or \code{\link[=as_
 compatibility accessors with their existing validation behavior.
 }
 \examples{
-bands <- age_interval(breaks = c(0, 5, 18, Inf), unit = "year")
+bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Young", "School age", "Adult")
 assigned <- categorize_age(age(c(2, 30)), by = bands)
 age_intervals(assigned) # Includes the unused School age category
