@@ -21,7 +21,9 @@ produce character NA. Explicit blank or missing names are preserved. Empty
 inputs have zero rows with stable types. No sorting, merging, conversion or
 formatting occurs. `row.names` and `optional` follow data-frame conventions;
 `stringsAsFactors` is accepted for base calls but character columns remain
-character. Other dots must be empty. Malformed stored intervals error.
+character. `validRN` is accepted for base calls; row names are always validated
+by the data-frame constructor. Other dots must be empty. Malformed stored
+intervals error.
 
 Base `data.frame()` expands interval arguments through this method. Native
 interval columns are created by assigning the vector to a data frame after

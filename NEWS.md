@@ -1,3 +1,9 @@
+# agecraft 0.1.0.9014 (development version)
+
+* Accept the standard `validRN` argument forwarded by R-devel when converting
+  age intervals inside `data.frame()`. Endpoint columns and row-name validation
+  retain their existing behavior.
+
 # agecraft 0.1.0.9013 (development version)
 
 * Integrate the shared RDS registry and interval endpoint tables with mixed-unit

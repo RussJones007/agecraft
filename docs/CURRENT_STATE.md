@@ -1,3 +1,28 @@
+# Development version 0.1.0.9014 — 2026-12-23
+
+The merged main branch accepts the standard `validRN` argument that R-devel
+forwards to interval data-frame conversion. The four endpoint columns, character
+metadata and row-name validation remain unchanged. Regression tests exercise
+forwarded arguments, custom and missing row names, and empty intervals. Only the
+interval method signature changed in the reviewed API fixture; the 34 exports
+and 116 registered methods remain intact. Reference help and API policy reflect
+the accepted argument.
+
+Validation: the development suite passed with one optional mudnester skip.
+The installed suite passed 7,824 assertions with zero failures/warnings and the
+same skip. Full package check completed Status: OK with zero errors, warnings
+or notes, including examples and all ten vignette builds/rebuilds. Reference
+help was rendered and inspected. The API fixture differs only by the accepted
+`validRN` formal; `git diff --check` passed. Local logs are
+`/tmp/agecraft-9014-tests.log` and `/tmp/agecraft-9014-check.log`.
+
+The preceding merged snapshot passed Windows, Linux release and Linux oldrel
+checks on GitHub; its R-devel failure identified the argument addressed here.
+The macOS job was cancelled before running. A replacement GitHub workflow is
+to be dispatched for this commit; those remote results remain pending.
+
+---
+
 # Integrated development version 0.1.0.9013 — 2026-12-23
 
 Integrate `revision/validated-age-schemes` with main's mixed-unit duration

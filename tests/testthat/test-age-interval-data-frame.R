@@ -54,3 +54,19 @@ test_that("endpoint conversion validates and honors data-frame arguments", {
   tab$interval <- x
   expect_identical(tab$interval, x)
 })
+
+
+test_that("endpoint conversion accepts R-devel data-frame forwarding", {
+  x <- age_interval(c(0, 5), c(1, Inf), unit = "year")
+  names(x) <- c("Infant", "Older")
+  expected <- as.data.frame(x)
+  expect_identical(as.data.frame(x, optional = TRUE, validRN = FALSE,
+                                stringsAsFactors = FALSE), expected)
+  expect_identical(as.data.frame(x, validRN = TRUE), expected)
+  expect_identical(rownames(as.data.frame(x, row.names = c("a", "b"),
+                                        validRN = FALSE)), c("a", "b"))
+  expect_error(as.data.frame(x, row.names = c(NA_character_, "b"),
+                            validRN = FALSE), "missing")
+  expect_identical(as.data.frame(age_interval(), validRN = FALSE),
+                   as.data.frame(age_interval()))
+})

@@ -10,6 +10,8 @@
 #' @param ... Reserved for future extensions; must be empty.
 #' @param stringsAsFactors Accepted for calls from [data.frame()]. Unit and
 #'   label columns are always character vectors, regardless of this argument.
+#' @param validRN Accepted for calls from [data.frame()]. Row names are always
+#'   validated by the data-frame constructor.
 #' @return A data frame with one row per interval, in the original order, and
 #'   columns `start`, `end`, `unit` and `label`. Starts are inclusive and ends
 #'   exclusive. Boundaries retain their numeric precision and `Inf`; missing
@@ -38,7 +40,7 @@
 #' restored
 #' @export
 as.data.frame.agecraft_interval <- function(x, row.names = NULL, optional = FALSE, ...,
-                                               stringsAsFactors = FALSE) {
+                                               stringsAsFactors = FALSE, validRN = TRUE) {
   rlang::check_dots_empty()
   validate_age_interval(x)
   n <- length(x)

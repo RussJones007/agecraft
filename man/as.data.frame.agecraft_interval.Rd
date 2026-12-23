@@ -9,7 +9,8 @@
   row.names = NULL,
   optional = FALSE,
   ...,
-  stringsAsFactors = FALSE
+  stringsAsFactors = FALSE,
+  validRN = TRUE
 )
 }
 \arguments{
@@ -24,6 +25,9 @@ The four fixed column names are already syntactically valid.}
 
 \item{stringsAsFactors}{Accepted for calls from \code{\link[=data.frame]{data.frame()}}. Unit and
 label columns are always character vectors, regardless of this argument.}
+
+\item{validRN}{Accepted for calls from \code{\link[=data.frame]{data.frame()}}. Row names are always
+validated by the data-frame constructor.}
 }
 \value{
 A data frame with one row per interval, in the original order, and
