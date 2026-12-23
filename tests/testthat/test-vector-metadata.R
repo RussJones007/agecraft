@@ -1,3 +1,9 @@
+interval_column_frame <- function(x) {
+  out <- data.frame(row.names = seq_along(x))
+  out$group <- x
+  out
+}
+
 test_that("concatenation and data frame binding retain class, units and order", {
   x <- as_age_interval(c("10-14", "0-4"), unit = "days")
   y <- as_age_interval("5-9", unit = "day")
@@ -7,7 +13,7 @@ test_that("concatenation and data frame binding retain class, units and order", 
   expect_identical(as.character(out), c("10-14", "0-4", "5-9"))
   expect_identical(attr(vctrs::vec_slice(x, 2), "unit"), "day")
   expect_identical(attr(x[2], "symbols"), attr(x, "symbols"))
-  bound <- vctrs::vec_rbind(data.frame(group = x), data.frame(group = y))
+  bound <- vctrs::vec_rbind(interval_column_frame(x), interval_column_frame(y))
   expect_s3_class(bound$group, "agecraft_interval")
   expect_identical(attr(bound$group, "unit"), "day")
   expect_identical(as.character(bound$group), as.character(out))
@@ -45,7 +51,7 @@ test_that("incompatible metadata fails rather than being silently discarded", {
   expect_error(vctrs::vec_c(x, y), "incompatible units")
   expect_error(vctrs::vec_c(x, bare), "incompatible units")
   expect_error(vctrs::vec_cast(x, y), "incompatible units")
-  expect_error(vctrs::vec_rbind(data.frame(group = x), data.frame(group = y)), "incompatible units")
+  expect_error(vctrs::vec_rbind(interval_column_frame(x), interval_column_frame(y)), "incompatible units")
   expect_error(vctrs::vec_c(x, ivs::iv(0, 5)), "bare intervals")
   expect_error(vctrs::vec_c(x, 1), "numeric cut points")
 })

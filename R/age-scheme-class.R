@@ -1,14 +1,13 @@
 #' Organize age interval definitions and provenance
 #'
 #' A scheme contains an existing [age_interval()] vector and scheme-level metadata like
-#' its purpose, organization that created it, reference URL or citation, version and notes.
+#' its purpose, issuer and geographic context, citation, edition and notes.
 #' It documents age definitions and their provenance; constructing a scheme does
 #' not assign observations to statistical groups. Intervals are left-closed and
 #' right-open `[start, end)`. Schemes can contain overlaps, gaps, or both.
 #'
-#' Use [age_intervals()] as the common definition accessor and [units()] for
-#' definition units. The class-specific accessor remains supported without
-#' deprecation warnings.
+#' Use [age_intervals()] or [scheme_intervals()] for definitions and [units()]
+#' for their coordinate unit.
 #'
 #' @param intervals A nonempty `agecraft_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
@@ -24,22 +23,24 @@
 #'   declaring an intended domain in the intervals' unit. All intervals must lie
 #'   within an explicit domain. NULL retains automatic inference after edits.
 #' @param purpose Optional nonblank character scalar describing the intended use.
-#' @param organization Optional nonblank character scalar naming the organization
-#'   responsible for issuing the original classification, such as an agency,
-#'   research institution or local health department. Use NULL when unknown.
-#' @param source Optional nonblank character scalar identifying the document,
-#'   dataset or specification from which the interval definitions were obtained.
-#'   This identifies the resource, whereas `organization` identifies its issuer.
-#' @param reference Optional nonblank character scalar giving the source URL or
-#'   citation.
+#' @param provenance Optional nonblank character scalar identifying the issuer
+#'   and geographic context, such as "Tarrant County Public Health, Texas, USA".
+#'   Use NULL when unknown.
+#' @param source Optional nonblank character scalar giving the bibliographic
+#'   citation, including a table, figure or page locator when useful.
+#' @param reference Optional nonblank character scalar giving the source URL
+#'   or DOI.
 #' @param version Optional nonblank character scalar identifying the source
 #'   edition or version, not a claim of current authority.
+#' @param publication_date Optional publication date as a character scalar in
+#'   YYYY, YYYY-MM or YYYY-MM-DD form. Preserve the precision established by
+#'   the source; use NULL when unknown.
 #' @param notes Optional nonblank character scalar with additional context.
 #' @param warn_overlap,warn_incomplete Logical scalars, both TRUE by default.
 #'   Warn about overlapping classification intervals, or gaps within an explicit
 #'   domain, respectively. Use FALSE to acknowledge an intentional condition.
 #'   These preferences are retained on the object for subsequent edits and are
-#'   not part of its definition or provenance. Older objects use TRUE defaults.
+#'   not part of its definition or provenance.
 #' @param verified Logical scalar; TRUE requires source, reference and version.
 #'   This records the caller's verification claim; the constructor cannot verify
 #'   an external source. See [list_age_schemes()] for built-in source verification details.
@@ -54,9 +55,6 @@
 #' containing interval definitions, rather than an interval vector. The parent
 #' supplies citation, overlap inspection and validated metadata replacement.
 #' Age schemes retain age-specific validation, units, display and classification.
-#' Older serialized schemes without the parent remain supported. Inspection
-#' leaves their classes unchanged; edits retain the input class. Reconstructing
-#' with `age_scheme()` creates the current class vector.
 #' @details Scheme units must be second, minute, hour, day, week, month or year.
 #'   Completeness is calculated by subtracting the intervals' coverage from the
 #'   effective domain using [ivs::iv_set_difference()]. With `domain = NULL`,
@@ -124,12 +122,13 @@
 #' definition assignments do not create derivatives or reset verification.
 #'
 #' New objects have `derived_from = NULL`. The first substantive edit records
-#' the parent's `id`, `version`, `source`, `organization` and `reference` there,
+#' the parent's `id`, `version`, `source`, `provenance`, `reference` and
+#' `publication_date` there,
 #' assigns an `_derived` ID, clears the current version and sets `verified = FALSE`.
 #' Subsequent edits retain that first ancestry and do not restore verification,
 #' even when reverting the definition. Generated IDs are predictable local names,
 #' not globally unique. An explicitly supplied distinct ID or version in a batch
-#' is retained. Source, organization, reference, ID or version changes also create
+#' is retained. Source, provenance, reference, publication date, ID or version changes create
 #' ancestry on first change and clear verification. Inherited source/citation
 #' fields remain attribution, not verification of the derivative. A later explicit
 #' `verified = TRUE` remains a caller's claim requiring source, reference and version;
@@ -143,18 +142,8 @@
 #' rather than relying on an invalid intermediate object. Optional fields can be
 #' cleared with NULL without deleting schema fields.
 #'
-#' Older serialized schemes with `type = "partition"` or
-#' `type = "classification"` remain readable: inspection interprets these as
-#' `allow_overlap = FALSE` or TRUE without changing the saved object. A validated
-#' edit writes `allow_overlap` in place of `type`. New constructor calls and
-#' named replacements require `allow_overlap`; there is no `type` argument alias.
-#' Older serialized schemes without `derived_from` remain readable and valid.
-#' Legacy unknown completeness is calculated in summaries and normalized on
-#' subsequent edits; inspection does not modify the original object.
-#' Their first tracked edit records their then-current metadata, not an invented
-#' historical lineage. Deliberate class removal, `unclass()` or reconstruction
-#' bypasses tracking. No definition snapshots or change histories are stored;
-#' validation checks structure and ancestry shape, not historical authenticity.
+#' Deliberate class removal, `unclass()` or reconstruction bypasses ancestry
+#' tracking. Validation checks structure, not historical authenticity.
 #' @seealso [categorize_age()], [classify_age_scheme()], [get_age_scheme()]
 #' @examples
 #' g <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
@@ -176,15 +165,15 @@
 #' @export
 age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
                        domain = NULL, purpose = NULL,
-                       organization = NULL, source = NULL, reference = NULL,
-                       version = NULL, verified = FALSE, notes = NULL,
+                       provenance = NULL, source = NULL, reference = NULL,
+                       version = NULL, publication_date = NULL, verified = FALSE, notes = NULL,
                        warn_overlap = TRUE, warn_incomplete = TRUE) {
   age_scheme_check_warning_flag(warn_overlap, "warn_overlap")
   age_scheme_check_warning_flag(warn_incomplete, "warn_incomplete")
   x <- structure(list(intervals = intervals, id = id, name = name, allow_overlap = allow_overlap,
                       domain = domain, complete = NA, purpose = purpose,
-                      organization = organization, source = source,
-                      reference = reference, version = version,
+                      provenance = provenance, source = source,
+                      reference = reference, version = version, publication_date = publication_date,
                       verified = verified, notes = notes, derived_from = NULL), class = c("agecraft_scheme", "agecraft_interval_scheme"))
   coverage <- age_scheme_assess(x)
   x <- unclass(x)

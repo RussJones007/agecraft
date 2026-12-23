@@ -10,7 +10,7 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
     if (!is.null(preference)) age_scheme_check_warning_flag(preference, flag)
   }
   required <- c("intervals", "id", "name", "allow_overlap", "domain", "complete", "purpose",
-                "organization", "source", "reference", "version", "verified", "notes")
+                "provenance", "source", "reference", "version", "publication_date", "verified", "notes")
   if (!predicate(x) || !is.list(x) || !(identical(names(x), required) ||
         identical(names(x), c(required, "derived_from")))) {
     age_abort("x must be an age_scheme with all required fields")
@@ -18,8 +18,8 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
   ancestry <- x$derived_from
   if (!is.null(ancestry)) {
     if (!is.list(ancestry) || is.object(ancestry) ||
-        !identical(names(ancestry), c("id", "version", "source", "organization", "reference"))) {
-      age_abort("derived_from must contain id, version, source, organization and reference")
+        !identical(names(ancestry), c("id", "version", "source", "provenance", "reference", "publication_date"))) {
+      age_abort("derived_from must contain id, version, source, provenance, reference and publication_date")
     }
     for (field in names(ancestry)) {
       value <- ancestry[[field]]
@@ -29,11 +29,12 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
         age_abort("derived_from ", field, " must be a nonblank character scalar or optional NULL")
       }
     }
+    age_scheme_validate_publication_date(ancestry$publication_date)
     if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", ancestry$id) || identical(x$id, ancestry$id)) {
       age_abort("a derivative requires a valid ancestor id distinct from its current id")
     }
   }
-  for (field in c("id", "name", "purpose", "organization", "source",
+  for (field in c("id", "name", "purpose", "provenance", "source",
                   "reference", "version", "notes")) {
     value <- x[[field]]
     optional <- !field %in% c("id", "name")
@@ -43,6 +44,7 @@ interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
       age_abort(field, " must be a nonblank character scalar")
     }
   }
+  age_scheme_validate_publication_date(x$publication_date)
   if (!grepl("^[A-Za-z][A-Za-z0-9_-]*$", x$id)) {
     age_abort("id must start with a letter and contain letters, digits, _ or -")
   }
@@ -105,4 +107,20 @@ interval_scheme_current <- function(x) {
   fields[["allow_overlap"]] <- policy == "classification"
   attr(fields, "class") <- attr(x, "class", exact = TRUE)
   fields
+}
+
+# Dates remain character scalars so partial publication dates retain their precision.
+age_scheme_validate_publication_date <- function(x) {
+  if (is.null(x)) return(invisible(x))
+  if (!is.character(x) || length(x) != 1L || is.na(x) ||
+      !grepl("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$", x)) {
+    age_abort("publication_date must be NULL or a date in YYYY, YYYY-MM or YYYY-MM-DD form")
+  }
+  full <- switch(as.character(nchar(x)), `4` = paste0(x, "-01-01"),
+                 `7` = paste0(x, "-01"), `10` = x)
+  parsed <- suppressWarnings(as.Date(full, format = "%Y-%m-%d"))
+  if (is.na(parsed) || format(parsed, "%Y-%m-%d") != full) {
+    age_abort("publication_date must identify a valid calendar date")
+  }
+  invisible(x)
 }

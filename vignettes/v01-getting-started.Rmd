@@ -116,7 +116,7 @@ calculate_age(start = birth_dates, end = Sys.Date())
 #> [1] 2  4  6  16 41 3
 ```
 
-If you omit the `end`, the function will default to using the current date-time. Results based on "today" naturally change with every day that the calculate_age() function is run. This example was created on 12/22/2026 so each calculated age is based on using that date.
+If you omit the `end`, the function will default to using the current date-time. Results based on "today" naturally change with every day that the calculate_age() function is run. This example was created on 12/23/2026 so each calculated age is based on using that date.
 
 ### Age at an event
 
@@ -265,7 +265,7 @@ Age grouping involves analysis decisions based on the questions being asked. The
 ``` r
 
 # List the age_group_schemes
-list_age_schemes()[c("id", "name", "source_type")]
+list_age_schemes()[c("id", "name", "provenance")]
 #>                                        id
 #> 1                         cdc_ilinet_2025
 #> 2         tx_dshs_reportable_disease_2022
@@ -277,17 +277,40 @@ list_age_schemes()[c("id", "name", "source_type")]
 #> 8                       agecraft_covid_v1
 #> 9   cdc_wonder_population_5yr_state_v2024
 #> 10                  cdc_nssp_respnet_2026
-#>                                       name     source_type
-#> 1                    CDC ILINet Age Groups        external
-#> 2      Texas Reportable Disease Age Groups        external
-#> 3    CDC WONDER County Population (5-Year)        external
-#> 4    CDC WONDER State Population (10-Year)        external
-#> 5              CDC NNDSS Annual Age Groups        external
-#> 6                   Broad Age Groups (60+) package_defined
-#> 7             Educational Stage Age Groups package_defined
-#> 8                      COVID-19 Age Groups package_defined
-#> 9     CDC WONDER State Population (5-Year)        external
-#> 10 CDC Respiratory Surveillance Age Groups        external
+#> 11            epa_childhood_exposure_2005
+#> 12            national_academies_dri_2019
+#> 13                  diaz_health_data_2021
+#> 14                who_world_standard_2001
+#>                                               name
+#> 1                            CDC ILINet Age Groups
+#> 2              Texas Reportable Disease Age Groups
+#> 3            CDC WONDER County Population (5-Year)
+#> 4            CDC WONDER State Population (10-Year)
+#> 5                      CDC NNDSS Annual Age Groups
+#> 6                           Broad Age Groups (60+)
+#> 7                     Educational Stage Age Groups
+#> 8                              COVID-19 Age Groups
+#> 9             CDC WONDER State Population (5-Year)
+#> 10         CDC Respiratory Surveillance Age Groups
+#> 11               EPA Childhood Exposure Age Groups
+#> 12    National Academies DRI Life-Stage Age Groups
+#> 13 Diaz et al. Standardised Health Data Age Groups
+#> 14 WHO World Standard Population Age Groups (2001)
+#>                                                                             provenance
+#> 1                            Centers for Disease Control and Prevention; United States
+#> 2                      Texas Department of State Health Services; Texas, United States
+#> 3     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
+#> 4     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
+#> 5                            Centers for Disease Control and Prevention; United States
+#> 6                                                                             Agecraft
+#> 7                                                                             Agecraft
+#> 8                                                                             Agecraft
+#> 9     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
+#> 10                           Centers for Disease Control and Prevention; United States
+#> 11                                 U.S. Environmental Protection Agency; United States
+#> 12 National Academies of Sciences, Engineering, and Medicine; United States and Canada
+#> 13                                                          Diaz et al.; International
+#> 14                                            World Health Organization; International
 
 # Retrieve a scheme
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
@@ -301,29 +324,12 @@ summary(reporting_scheme)
 #> complete: TRUE
 #> overlaps: FALSE
 #> purpose: County population estimates and age-specific population denominators
-#> organization: Centers for Disease Control and Prevention and U.S. Census Bureau
-#> source: Single Race Population Estimates, United States, 2010-2024
+#> provenance: Centers for Disease Control and Prevention and U.S. Census Bureau; United States
+#> source: Centers for Disease Control and Prevention and U.S. Census Bureau. Single Race Population Estimates, United States, 2010-2024. Age Groups - county-level five-year groups; Data Source Information - Vintage 2024.
 #> reference: https://wonder.cdc.gov/wonder/help/single-race.html
 #> version: Vintage 2024
+#> publication_date: unknown
 #> verified: TRUE
-#> notes: description: Five-year age groups used in CDC WONDER county population estimates, with an open-ended category beginning at age 85.
-#>
-#> source_type: external
-#>
-#> jurisdiction: United States
-#>
-#> source_locator: Age Groups - county-level five-year groups; Data Source Information - Vintage 2024
-#>
-#> effective_period: 2020-2024 estimates (Vintage 2024)
-#>
-#> verification_date: 2026-12-14
-#>
-#> discovery_method: Examination of official CDC primary-source documentation at the recorded source locator.
-#>
-#> normalization: Completed-age ranges a-b are stored as [a,b+1); Under 1 as [0,1); n+ as [n,Inf). Display labels normalize punctuation and infant wording. Unknown age and TOTAL are not numeric intervals.
-#>
-#> source_status: Historical reporting period
-#>
 #> notes: The documentation covers multiple vintages; Vintage 2024 estimates were released June 26, 2025. The terminal group begins at age 85.
 #> Uncovered domain intervals:
 #> <iv<double>[0]>
@@ -349,7 +355,7 @@ table(categories)
 #>     0     0     0     0     0
 ```
 
-This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for the description, source locator and verification context. A source-specific reporting scheme is not a universal age standard.
+This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for source qualifications and interpretation. A source-specific reporting scheme is not a universal age standard.
 
 ## Make and name your own groups
 

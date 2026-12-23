@@ -55,6 +55,12 @@
 #' scheme; it does not establish its suitability for a particular analysis
 #' or independently verify its source.
 #'
+#' [age_schemes()] reads a named list of scheme objects for direct use and IDE
+#' completion. [list_age_schemes()] derives a catalog and [get_age_scheme()]
+#' selects by ID. Set `options(agecraft.schemes_file = path)` to select a
+#' shared RDS registry; NULL uses the bundled registry. Each call reads the
+#' selected file, while local assigned objects remain snapshots.
+#'
 #' @seealso
 #' [calculate_age()], [age()], [age_interval()], [as_age_interval()],
 #' [categorize_age()], [age_scheme()], [agecraft-classes], [age_group class][age_group-class]

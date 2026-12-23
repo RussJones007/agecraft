@@ -7,7 +7,7 @@ inspection_scheme <- function(...) {
 test_that("summary keeps metadata accessible and prints provenance", {
   s <- inspection_scheme(source = "Reporting handbook", version = "Edition A",
                          reference = "https://example.org/guide",
-                         organization = "Example Agency", verified = TRUE)
+                         provenance = "Example Agency", verified = TRUE)
   info <- summary(s)
   expect_s3_class(info, "agecraft_summary_scheme")
   for (field in setdiff(names(s), c("intervals", "domain"))) {
@@ -30,7 +30,7 @@ test_that("summary keeps metadata accessible and prints provenance", {
 test_that("standard BibTeX dispatch exports recorded scheme metadata", {
   s <- inspection_scheme(source = "Reporting handbook", version = "Edition A",
                          reference = "https://example.org/guide",
-                         organization = "Example Agency", verified = TRUE,
+                         provenance = "Example Agency", verified = TRUE,
                          purpose = "Reporting", notes = "Use completed years")
   before <- serialize(s, NULL)
   bib <- utils::toBibtex(s)

@@ -65,6 +65,12 @@ Names become the labels in the ordered factor and its frequency table. The examp
 When only categories are needed, classify directly from birth and reference
 dates using the same interval definitions:
 
+Use `as.data.frame(groups)` to inspect numeric `start` and exclusive `end`
+bounds alongside `unit` and assigned `label` columns. This preserves gaps,
+overlaps, missing intervals and original order. Unnamed categories have NA
+labels. For a native interval vector column, create the table first and then
+assign the vector; base `data.frame(interval = groups)` expands endpoint columns.
+
 ```r
 categorize_age_from_dates(visits$birth_date, visits$visit_date, by = groups)
 ```
@@ -209,16 +215,31 @@ completed-age interval `[18, 19)`.
 
 ### Supplied age scheme definitions
 
-`list_age_schemes()` separates seven authoritative external classifications from
+`list_age_schemes()` separates eleven published external classifications from
 three Agecraft-defined classifications. Each has an identifier, concise display
-name, detailed description and source metadata. All cover `[0, Inf)` in years.
+name, purpose, provenance and source citation. EPA covers birth to <21 years;
+the others cover nonnegative ages. Units are years, months or days. The Diaz
+proposal uses an explicit 365-day year approximation; inspect normalization notes.
 
 ```r
 catalog <- list_age_schemes()
-catalog[c("id", "name", "source_type")]
+catalog[c("id", "name", "provenance")]
 reporting_scheme <- get_age_scheme("cdc_ilinet_2025")
 categorize_age(visits$age, by = reporting_scheme)
 ```
+
+For IDE completion, assign the named registry list:
+
+```r
+schemes <- age_schemes()
+schemes$epa_childhood_exposure_2005
+```
+
+The package ships `inst/extdata/age-schemes.rds`. Share a complete named list
+with `saveRDS(schemes, path)` and select it with
+`options(agecraft.schemes_file = "/shared/path/age-schemes.rds")`.
+Set the option to NULL to use the bundled file. Discovery and lookup read the
+selected file on each call; assigned local objects remain snapshots.
 
 See the [built-in catalog](docs/age_scheme_catalog.md) for exact definitions,
 analytical uses, primary references and verification details. Use a scheme whose
@@ -334,7 +355,7 @@ age_intervals(cdc_ilinet_2025)
 units(cdc_ilinet_2025)
 ```
 
-`list_age_schemes()` lists ten documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
+`list_age_schemes()` lists fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
 
 Unit-bearing observations must use a supported simple time unit (second, minute, hour, day, week, month or year, including supported aliases). `as_age()` and classification functions reject compound, squared, inverse, dimensionless and non-time quantities before conversion or matching. For plain numeric ages with a known unit, use `age(x, unit = "year")` (or the appropriate supported unit).
 

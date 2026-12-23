@@ -14,7 +14,7 @@ test_that("offline imports preserve all coordinates and cut classification", {
     expect_identical(get_unit(g), unit)
     expect_false(s$verified)
     expect_null(s$version)
-    expect_null(s$organization)
+    expect_null(s$provenance)
     expect_true(s$complete)
     expect_identical(s$id, paste0("mudnester_", row$scheme))
     finite <- b[is.finite(b)]
@@ -96,7 +96,7 @@ test_that("public imports are independent and edits track ancestry", {
   expect_identical(names(b$intervals), f$labels[[which(f$scheme == "abs_5yr")]])
   table <- mudnester_catalogue(); table$source[1L] <- "Edited"
   expect_identical(mudnester_catalogue()$source, f$source)
-  expect_identical(length(list_age_schemes()$id), 10L)
+  expect_identical(length(list_age_schemes()$id), 14L)
 })
 
 test_that("optional installed catalogue has exact import parity", {

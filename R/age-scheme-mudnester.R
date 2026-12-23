@@ -1,7 +1,7 @@
 #' Import an optional mudnester age scheme
 #'
 #' Reads the public `mudnester::age_schemes` dataset without calling private
-#' mudnester helpers. The legacy Agecraft registry is unchanged.
+#' mudnester helpers. Save imported schemes in a named registry list when needed.
 #' @param id One exact upstream scheme identifier (without `mudnester_`).
 #' @return `import_mudnester_scheme()` returns an ordinary validated
 #'   [age_scheme()]. `mudnester_catalogue()` returns a companion data frame with
@@ -12,7 +12,7 @@
 #'   `year` and `day` without conversion; other units error. Malformed catalogue
 #'   schemas, breaks, labels and band counts error rather than being repaired.
 #'
-#'   Imported IDs start with `mudnester_`. `verified` is always FALSE, organization
+#'   Imported IDs start with `mudnester_`. `verified` is always FALSE, provenance
 #'   and guidance edition (`version`) are unknown (NULL). The package snapshot is
 #'   recorded separately in the companion table and scheme notes. `source` and
 #'   `reference` use upstream source and source URL, with missing/blank values
@@ -28,7 +28,7 @@
 #'   In 0.7.8 these include `covid19_severity_strata`, `unicef_child_bands`, and
 #'   `paediatric_developmental`. No labels or coordinates are silently corrected.
 #'   These diagnostics are conservative, not an exhaustive guidance audit.
-#'   `last_checked`, FALSE `is_illustrative`, and organization-like IDs do not
+#'   `last_checked`, FALSE `is_illustrative`, and provenance-like IDs do not
 #'   independently verify guidance. Edit a local copy to create a derivative
 #'   using the ordinary scheme replacement/ancestry behavior.
 #'

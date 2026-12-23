@@ -1,87 +1,129 @@
-#' Choose a documented age scheme
+#' Choose and share documented age schemes
 #'
-#' Discover ten complete, nonoverlapping classifications in years. Choose a
-#' source-specific scheme for its reporting system, or an Agecraft-defined scheme
-#' for the stated analytical purpose. Matching numerator and denominator age
-#' definitions remains the analyst's responsibility.
+#' Read a named list of [age_scheme()] objects, inspect a catalog derived from
+#' those objects, or retrieve one scheme by its machine identifier.
 #'
 #' @param id Exact, case-sensitive identifier from `list_age_schemes()`.
-#' @return `list_age_schemes()` returns a data frame with one row per scheme.
-#'   It separates `id`, display `name`, and detailed `description`, and includes
-#'   source type, organization, jurisdiction, programs, purpose, source title,
-#'   reference URL, version, locator, publication date (when established),
-#'   effective period, verification date, discovery method, normalization, source
-#'   status and notes. `cut_points` and `category_labels` are semicolon-separated
-#'   strings. `unit`, `allow_overlap` and `complete` describe the partition.
-#'   Unestablished source dates and inapplicable references are `NA`.
-#'   `get_age_scheme()` constructs an independent validated `agecraft_scheme`.
-#' @details Every built-in covers `[0, Inf)` in years using left-closed,
-#'   right-open intervals. Completed-age labels such as 5--9 mean `[5, 10)`;
-#'   Under 1 means `[0, 1)`. Unknown age is not an interval.
+#' @return `age_schemes()` returns a named list of validated `agecraft_scheme`
+#'   objects. Each list name equals the corresponding object's `id`.
+#'   `get_age_scheme()` returns one scheme. `list_age_schemes()` returns a data
+#'   frame with one row per scheme, containing identity, purpose, provenance,
+#'   citation, reference, version, publication date, attestation, notes, unit,
+#'   group count, domain bounds, overlap policy and completeness. Unknown optional
+#'   metadata is `NA`. The table is derived from the objects on every call.
+#' @details
+#' The bundled registry is installed at
+#' `system.file("extdata", "age-schemes.rds", package = "agecraft")`.
+#' Set `options(agecraft.schemes_file = "/shared/path/age-schemes.rds")` to
+#' select a different registry. Set the option to NULL to use the bundled file.
+#' The selected file supplies the entire registry. All three functions use the
+#' same option, read the file on each call, and validate every scheme and key.
+#' Missing, unreadable or invalid configured files error; no fallback is used.
+#' An empty named list is permitted and produces a catalog with zero rows.
 #'
-#'   External definitions have `verified = TRUE` following primary-source review
-#'   on the recorded date; this verifies the documented bands and stated edition,
-#'   not their suitability for every analysis or their continued use after that
-#'   date. Agecraft-defined schemes have `verified = FALSE` because no external
-#'   specification is asserted. Their organization is Agecraft and version is 1.
-#'   Publication date, reporting period, release date and verification date are
-#'   distinct. Source inconsistencies are recorded explicitly in `notes`.
+#' Assign `schemes <- age_schemes()` to use IDE completion on `schemes$`.
+#' This local list is a snapshot: call `age_schemes()` again to read an updated
+#' file. Local edits follow ordinary R value semantics and do not write to disk.
+#' Save a complete named list with `saveRDS(schemes, file)` to share it. When
+#' replacing a shared file, write a temporary file in the same directory first
+#' and rename it into place when the storage system supports atomic replacement,
+#' so readers do not encounter a partially written registry.
 #'
-#'   Scheme `name` is the concise display title; `purpose` is analytical use.
-#'   The catalog description and source details are retained as labeled paragraphs
-#'   in the scheme's existing `notes` property, including after serialization.
-#'   The complete machine-readable catalog is installed at
-#'   `system.file("extdata", "age-schemes.csv", package = "agecraft")`.
-#'
-#'   Classify unit-bearing ages, for example `age(x, unit = "year")`.
-#'   For arbitrary regular bands use [age_interval()] and [age_scheme()].
+#' Each scheme carries its own metadata. `verified` records the creator's
+#' attestation, not automatic source validation or suitability for an analysis.
+#' Inspect its purpose, units, domain and notes before classifying observations.
+#' EPA covers birth to less than 21 years in months. DRI infant bands are two
+#' six-month periods. Diaz et al. uses exact neonatal day cuts and an explicit
+#' fixed 365-day year approximation thereafter. WHO 2001 supplies age bands
+#' without standard-population weights.
 #' @seealso [age_scheme()], [classify_age_scheme()]
 #' @examples
 #' catalog <- list_age_schemes()
-#' catalog[c("id", "name", "source_type")]
-#' s <- get_age_scheme("cdc_ilinet_2025")
-#' categorize_age(age(c(2, 15, 70), unit = "year"), by = s)
-#' s$notes
+#' catalog[c("id", "name", "unit", "verified")]
+#' schemes <- age_schemes()
+#' epa <- schemes$epa_childhood_exposure_2005
+#' categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
+#'
+#' # Share a complete registry, then select it for this session.
+#' path <- tempfile(fileext = ".rds")
+#' saveRDS(schemes, path)
+#' previous <- options(agecraft.schemes_file = path)
+#' get_age_scheme("epa_childhood_exposure_2005")
+#' options(previous)
+#' unlink(path)
 #' @name age_scheme_registry
 NULL
 
 #' @rdname age_scheme_registry
 #' @export
+age_schemes <- function() {
+  path <- getOption("agecraft.schemes_file")
+  if (is.null(path)) {
+    path <- system.file("extdata", "age-schemes.rds", package = "agecraft",
+                        mustWork = TRUE)
+  }
+  if (!is.character(path) || length(path) != 1L || is.na(path) ||
+      !nzchar(trimws(path))) {
+    age_abort("agecraft.schemes_file must be NULL or one nonblank file path")
+  }
+  path <- path.expand(path)
+  if (!file.exists(path) || dir.exists(path) || file.access(path, 4L) != 0L) {
+    age_abort("Scheme registry file is missing or unreadable: ", path)
+  }
+  schemes <- tryCatch(readRDS(path), error = function(e) {
+    age_abort("Cannot read scheme registry file: ", path,
+              problem = conditionMessage(e))
+  })
+  age_scheme_validate_registry(schemes)
+  schemes
+}
+
+#' @rdname age_scheme_registry
+#' @export
 list_age_schemes <- function() {
-  info <- age_scheme_registry_info()
-  info$allow_overlap <- FALSE
-  info$complete <- TRUE
-  info
+  schemes <- age_schemes()
+  text_fields <- c("id", "name", "purpose", "provenance", "source", "reference",
+                   "version", "publication_date", "notes")
+  out <- as.data.frame(stats::setNames(lapply(text_fields, function(field) {
+    vapply(schemes, function(x) x[[field]] %||% NA_character_, character(1),
+           USE.NAMES = FALSE)
+  }), text_fields), stringsAsFactors = FALSE)
+  out$verified <- vapply(schemes, `[[`, logical(1), "verified", USE.NAMES = FALSE)
+  out$unit <- vapply(schemes, function(x) get_unit(x$intervals), character(1), USE.NAMES = FALSE)
+  out$n_groups <- vapply(schemes, function(x) length(x$intervals), integer(1), USE.NAMES = FALSE)
+  coverage <- lapply(schemes, function(x) age_scheme_coverage(x$intervals, x$domain))
+  out$domain_start <- vapply(coverage, function(x) x$domain[1L], numeric(1), USE.NAMES = FALSE)
+  out$domain_end <- vapply(coverage, function(x) x$domain[2L], numeric(1), USE.NAMES = FALSE)
+  out$allow_overlap <- vapply(schemes, `[[`, logical(1), "allow_overlap", USE.NAMES = FALSE)
+  out$complete <- vapply(coverage, `[[`, logical(1), "covered", USE.NAMES = FALSE)
+  out
 }
 
 #' @rdname age_scheme_registry
 #' @export
 get_age_scheme <- function(id) {
-  info <- age_scheme_registry_info()
-  if (!is.character(id) || length(id) != 1L || is.na(id) || !id %in% info$id) {
+  schemes <- age_schemes()
+  if (!is.character(id) || length(id) != 1L || is.na(id) || !id %in% names(schemes)) {
     age_abort("Unknown scheme id; use list_age_schemes() for available identifiers")
   }
-  row <- info[match(id, info$id), , drop = FALSE]
-  cuts <- as.double(strsplit(row$cut_points, ";", fixed = TRUE)[[1L]])
-  g <- age_interval(by = cuts, unit = row$unit)
-  names(g) <- strsplit(row$category_labels, ";", fixed = TRUE)[[1L]]
-  fields <- c("description", "source_type", "jurisdiction", "programs",
-              "source_locator", "source_publication_date", "effective_period",
-              "verification_date", "discovery_method", "normalization",
-              "source_status", "notes")
-  present <- fields[!vapply(row[fields], function(x) is.na(x) || !nzchar(x), logical(1))]
-  notes <- paste(paste0(present, ": ", unlist(row[present], use.names = FALSE)),
-                 collapse = "\n\n")
-  age_scheme(g, id = id, name = row$name, allow_overlap = FALSE,
-             domain = c(0, Inf), purpose = row$purpose,
-             organization = row$organization, source = row$source,
-             reference = if (is.na(row$reference)) NULL else row$reference,
-             version = row$version, verified = row$verified, notes = notes)
+  schemes[[id]]
 }
 
-age_scheme_registry_info <- function() {
-  utils::read.csv(system.file("extdata", "age-schemes.csv", package = "agecraft",
-                             mustWork = TRUE), stringsAsFactors = FALSE,
-                  na.strings = "", fileEncoding = "UTF-8",
-                  colClasses = c(verified = "logical"))
+age_scheme_validate_registry <- function(schemes) {
+  keys <- names(schemes)
+  if (!is.list(schemes) || is.object(schemes) ||
+      (length(schemes) && (is.null(keys) || anyNA(keys) ||
+        any(!nzchar(trimws(keys))) || anyDuplicated(keys)))) {
+    age_abort("Scheme registry must be a named list with unique nonblank identifiers")
+  }
+  for (i in seq_along(schemes)) {
+    scheme <- schemes[[i]]
+    tryCatch(validate_age_scheme(scheme), error = function(e) {
+      age_abort("Invalid scheme in registry: ", keys[i], problem = conditionMessage(e))
+    })
+    if (!identical(keys[i], scheme$id)) {
+      age_abort("Scheme registry key must match the object's id: ", keys[i])
+    }
+  }
+  invisible(schemes)
 }

@@ -383,7 +383,7 @@ age_intervals(visit_scheme)
 This object contains the named `agecraft_interval` vector. It also contains
 its ID, name, purpose, overlap permission, optional explicit domain,
 calculated completeness, and provenance fields such as source, reference,
-organization, version, and verification status. Information that is
+provenance, edition, publication date, and verification status. Information that is
 unknown can remain unspecified. The scheme does not contain the visit
 records or their assignments.
 
@@ -409,7 +409,7 @@ childhood_scheme <- age_scheme(
   id = "cdc_childhood_teaching", name = "CDC childhood teaching pattern",
   domain = c(0, Inf),
   purpose = "Retain infant and childhood detail for a teaching analysis",
-  organization = "Centers for Disease Control and Prevention",
+  provenance = "Centers for Disease Control and Prevention",
   source = "Principles of Epidemiology, Lesson 5, Section 5 (archived)",
   reference = paste0("https://archive.cdc.gov/www_cdc_gov/csels/dsepd/",
                      "ss1978/lesson5/section5.html"),
@@ -428,7 +428,7 @@ interval operations such as categorizing ages, use the `age_intervals()` functio
 | Concept | Supported representation or inspection |
 | --- | --- |
 | Bounds, endpoint rule, labels, units | `age_intervals(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
-| Source and edition | `x$organization`, `x$source`, `x$reference`, and `x$version`; unknown information can remain `NULL`. |
+| Source and edition | `x$provenance`, `x$source`, `x$reference`, `x$version`, and `x$publication_date`; unknown information can remain `NULL`. |
 | Intended use and rationale | `x$purpose` and `x$notes`; there is no separate rationale or adaptation field. |
 | Domain and completeness | `x$domain` stores NULL for inference or explicit bounds; `summary(x)` reports effective bounds, `domain_inferred`, gaps and calculated completeness. |
 | Verification and ancestry | `x$verified` records the caller's claim; `x$derived_from` records ancestry after a tracked substantive edit. |
@@ -544,3 +544,27 @@ shows both normalized and original endpoints. Keep the scheme with analysis
 outputs: categorical assignments retain day intervals, not original units or
 conversion assumptions. See `?mixed_age_scheme` for rule metadata and validated
 edits.
+
+
+## Inspect interval endpoints
+
+Use a numeric endpoint table when you need the paired vectors used by the
+constructor. For example, these synthetic intervals deliberately include a gap
+and an overlap; conversion preserves both and keeps their original order.
+
+```{r interval-endpoint-table}
+endpoint_intervals <- age_interval(c(5, 0, 3), c(Inf, 1, 6), unit = "year")
+names(endpoint_intervals) <- c("Older", "Infant", "Overlapping")
+endpoints <- as.data.frame(endpoint_intervals)
+endpoints
+reconstructed <- age_interval(endpoints$start, endpoints$end, unit = "year")
+names(reconstructed) <- endpoints$label
+reconstructed
+```
+
+`start` is inclusive and `end` exclusive. The unit repeats on every row and
+`label` retains assigned names; it is NA for unnamed intervals. Reconstructing
+bounds alone does not restore labels or display symbols; the explicit name
+assignment above restores the labels.
+Base `data.frame()` uses the same endpoint expansion. To keep an interval
+vector as one column, assign it to an already constructed data frame instead.

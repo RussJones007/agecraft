@@ -123,7 +123,7 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Age value | S3 `agecraft_age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
 | Age interval | S3 `agecraft_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
 | Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
-| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Ten documented source-specific or Agecraft-defined schemes |
+| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Fourteen documented source-specific or Agecraft-defined schemes |
 | Scheme | S3 `agecraft_scheme` object | Compose an `agecraft_interval` vector with purpose, validation policy, provenance, and registry identity |
 
 **Design principle:** An `agecraft_scheme` **contains** an `agecraft_interval` vector. It does not inherit from `agecraft_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
@@ -157,6 +157,13 @@ Both forms use `ivs::new_iv()` through the package's validated constructor. The 
 
 **Preserve this class and its `ivs` basis.** New scheme behavior should delegate to existing interval functions where possible rather than reimplement interval containment or boundary semantics.
 
+`as.data.frame()` on an interval vector exposes the paired numeric boundaries
+as `start` and `end`, alongside character `unit` and assigned `label` columns.
+It retains order, gaps, overlaps, missing intervals and open-ended bounds.
+Units and absent labels use NA when unknown. Base `data.frame()` uses this
+endpoint expansion; native interval columns are assigned after table creation
+to retain class-aware binding and unit validation.
+
 ## 5. Classification and comparison — Current
 
 `categorize_age()` accepts numeric cut points, widths, or `agecraft_interval` definitions. It classifies using fractional age values and returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `group_intervals()`, or matched `agecraft_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.
@@ -174,17 +181,21 @@ aggregated values or a new class. See [the mapping design](age_interval_mapping.
 
 **Analytical safety:** Overlapping classifications cannot be treated as additive partitions. For population denominators, incidence rates, or other summed quantities, validate disjointness and coverage separately from whether the intervals are individually valid.
 
-## 6. Built-in definitions and provenance
+## 6. Scheme registry and provenance
 
-`list_age_schemes()` exposes ten classifications from
-`inst/extdata/age-schemes.csv`: seven authoritative external classifications and
-three Agecraft-defined classifications. Each is a complete nonoverlapping
-partition of `[0, Inf)` in years. `get_age_scheme()` uses the existing interval
-and scheme constructors. IDs, display names and detailed descriptions are
-separate. Primary references, editions, source locators, review dates and
-normalization context accompany the definitions. See `age_scheme_catalog.md`.
-No numeric preset datasets, compatibility aliases or migration mappings are
-part of this catalog. Regular bands use the ordinary construction API.
+`inst/extdata/age-schemes.rds` contains a named list of fourteen scheme objects.
+Each key matches its object's unique ID. `data-raw/age-schemes.R` is readable
+constructor code generating the artifact. Objects contain their own intervals
+and compact metadata: identity, purpose, provenance, citation, reference,
+version, publication date, attestation and notes.
+
+`age_schemes()` reads and validates the selected file. `get_age_scheme()` selects
+one object; `list_age_schemes()` derives its table from those objects. The option
+`agecraft.schemes_file` selects a complete external registry; NULL selects the
+bundled RDS. Reads are uncached, and invalid sources error without substitution.
+Local lists and edits have ordinary R value semantics. EPA ends at 252 months;
+other bundled schemes extend to infinity. Units and boundary qualifications
+remain explicit. See `age_scheme_catalog.md`.
 
 ## 7. Implemented `agecraft_scheme` layer
 
@@ -214,12 +225,9 @@ returns all memberships, preserving original observation/category indices and
 distinguishing missing from unmatched observations. Both use the same private
 interval matching helper. Unitless observations are not silently assigned years.
 
-`get_age_scheme()` and `list_age_schemes()` expose the documented catalog.
-The existing scheme schema retains detailed descriptions and source context in
-`notes`; the catalog also exposes them as structured columns. Every retrieval
-constructs a fresh validated value. Source modules remain `R/age-scheme-class.R`,
-`age-scheme-validation.R`, `age-scheme-methods.R`, `age-scheme-classify.R`, and
-`age-scheme-registry.R`. See `age_scheme.md` for the current contract.
+`age_schemes()`, `get_age_scheme()` and `list_age_schemes()` read the same
+selected RDS registry. Citation and source qualifications reside in the scheme
+objects. See `age_scheme.md` for the current contract.
 
 ## 8. `tarr.pop` integration — Proposed downstream behavior
 
@@ -248,7 +256,7 @@ Scheme implementation should be additive and must not silently change `calculate
 2. **Transformations:** Ordinary replacement now tracks derivative ancestry.
    Coverage/set operations on extracted intervals do not transfer provenance;
    deliberate reconstruction remains outside automatic tracking.
-3. **Units:** Built-in schemes declare years and require explicit observation
+3. **Units:** Built-in schemes declare years, months or days and require explicit observation
    units. Numeric cuts use the observation coordinate unit.
 4. **Aggregation:** Membership overlap cannot justify splitting aggregate counts
    or summing overlapping categories as an additive denominator.
@@ -268,7 +276,7 @@ Scheme implementation should be additive and must not silently change `calculate
 - [`DESCRIPTION`](../DESCRIPTION) — package metadata and dependencies.
 - [`R/age-class.R`](../R/age-class.R), [`R/Age_calculation.r`](../R/Age_calculation.r) — age values and calculations.
 - [`R/age-interval-class.R`](../R/age-interval-class.R), [`R/age-interval-coerce.R`](../R/age-interval-coerce.R), [`R/age-interval-classify.R`](../R/age-interval-classify.R), [`R/age-interval-compare.R`](../R/age-interval-compare.R) — interval class, coercion, classification, comparisons.
-- [`R/age-scheme-registry.R`](../R/age-scheme-registry.R), [`inst/extdata/age-schemes.csv`](../inst/extdata/age-schemes.csv) — built-in classifications and source metadata.
+- [`R/age-scheme-registry.R`](../R/age-scheme-registry.R), [`inst/extdata/age-schemes.rds`](../inst/extdata/age-schemes.rds) — built-in classifications and source metadata.
 - [`age_scheme.md`](age_scheme.md) — current scheme contract.
 
 This document summarizes repository state and our design discussions. It does not certify external CDC/WHO scheme editions or claim that proposed functions already exist.
@@ -281,7 +289,7 @@ environment. Exact upstream IDs are required; returned IDs use `mudnester_`.
 Imports are separate from the built-in catalog. Adjacent numeric breaks
 construct validated right-open groups; years/days map to year/day without
 coordinate conversion. Schema, breaks, labels and band counts are validated.
-Imported definitions are unverified; organization and external edition remain
+Imported definitions are unverified; provenance and external edition remain
 unknown. Source/source URL populate source/reference when present. Package
 snapshot versions live in companion metadata and notes, separately from the
 scheme's guidance-edition field. Companion rows preserve upstream provenance

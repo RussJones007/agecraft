@@ -17,6 +17,8 @@ test_that("phase-two assignments match the committed phase-one results", {
   old$matched <- rebuild(old$matched)
   old$ages <- age(unclass(old$ages), unit = attr(old$ages, "unit"))
   fields <- interval_scheme_current(unclass(old$scheme))
+  names(fields)[names(fields) == "organization"] <- "provenance"
+  fields <- append(fields, list(publication_date = NULL), after = match("version", names(fields)))
   fields$intervals <- old$intervals
   fields$complete <- NULL # Constructor calculates coverage.
   fields$derived_from <- NULL
@@ -49,7 +51,7 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(sort(getNamespaceExports("agecraft")),
                    sort(c(setdiff(expected_exports, "age_cat_iv"), "has_overlaps", "categorize_age_from_dates",
                           "age_intervals", "mixed_age_scheme", "is_mixed_age_scheme",
-                          "map_age_intervals")))
+                          "map_age_intervals", "age_schemes")))
 })
 
 test_that("legacy interval records are not identified as assignments", {

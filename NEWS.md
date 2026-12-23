@@ -1,3 +1,38 @@
+# agecraft 0.1.0.9013 (development version)
+
+* Integrate the shared RDS registry and interval endpoint tables with mixed-unit
+  duration schemes, saved conversion rules, optimized elapsed-age calculation,
+  compiled interval classification and the precomputed Getting Started guide.
+* Preserve both ordinary and mixed schemes in shared registries. Catalog views
+  describe normalized coordinates; mixed schemes retain original bands and rules.
+* Keep all fourteen bundled definitions and the compact provenance/date model.
+
+# agecraft 0.1.0.9012 (development version)
+
+* Add `as.data.frame()` for age intervals, returning paired `start` and `end`
+  numeric bounds, `unit`, and assigned `label`. Preserve order, precision,
+  gaps, overlaps, missing intervals and open ends. Unspecified units and
+  unnamed categories use character NA values; empty input has typed columns.
+* Base `data.frame()` expands interval arguments into endpoint columns. To
+  retain a native interval vector column, create the table and then assign
+  the vector with `$<-` or `[[<-`.
+
+# agecraft 0.1.0.9011 (development version)
+
+## Scheme objects and shared registries
+
+* Store the bundled registry as a named list of scheme objects in RDS, with
+  machine identifiers as list keys. `age_schemes()` returns the list for direct
+  use and IDE completion. `list_age_schemes()` derives its table from objects.
+* Select a complete shared registry with `options(agecraft.schemes_file = path)`;
+  NULL selects the bundled file. Calls read and validate the selected file
+  without caching. Local edits require an explicit save to publish them.
+* Scheme metadata comprises identity, intervals and coverage policy, analytical
+  purpose, combined provenance, citation, reference, edition, optional
+  publication date, verification attestation and general notes. Partial dates
+  retain their precision; source-field edits participate in derivative tracking.
+
+
 # agecraft 0.1.0.9010 (development version)
 
 ## Parallel branch integration
@@ -13,6 +48,18 @@
   not convert units or establish compatibility of different conversion policies.
 
 # agecraft 0.1.0.9009 (development version)
+
+## Additional published age schemes
+
+* Add EPA childhood exposure (2005), National Academies DRI life-stage ages
+  (2019 summary tables), Diaz et al. health-data disaggregation (2021), and
+  WHO world standard population age bands (2001), bringing the catalog to 14.
+* Preserve EPA's finite childhood domain and use months for EPA and DRI.
+  Normalize the DRI infant bands to two six-month periods. Diaz et al. uses
+  exact neonatal day boundaries and an explicitly documented 365-day year
+  approximation thereafter. WHO population weights are not included.
+* Existing scheme definitions and function signatures are unchanged. Catalog
+  consumers must inspect each row's unit, coverage and normalization.
 
 ## Exact age interval mapping
 

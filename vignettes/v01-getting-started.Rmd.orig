@@ -198,7 +198,7 @@ Age grouping involves analysis decisions based on the questions being asked. The
 ```{r supplied-groups}
 
 # List the age_group_schemes
-list_age_schemes()[c("id", "name", "source_type")]
+list_age_schemes()[c("id", "name", "provenance")]
 
 # Retrieve a scheme
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
@@ -215,7 +215,7 @@ categories
 table(categories)
 ```
 
-This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for the description, source locator and verification context. A source-specific reporting scheme is not a universal age standard.
+This population scheme covers ages 0–4 through 80–84 and 85+, with explicit year units. Its metadata identifies CDC WONDER Vintage 2024 population estimates. Read `reporting_scheme$notes` for source qualifications and interpretation. A source-specific reporting scheme is not a universal age standard.
 
 ## Make and name your own groups
 

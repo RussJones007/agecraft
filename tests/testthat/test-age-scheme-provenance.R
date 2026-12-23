@@ -3,13 +3,13 @@ provenance_scheme <- function(verified = TRUE) {
   names(g) <- c("Younger", "Older")
   age_scheme(g, "original", "Original title", domain = c(0, Inf),
              source = "Source", version = "v1", reference = "Citation",
-             organization = "Organization", verified = verified)
+             provenance = "Provenance", verified = verified)
 }
 
 expect_derivative <- function(x, original) {
   expect_false(x$verified)
   expect_false(identical(x$id, original$id))
-  expect_identical(x$derived_from, unclass(original)[c("id", "version", "source", "organization", "reference")])
+  expect_identical(x$derived_from, unclass(original)[c("id", "version", "source", "provenance", "reference", "publication_date")])
   expect_identical(validate_age_scheme(x), x)
 }
 
@@ -118,7 +118,7 @@ test_that("repeated edits and reversions preserve first ancestry", {
 
 test_that("identity and asserted-source edits clear inherited verification", {
   original <- provenance_scheme()
-  for (field in c("source", "organization", "reference", "version", "id")) {
+  for (field in c("source", "provenance", "reference", "version", "id")) {
     x <- original
     x[[field]] <- "replacement"
     expect_derivative(x, original)
@@ -213,7 +213,7 @@ test_that("user-defined and older schemes retain only known ancestry", {
   attr(x$intervals, "symbols")$above <- " and older"
   expect_identical(x$derived_from, before)
   expect_false(x$verified)
-  for (field in c("id", "version", "source", "organization", "reference")) {
+  for (field in c("id", "version", "source", "provenance", "reference", "publication_date")) {
     raw <- unclass(x)
     raw$derived_from[field] <- list(NA_character_)
     class(raw) <- "agecraft_scheme"

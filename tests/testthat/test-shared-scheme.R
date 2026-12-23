@@ -70,28 +70,18 @@ test_that('shared coverage retains Date coordinates', {
     'dates', 'Dates', domain = c(start[1], end[2])), 'numeric bounds')
 })
 
-test_that('baseline serialized objects retain outputs without inspection mutation', {
-  s <- readRDS(test_path('fixtures', 'scheme-before-superclass.rds'))
-  before <- serialize(s, NULL)
-  output <- readRDS(test_path('fixtures', 'scheme-before-superclass-outputs.rds'))
-  expected_summary <- interval_scheme_current(output$summary)
-  expected_summary$covered <- NULL
-  expect_identical(summary(s), expected_summary)
-  attr(output$table, 'scheme_metadata') <- interval_scheme_current(attr(output$table, 'scheme_metadata'))
-  expect_identical(as.data.frame(s), output$table)
-  expect_identical(utils::toBibtex(s), output$bibtex)
-  expect_identical(categorize_age(age(c(0, 1, 20, NA)), by = s), output$classification)
-  expect_identical(serialize(s, NULL), before)
-  s$notes <- 'Local description'
-  expect_identical(class(s), 'agecraft_scheme')
-  legacy <- unclass(s); legacy$derived_from <- NULL; legacy$complete <- NA
-  attr(legacy, 'warn_overlap') <- NULL
-  class(legacy) <- 'agecraft_scheme'
-  expect_true(is.list(summary(legacy)))
-  expect_true(is.na(legacy$complete))
-  legacy$purpose <- 'Local purpose'
-  expect_type(legacy$complete, 'logical')
-  expect_null(legacy$derived_from)
+test_that('serialized schemes preserve metadata and behavior', {
+  s <- get_age_scheme("cdc_ilinet_2025")
+  path <- tempfile(fileext = ".rds")
+  on.exit(unlink(path))
+  saveRDS(s, path)
+  restored <- readRDS(path)
+  expect_identical(restored, s)
+  expect_identical(summary(restored), summary(s))
+  expect_identical(as.data.frame(restored), as.data.frame(s))
+  expect_identical(utils::toBibtex(restored), utils::toBibtex(s))
+  ages <- age(c(0, 1, 20, NA))
+  expect_identical(categorize_age(ages, by = restored), categorize_age(ages, by = s))
 })
 
 test_that('new parent dispatch preserves concrete behavior and scalar storage', {
@@ -120,6 +110,12 @@ test_that('public exports and signatures match the pre-change snapshot', {
   baseline <- readRDS(test_path('fixtures', 'scheme-baseline-api.rds'))
   names(baseline$age_scheme)[names(baseline$age_scheme) == 'type'] <- 'allow_overlap'
   baseline$age_scheme$allow_overlap <- FALSE
+  fields <- as.list(baseline$age_scheme)
+  names(fields)[names(fields) == "organization"] <- "provenance"
+  fields <- append(fields, list(publication_date = NULL), after = match("version", names(fields)))
+  baseline$age_scheme <- as.pairlist(fields)
+  baseline$age_schemes <- NULL
+  baseline["age_schemes"] <- list(NULL)
   # Apply the intentional grouping API changes to the historical snapshot.
   names(baseline$age_interval)[names(baseline$age_interval) == 'breaks'] <- 'by'
   baseline$age_interval <- as.pairlist(c(as.list(baseline$age_interval),

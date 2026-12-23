@@ -74,8 +74,8 @@ summary.agecraft_scheme <- function(object, ...) {
 print.agecraft_summary_scheme <- function(x, ...) {
   cat("<age_scheme summary:", x$id, ">", x$name, "\n")
   fields <- c("allow_overlap", "unit", "n_groups", "domain", "domain_inferred", "complete",
-              "overlaps", "purpose", "organization", "source", "reference",
-              "version", "verified", "notes")
+              "overlaps", "purpose", "provenance", "source", "reference",
+              "version", "publication_date", "verified", "notes")
   for (field in fields) {
     value <- x[[field]]
     text <- if (is.null(value) || anyNA(value)) "unknown" else

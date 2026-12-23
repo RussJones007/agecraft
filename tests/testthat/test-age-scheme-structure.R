@@ -142,7 +142,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     s <- get_age_scheme(id)
     expect_identical(validate_age_scheme(s), s)
     expect_no_error(format(scheme_intervals(s)[1]))
-    expect_equal(nrow(classify_age_scheme(age(1, "year"), s)), 1)
+    expect_equal(nrow(classify_age_scheme(age(1, get_unit(scheme_intervals(s))), s)), 1)
   }
 })
 

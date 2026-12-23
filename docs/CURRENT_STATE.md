@@ -1,3 +1,124 @@
+# Integrated development version 0.1.0.9013 — 2026-12-23
+
+Integrate `revision/validated-age-schemes` with main's mixed-unit duration
+schemes, saved conversion rules, elapsed-age optimizations, compiled interval
+classification and precomputed Getting Started workflow. The RDS registry,
+compact provenance/date metadata, fourteen definitions and interval endpoint
+tables coexist with the retained main functionality. The combined API includes
+34 exports; mixed schemes can be saved and loaded through the shared registry.
+
+Development and installed suites each passed 7,819 assertions with zero
+failures/warnings and one optional mudnester skip. Full package check completed
+Status: OK with zero errors, warnings or notes, including examples and all ten
+vignette builds and rebuilds. `_R_CHECK_FORCE_SUGGESTS_=false` accounts for the
+unavailable optional suggestion. Rendered Getting Started, class and scheme
+guides were inspected. `git diff --check` passed. Manual/PDF generation was not
+requested. See [the integration report](branch_integration_0.1.0.9013.md) for
+pinned inputs, conflict resolutions, API-fixture reconciliation and validation.
+Logs: `/tmp/agecraft-main-full-tests.log`, `/tmp/agecraft-main-merge-check.log`.
+
+The following entries record validation of their respective development snapshots.
+
+---
+
+# Development version 0.1.0.9012 — 2026-12-23
+
+## Age interval endpoint tables
+
+`as.data.frame()` on an `agecraft_interval` returns four columns in original
+order: double `start` and exclusive `end`, character `unit` and assigned `label`.
+It preserves fractional precision, gaps, overlaps, duplicate definitions,
+missing intervals and infinite ends. Unspecified units and absent names become
+character NA. Explicit blank/missing names are retained. Empty inputs have zero
+rows with stable column types. Stored intervals are validated before extraction;
+no display symbols or arbitrary attributes are exported to the endpoint table.
+
+The method supports data-frame row names, optional column-name checking and
+base's stringsAsFactors argument while keeping character columns. Base
+`data.frame()` expands interval arguments through this method; native interval
+columns are assigned after table creation. Tests preserve class-aware binding
+and incompatible-unit rejection with that workflow. The S3 method and signature
+are included in the reviewed release API fixture. Help, README, the classes
+guide, interval contract, API policy and architecture describe the endpoint table.
+
+Validation: the development suite passed 7,544 assertions, zero failures or
+warnings, and one optional installed-mudnester skip. The installed suite also passed 7,544 assertions with the same optional skip.
+`devtools::check(document = FALSE, vignettes = FALSE, manual = FALSE, cran = FALSE,
+args = "--no-build-vignettes")` completed Status: OK with zero errors, warnings
+or notes; installed tests and examples passed. The affected vignette was rendered
+separately, and `_R_CHECK_FORCE_SUGGESTS_=false` allowed the unavailable optional
+suggestion.
+The new help topic and affected classes guide rendered successfully; the HTML
+usage and endpoint example were inspected. `git diff --check` passed.
+
+Logs: `/tmp/agecraft-interval-frame-tests.log`,
+`/tmp/agecraft-interval-frame-check.log`,
+`/tmp/agecraft-interval-frame-render-final.log`.
+
+---
+
+# Development version 0.1.0.9011 — 2026-12-23
+
+## Scheme objects and shared RDS registries
+
+Schemes contain identity (`id`, `name`), named ivs-backed age intervals with
+units, domain and overlap policy, calculated completeness, analytical `purpose`,
+combined issuer/geographic `provenance`, bibliographic `source`, URL/DOI
+`reference`, edition `version`, optional `publication_date`, creator attestation
+`verified`, general `notes`, and tracked `derived_from` ancestry. Publication
+dates preserve known precision as YYYY, YYYY-MM or YYYY-MM-DD strings; unknown
+metadata remains NULL. Source-field edits track ancestry and clear verification.
+Summary, data-frame metadata and BibTeX expose the recorded provenance and date.
+
+`inst/extdata/age-schemes.rds` contains a named list of fourteen complete scheme
+objects. `data-raw/age-schemes.R` constructs those objects and derives list keys
+from their IDs, generating the bundled artifact reproducibly. Catalog tables
+are derived from objects; no separate catalog metadata is maintained.
+
+`age_schemes()` reads the list for direct use and IDE completion after local
+assignment. `get_age_scheme(id)` retrieves one object; `list_age_schemes()`
+derives a metadata/coverage table. All three select the entire registry with
+`getOption("agecraft.schemes_file")`; NULL uses the bundled file. Every call reads
+the file afresh and validates all objects and unique matching IDs. Invalid files
+or keys error without fallback. Empty registries are valid. Local copies are
+snapshots with ordinary R value semantics; publishing changes requires explicit
+`saveRDS()`. Notes document storage-system-dependent atomic replacement for
+shared-file updates.
+
+The bundled fourteen definitions retain their names, IDs, units, interval
+boundaries, labels and domains, including EPA's finite childhood scope and the
+explicit Diaz fixed-year approximation. Help, package overview, README, four
+guides, catalog, architecture and API policy describe the current design.
+
+Version metadata was checked against DESCRIPTION and NEWS. This update changes
+version/status documentation only; the implementation validation below was
+completed for the scheme-registry implementation in 0.1.0.9010. The full suite
+was not repeated for this metadata update.
+
+Validation on the completed implementation:
+
+- Development and installed suites each passed 7,512 assertions, with zero
+  failures or warnings and one optional installed-mudnester test skipped.
+- `devtools::check(document = FALSE, vignettes = FALSE, manual = FALSE,
+  cran = FALSE, args = "--no-build-vignettes")` completed Status: OK with zero
+  errors, warnings or notes, including installed tests and examples.
+  `_R_CHECK_FORCE_SUGGESTS_=false` allowed the unavailable optional suggestion.
+- `devtools::document()` regenerated help and registrations. Its two private
+  S3-method export-tag diagnostics remain; package checks report no warnings.
+- Four affected vignettes (v01, v03, v06, v07) and constructor/registry help
+  rendered successfully; the rendered usage, metadata and sharing guidance
+  were inspected. Vignette/manual rebuilding was disabled within package check.
+- Rebuilding the registry from constructor code produced a byte-identical RDS.
+  Independent expected definitions verify all fourteen schemes' boundaries,
+  labels and units. External-file, fresh-read, empty-registry, invalid-key,
+  date-precision, ancestry and serialization cases are covered.
+- `git diff --check` passed. The reviewed public API fixture includes
+  `age_schemes()` and the compact constructor signature.
+
+Logs: `/tmp/agecraft-rds-verified-tests.log`,
+`/tmp/agecraft-rds-verified-check.log`, `/tmp/agecraft-rds-render.log`,
+`/tmp/agecraft-rds-document.log`, `/tmp/agecraft-rds-reproducibility.log`.
+
 # Integrated development version 0.1.0.9010 — 2026-12-22
 
 Integrated `revision/validated-age-schemes` with main's optimized fixed-duration
@@ -114,6 +235,7 @@ analysis and compiler flag). Installed tests passed 6,671 assertions with one
 optional mudnester skip; examples and all vignette rebuilds passed.
 
 ---
+
 
 # Mixed-unit scheme integration: 0.1.0.9007 — 2026-12-15
 

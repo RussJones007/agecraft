@@ -15,32 +15,39 @@ Fractional values and boundaries are retained.
 gaps. `domain = NULL` infers the enclosing span; explicit bounds declare intended
 coverage. `complete` is calculated from gaps in that domain and is read-only.
 A partition is complete with no overlaps; summaries expose both properties.
-Built-ins declare `domain = c(0, Inf)`, have complete coverage, and forbid overlap.
+Built-ins declare their domain from their cut points, have complete coverage
+within that domain, and forbid overlap. EPA ends at 252 months; other built-ins
+extend to infinity.
 
 `validate_age_scheme()` validates structure, units, labels, bounds and metadata.
 It cannot independently verify an external source. `verified = TRUE` requires
 source, reference and version and records a verification claim.
 
-## Identity and source metadata
+## Identity, provenance and storage
 
-`id` is the machine identifier; `name` is a concise display title; `purpose`
-is analytical use. `organization`, `source`, `reference` and `version` identify
-the issuer, primary resource, direct URL and edition. Optional `notes` retains
-additional descriptive and source context.
+`id` is the machine identifier and registry key; `name` is the display title.
+`purpose` describes analytical intent. Optional `provenance` combines the issuer
+and geographic context. `source` is the bibliographic citation, including table,
+figure or page locators when needed; `reference` is its URL or DOI. `version`
+identifies the edition. `publication_date` is NULL or a character date with known
+precision: YYYY, YYYY-MM or YYYY-MM-DD. `verified` records the creator's
+attestation and requires source, reference and version. `notes` contains general
+explanations, approximations, qualifications and source inconsistencies.
 
-The built-in catalog in `inst/extdata/age-schemes.csv` separates `description`
-from name and purpose, and records source type, jurisdiction, programs, locator,
-publication date where established, effective period, verification date,
-discovery method, normalization and source status. These details are retained
-as labeled paragraphs in retrieved schemes' existing `notes` field. No new
-scheme schema properties or classes are needed. `list_age_schemes()` exposes
-the structured catalog; `get_age_scheme(id)` constructs an independent value.
-See [the catalog](age_scheme_catalog.md) for the ten definitions and references.
+The registry is a named list of complete scheme objects stored in
+`inst/extdata/age-schemes.rds`. Keys must equal object IDs and be unique.
+`data-raw/age-schemes.R` constructs the bundled definitions and generates that
+artifact. Each scheme is the single source of its metadata and intervals.
+`age_schemes()` returns the named list; `get_age_scheme(id)` selects one object;
+`list_age_schemes()` derives a metadata table from the same objects.
 
-External classifications reproduce documented age bands for a stated program
-and edition. Agecraft-defined classifications assert no external specification.
-Source dates and effective periods must not be invented. Catalog verification
-checks boundaries and source context; it is not clinical validation.
+All three functions read the selected file on every call. The option
+`agecraft.schemes_file` selects a complete external RDS registry; NULL selects
+the bundled file. Unreadable files, malformed objects and inconsistent keys
+error. Files are not cached or silently substituted. Local lists and edited
+schemes follow R value semantics; saving them requires an explicit `saveRDS()`.
+An empty list is valid and yields an empty catalog with the same column types.
+See [the catalog](age_scheme_catalog.md) for definitions and primary references.
 
 ## Inspection and classification
 

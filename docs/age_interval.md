@@ -159,6 +159,20 @@ Standalone printing shows `<age_interval (year) [10]>`, for example, with the co
 unit once in the header and no unit suffix on individual intervals. Unitless
 vectors show `unknown`. `format()` returns interval labels without unit suffixes.
 
+### Numeric endpoint tables
+
+`as.data.frame(x)` returns one row per interval with double `start` and `end`
+bounds and character `unit` and `label` columns. Bounds are [start,end), without
+rounding, sorting, merging or conversion. Missing intervals retain missing
+bounds. The unit repeats on each row; unspecified units are NA. Assigned names
+are copied exactly, including blank and missing names; unnamed intervals use
+NA labels. Empty vectors produce zero rows with the same four column types.
+Display symbols and arbitrary attributes are not stored in this inspection table.
+
+`data.frame(interval = x)` uses this method and expands to endpoint columns.
+For a native interval vector column, create the table first and assign `x` with
+`$<-` or `[[<-`. That preserves interval-aware validation in vctrs/dplyr binding.
+
 ## 6. Vector behavior and metadata
 
 The class implements `vctrs` prototype, restoration, cast, common-type, proxy, equality, and comparison methods, as well as `ivs` restoration. The design intent and documented behavior are:
@@ -226,12 +240,12 @@ converts or aggregates data values. See [the design](age_interval_mapping.md).
 
 ## 9. Documented age schemes
 
-The S3 `agecraft_scheme` contains the existing interval vector plus identity,
-purpose, provenance and validation policy. `list_age_schemes()` and
-`get_age_scheme()` expose ten documented classifications from
-`inst/extdata/age-schemes.csv`. Each declares year units and complete,
-nonoverlapping coverage of `[0, Inf)`. Seven cite primary external specifications;
-three are explicitly Agecraft-defined. See `age_scheme_catalog.md`.
+The S3 `agecraft_scheme` contains interval definitions, identity, purpose,
+provenance and validation policy. `age_schemes()` reads a named list from the
+bundled `inst/extdata/age-schemes.rds` or the file selected by
+`options(agecraft.schemes_file = path)`. `list_age_schemes()` derives its catalog
+from the objects and `get_age_scheme()` retrieves one scheme. Definitions use
+explicit units and declared domains. See `age_scheme_catalog.md`.
 
 `categorize_age()` accepts a scheme through `by`; `classify_age_scheme()` returns
 all memberships. Logical `allow_overlap` controls permission independently of
