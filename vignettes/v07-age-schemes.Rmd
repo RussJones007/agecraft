@@ -27,9 +27,8 @@ parent supports citation, overlap inspection and validated replacement. Use
 `is_age_scheme()` to identify age schemes. See `?age_scheme` for class and
 editing rules.
 
-Use the [scheme methods reference](../reference/age_scheme_methods.html)
-for inspection, formatting and citation export, and the
-[scheme contract](../reference/age_scheme.html) for validated edits and ancestry.
+The [scheme class reference](../reference/age_scheme.html) covers inspection,
+formatting, citation export, validated edits and ancestry.
 
 ## A user-defined five-year partition
 

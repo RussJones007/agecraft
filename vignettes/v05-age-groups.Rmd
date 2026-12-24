@@ -35,9 +35,9 @@ classification again from the original ages. Assignments do not retain the
 original exact ages or the provenance of an age scheme, so keep that information
 separately when your analysis needs it.
 
-The [group class reference](../reference/age_group-class.html) describes
+The [group class reference](../reference/age_group.html) describes
 subsetting, unused categories, relabeling and metadata preservation.
-[Interval methods](../reference/age_interval-methods.html) explain conversion
+[The interval class reference](../reference/age_interval.html) explain conversion
 of definitions to ordinary factors and endpoint tables.
 
 ## Assign observations to age bands

@@ -1,32 +1,6 @@
-#' @section Recorded citations:
-#'
-#' Export the scheme actually used, together with its recorded source and
-#' ancestry, using the standard [utils::toBibtex()] generic.
-#'
-#'
-#' `toBibtex()` returns a character vector of class `Bibtex` containing one `@Misc` entry.
-#'
-#' The entry key is the scheme ID and its title is the scheme name. Source and
-#' provenance are recorded in `howpublished`; reference, version, verification
-#' claim, purpose, notes and any `derived_from` metadata are recorded in `note`.
-#' An HTTP(S) reference is also included as `url`. No author or publication year
-#' is inferred from provenance, version, package release or current date. A
-#' known publication date supplies the year and is retained in the note.
-#' Unknown source, reference and version are explicitly identified in the note.
-#' A derivative is identified as adapted from its recorded ancestor; exporting
-#' does not claim the modified scheme is the original published definition.
-#' This exports recorded metadata, without verifying or fetching external sources.
-#' Use [summary()] to inspect all scheme metadata and coverage programmatically.
-#' @seealso [age_scheme()] for validation and ancestry rules;
-#'   [utils::bibentry()] for bibliographic entries.
-#' @examples
-#' s <- get_age_scheme("cdc_ilinet_2025")
-#' summary(s)
-#' utils::toBibtex(s)
+#' @noRd
 #' @importFrom utils toBibtex
 #' @export
-#' @name age_scheme_methods
-#' @rdname age_scheme_methods
 toBibtex.agecraft_scheme <- function(object, ...) {
   toBibtex.agecraft_interval_scheme(object, ...)
 }

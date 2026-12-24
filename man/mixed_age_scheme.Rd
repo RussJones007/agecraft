@@ -63,11 +63,9 @@ birth dates nor reference dates. Existing ordinary scheme defaults are unchanged
 \section{Inspection and editing}{
 
 \code{\link[=age_intervals]{age_intervals()}}, \code{\link[=scheme_intervals]{scheme_intervals()}} and \code{\link[=units]{units()}} expose normalized day
-coordinates. \code{print()} shows the source bands and the fixed-duration policy;
-\code{summary()} includes bands and rules alongside coverage and provenance.
-\code{as.data.frame()} includes original endpoints/units and normalized bounds;
-its \code{scheme_metadata} attribute includes the conversion rules. Keep the scheme
-separately: assignments retain normalized intervals, not the conversion policy.
+coordinates. Keep the scheme separately: assignments retain normalized
+intervals, not original bands or the conversion policy. Inspection and export
+formats are described below.
 
 Validated replacement of \code{bands} or \code{conversion_rules} rebuilds normalized
 intervals, recalculates completeness and tracks derivative provenance.
@@ -77,6 +75,32 @@ edits follow \code{\link[=age_scheme]{age_scheme()}}. Serialization preserves fa
 validation checks their agreement with normalized intervals without repair.
 Reconstructing with \code{age_scheme(age_intervals(x), ...)} deliberately drops
 source units and fixed-duration policy, producing an ordinary day scheme.
+}
+
+\section{Display and inspection}{
+
+\code{print(x)} validates the mixed scheme and shows its original bands and saved
+fixed-duration policy, invisibly returning \code{x}. Printing currently ignores dots.
+\code{format(x, ...)} uses the ordinary scheme description and appends
+\verb{[mixed units; fixed_duration]}; dots must be empty.
+
+\code{summary(x)} includes original \code{bands} and \code{conversion_rules} alongside the
+ordinary scheme coverage, provenance and ancestry fields. Coverage and units
+refer to normalized days. \code{units(x)} returns symbolic day units after scheme
+validation; neither operation reconstructs source units from assignments.
+
+\code{as.data.frame(x, row.names = NULL, optional = FALSE, ...)} adds
+\code{original_start}, \code{original_end}, \code{original_start_unit} and \code{original_end_unit}
+to the ordinary scheme table's normalized bounds. Row names and optional
+column-name checking follow \code{\link[=age_scheme]{age_scheme()}}; dots are currently ignored. The
+\code{scheme_metadata} attribute includes original bands and conversion rules, but
+table operations can discard it. Retain the scheme separately from exported
+tables and categorical assignments.
+
+Citation export and validated metadata replacement follow \code{\link[=age_scheme]{age_scheme()}}.
+Edits to bands or saved rules rebuild normalized intervals and track ancestry;
+direct replacement of normalized intervals is rejected. These inspection
+operations do not certify an external source or change saved conversion rules.
 }
 
 \examples{
@@ -94,6 +118,6 @@ categorize_age(age(c(0, 7, 28, 200, 400), "day"), by = s)
 as.data.frame(s)
 }
 \seealso{
-\link{age_scheme_methods} for inspection and original-band tables;
-\code{\link[=age_scheme]{age_scheme()}}, \code{\link[=categorize_age]{categorize_age()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}
+\code{\link[=age_scheme]{age_scheme()}} for inherited inspection, editing and attribution;
+\code{\link[=categorize_age]{categorize_age()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}} for classification.
 }

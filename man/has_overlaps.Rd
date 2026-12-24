@@ -2,9 +2,6 @@
 % Please edit documentation in R/age-interval-overlaps.R
 \name{has_overlaps}
 \alias{has_overlaps}
-\alias{has_overlaps.agecraft_interval}
-\alias{has_overlaps.agecraft_scheme}
-\alias{has_overlaps.agecraft_interval_scheme}
 \title{Check whether age intervals overlap}
 \usage{
 has_overlaps(x, ...)

@@ -3,12 +3,6 @@
 \name{is_age_interval}
 \alias{is_age_interval}
 \alias{as_age_interval}
-\alias{as_age_interval.factor}
-\alias{as_age_interval.character}
-\alias{as_age_interval.integer}
-\alias{as_age_interval.double}
-\alias{as_age_interval.ivs_iv}
-\alias{as_age_interval.agecraft_interval}
 \title{Convert age interval definitions}
 \usage{
 is_age_interval(x)
@@ -20,24 +14,6 @@ as_age_interval(
   above = "+",
   unit = NULL
 )
-
-\method{as_age_interval}{factor}(x, below = "0-", sep = "-", above = "+", unit = NULL)
-
-\method{as_age_interval}{character}(x, below = "0-", sep = "-", above = "+", unit = NULL)
-
-\method{as_age_interval}{integer}(x, below = "0-", sep = "-", above = "+", unit = NULL)
-
-\method{as_age_interval}{double}(
-  x = double(),
-  below = "0-",
-  sep = "-",
-  above = "+",
-  unit = NULL
-)
-
-\method{as_age_interval}{ivs_iv}(x, below = "0-", sep = "-", above = "+", unit = NULL)
-
-\method{as_age_interval}{agecraft_interval}(x, below = "0-", sep = "-", above = "+", unit = NULL)
 }
 \arguments{
 \item{x}{for as_age_interval() a character, factor, numeric vector or interval vector \code{\link[ivs:iv]{ivs::iv()}}. Character based age

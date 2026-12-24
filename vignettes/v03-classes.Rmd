@@ -77,10 +77,10 @@ that progression, showing what each class contributes to the analysis.
 
 The [class overview](../reference/agecraft-classes.html) links the four
 representations. For exact generic behavior, consult the
-[age methods](../reference/age-methods.html),
-[interval methods](../reference/age_interval-methods.html),
-[group class](../reference/age_group-class.html), and
-[scheme methods](../reference/age_scheme_methods.html) references.
+[age class](../reference/age.html),
+[interval class](../reference/age_interval.html),
+[group class](../reference/age_group.html), and
+[scheme class](../reference/age_scheme.html) references.
 
 ## Observations to follow through the classes
 

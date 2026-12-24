@@ -3,7 +3,6 @@
 \name{age_interval}
 \alias{age_interval}
 \alias{agecraft_interval}
-\alias{new_age_interval}
 \title{Define age intervals from cut points or paired bounds}
 \usage{
 age_interval(
@@ -92,7 +91,103 @@ memberships in a scheme. See \code{\link[=age_scheme]{age_scheme()}} for complet
 relative to an age domain.
 }
 
+\section{Display and coercion}{
+
+\code{format(x)} and \code{as.character(x)} return one boundary label per interval,
+using completed-age labels for whole-number bounds and explicit right-open
+notation for fractional bounds. Assigned category names and units are omitted.
+Missing intervals become \code{NA_character_}; empty input returns \code{character()}.
+\code{print(x)} shows the unit and interval count and invisibly returns \code{x}.
+Dots supplied to interval display are currently ignored.
+
+\code{as.integer(x)} extracts truncated lower bounds as ordinary integers, dropping
+upper bounds, labels and units. Missing lower bounds remain missing. These
+values are neither category codes nor representative ages for whole intervals.
+
+\code{generics::as.factor(x)} returns a nominal factor and
+\code{generics::as.ordered(x)} an ordered factor. Nonblank category names supply
+labels; otherwise boundary labels are used. Levels follow sorted interval
+order, and distinct intervals require unique labels. Dots are ignored.
+These ordinary factors discard interval definitions, units and display symbols;
+they are not \code{agecraft_group} assignments. Base factor coercers do not dispatch
+to these generics-package methods. Use \code{\link[=age_group]{age_group()}} for assignments with
+associated definitions.
+}
+
+\section{Endpoint tables}{
+
+\code{as.data.frame(x, row.names = NULL, optional = FALSE, ..., stringsAsFactors = FALSE, validRN = TRUE)} validates the stored vector and
+returns one row per interval in original order. Dots must be empty. \code{row.names}
+follows ordinary data-frame conventions; \code{optional = TRUE} disables column-name
+checking, though the four fixed names are already valid. \code{stringsAsFactors}
+and \code{validRN} are accepted for calls from \code{data.frame()}; character columns
+remain character and row names are always validated by the constructor.
+
+The columns are double \code{start}, double exclusive \code{end}, character \code{unit} and
+character \code{label}. Bounds retain fractional precision and Inf. Missing intervals
+have two missing endpoints. Units repeat on every row, or use \code{NA_character_}
+when unspecified. Assigned names are copied exactly, including blank or missing
+names; unnamed intervals receive \code{NA_character_}. Empty input has zero rows
+with the same four column types. Gaps, overlaps, duplicates and ordering are
+preserved without sorting, merging, conversion or completed-age formatting.
+Display symbols and arbitrary attributes are not included. The table does not
+retain the interval class; reconstruct using paired bounds and optional names.
+
+\code{data.frame()} expands interval arguments through this operation. To retain a
+native interval vector column, create the table first and assign the vector
+with \verb{$<-} or \verb{[[<-} afterward.
+}
+
+\section{Summary and inspection}{
+
+\code{summary(x, ..., digits = NULL, maxsum = 7L)} validates the intervals and returns
+a list describing their coverage in the enclosing span. Dots must be empty;
+\code{digits} is NULL or an integer from 1 to 22 controlling summary formatting only.
+\code{maxsum} is accepted for data-frame compatibility without limiting the result.
+
+Fields are \code{n_intervals}, \code{n_nonmissing}, \code{n_missing}, \code{Min} (minimum present
+start), \code{Max} (maximum present end), \code{Unique_n} (distinct records, including a
+missing record if present), \code{unit} (character or NULL), \code{overlaps}, \code{has_gaps},
+\code{open_ended}, and \code{gaps} (bare ivs intervals in the same coordinates).
+Missing records do not affect the enclosing span or coverage flags. Empty or
+all-missing input gives NA extrema, empty gaps and FALSE flags. This is not a
+distribution of measured ages or a completeness assessment against an external
+domain; use \code{summary(scheme)} for a scheme's declared domain.
+
+For a summary \code{s}, \code{format(s, ..., digits = ...)} returns one named character
+entry per list field, reporting the number of gap intervals rather than every
+boundary. Digits default to the saved setting or 3. \code{print(s)} invisibly returns
+\code{s}. Both summary display operations require empty dots. Bare \code{ivs_iv} vectors
+retain their dependency/base summary behavior.
+}
+
+\section{Units and interoperability}{
+
+\code{units(x)} validates the definitions without repair and returns a
+\code{symbolic_units} object, or NULL for unspecified units. Nonstandard interval
+unit strings remain single unvalidated symbols; compound-looking strings are
+not parsed or registered with udunits. The units-package string \code{"1"} denotes
+specified dimensionless units, distinct from NULL. A symbol does not certify
+that a unit is suitable for age calculations or convertible. No values or
+metadata change, and there is no Agecraft unit-replacement method.
+
+Combining or casting interval vectors requires matching units, including
+whether units are specified. Combining inputs with conflicting display
+symbols uses canonical 0-, - and + symbols. A class-aware cast adopts the
+target prototype's display symbols and retains source interval names.
+Bare ivs vectors must first be converted with
+\code{\link[=as_age_interval]{as_age_interval()}} before combining or intersecting with Agecraft intervals.
+An explicit cast to bare ivs intervals discards Agecraft metadata. Class-aware
+slicing and restoration preserve interval names, units and display metadata;
+coverage set operations discard names when creating new intervals.
+}
+
 \examples{
+bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
+names(bands) <- c("Young", "Older", NA_character_)
+as.data.frame(bands)
+summary(bands)
+generics::as.ordered(bands)
 age_interval(by = 5, upper = 85, unit = "year")
 age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
 age_interval(by = c(0, 5, 18), unit = "year")
@@ -107,8 +202,6 @@ names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 }
 \seealso{
-\link{age_interval-methods} for display, coercion and coverage summaries.
-
 \code{\link[=as_age_interval]{as_age_interval()}} for label conversion; \code{\link[=age_group]{age_group()}} for assignments;
 \code{\link[=age_scheme]{age_scheme()}} for reusable definitions; \code{\link[=has_overlaps]{has_overlaps()}} for overlap checks.
 }

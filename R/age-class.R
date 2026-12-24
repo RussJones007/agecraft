@@ -1,9 +1,6 @@
 #' Fractional ages with completed-unit display
 #'
 #' @aliases agecraft_age
-#' @seealso [age-methods] for display and numerical summaries;
-#'   [units.agecraft] for unit inspection.
-#'
 #' @description
 #' A numeric vctrs vector storing nonnegative fractional ages and one explicit
 #' time unit for the entire vector. Display uses completed units, but comparison,
@@ -29,20 +26,7 @@
 #' kilograms are invalid ages. An explicit target unit or `allow_approx = TRUE`
 #' does not make an invalid dimensional expression valid.
 #'
-#' `as.numeric()` extracts full precision and `as.integer()` extracts completed units. `format(x, fractional = TRUE)` shows
-#' fractions; `format(x)` and printing show completed whole units (floor).
-#' `as.character()` follows the same display rules; see [age-methods].
-#' `getOption("agecraft.display.fractional", FALSE)` supplies the default for
-#' `format()` and `as.character()`, including ordinary printing and tibble
-#' display. Set `options(agecraft.display.fractional = TRUE)` to show fractions
-#' during the session. Explicit `fractional = FALSE` or `TRUE` overrides it.
-#' The option must be a single non-missing logical value; invalid settings error
-#' when the default is used. Display choices do not change stored ages or
-#' classification. With the option unset, display shows completed units.
-#' Formatted values contain numbers without unit suffixes. Printing shows the
-#' unit once in the class header, for example `<age [year][6]>` for six ages.
-#' Tibble column headers use an abbreviated
-#' label such as `<age-year>`, `<age-month>` or `<age-day>`.
+#' @section Metadata preservation and interoperability:
 #' Names, units and precision survive slicing, sorting, repetition and binding.
 #' Combining or comparing ages requires matching units; convert explicitly with
 #' `as_age(x, unit = ...)` first. Bare numbers are not implicitly combined with
@@ -113,6 +97,52 @@
 #'   logical indicating whether `x` inherits from `agecraft_age`.
 #' @seealso [calculate_age()] for dates; [categorize_age()] for classification;
 #'   [agecraft-classes] for the four class roles.
+#' @section Display and formatting:
+#' `format(x, ..., fractional = getOption("agecraft.display.fractional", FALSE))`
+#' and `as.character(x, ..., fractional = ...)` return character labels with the
+#' same length, order and names as `x`. `fractional` must be a single non-missing
+#' logical value: FALSE floors ages to completed units; TRUE displays stored
+#' fractions. An explicit argument overrides the session option. Invalid option
+#' values error when the default is used. Formatting arguments such as `digits`,
+#' `nsmall` and `scientific` are forwarded to numeric `format()` with leading
+#' spaces trimmed. Printing shows the unit once in the class header; tibble
+#' headers use abbreviated labels such as `<age-year>`.
+#' Missing ages (NA or NaN) become `NA_character_`; empty input
+#' returns `character()`. Labels omit units and age metadata. Display rounding
+#' does not change the original ages and is not a lossless storage format.
+#' @section Summary and inspection:
+#' `summary(x, ..., digits = NULL, quantile.type = 7, maxsum = 7L)` summarizes
+#' stored fractional values regardless of display settings. Dots must be empty.
+#' `quantile.type` selects the algorithm passed as `type` to [stats::quantile()].
+#' `maxsum` is accepted for `summary.data.frame()` compatibility and does not
+#' limit the statistics. `digits` is NULL or an integer from 1 to 22; it controls
+#' summary display without rounding stored statistics.
+#'
+#' The result is a list containing `statistics` (Min., 1st Qu., Median, Mean,
+#' 3rd Qu., Max.), the normalized character `unit`, and counts `n`,
+#' `n_nonmissing` and `n_missing`. NA and NaN both count as missing. Empty or
+#' all-missing input produces six NA statistics, including the mean, rather than
+#' a NaN mean. The summary is an inspection result, not an age vector.
+#'
+#' For a summary result `s`, `format(s, ..., digits = ...)` returns a named
+#' character vector with one entry per list field; the statistics entry contains
+#' all six labeled values. `print(s, ..., digits = ...)` invisibly returns `s`.
+#' Both require empty dots. Their default digits use the summary's saved setting,
+#' or 3 when none was supplied.
+#' @section Numeric coercion:
+#' `as.numeric(x)` and `as.double(x)` extract stored fractional values;
+#' `as.integer(x)` truncates them to completed units. These are ordinary numeric
+#' vectors without the age class or unit. Use [as_age()] for unit conversion.
+#' @section Unit inspection:
+#' `units(x)` returns a `symbolic_units` object after validating the measured-age
+#' unit. Units-package symbol conventions apply (for example, day may display as
+#' `d`). This getter changes neither values nor metadata. There is no Agecraft
+#' unit-replacement method; use [as_age()] with its approximation safeguards.
+#' @examples
+#' x <- age(c(1.2, 1.8, 2.5, NA), "year")
+#' as.character(x, fractional = TRUE, nsmall = 2)
+#' summary(x, digits = 4)$statistics
+#' units(x)
 #' @export
 #' @examples
 #' x <- age(c(0.02, 0.5, 2.75, NA), unit = "year")
@@ -197,8 +227,7 @@ as_age.units <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   as_age(out, unit = unit, allow_approx = allow_approx)
 }
 
-#' @name age-methods
-#' @rdname age-methods
+#' @noRd
 #' @exportS3Method
 format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   if (!is.logical(fractional) || length(fractional) != 1L || is.na(fractional)) {
@@ -213,49 +242,8 @@ format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.displa
   out
 }
 
-#' Display, coerce and summarize age values
-#'
-#' @name age-methods
-#' @aliases as.character.agecraft_age summary.agecraft_age
-#' @description
-#' Display measured ages and summarize their stored fractional values.
-#' Character labels show completed
-#' whole units when the display option is unset, just like printing an age vector.
-#' Use `fractional = TRUE` to
-#' display the stored fractions instead.
-#'
-#' @param x An `agecraft_age` vector, or an `agecraft_summary_age` result
-#'   for summary display.
-#' @param ... For age display, arguments passed to numeric [format()], such as
-#'   `digits`, `nsmall`, or `scientific`; leading spaces are trimmed.
-#'   For summaries and their display methods, must be empty.
-#' @param fractional A single non-missing logical value. If `FALSE`, floor ages
-#'   to completed units before formatting. If `TRUE`, format
-#'   the stored fractional values.
-#' @details
-#'   `getOption("agecraft.display.fractional", FALSE)` supplies the default for
-#'   `fractional` in both methods and in ordinary age printing and tibble display.
-#'   Set `options(agecraft.display.fractional = TRUE)` for fractional labels
-#'   throughout the session. An explicit `fractional` argument overrides the
-#'   option. The option must be a single non-missing logical value; invalid
-#'   settings error when used. Neither method changes the stored age vector.
-#' @section Numeric coercion:
-#' `as.numeric()` (through `as.double()`) extracts stored fractional values;
-#' `as.integer()` truncates them to completed units. Both return ordinary
-#' numeric vectors without the age class or unit.
-#' @return Age `format()` and `as.character()` return a character vector with
-#'   the same length, order and names as `x`.
-#'   Missing ages (`NA` or `NaN`) become `NA_character_`; empty input returns
-#'   `character()`. Labels have no unit suffix or age metadata. Formatting can
-#'   round displayed fractions, so labels are not a lossless storage format.
-#' @seealso [age()] for age storage and numeric coercion, [format()].
-#' @examples
-#' x <- age(c(child = 2.75, infant = 0.5, unknown = NA), "year")
-#' as.character(x)
-#' as.character(x, fractional = TRUE)
-#' as.character(x, fractional = TRUE, nsmall = 2)
+#' @noRd
 #' @exportS3Method
-#' @rdname age-methods
 as.character.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   format(x, ..., fractional = fractional)
 }

@@ -96,67 +96,21 @@ age_interval_to_char <- function(groups, sep = get_symbols(groups)[["sep"]] %||%
   ret
 }
 
-#' Display, coerce and summarize age intervals
-#'
-#' @name age_interval-methods
-#' @aliases as.character.agecraft_interval as.factor.agecraft_interval as.ordered.agecraft_interval as.data.frame.agecraft_interval summary.agecraft_interval
-#' @param x An `agecraft_interval` vector, or an `agecraft_summary_interval`
-#'   result for summary display.
-#' @param ... Ignored by interval display and factor conversion. Must be empty
-#'   for endpoint tables, summaries and summary display.
-#' @seealso [age_interval()] for interval invariants and construction;
-#'   [age_intervals()] for validated definitions; [units.agecraft] for units.
-#'
-#' @description
-#' Inspect `agecraft_interval` vectors through standard R generics. Boundary
-#' labels use completed-age ranges for whole-number bounds and explicit
-#' right-open notation for fractional bounds; assigned names are not included.
-#'
-#'
-#' @section Integer conversion:
-#' `as.integer()` extracts truncated lower bounds as ordinary integers; it
-#' discards upper bounds, units and labels. Missing lower bounds remain missing.
-#' This is not a category code or a representative age for the whole interval.
-#' @return `format()` and `as.character()` return one character boundary label
-#'   per interval, with missing intervals represented by `NA_character_`.
-#'   `print()` shows the unit and interval count and invisibly returns its input.
+#' @noRd
 #' @exportS3Method base::as.character agecraft_interval
-#' @rdname age_interval-methods
 as.character.agecraft_interval <- function(x, ...){
   syms <- get_symbols(x)
   if(!rlang::is_empty(x)) age_interval_to_char(x, sep = syms$sep, above = syms$above, below = syms$below) else character(0)
 }
 
-#' @section Factor conversion:
-#' Use `generics::as.factor()` for nominal categories.
-#' The result is a nominal factor using nonblank category names, otherwise
-#' interval labels.
-#'   Levels follow sorted interval order; distinct intervals require unique labels.
-#'   Interval units, display symbols and definitions are discarded; keep the
-#'   interval vector separately. These are ordinary factors, not `agecraft_group`
-#'   assignments. Base coercers do not dispatch to these generics-package methods.
+#' @noRd
 #' @exportS3Method generics::as.factor agecraft_interval
-#' @examples
-#'
-#' ag <- as_age_interval(c(0, 1, 5, 10, 20, 30, 40, 50))
-#' ag
-#' ag_fac <- generics::as.factor(ag)
-#' ag_fac
-#'
-#' ag_ord <- generics::as.ordered(ag)
-#' ag_ord
-#'
-#' @rdname age_interval-methods
 as.factor.agecraft_interval <- function(x, ...) {
   factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))))
 }
 
-#' @section Ordered factor conversion:
-#' Use `generics::as.ordered()` for chronological categories.
-#' The result is an ordered factor with the same label, level-order and
-#' metadata-loss rules as the nominal conversion.
+#' @noRd
 #' @exportS3Method generics::as.ordered agecraft_interval
-#' @rdname age_interval-methods
 as.ordered.agecraft_interval <- function(x, ...) {
   factor(age_interval_labels(x), levels = unique(age_interval_labels(sort(x))), ordered = TRUE)
 }

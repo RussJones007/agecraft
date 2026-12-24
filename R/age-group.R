@@ -9,24 +9,6 @@
 #' `agecraft_group` object by default. See [age_group class][age_group-class] for the class structure
 #' and supported operations, and [agecraft-classes] for the package's four classes.
 #'
-#' Subsetting retains unused levels and their definitions. Use `droplevels()`
-#' to remove them together, or [group_intervals()] to retrieve the definitions.
-#' When combining vectors, the bounds, labels and definition units must match.
-#' Unique nonblank relabeling is allowed; reordering or merging levels is not.
-#'
-#' Use `generics::as.factor()` or `generics::as.ordered()` to discard interval
-#' metadata. Base coercers retain existing factor subclasses. For data-frame
-#' binding, use `vctrs::vec_rbind()`; base binding can discard the metadata.
-#' Direct `data.table::rbindlist()` can strip the subclass and interval definitions
-#' even for matching levels; it does not validate definitions across inputs.
-#' Use validated binding before converting a compatible table.
-#' Original numerical ages and scheme provenance are not stored. The `units`
-#' attribute, when present, describes the original observations; definition
-#' units are available from `group_intervals()`.
-#' Use [age_intervals()] as the common definition accessor and [units()] for
-#' definition units. The class-specific accessor remains supported without
-#' deprecation warnings.
-#'
 #' @param x Character category labels or a factor, one value per observation.
 #'   Every non-missing label must match a category defined by `intervals`.
 #'   Missing values are allowed. For `is_age_group()` and `group_intervals()`,
@@ -41,8 +23,8 @@
 #'   including unused categories. Retrieve it with `group_intervals()`.
 #'   `is_age_group()` returns a logical scalar; `group_intervals()` returns
 #'   the defining `agecraft_interval` vector, including unused categories.
-#' @seealso [age_group class][age_group-class] for the class contract; [agecraft-classes] for
-#'   relationships among ages, intervals, assignments and schemes.
+#' @seealso [agecraft-classes] for the relationships among ages, intervals,
+#'   assignments and schemes; [age_intervals()] for definition access.
 #' @section Saved objects:
 #' Earlier development versions used the class name `age_group` for interval
 #' records. Reconstruct those ranges with [age_interval()] before using them.
@@ -56,6 +38,86 @@
 #' as.character(groups)     # One assignment per observation
 #' age_intervals(groups)  # One interval per available category
 #' droplevels(groups)       # Remove unused School age and its interval
+#' @aliases agecraft_group age_group-class
+#' @section Representation and storage:
+#' The classes are `c("agecraft_group", "ordered", "factor")`. Like an ordered factor,
+#' the vector represents assignments using integer codes and category levels.
+#' The character labels supplied to [age_group()] are represented by those codes
+#' and levels, rather than stored as a separate character vector. The codes are
+#' category identifiers, not numerical ages.
+#'
+#' An associated `agecraft_interval` vector supplies one defining interval per level,
+#' in the same chronological order. Each definition is present and has a unique,
+#' nonblank label. Observation names are independent of category names. Missing
+#' assignments use `NA`; missingness is not an additional category. Empty
+#' assignment vectors and empty category definitions are supported.
+#'
+#' Original numerical ages and scheme provenance are not retained. Keep those
+#' separately when you need them. A group contains interval definitions; it does
+#' not inherit from `agecraft_interval`.
+#' @section Creation and inspection:
+#' Use [age_group()] when you already have category labels and their interval
+#' definitions. Use [categorize_age()] to classify numerical ages or observed
+#' intervals; its default result is an `agecraft_group` object.
+#'
+#' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
+#' available categories. [age_intervals()] retrieves one defining interval per
+#' category, including unused categories, rather than one interval per observation.
+#' For matched intervals per observation, request `output = "interval"` from
+#' [categorize_age()]. [is_age_group()] identifies the assignment representation;
+#' it is not a full metadata validator.
+#'
+#' Definition units belong to the intervals returned by `age_intervals()`.
+#' An optional observation-unit attribute on classified groups describes the
+#' original observations and can differ from the definition unit.
+#' @section Subsetting and replacement:
+#' `x[i, drop = FALSE]` returns an `agecraft_group` vector retaining all category
+#' definitions; `drop = TRUE` removes
+#' unused categories and their definitions after subsetting. Indices follow
+#' ordinary vector subsetting; further dots are forwarded to the inherited factor
+#' operation. `x[[...]]` uses the same class-preserving extraction rules.
+#' `droplevels(x, exclude = NA, ...)` removes unused levels and definitions
+#' together; only `exclude = NA` is accepted because missing assignments are not
+#' categories. Dots are currently ignored. Observation names and original
+#' observation-unit metadata are preserved by subsetting and dropping levels.
+#'
+#' `levels(x) <- labels` requires one unique, nonblank, non-missing label per
+#' existing category. Relabeling updates interval names while reordering or merging
+#' categories is rejected. Assignment replacement accepts existing category labels
+#' or missing values; another group must have compatible interval definitions.
+#' `rep(x, ...)` passes repetition arguments to ordinary vector repetition while
+#' retaining definitions. `c(...)` requires compatible definitions; its
+#' `recursive` argument is accepted but currently ignored.
+#' Compatible comparisons follow ordered-factor
+#' semantics; comparison with ordinary factors requires explicit conversion,
+#' and arithmetic follows factor restrictions. Use ordinary factors for display-only
+#' reordering with `relevel()` or `reorder()`.
+#' @section Display, coercion and units:
+#' `print(x)` displays category labels, the category-definition unit and available
+#' levels, and invisibly returns `x`. `format(x, ...)` and `as.character(x, ...)`
+#' follow factor conventions after validating the stored assignment representation.
+#' `as.integer(x)` returns factor codes, not numerical ages.
+#' `generics::as.factor(x)` and `generics::as.ordered(x)` return ordinary factors
+#' with observation names and existing levels, dropping interval metadata; their
+#' dots are ignored. Base factor coercers retain an existing factor subclass.
+#'
+#' `units(x)` returns the definitions' `symbolic_units`, or NULL when unspecified,
+#' after validation without repair. This can differ from original observation
+#' units. Symbol conventions and nonstandard unit strings follow [age_interval()].
+#' The getter does not modify assignments or metadata. There is no Agecraft
+#' unit-replacement method.
+#' @section Metadata preservation and interoperability:
+#' Combining groups requires identical ordered category labels, interval bounds
+#' and definition units. New boundaries require reclassification from original
+#' ages. Mixing groups with ordinary factors or character vectors requires
+#' explicit conversion. Combining groups drops differing original
+#' observation-unit attributes while
+#' preserving common definition units. Conflicting display symbols normalize
+#' to package defaults. Use `vctrs::vec_rbind()` or `dplyr::bind_rows()` for
+#' validated table binding. Base data-frame binding and direct
+#' `data.table::rbindlist()` can strip the subclass and definitions, even for
+#' matching levels; they do not validate different definitions across inputs.
+#' Bind compatible groups with class-aware tools before converting tables.
 #' @export
 age_group <- function(x = character(), intervals) {
   reject_legacy_age_group(x)
@@ -119,15 +181,8 @@ group_intervals <- function(x) {
   age_intervals.agecraft_group(x)
 }
 
+#' @noRd
 #' @export
-#' @name age_group-class
-#' @rdname age_group-class
-#' @param x An `agecraft_group` vector.
-#' @param i Observation indices, following ordinary vector subsetting.
-#' @param ... For subsetting, forwarded to the inherited factor method.
-#'   `droplevels()` currently ignores these arguments.
-#' @param drop If `TRUE`, remove unused categories and their definitions after
-#'   subsetting. The default retains all category definitions.
 `[.agecraft_group` <- function(x, i, ..., drop = FALSE) {
   validate_age_group(x)
   out <- NextMethod("[", drop = FALSE)
@@ -141,9 +196,8 @@ group_intervals <- function(x) {
 #' @export
 `[[.agecraft_group` <- function(x, ...) x[..., drop = FALSE]
 
+#' @noRd
 #' @export
-#' @rdname age_group-class
-#' @param exclude Must be `NA`; missing assignments are not categories.
 droplevels.agecraft_group <- function(x, exclude = NA, ...) {
   validate_age_group(x)
   if (!identical(exclude, NA)) {

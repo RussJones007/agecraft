@@ -63,28 +63,25 @@ interval_scheme_update <- function(x, fields, values) {
   candidate
 }
 
-#' @rdname age_scheme
-#' @param value Replacement value; use a list of values for batch `[` replacement.
+#' @noRd
 #' @export
 `$<-.agecraft_scheme` <- function(x, name, value) {
   `$<-.agecraft_interval_scheme`(x, name, value)
 }
 
-#' @rdname age_scheme
+#' @noRd
 #' @export
 `$<-.agecraft_interval_scheme` <- function(x, name, value) {
   interval_scheme_update(x, name, list(value))
 }
 
-#' @rdname age_scheme
-#' @param ... For `[[<-`, one exact field name or positive field position.
-#'   Recursive indices and multidimensional replacement are not supported.
+#' @noRd
 #' @export
 `[[<-.agecraft_scheme` <- function(x, ..., value) {
   `[[<-.agecraft_interval_scheme`(x, ..., value = value)
 }
 
-#' @rdname age_scheme
+#' @noRd
 #' @export
 `[[<-.agecraft_interval_scheme` <- function(x, ..., value) {
   indices <- list(...)
@@ -102,14 +99,13 @@ interval_scheme_update <- function(x, fields, values) {
   interval_scheme_update(x, index, list(value))
 }
 
-#' @rdname age_scheme
-#' @param i Fields to replace, using exact names, numeric positions or logical indices.
+#' @noRd
 #' @export
 `[<-.agecraft_scheme` <- function(x, i, ..., value) {
   `[<-.agecraft_interval_scheme`(x, i, ..., value = value)
 }
 
-#' @rdname age_scheme
+#' @noRd
 #' @export
 `[<-.agecraft_interval_scheme` <- function(x, i, ..., value) {
   if (length(list(...))) age_abort("Scheme replacement has one field dimension")

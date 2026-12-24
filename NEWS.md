@@ -1,3 +1,14 @@
+# agecraft 0.1.0.9016 (development version)
+
+* Document standard R operations as prose on the age, interval, group, scheme
+  and mixed-scheme class pages. Remove all 47 method-specific help aliases,
+  including summary printing/formatting and internal interoperability entries.
+* Reduce generated help topics from 28 to 23 and total aliases from 96 to 44.
+  Find specialized arguments, return values and metadata rules through the
+  class help; individual S3 implementation names no longer have help entries.
+* Preserve all 33 public exports, 116 S3 registrations, function signatures
+  and computational behavior. Update class links and documentation guidance.
+
 # agecraft 0.1.0.9015 (development version)
 
 * Organize display, coercion and summary help around age and interval classes;

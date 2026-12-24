@@ -1,3 +1,42 @@
+# Development version 0.1.0.9016 — 2026-12-23
+
+## Class-centric help index, Phase 2
+
+Standard S3 operations are documented as prose on the age, interval, group,
+scheme and mixed-scheme class pages. All 116 registered implementations use
+`@noRd` with their original registration tags. Individual method aliases and
+usage entries are removed, including summary-result print/format methods.
+Agecraft-specific public generics and functions retain documentation.
+
+Generated topics decrease from 28 to 23; dedicated method topics from four to
+zero; method-bearing topics from nine to zero; method-specific aliases from 47
+to zero; total aliases from 96 to 44. `help(package = "agecraft")` lists 21 topics
+instead of 26. All 33 exports and 116 S3 registrations are unchanged. NAMESPACE
+is byte-identical, all parsed R expressions are identical, and API fixtures and
+tests are unchanged. Specialized arguments, results, validation, conversion and
+metadata rules remain in the class contracts. The conceptual overview remains
+`agecraft-classes`; class aliases remain discoverable.
+
+Validation: roxygen regenerated help with no warnings or unresolved links. The
+full development and installed suites each passed 7,678 assertions with zero
+failures/warnings and one optional mudnester skip. Full R CMD check completed
+with zero errors, warnings or notes, including examples and all ten vignette
+builds/rebuilds. The final prose-only documentation check also completed cleanly,
+skipping repeated tests. PDF manual generation was disabled; the unavailable
+optional suggestion was permitted. The complete final-version website built,
+and generated reference/article links and anchors resolve. Installed help
+metadata, alias lookup, runtime exports, registrations and method signatures
+were checked independently of pkgdown. `git diff --check` passed.
+
+The validated 0.1.0.9016 archive is installed in the regular Linux R library.
+A fresh R process confirms the new help index and unchanged runtime API.
+
+See [the Phase 2 audit](class-documentation-phase2.md) for counting definitions,
+before/after evidence, class coverage and validation commands. Logs and site
+output are under `/tmp/agecraft-doc-phase2/`.
+
+---
+
 # Integration development version 0.1.0.9015 — 2026-12-23
 
 Merge the class documentation refactor with main while retaining mixed-unit

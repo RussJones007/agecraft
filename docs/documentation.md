@@ -422,11 +422,19 @@ contracts only when extension is supported; distinguish instructions for class
 authors from ordinary use. General S4 guidance here does not imply that Agecraft
 has S4 classes or needs them.
 
-Describe important methods near the class overview and link to their detailed
-help. A method reference should explain how its behavior differs from the generic
-and which arguments, return properties, or restrictions are class-specific.
-Readers should be able to find the behavior through both the generic and class
-navigation without maintaining duplicate, diverging contracts.
+Describe supported methods as prose sections of the associated class help.
+Keep standard S3 methods registered with `@export` or the existing
+`@exportS3Method` declaration and add `@noRd`; do not attach `@rdname`,
+`@describeIn`, or method-specific aliases. Describe specialized arguments and
+return values using ordinary generic calls, and include runnable generic-call
+examples on the class page. Summary print/format implementations and vctrs
+interoperability methods do not receive public topics or aliases. Preserve
+public Agecraft generics, functions and class aliases. The class prose should
+explain behavior that differs from the ordinary generic, including specialized
+arguments, return properties and restrictions. Link Agecraft-specific public
+generics to the relevant class contracts. Validate the generated aliases and
+installed help index as well as pkgdown navigation; reducing Rd files alone
+does not remove method names from help indexes.
 
 ### Constructors and class vignettes
 

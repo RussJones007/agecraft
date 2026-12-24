@@ -14,8 +14,7 @@ An \code{agecraft_age} vector stores numerical ages with fractional precision an
 explicit time unit. Create it with \code{\link[=age]{age()}}, convert with \code{\link[=as_age]{as_age()}}, or
 calculate it from dates with \code{\link[=calculate_age]{calculate_age()}}. Printing shows completed units
 by default; \code{as.numeric()} retrieves stored fractions. See \code{\link[=age]{age()}} for display
-options, conversions and supported operations, and \link{age-methods} for
-display and summaries.
+options, conversions, summaries and supported operations.
 }
 
 \section{Interval definitions}{
@@ -25,7 +24,7 @@ representation. Each range includes its start and excludes its end: \verb{[start
 carry category names and one common unit. Use \code{\link[=age_interval]{age_interval()}} to define
 ranges and \code{\link[=as_age_interval]{as_age_interval()}} to convert supported inputs. These ranges can
 define categories or represent observations whose exact ages are unknown.
-See \link{age_interval-methods} for display, coercion and coverage summaries.
+See \code{\link[=age_interval]{age_interval()}} for display, coercion and coverage summaries.
 Gaps and overlaps are valid; an interval vector need not be a mutually
 exclusive classification.
 }
@@ -52,7 +51,7 @@ overlaps but permits gaps; check \code{summary(x)$complete} separately. Its doma
 can be inferred from the interval span or specified explicitly; completeness
 is calculated. Use \code{\link[=age_scheme]{age_scheme()}} to construct one and \code{\link[=age_intervals]{age_intervals()}}
 to retrieve its interval definitions. Schemes and groups contain intervals;
-neither inherits from the interval class. See \link{age_scheme_methods} for
+neither inherits from the interval class. Its class reference also covers
 inspection, formatting and citation export. \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} extends
 schemes with original bands in differing units and saved fixed-duration
 conversion rules; classification uses normalized elapsed-day coordinates.

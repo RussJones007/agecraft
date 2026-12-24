@@ -1,32 +1,5 @@
-#' @section Numerical summaries:
-#'
-#' Calculate familiar numerical summaries from stored fractional ages, retaining
-#' the common unit and observation counts. Completed-age display settings do not
-#' affect the statistics.
-#'
-#'
-#' `summary()` returns a list of class `agecraft_summary_age` with `statistics` (a named numeric vector:
-#'   Min., 1st Qu., Median, Mean, 3rd Qu., Max.), normalized character `unit`,
-#'   and counts `n`, `n_nonmissing`, `n_missing`. NA and NaN both count as missing.
-#'   Empty or all-missing input has six NA statistics, including the mean; this
-#'   intentionally differs from the NaN mean in `summary.default()`. No invalid
-#'   infinite age vector is constructed. Printing invisibly returns the summary.
-#'   `format()` returns a named character vector with one entry per list field
-#'   for table inspection; its statistics entry contains all six labeled values.
-#' @seealso [age()], [units.agecraft], [age_interval-methods]
-#' @examples
-#' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
-#' info <- summary(x)
-#' info
-#' info$statistics[["Mean"]]
-#' @param object An `agecraft_age` vector.
-#' @param digits Optional positive integer controlling summary display only.
-#'   Unlike `summary.default()`, explicit digits do not round stored statistics.
-#' @param quantile.type Quantile algorithm, passed as `type` to [stats::quantile()].
-#' @param maxsum Accepted for compatibility with `summary.data.frame()`;
-#'   it does not limit these numerical statistics.
+#' @noRd
 #' @exportS3Method
-#' @rdname age-methods
 summary.agecraft_age <- function(object, ..., digits = NULL, quantile.type = 7, maxsum = 7L) {
   rlang::check_dots_empty()
   checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
@@ -41,7 +14,7 @@ summary.agecraft_age <- function(object, ..., digits = NULL, quantile.type = 7, 
   structure(out, class = "agecraft_summary_age", digits = digits)
 }
 
-#' @rdname age-methods
+#' @noRd
 #' @exportS3Method
 format.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
@@ -51,7 +24,7 @@ format.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 
     n_nonmissing = as.character(x$n_nonmissing), n_missing = as.character(x$n_missing))
 }
 
-#' @rdname age-methods
+#' @noRd
 #' @exportS3Method
 print.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
@@ -62,38 +35,8 @@ print.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3
   invisible(x)
 }
 
-#' @section Coverage summaries:
-#'
-#' Inspect interval counts, boundary extrema, overlap and gaps within the enclosing
-#' span. This describes interval definitions or observations, not a distribution
-#' of measured ages or completeness against an external population domain.
-#'
-#'
-#' `summary()` returns a list of class `agecraft_summary_interval`, with `n_intervals`,
-#'   `n_nonmissing`, `n_missing`, `Min` (minimum present start), `Max` (maximum
-#'   present end), `Unique_n` (distinct records, including one missing record if
-#'   present), `unit` (character or NULL), `overlaps`, `has_gaps`, `open_ended`,
-#'   and `gaps` (bare ivs intervals in the same coordinates).
-#'   Empty/all-missing inputs have NA extrema, empty gaps and FALSE flags.
-#'   Missing records do not affect the enclosing span or coverage flags.
-#'   Printing invisibly returns the summary. `format()` returns one named
-#'   character entry per list field, reporting the number of gap intervals
-#'   without expanding all their boundaries.
-#'
-#' Bare `ivs_iv` summaries use dependency/base methods. Use `summary(scheme)`
-#' to assess completeness against a declared domain.
-#' @seealso [age_intervals()], [has_overlaps()], [age_scheme()]
-#' @examples
-#' x <- age_interval(c(5, 15), c(10, 20), unit = "year")
-#' info <- summary(x)
-#' info
-#' info$gaps # Internal gap [10, 15); no claim about ages outside [5, 20)
-#' @param object An `agecraft_interval` vector.
-#' @param digits Optional positive integer controlling formatting only.
-#' @param maxsum Accepted for compatibility with `summary.data.frame()`;
-#'   interval counts and coverage are not limited by it.
+#' @noRd
 #' @exportS3Method
-#' @rdname age_interval-methods
 summary.agecraft_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
   rlang::check_dots_empty()
   checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
@@ -113,7 +56,7 @@ summary.agecraft_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
             class = "agecraft_summary_interval", digits = digits)
 }
 
-#' @rdname age_interval-methods
+#' @noRd
 #' @exportS3Method
 format.agecraft_summary_interval <- function(x, ..., digits = attr(x, "digits") %||% 3L) {
   rlang::check_dots_empty()
@@ -126,7 +69,7 @@ format.agecraft_summary_interval <- function(x, ..., digits = attr(x, "digits") 
                                        collapse = ", "), character(1))
 }
 
-#' @rdname age_interval-methods
+#' @noRd
 #' @exportS3Method
 print.agecraft_summary_interval <- function(x, ...) {
   rlang::check_dots_empty()

@@ -46,21 +46,9 @@ its complete expression must denote one supported simple time unit or alias.
 For example, \code{year/day}, \code{year^2}, \code{1/day}, dimensionless ratios, meters and
 kilograms are invalid ages. An explicit target unit or \code{allow_approx = TRUE}
 does not make an invalid dimensional expression valid.
+}
+\section{Metadata preservation and interoperability}{
 
-\code{as.numeric()} extracts full precision and \code{as.integer()} extracts completed units. \code{format(x, fractional = TRUE)} shows
-fractions; \code{format(x)} and printing show completed whole units (floor).
-\code{as.character()} follows the same display rules; see \link{age-methods}.
-\code{getOption("agecraft.display.fractional", FALSE)} supplies the default for
-\code{format()} and \code{as.character()}, including ordinary printing and tibble
-display. Set \code{options(agecraft.display.fractional = TRUE)} to show fractions
-during the session. Explicit \code{fractional = FALSE} or \code{TRUE} overrides it.
-The option must be a single non-missing logical value; invalid settings error
-when the default is used. Display choices do not change stored ages or
-classification. With the option unset, display shows completed units.
-Formatted values contain numbers without unit suffixes. Printing shows the
-unit once in the class header, for example \verb{<age [year][6]>} for six ages.
-Tibble column headers use an abbreviated
-label such as \verb{<age-year>}, \verb{<age-month>} or \verb{<age-day>}.
 Names, units and precision survive slicing, sorting, repetition and binding.
 Combining or comparing ages requires matching units; convert explicitly with
 \code{as_age(x, unit = ...)} first. Bare numbers are not implicitly combined with
@@ -73,6 +61,7 @@ unit. Empty or all-missing extrema with \code{na.rm = TRUE}
 error because their infinite numeric results are not valid ages. Empty means
 and medians retain missing results.
 }
+
 \section{Arithmetic}{
 
 Add or subtract plain numeric offsets in the age vector's unit, retaining
@@ -137,7 +126,64 @@ lost in earlier conversions. See the age-schemes vignette for an 11-second
 boundary example (\code{vignette("v07-age-schemes", package = "agecraft")}).
 }
 
+\section{Display and formatting}{
+
+\code{format(x, ..., fractional = getOption("agecraft.display.fractional", FALSE))}
+and \code{as.character(x, ..., fractional = ...)} return character labels with the
+same length, order and names as \code{x}. \code{fractional} must be a single non-missing
+logical value: FALSE floors ages to completed units; TRUE displays stored
+fractions. An explicit argument overrides the session option. Invalid option
+values error when the default is used. Formatting arguments such as \code{digits},
+\code{nsmall} and \code{scientific} are forwarded to numeric \code{format()} with leading
+spaces trimmed. Printing shows the unit once in the class header; tibble
+headers use abbreviated labels such as \verb{<age-year>}.
+Missing ages (NA or NaN) become \code{NA_character_}; empty input
+returns \code{character()}. Labels omit units and age metadata. Display rounding
+does not change the original ages and is not a lossless storage format.
+}
+
+\section{Summary and inspection}{
+
+\code{summary(x, ..., digits = NULL, quantile.type = 7, maxsum = 7L)} summarizes
+stored fractional values regardless of display settings. Dots must be empty.
+\code{quantile.type} selects the algorithm passed as \code{type} to \code{\link[stats:quantile]{stats::quantile()}}.
+\code{maxsum} is accepted for \code{summary.data.frame()} compatibility and does not
+limit the statistics. \code{digits} is NULL or an integer from 1 to 22; it controls
+summary display without rounding stored statistics.
+
+The result is a list containing \code{statistics} (Min., 1st Qu., Median, Mean,
+3rd Qu., Max.), the normalized character \code{unit}, and counts \code{n},
+\code{n_nonmissing} and \code{n_missing}. NA and NaN both count as missing. Empty or
+all-missing input produces six NA statistics, including the mean, rather than
+a NaN mean. The summary is an inspection result, not an age vector.
+
+For a summary result \code{s}, \code{format(s, ..., digits = ...)} returns a named
+character vector with one entry per list field; the statistics entry contains
+all six labeled values. \code{print(s, ..., digits = ...)} invisibly returns \code{s}.
+Both require empty dots. Their default digits use the summary's saved setting,
+or 3 when none was supplied.
+}
+
+\section{Numeric coercion}{
+
+\code{as.numeric(x)} and \code{as.double(x)} extract stored fractional values;
+\code{as.integer(x)} truncates them to completed units. These are ordinary numeric
+vectors without the age class or unit. Use \code{\link[=as_age]{as_age()}} for unit conversion.
+}
+
+\section{Unit inspection}{
+
+\code{units(x)} returns a \code{symbolic_units} object after validating the measured-age
+unit. Units-package symbol conventions apply (for example, day may display as
+\code{d}). This getter changes neither values nor metadata. There is no Agecraft
+unit-replacement method; use \code{\link[=as_age]{as_age()}} with its approximation safeguards.
+}
+
 \examples{
+x <- age(c(1.2, 1.8, 2.5, NA), "year")
+as.character(x, fractional = TRUE, nsmall = 2)
+summary(x, digits = 4)$statistics
+units(x)
 x <- age(c(0.02, 0.5, 2.75, NA), unit = "year")
 x
 as.numeric(x)
@@ -147,9 +193,6 @@ names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(x, by = groups)
 }
 \seealso{
-\link{age-methods} for display and numerical summaries;
-\link{units.agecraft} for unit inspection.
-
 \code{\link[=calculate_age]{calculate_age()}} for dates; \code{\link[=categorize_age]{categorize_age()}} for classification;
 \link{agecraft-classes} for the four class roles.
 }

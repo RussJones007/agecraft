@@ -1,6 +1,8 @@
 # Private extension boundary: concrete schemes validate their own coordinates.
 # No default method: a parent tag alone cannot establish a coordinate domain.
 interval_scheme_assess <- function(x) UseMethod("interval_scheme_assess")
+#' @noRd
+#' @exportS3Method NULL
 interval_scheme_assess.agecraft_scheme <- function(x) age_scheme_assess(x)
 
 interval_scheme_assess_impl <- function(x, predicate, validate_intervals,
@@ -89,6 +91,8 @@ interval_scheme_definition <- function(x, data = x) {
 interval_scheme_definition_key <- function(x, data) {
   UseMethod("interval_scheme_definition_key")
 }
+#' @noRd
+#' @exportS3Method NULL
 interval_scheme_definition_key.agecraft_scheme <- function(x, data) {
   age_scheme_definition(data)
 }

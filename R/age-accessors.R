@@ -1,6 +1,5 @@
 #' Retrieve age interval definitions
 #'
-#' @aliases age_intervals.default age_intervals.agecraft_interval age_intervals.agecraft_group age_intervals.agecraft_scheme
 #' @description
 #' Inspect existing interval definitions without parsing labels or reclassifying
 #' observations. Use the same accessor for interval vectors, assigned age groups,
@@ -18,7 +17,8 @@
 #'   definitions with [age_interval()] or [as_age_interval()] instead.
 #'   [group_intervals()] and [scheme_intervals()] remain class-specific
 #'   compatibility accessors with their existing validation behavior.
-#' @seealso [units.agecraft] for definition units; [agecraft-classes].
+#' @seealso [age_interval()] for definition units and supported operations;
+#'   [agecraft-classes] for the class relationships.
 #' @examples
 #' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Young", "School age", "Adult")

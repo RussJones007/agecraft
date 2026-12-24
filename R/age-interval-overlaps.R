@@ -1,6 +1,5 @@
 #' Check whether age intervals overlap
 #'
-#' @aliases has_overlaps.agecraft_interval has_overlaps.agecraft_scheme has_overlaps.agecraft_interval_scheme
 #' @description
 #' Determine whether any two present intervals share an age value. Use this
 #' before treating categories as mutually exclusive. This check does not establish

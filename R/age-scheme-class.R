@@ -7,15 +7,15 @@
 #' right-open `[start, end)`. Schemes can contain overlaps, gaps, or both.
 #'
 #' Use [age_intervals()] or [scheme_intervals()] for definitions and [units()]
-#' for their coordinate unit. See [age_scheme_methods] for inspection,
+#' for their coordinate unit. The sections below describe inspection,
 #' formatting and citation export.
 #'
 #' @param intervals A nonempty `agecraft_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
 #' @param id Stable machine identifier, using letters, digits, underscores or
 #'   hyphens and starting with a letter.
-#' @param name Nonblank human-readable title. For `$<-`, the exact field name
-#'   to replace; changing the title field `name` is descriptive, not substantive.
+#' @param name Nonblank human-readable title. Changing the title is descriptive,
+#'   not substantive.
 #' @param allow_overlap Logical scalar. FALSE (the default) rejects overlapping
 #'   intervals; TRUE permits them. This controls validation, independently of
 #'   coverage completeness and the `warn_overlap` warning preference.
@@ -163,6 +163,65 @@
 #' wider <- overlapping
 #' wider$domain <- c(0, 25)
 #' summary(wider)
+#' @section Display and formatting:
+#' `print(x)` validates the scheme, displays identity, definition units, overlap
+#' permission, verification and intervals, and invisibly returns its input.
+#' Derivatives display their recorded ancestor ID and version.
+#' `format(x, ...)` returns one character description containing a title limited
+#' to 60 characters, ID, interval count, unit and overlap permission. Line breaks
+#' and tabs in titles become spaces. Dots must be empty. Formatting validates
+#' without changing metadata or certifying external sources; it is not
+#' serialization. Overlap permission is a policy, not a completeness claim.
+#' @section Summary and inspection:
+#' `summary(x)` returns a list with identity, purpose and recorded provenance,
+#' `unit`, `n_groups`, effective `domain`, `domain_inferred`, calculated `complete`,
+#' `overlaps`, uncovered-domain `gaps`, and `derived_from`. `overlaps` is TRUE when
+#' at least one age belongs to multiple intervals; touching intervals do not
+#' overlap. Completeness and overlap are independent: a partition requires
+#' `complete` to be TRUE and `overlaps` FALSE, regardless of overlap permission.
+#' Printing the summary invisibly returns it. Dots supplied to scheme printing,
+#' summary and summary printing are currently ignored.
+#'
+#' `as.data.frame(x, row.names = NULL, optional = FALSE, ...)` validates the scheme
+#' and returns one row per category, with `scheme_id`, `group_index`, `label`,
+#' numeric `start` and exclusive `end`, and character `unit`. `row.names` follows
+#' ordinary data-frame conventions. `optional = TRUE` disables column-name checking;
+#' the fixed names are already valid. Dots are currently ignored. The
+#' `scheme_metadata` attribute holds remaining scheme fields, including ancestry.
+#' This is an inspection table, not an automatic round-trip constructor;
+#' data-frame operations may discard the attribute. Keep the original scheme.
+#'
+#' Inspection validates stored interval and scheme metadata without repair.
+#' Validation cannot independently verify external provenance.
+#' `units(x)` returns symbolic definition units, validating the complete scheme;
+#' it changes neither coordinates nor provenance and has no Agecraft replacement
+#' operation. Symbol conventions follow [age_interval()].
+#' @section Recorded attribution:
+#' `utils::toBibtex(x, ...)` validates the scheme and returns a character vector
+#' of class `Bibtex` containing one `@Misc` entry. Dots are forwarded to
+#' [utils::toBibtex()] for the constructed `bibentry`. The key is the scheme ID
+#' and the title is its name. Source and provenance appear in `howpublished`;
+#' reference, version, verification claim, purpose, notes and ancestry appear in
+#' `note`. An HTTP(S) reference also supplies `url`. A known publication date
+#' supplies the year and remains in the note. Unknown source, reference and version
+#' are explicitly identified. No author or year is inferred from provenance,
+#' version, package release or the current date. Derivatives are identified as
+#' adaptations of their recorded ancestor. Export records metadata without
+#' verifying or fetching external sources; use `summary(x)` to inspect it.
+#' @section Replacement syntax:
+#' `x$field <- value` uses an exact field name. `x[[index]] <- value` accepts one
+#' exact field name or positive field position, not recursive or multidimensional
+#' indices. `x[i] <- values` accepts exact names, numeric positions or logical
+#' indices and a list with one replacement per selected field; extra dimensions
+#' are rejected. Optional fields can be set to NULL. All forms return a validated
+#' updated scheme; invalid assignments leave the original unchanged. The editing
+#' and ancestry rules above apply to these operations.
+#' @examples
+#' s <- get_age_scheme("cdc_ilinet_2025")
+#' format(s)
+#' summary(s)
+#' as.data.frame(s)
+#' utils::toBibtex(s)
 #' @export
 age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
                        domain = NULL, purpose = NULL,

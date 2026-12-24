@@ -2,6 +2,8 @@
 % Please edit documentation in R/age-group.R
 \name{age_group}
 \alias{age_group}
+\alias{agecraft_group}
+\alias{age_group-class}
 \alias{is_age_group}
 \alias{group_intervals}
 \title{Create age groups with interval definitions}
@@ -41,24 +43,6 @@ Use \code{age_group()} when the category labels are already known. To assign
 numerical ages to categories, use \code{\link[=categorize_age]{categorize_age()}}, which returns an
 \code{agecraft_group} object by default. See \link[=age_group-class]{age_group class} for the class structure
 and supported operations, and \link{agecraft-classes} for the package's four classes.
-
-Subsetting retains unused levels and their definitions. Use \code{droplevels()}
-to remove them together, or \code{\link[=group_intervals]{group_intervals()}} to retrieve the definitions.
-When combining vectors, the bounds, labels and definition units must match.
-Unique nonblank relabeling is allowed; reordering or merging levels is not.
-
-Use \code{generics::as.factor()} or \code{generics::as.ordered()} to discard interval
-metadata. Base coercers retain existing factor subclasses. For data-frame
-binding, use \code{vctrs::vec_rbind()}; base binding can discard the metadata.
-Direct \code{data.table::rbindlist()} can strip the subclass and interval definitions
-even for matching levels; it does not validate definitions across inputs.
-Use validated binding before converting a compatible table.
-Original numerical ages and scheme provenance are not stored. The \code{units}
-attribute, when present, describes the original observations; definition
-units are available from \code{group_intervals()}.
-Use \code{\link[=age_intervals]{age_intervals()}} as the common definition accessor and \code{\link[=units]{units()}} for
-definition units. The class-specific accessor remains supported without
-deprecation warnings.
 }
 \section{Saved objects}{
 
@@ -67,6 +51,100 @@ records. Reconstruct those ranges with \code{\link[=age_interval]{age_interval()
 They are not categorical assignments: \code{is_age_group()} returns \code{FALSE}.
 Rebuild saved assignments with \code{\link[=age_group]{age_group()}} and their interval definitions.
 Objects with old class tags do not dispatch to the current group methods.
+}
+
+\section{Representation and storage}{
+
+The classes are \code{c("agecraft_group", "ordered", "factor")}. Like an ordered factor,
+the vector represents assignments using integer codes and category levels.
+The character labels supplied to \code{\link[=age_group]{age_group()}} are represented by those codes
+and levels, rather than stored as a separate character vector. The codes are
+category identifiers, not numerical ages.
+
+An associated \code{agecraft_interval} vector supplies one defining interval per level,
+in the same chronological order. Each definition is present and has a unique,
+nonblank label. Observation names are independent of category names. Missing
+assignments use \code{NA}; missingness is not an additional category. Empty
+assignment vectors and empty category definitions are supported.
+
+Original numerical ages and scheme provenance are not retained. Keep those
+separately when you need them. A group contains interval definitions; it does
+not inherit from \code{agecraft_interval}.
+}
+
+\section{Creation and inspection}{
+
+Use \code{\link[=age_group]{age_group()}} when you already have category labels and their interval
+definitions. Use \code{\link[=categorize_age]{categorize_age()}} to classify numerical ages or observed
+intervals; its default result is an \code{agecraft_group} object.
+
+\code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all
+available categories. \code{\link[=age_intervals]{age_intervals()}} retrieves one defining interval per
+category, including unused categories, rather than one interval per observation.
+For matched intervals per observation, request \code{output = "interval"} from
+\code{\link[=categorize_age]{categorize_age()}}. \code{\link[=is_age_group]{is_age_group()}} identifies the assignment representation;
+it is not a full metadata validator.
+
+Definition units belong to the intervals returned by \code{age_intervals()}.
+An optional observation-unit attribute on classified groups describes the
+original observations and can differ from the definition unit.
+}
+
+\section{Subsetting and replacement}{
+
+\code{x[i, drop = FALSE]} returns an \code{agecraft_group} vector retaining all category
+definitions; \code{drop = TRUE} removes
+unused categories and their definitions after subsetting. Indices follow
+ordinary vector subsetting; further dots are forwarded to the inherited factor
+operation. \code{x[[...]]} uses the same class-preserving extraction rules.
+\code{droplevels(x, exclude = NA, ...)} removes unused levels and definitions
+together; only \code{exclude = NA} is accepted because missing assignments are not
+categories. Dots are currently ignored. Observation names and original
+observation-unit metadata are preserved by subsetting and dropping levels.
+
+\code{levels(x) <- labels} requires one unique, nonblank, non-missing label per
+existing category. Relabeling updates interval names while reordering or merging
+categories is rejected. Assignment replacement accepts existing category labels
+or missing values; another group must have compatible interval definitions.
+\code{rep(x, ...)} passes repetition arguments to ordinary vector repetition while
+retaining definitions. \code{c(...)} requires compatible definitions; its
+\code{recursive} argument is accepted but currently ignored.
+Compatible comparisons follow ordered-factor
+semantics; comparison with ordinary factors requires explicit conversion,
+and arithmetic follows factor restrictions. Use ordinary factors for display-only
+reordering with \code{relevel()} or \code{reorder()}.
+}
+
+\section{Display, coercion and units}{
+
+\code{print(x)} displays category labels, the category-definition unit and available
+levels, and invisibly returns \code{x}. \code{format(x, ...)} and \code{as.character(x, ...)}
+follow factor conventions after validating the stored assignment representation.
+\code{as.integer(x)} returns factor codes, not numerical ages.
+\code{generics::as.factor(x)} and \code{generics::as.ordered(x)} return ordinary factors
+with observation names and existing levels, dropping interval metadata; their
+dots are ignored. Base factor coercers retain an existing factor subclass.
+
+\code{units(x)} returns the definitions' \code{symbolic_units}, or NULL when unspecified,
+after validation without repair. This can differ from original observation
+units. Symbol conventions and nonstandard unit strings follow \code{\link[=age_interval]{age_interval()}}.
+The getter does not modify assignments or metadata. There is no Agecraft
+unit-replacement method.
+}
+
+\section{Metadata preservation and interoperability}{
+
+Combining groups requires identical ordered category labels, interval bounds
+and definition units. New boundaries require reclassification from original
+ages. Mixing groups with ordinary factors or character vectors requires
+explicit conversion. Combining groups drops differing original
+observation-unit attributes while
+preserving common definition units. Conflicting display symbols normalize
+to package defaults. Use \code{vctrs::vec_rbind()} or \code{dplyr::bind_rows()} for
+validated table binding. Base data-frame binding and direct
+\code{data.table::rbindlist()} can strip the subclass and definitions, even for
+matching levels; they do not validate different definitions across inputs.
+Bind compatible groups with class-aware tools before converting tables.
 }
 
 \examples{
@@ -78,6 +156,6 @@ age_intervals(groups)  # One interval per available category
 droplevels(groups)       # Remove unused School age and its interval
 }
 \seealso{
-\link[=age_group-class]{age_group class} for the class contract; \link{agecraft-classes} for
-relationships among ages, intervals, assignments and schemes.
+\link{agecraft-classes} for the relationships among ages, intervals,
+assignments and schemes; \code{\link[=age_intervals]{age_intervals()}} for definition access.
 }

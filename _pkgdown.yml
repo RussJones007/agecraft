@@ -5,7 +5,6 @@ reference:
     desc: Choose age values, interval definitions, category assignments or reusable schemes.
     contents:
       - agecraft-classes
-      - age_group-class
   - title: Calculate and convert ages
     contents:
       - calculate_age
@@ -27,10 +26,6 @@ reference:
   - title: Inspect values, definitions and provenance
     contents:
       - age_intervals
-      - units.agecraft
-      - age-methods
-      - age_interval-methods
-      - age_scheme_methods
   - title: Compare and reconcile interval coverage
     contents:
       - has_overlaps

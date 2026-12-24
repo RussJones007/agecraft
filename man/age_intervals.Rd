@@ -2,10 +2,6 @@
 % Please edit documentation in R/age-accessors.R
 \name{age_intervals}
 \alias{age_intervals}
-\alias{age_intervals.default}
-\alias{age_intervals.agecraft_interval}
-\alias{age_intervals.agecraft_group}
-\alias{age_intervals.agecraft_scheme}
 \title{Retrieve age interval definitions}
 \usage{
 age_intervals(x, ...)
@@ -43,5 +39,6 @@ scheme <- age_scheme(bands, "example", "Example bands")
 age_intervals(scheme)
 }
 \seealso{
-\link{units.agecraft} for definition units; \link{agecraft-classes}.
+\code{\link[=age_interval]{age_interval()}} for definition units and supported operations;
+\link{agecraft-classes} for the class relationships.
 }

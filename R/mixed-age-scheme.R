@@ -42,11 +42,9 @@
 #'   birth dates nor reference dates. Existing ordinary scheme defaults are unchanged.
 #' @section Inspection and editing:
 #' [age_intervals()], [scheme_intervals()] and [units()] expose normalized day
-#' coordinates. `print()` shows the source bands and the fixed-duration policy;
-#' `summary()` includes bands and rules alongside coverage and provenance.
-#' `as.data.frame()` includes original endpoints/units and normalized bounds;
-#' its `scheme_metadata` attribute includes the conversion rules. Keep the scheme
-#' separately: assignments retain normalized intervals, not the conversion policy.
+#' coordinates. Keep the scheme separately: assignments retain normalized
+#' intervals, not original bands or the conversion policy. Inspection and export
+#' formats are described below.
 #'
 #' Validated replacement of `bands` or `conversion_rules` rebuilds normalized
 #' intervals, recalculates completeness and tracks derivative provenance.
@@ -56,8 +54,8 @@
 #' validation checks their agreement with normalized intervals without repair.
 #' Reconstructing with `age_scheme(age_intervals(x), ...)` deliberately drops
 #' source units and fixed-duration policy, producing an ordinary day scheme.
-#' @seealso [age_scheme_methods] for inspection and original-band tables;
-#'   [age_scheme()], [categorize_age()], [classify_age_scheme()]
+#' @seealso [age_scheme()] for inherited inspection, editing and attribution;
+#'   [categorize_age()] and [classify_age_scheme()] for classification.
 #' @examples
 #' bands <- data.frame(
 #'   start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
@@ -71,6 +69,29 @@
 #' s$conversion_rules
 #' categorize_age(age(c(0, 7, 28, 200, 400), "day"), by = s)
 #' as.data.frame(s)
+#' @section Display and inspection:
+#' `print(x)` validates the mixed scheme and shows its original bands and saved
+#' fixed-duration policy, invisibly returning `x`. Printing currently ignores dots.
+#' `format(x, ...)` uses the ordinary scheme description and appends
+#' `[mixed units; fixed_duration]`; dots must be empty.
+#'
+#' `summary(x)` includes original `bands` and `conversion_rules` alongside the
+#' ordinary scheme coverage, provenance and ancestry fields. Coverage and units
+#' refer to normalized days. `units(x)` returns symbolic day units after scheme
+#' validation; neither operation reconstructs source units from assignments.
+#'
+#' `as.data.frame(x, row.names = NULL, optional = FALSE, ...)` adds
+#' `original_start`, `original_end`, `original_start_unit` and `original_end_unit`
+#' to the ordinary scheme table's normalized bounds. Row names and optional
+#' column-name checking follow [age_scheme()]; dots are currently ignored. The
+#' `scheme_metadata` attribute includes original bands and conversion rules, but
+#' table operations can discard it. Retain the scheme separately from exported
+#' tables and categorical assignments.
+#'
+#' Citation export and validated metadata replacement follow [age_scheme()].
+#' Edits to bands or saved rules rebuild normalized intervals and track ancestry;
+#' direct replacement of normalized intervals is rejected. These inspection
+#' operations do not certify an external source or change saved conversion rules.
 #' @export
 mixed_age_scheme <- function(bands, id, name, conversion_rules = NULL, ...) {
   if (is.null(conversion_rules)) conversion_rules <- mixed_scheme_default_rules()
@@ -183,12 +204,14 @@ mixed_scheme_assess <- function(x) {
   age_scheme_assess(base)
 }
 
+#' @noRd
+#' @exportS3Method NULL
 interval_scheme_definition_key.agecraft_mixed_scheme <- function(x, data) {
   list(normalized = age_scheme_definition(data), bands = data$bands,
        conversion_rules = data$conversion_rules)
 }
 
-#' @rdname age_scheme_methods
+#' @noRd
 #' @export
 print.agecraft_mixed_scheme <- function(x, ...) {
   validate_age_scheme(x)
@@ -198,13 +221,13 @@ print.agecraft_mixed_scheme <- function(x, ...) {
   invisible(x)
 }
 
-#' @rdname age_scheme_methods
+#' @noRd
 #' @export
 format.agecraft_mixed_scheme <- function(x, ...) {
   paste0(format.agecraft_scheme(x, ...), " [mixed units; fixed_duration]")
 }
 
-#' @rdname age_scheme_methods
+#' @noRd
 #' @export
 as.data.frame.agecraft_mixed_scheme <- function(x, row.names = NULL, optional = FALSE, ...) {
   out <- as.data.frame.agecraft_scheme(x, row.names = row.names, optional = optional, ...)

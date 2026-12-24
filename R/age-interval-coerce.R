@@ -184,14 +184,14 @@ as_age_interval <- function(x = double(), below = "0-", sep = "-", above = "+", 
   UseMethod("as_age_interval", x)
 }
 
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval factor
 as_age_interval.factor <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   as.character(x) |>
     as_age_interval.character(below = below, sep = sep, above = above, unit = unit)
 }
 
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval character
 as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   x <- str_trim(x, side = "both") |> str_to_lower()
@@ -268,14 +268,14 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
 
 # integer vectors cannot include the grouped upper age range as integer cannot include 'Inf'
 # this function passes the vector to the as_age_interval.double() function.
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval integer
 as_age_interval.integer <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   x <- as.double(x)
   as_age_interval.double(x, below, sep, above, unit = unit)
 }
 
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval double
 as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above = "+", unit = NULL) {
   if (anyNA(x) || any(x < 0)) {
@@ -305,7 +305,7 @@ as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above 
   new_age_interval(start = start, end = end, symbols = syms, unit = unit)
 }
 
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval ivs_iv
 as_age_interval.ivs_iv <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   syms <- list("below" = below, "sep" = sep, "above" = above)
@@ -313,7 +313,7 @@ as_age_interval.ivs_iv <- function(x, below = "0-", sep = "-", above = "+", unit
   new_age_interval(ivs::iv_start(x), ivs::iv_end(x), syms, unit = unit)
 }
 
-#' @rdname as_age_interval
+#' @noRd
 #' @exportS3Method as_age_interval agecraft_interval
 as_age_interval.agecraft_interval <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   symbols <- get_symbols(x)
