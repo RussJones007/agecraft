@@ -1,10 +1,18 @@
-#' Inspect an age scheme
+#' Inspect, format and cite age schemes
+#'
+#' @aliases format.agecraft_scheme toBibtex.agecraft_scheme toBibtex.agecraft_interval_scheme
+#' @description
+#' Inspect identity, interval coverage and recorded provenance through standard
+#' R generics. Formatting returns one description; citation export records the
+#' scheme and its ancestry without verifying external sources.
 #'
 #' @param x,object An `agecraft_scheme`, or for printing a summary, the result of
 #'   `summary()` on a scheme. Inspection first validates the complete stored
 #'   interval representation, including display metadata; malformed objects error
 #'   without repair. This does not independently verify external provenance.
-#' @param ... Additional arguments, currently unused.
+#' @param ... For `format()`, must be empty. For `toBibtex()`, forwarded to
+#'   [utils::toBibtex()] on the constructed `bibentry`. Other inspection
+#'   methods currently ignore these arguments.
 #' @return `print()` invisibly returns its input. `summary()` returns a list
 #'   of class `agecraft_summary_scheme`, with a readable print method,
 #'   containing identity, unit, group count, calculated completeness, observed

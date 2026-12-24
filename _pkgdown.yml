@@ -1,40 +1,41 @@
 template:
   bootstrap: 5
 reference:
-  - title: Core workflow
+  - title: Understand the representations
+    desc: Choose age values, interval definitions, category assignments or reusable schemes.
+    contents:
+      - agecraft-classes
+      - age_group-class
+  - title: Calculate and convert ages
     contents:
       - calculate_age
       - age
+      - age_auto_unit
+  - title: Define reporting categories
+    contents:
       - age_interval
+      - as_age_interval
       - age_scheme
       - age_scheme_registry
-      - age_intervals
-      - categorize_age_from_dates
-  - title: Supporting interfaces and class inspection
+      - import_mudnester_scheme
+  - title: Classify observations
     contents:
-      - as_age_interval
       - age_group
-      - agecraft-classes
-      - age_group-class
-      - units.agecraft
-      - summary.agecraft_age
-      - summary.agecraft_interval
-      - format.agecraft_scheme
-      - age_scheme_methods
-      - as.character.agecraft_age
-      - as.character.agecraft_interval
-      - as.factor.agecraft_interval
-      - as.ordered.agecraft_interval
-  - title: Advanced analytical interfaces
-    contents:
+      - categorize_age_from_dates
       - classify_age_scheme
+  - title: Inspect values, definitions and provenance
+    contents:
+      - age_intervals
+      - units.agecraft
+      - age-methods
+      - age_interval-methods
+      - age_scheme_methods
+  - title: Compare and reconcile interval coverage
+    contents:
+      - has_overlaps
       - compare_age_intervals
       - map_age_intervals
-      - has_overlaps
-      - age_auto_unit
-      - import_mudnester_scheme
-      - toBibtex.agecraft_scheme
-  - title: Compatibility interfaces
+  - title: Use compatibility interfaces
     desc: >
       Retained entry points. Only calc_age(), age_cat(), and age.cat() are
       deprecated; the formatting and symbol-checking helpers remain

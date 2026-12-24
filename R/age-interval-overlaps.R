@@ -1,5 +1,7 @@
 #' Check whether age intervals overlap
 #'
+#' @aliases has_overlaps.agecraft_interval has_overlaps.agecraft_scheme has_overlaps.agecraft_interval_scheme
+#' @description
 #' Determine whether any two present intervals share an age value. Use this
 #' before treating categories as mutually exclusive. This check does not establish
 #' complete coverage of an age domain.
@@ -26,7 +28,7 @@ has_overlaps <- function(x, ...) {
   UseMethod("has_overlaps")
 }
 
-#' @rdname has_overlaps
+#' @noRd
 #' @export
 has_overlaps.agecraft_interval <- function(x, ...) {
   rlang::check_dots_empty()
@@ -34,7 +36,7 @@ has_overlaps.agecraft_interval <- function(x, ...) {
   age_interval_has_overlaps(x)
 }
 
-#' @rdname has_overlaps
+#' @noRd
 #' @export
 has_overlaps.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
@@ -54,7 +56,7 @@ age_interval_has_overlaps <- function(x) {
   any(starts[index][-1L] < cummax(ends[index])[-n])
 }
 
-#' @rdname has_overlaps
+#' @noRd
 #' @export
 has_overlaps.agecraft_interval_scheme <- function(x, ...) {
   rlang::check_dots_empty()

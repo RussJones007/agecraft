@@ -9,14 +9,6 @@
 \title{Retrieve age interval definitions}
 \usage{
 age_intervals(x, ...)
-
-\method{age_intervals}{default}(x, ...)
-
-\method{age_intervals}{agecraft_interval}(x, ...)
-
-\method{age_intervals}{agecraft_group}(x, ...)
-
-\method{age_intervals}{agecraft_scheme}(x, ...)
 }
 \arguments{
 \item{x}{An \code{agecraft_interval}, \code{agecraft_group}, or \code{agecraft_scheme} object.}

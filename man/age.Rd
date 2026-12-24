@@ -2,6 +2,7 @@
 % Please edit documentation in R/age-class.R
 \name{age}
 \alias{age}
+\alias{agecraft_age}
 \alias{is_age}
 \alias{as_age}
 \title{Fractional ages with completed-unit display}
@@ -31,7 +32,7 @@ TRUE permits numerical conversion using the units package, not birthdays.}
 }
 \value{
 \code{age()} and \code{as_age()} return an age vector. \code{is_age()} returns a scalar
-logical indicating whether x inherits from age.
+logical indicating whether \code{x} inherits from \code{agecraft_age}.
 }
 \description{
 A numeric vctrs vector storing nonnegative fractional ages and one explicit
@@ -48,7 +49,7 @@ does not make an invalid dimensional expression valid.
 
 \code{as.numeric()} extracts full precision and \code{as.integer()} extracts completed units. \code{format(x, fractional = TRUE)} shows
 fractions; \code{format(x)} and printing show completed whole units (floor).
-\code{as.character()} follows the same display rules; see \code{\link[=as.character.agecraft_age]{as.character.agecraft_age()}}.
+\code{as.character()} follows the same display rules; see \link{age-methods}.
 \code{getOption("agecraft.display.fractional", FALSE)} supplies the default for
 \code{format()} and \code{as.character()}, including ordinary printing and tibble
 display. Set \code{options(agecraft.display.fractional = TRUE)} to show fractions
@@ -104,7 +105,7 @@ whereas fractional months use month-anniversary days. Even multiplying years
 by twelve can differ from calculating calendar months. Near category boundaries
 this can change classification. For exact calendar classification, calculate
 age from the original dates directly in the scheme's unit.
-Month/year conversions now require \code{allow_approx = TRUE}; this also applies to
+Month/year conversions require \code{allow_approx = TRUE}; this also applies to
 time-units input, since its calculation basis is not known.
 }
 
@@ -146,6 +147,9 @@ names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(x, by = groups)
 }
 \seealso{
+\link{age-methods} for display and numerical summaries;
+\link{units.agecraft} for unit inspection.
+
 \code{\link[=calculate_age]{calculate_age()}} for dates; \code{\link[=categorize_age]{categorize_age()}} for classification;
 \link{agecraft-classes} for the four class roles.
 }

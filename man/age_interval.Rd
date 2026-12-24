@@ -2,6 +2,8 @@
 % Please edit documentation in R/age-interval-class.R
 \name{age_interval}
 \alias{age_interval}
+\alias{agecraft_interval}
+\alias{new_age_interval}
 \title{Define age intervals from cut points or paired bounds}
 \usage{
 age_interval(
@@ -105,6 +107,8 @@ names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 }
 \seealso{
+\link{age_interval-methods} for display, coercion and coverage summaries.
+
 \code{\link[=as_age_interval]{as_age_interval()}} for label conversion; \code{\link[=age_group]{age_group()}} for assignments;
 \code{\link[=age_scheme]{age_scheme()}} for reusable definitions; \code{\link[=has_overlaps]{has_overlaps()}} for overlap checks.
 }

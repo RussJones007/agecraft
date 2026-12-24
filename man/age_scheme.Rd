@@ -125,7 +125,8 @@ right-open \verb{[start, end)}. Schemes can contain overlaps, gaps, or both.
 }
 \details{
 Use \code{\link[=age_intervals]{age_intervals()}} or \code{\link[=scheme_intervals]{scheme_intervals()}} for definitions and \code{\link[=units]{units()}}
-for their coordinate unit.
+for their coordinate unit. See \link{age_scheme_methods} for inspection,
+formatting and citation export.
 
 Scheme units must be second, minute, hour, day, week, month or year.
 Completeness is calculated by subtracting the intervals' coverage from the

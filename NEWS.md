@@ -1,3 +1,14 @@
+# agecraft 0.1.0.9013 (development version)
+
+* Organize display, coercion and summary help around age and interval classes;
+  combine scheme inspection, formatting and citation help. Preserve existing
+  help aliases and document specialized arguments and metadata behavior.
+* Link the class overview, class contracts and workflow guides to the consolidated
+  topics. Organize the website reference by measuring, defining, classifying,
+  inspecting and comparing ages. Routine interoperability methods remain
+  registered without separate public help pages.
+* Public exports, S3 registrations, signatures and computations are unchanged.
+
 # agecraft 0.1.0.9012 (development version)
 
 * Add `as.data.frame()` for age intervals, returning paired `start` and `end`

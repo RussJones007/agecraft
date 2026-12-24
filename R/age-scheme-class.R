@@ -7,7 +7,8 @@
 #' right-open `[start, end)`. Schemes can contain overlaps, gaps, or both.
 #'
 #' Use [age_intervals()] or [scheme_intervals()] for definitions and [units()]
-#' for their coordinate unit.
+#' for their coordinate unit. See [age_scheme_methods] for inspection,
+#' formatting and citation export.
 #'
 #' @param intervals A nonempty `agecraft_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
