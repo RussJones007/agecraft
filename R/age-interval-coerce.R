@@ -13,16 +13,19 @@ age_interval_common_unit <- function(x, y) {
   x_unit
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype
 vec_ptype.agecraft_interval <- function(x, ...) {
   new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype_finalise
 vec_ptype_finalise.agecraft_interval <- function(x, ...) {
   new_age_interval(symbols = get_symbols(x), unit = get_unit(x))
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_interval.agecraft_interval <- function(x, y, ...) {
   unit <- age_interval_common_unit(x, y)
@@ -31,6 +34,7 @@ vec_ptype2.agecraft_interval.agecraft_interval <- function(x, y, ...) {
   new_age_interval(symbols = symbols, unit = unit)
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.agecraft_interval.agecraft_interval <- function(x, to, ...) {
   age_interval_common_unit(x, to)
@@ -39,32 +43,38 @@ vec_cast.agecraft_interval.agecraft_interval <- function(x, to, ...) {
   ret
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_interval.double <- function(x, y, ...) {
   age_abort("Convert numeric cut points with as_age_interval() before combining")
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.double.agecraft_interval <- function(x, y, ...) {
   vec_ptype2.agecraft_interval.double(y, x, ...)
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_interval.ivs_iv <- function(x, y, ...) {
   age_abort("Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()")
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.ivs_iv.agecraft_interval <- function(x, y, ...) {
   vec_ptype2.agecraft_interval.ivs_iv(y, x, ...)
 }
 
 # Explicit casts to bare intervals discard display and unit metadata.
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.ivs_iv.agecraft_interval <- function(x, to, ...) {
   ivs::iv(as.double(ivs::iv_start(x)), as.double(ivs::iv_end(x)))
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.agecraft_interval.ivs_iv <- function(x, to, ...) {
   ret <- new_age_interval(ivs::iv_start(x), ivs::iv_end(x), get_symbols(to), unit = get_unit(to))
@@ -72,6 +82,7 @@ vec_cast.agecraft_interval.ivs_iv <- function(x, to, ...) {
   ret
 }
 
+#' @noRd
 #' @exportS3Method base::as.integer agecraft_interval
 as.integer.agecraft_interval <- function(x, ...){
   ret <- iv_start(x) |> trunc()
@@ -111,10 +122,10 @@ as.integer.agecraft_interval <- function(x, ...){
 #' with Inf allowed only at the end. At least two boundaries are required
 #' for nonempty input. Empty input creates an empty vector. Missing character, factor,
 #' and interval observations are preserved; numeric cut points cannot be missing.
-#' Existing age groups retain metadata unless explicitly overridden. Changing
+#' Existing age intervals retain metadata unless explicitly overridden. Changing
 #' an existing non-NULL unit requires explicit conversion first.
 #'
-#' The age_interval class is based on numeric intervals, specifically the ivs class. An [introduction to
+#' The `agecraft_interval` class is based on numeric `ivs_iv` intervals. An [introduction to
 #' ivs](https://davisvaughan.github.io/ivs/articles/ivs.html) intervals explains what they are, notation, and the math
 #' that can be done with them. Regarding notation,age groups are presented as "5-10"  to represent all ages beginning
 #' with 5 and ending with 10. However, the underneath encoding is a right open interval in this case

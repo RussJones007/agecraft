@@ -1,5 +1,7 @@
 #' Retrieve age interval definitions
 #'
+#' @aliases age_intervals.default age_intervals.agecraft_interval age_intervals.agecraft_group age_intervals.agecraft_scheme
+#' @description
 #' Inspect existing interval definitions without parsing labels or reclassifying
 #' observations. Use the same accessor for interval vectors, assigned age groups,
 #' and reusable schemes.
@@ -27,7 +29,7 @@
 #' @export
 age_intervals <- function(x, ...) UseMethod("age_intervals")
 
-#' @rdname age_intervals
+#' @noRd
 #' @exportS3Method
 age_intervals.default <- function(x, ...) {
   rlang::check_dots_empty()
@@ -35,7 +37,7 @@ age_intervals.default <- function(x, ...) {
             remedy = "Use age_interval() or as_age_interval() to construct definitions.")
 }
 
-#' @rdname age_intervals
+#' @noRd
 #' @exportS3Method
 age_intervals.agecraft_interval <- function(x, ...) {
   rlang::check_dots_empty()
@@ -43,7 +45,7 @@ age_intervals.agecraft_interval <- function(x, ...) {
   x
 }
 
-#' @rdname age_intervals
+#' @noRd
 #' @exportS3Method
 age_intervals.agecraft_group <- function(x, ...) {
   rlang::check_dots_empty()
@@ -51,7 +53,7 @@ age_intervals.agecraft_group <- function(x, ...) {
   attr(x, "intervals", exact = TRUE)
 }
 
-#' @rdname age_intervals
+#' @noRd
 #' @exportS3Method
 age_intervals.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()

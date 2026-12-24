@@ -1,3 +1,24 @@
+# Integration development version 0.1.0.9015 — 2026-12-23
+
+Merge the class documentation refactor with main while retaining mixed-unit
+schemes, elapsed-age optimizations and the R-devel `validRN` argument.
+Mixed-scheme inspection methods share the scheme-method reference. The prior
+registry simplification removes `list_age_schemes()` while retaining mixed
+scheme exports and all 116 main-branch S3 registrations. Validation is recorded
+in the integration section of `class-documentation-refactor.md`.
+
+Development and installed suites each passed 7,678 assertions with zero
+failures/warnings and one optional mudnester skip. Full R CMD check completed
+Status: OK with zero errors, warnings or notes, including examples and all
+vignette builds/rebuilds. PDF manual generation was disabled. The complete
+pkgdown site built; reference and affected-article links/anchors resolve.
+All main implementations remain unchanged except the incoming registry
+simplification. All 116 S3 registrations and the `validRN` signature are
+preserved; all 33 exports are documented. `git diff --check` passed.
+Logs are under `/tmp/agecraft-main-doc-merge-*`.
+
+---
+
 # Development version 0.1.0.9014 — 2026-12-23
 
 The merged main branch accepts the standard `validRN` argument that R-devel
@@ -1926,3 +1947,43 @@ Calendar shifting, automatic hours, and a general rage-script converter remain
 deferred. Fractional age-group bounds are implemented. Preset provenance still
 has unknown external source editions; these are inherited reporting conventions,
 not verified current clinical guidance.
+
+
+---
+
+# Development version 0.1.0.9013 — 2026-12-23
+
+## Class-centered reference documentation
+
+Display, coercion and summary help is consolidated in `age-methods` and
+`age_interval-methods`. The group class reference documents specialized
+subsetting and unused-category arguments. Scheme inspection, formatting and
+citation share `age_scheme_methods`; validation, replacement and ancestry
+remain in the scheme contract. Shared generic accessors retain their own help.
+Routine and internal interoperability methods use `@noRd` with registration
+unchanged. The conceptual overview remains `agecraft-classes`.
+
+The reference index follows workflows, and the classes, groups and schemes
+guides link to the consolidated contracts. Existing help aliases remain
+available. There are 27 generated topics instead of 35. The baseline inventory
+and validation details are in [the refactor audit](class-documentation-refactor.md).
+
+Validation: all 31 exports and 113 S3 registrations are unchanged; NAMESPACE is
+byte-identical to the baseline. All R source expression trees, including
+signatures, are identical before and after. All 83 baseline help aliases remain,
+there are no duplicate aliases, and all exports have documentation.
+The full development suite passed 7,398 assertions with zero failures or
+warnings and one optional mudnester skip. R CMD check completed with zero errors,
+warnings or notes, including installed tests, examples and vignette rebuilding.
+The final help-layout check also completed with zero errors, warnings or notes;
+it skipped repeating tests after comment-only section placement edits. PDF
+manual generation was disabled; the absent optional suggestion was permitted
+with `_R_CHECK_FORCE_SUGGESTS_=false`.
+
+The complete pkgdown site built, and the final reference was regenerated after
+editorial review. Generated HTML inspection confirmed workflow sections and
+class navigation; local links and anchors across reference pages and affected
+articles resolve. Browser file URLs were blocked, so no visual browser review
+is claimed. Generated Quarto artifacts were cleaned from the source tree.
+`git diff --check` passed. Logs and the site preview are under
+`/tmp/agecraft-doc-refactor/`.

@@ -1,5 +1,10 @@
 #' Fractional ages with completed-unit display
 #'
+#' @aliases agecraft_age
+#' @seealso [age-methods] for display and numerical summaries;
+#'   [units.agecraft] for unit inspection.
+#'
+#' @description
 #' A numeric vctrs vector storing nonnegative fractional ages and one explicit
 #' time unit for the entire vector. Display uses completed units, but comparison,
 #' sorting and classification use the stored fractional values.
@@ -26,7 +31,7 @@
 #'
 #' `as.numeric()` extracts full precision and `as.integer()` extracts completed units. `format(x, fractional = TRUE)` shows
 #' fractions; `format(x)` and printing show completed whole units (floor).
-#' `as.character()` follows the same display rules; see [as.character.agecraft_age()].
+#' `as.character()` follows the same display rules; see [age-methods].
 #' `getOption("agecraft.display.fractional", FALSE)` supplies the default for
 #' `format()` and `as.character()`, including ordinary printing and tibble
 #' display. Set `options(agecraft.display.fractional = TRUE)` to show fractions
@@ -80,7 +85,7 @@
 #' by twelve can differ from calculating calendar months. Near category boundaries
 #' this can change classification. For exact calendar classification, calculate
 #' age from the original dates directly in the scheme's unit.
-#' Month/year conversions now require `allow_approx = TRUE`; this also applies to
+#' Month/year conversions require `allow_approx = TRUE`; this also applies to
 #' time-units input, since its calculation basis is not known.
 #' @section Factor conversion:
 #' Base `as.factor()` and `as.ordered()` use character labels, so their levels
@@ -105,7 +110,7 @@
 #' lost in earlier conversions. See the age-schemes vignette for an 11-second
 #' boundary example (`vignette("v07-age-schemes", package = "agecraft")`).
 #' @return `age()` and `as_age()` return an age vector. `is_age()` returns a scalar
-#'   logical indicating whether x inherits from age.
+#'   logical indicating whether `x` inherits from `agecraft_age`.
 #' @seealso [calculate_age()] for dates; [categorize_age()] for classification;
 #'   [agecraft-classes] for the four class roles.
 #' @export
@@ -150,16 +155,19 @@ as_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   UseMethod("as_age")
 }
 
+#' @noRd
 #' @exportS3Method
 as_age.default <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   age_abort("Cannot convert this object to age; supply numeric ages or time units")
 }
 
+#' @noRd
 #' @exportS3Method
 as_age.numeric <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   age(x, unit = unit %||% "year")
 }
 
+#' @noRd
 #' @exportS3Method
 as_age.agecraft_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   if (is.null(unit)) return(x)
@@ -181,6 +189,7 @@ as_age.agecraft_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   new_age(values, target)
 }
 
+#' @noRd
 #' @exportS3Method
 as_age.units <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   source <- age_units_unit(x)
@@ -188,7 +197,8 @@ as_age.units <- function(x, unit = NULL, allow_approx = FALSE, ...) {
   as_age(out, unit = unit, allow_approx = allow_approx)
 }
 
-#' @rdname as.character.agecraft_age
+#' @name age-methods
+#' @rdname age-methods
 #' @exportS3Method
 format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   if (!is.logical(fractional) || length(fractional) != 1L || is.na(fractional)) {
@@ -203,16 +213,22 @@ format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.displa
   out
 }
 
-#' Convert ages to character labels
+#' Display, coerce and summarize age values
 #'
-#' Create character labels for reporting ages. By default, labels show completed
+#' @name age-methods
+#' @aliases as.character.agecraft_age summary.agecraft_age
+#' @description
+#' Display measured ages and summarize their stored fractional values.
+#' Character labels show completed
 #' whole units when the display option is unset, just like printing an age vector.
 #' Use `fractional = TRUE` to
 #' display the stored fractions instead.
 #'
-#' @param x An `agecraft_age` vector.
-#' @param ... Formatting arguments passed to [format()] for the numeric values,
-#'   such as `digits`, `nsmall`, or `scientific`. Leading spaces are trimmed.
+#' @param x An `agecraft_age` vector, or an `agecraft_summary_age` result
+#'   for summary display.
+#' @param ... For age display, arguments passed to numeric [format()], such as
+#'   `digits`, `nsmall`, or `scientific`; leading spaces are trimmed.
+#'   For summaries and their display methods, must be empty.
 #' @param fractional A single non-missing logical value. If `FALSE`, floor ages
 #'   to completed units before formatting. If `TRUE`, format
 #'   the stored fractional values.
@@ -223,7 +239,12 @@ format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.displa
 #'   throughout the session. An explicit `fractional` argument overrides the
 #'   option. The option must be a single non-missing logical value; invalid
 #'   settings error when used. Neither method changes the stored age vector.
-#' @return A character vector with the same length, order and names as `x`.
+#' @section Numeric coercion:
+#' `as.numeric()` (through `as.double()`) extracts stored fractional values;
+#' `as.integer()` truncates them to completed units. Both return ordinary
+#' numeric vectors without the age class or unit.
+#' @return Age `format()` and `as.character()` return a character vector with
+#'   the same length, order and names as `x`.
 #'   Missing ages (`NA` or `NaN`) become `NA_character_`; empty input returns
 #'   `character()`. Labels have no unit suffix or age metadata. Formatting can
 #'   round displayed fractions, so labels are not a lossless storage format.
@@ -234,16 +255,20 @@ format.agecraft_age <- function(x, ..., fractional = get_option("agecraft.displa
 #' as.character(x, fractional = TRUE)
 #' as.character(x, fractional = TRUE, nsmall = 2)
 #' @exportS3Method
+#' @rdname age-methods
 as.character.agecraft_age <- function(x, ..., fractional = get_option("agecraft.display.fractional", FALSE)) {
   format(x, ..., fractional = fractional)
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype_abbr
 vec_ptype_abbr.agecraft_age <- function(x, ...) paste0("age-", attr(x, "unit"))
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype_full
 vec_ptype_full.agecraft_age <- function(x, ...) paste0("age (", attr(x, "unit"), ")")
 
+#' @noRd
 #' @exportS3Method vctrs::vec_restore
 vec_restore.agecraft_age <- function(x, to, ...) new_age(x, attr(to, "unit"))
 
@@ -256,21 +281,26 @@ age_common_unit <- function(x, y) {
   attr(x, "unit")
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_age.agecraft_age <- function(x, y, ...) new_age(unit = age_common_unit(x, y))
 
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.agecraft_age.agecraft_age <- function(x, to, ...) {
   new_age(vctrs::vec_data(x), age_common_unit(x, to))
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.double.agecraft_age <- function(x, to, ...) vctrs::vec_data(x)
 
+#' @noRd
 #' @exportS3Method
 as.double.agecraft_age <- function(x, ...) as.double(vctrs::vec_data(x))
 
 # Only operations whose results are still ages retain the class.
+#' @noRd
 #' @exportS3Method vctrs::vec_math
 vec_math.agecraft_age <- function(.fn, .x, ...) {
   predicates <- c("is.nan", "is.finite", "is.infinite", "any", "all", "anyNA")
@@ -283,5 +313,6 @@ vec_math.agecraft_age <- function(.fn, .x, ...) {
   if (.fn %in% predicates) out else new_age(out, attr(.x, "unit"))
 }
 
+#' @noRd
 #' @exportS3Method
 as.integer.agecraft_age <- function(x, ...) as.integer(vctrs::vec_data(x))

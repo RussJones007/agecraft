@@ -100,7 +100,7 @@ test_that("shared RDS registries retain mixed rules, metadata and endpoint table
     loaded <- get_age_scheme("shared_mixed")
     expect_identical(loaded, mixed)
     expect_identical(age_schemes()$shared_mixed$conversion_rules, rules)
-    catalog <- list_age_schemes()
+    catalog <- summary(loaded)
     expect_identical(catalog$unit, "day")
     expect_identical(catalog$n_groups, 3L)
     expect_identical(catalog$publication_date, "2026-12")

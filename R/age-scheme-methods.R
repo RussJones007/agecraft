@@ -1,10 +1,18 @@
-#' Inspect an age scheme
+#' Inspect, format and cite age schemes
+#'
+#' @aliases format.agecraft_scheme toBibtex.agecraft_scheme toBibtex.agecraft_interval_scheme
+#' @description
+#' Inspect identity, interval coverage and recorded provenance through standard
+#' R generics. Formatting returns one description; citation export records the
+#' scheme and its ancestry without verifying external sources.
 #'
 #' @param x,object An `agecraft_scheme`, or for printing a summary, the result of
 #'   `summary()` on a scheme. Inspection first validates the complete stored
 #'   interval representation, including display metadata; malformed objects error
 #'   without repair. This does not independently verify external provenance.
-#' @param ... Additional arguments, currently unused.
+#' @param ... For `format()`, must be empty. For `toBibtex()`, forwarded to
+#'   [utils::toBibtex()] on the constructed `bibentry`. Other inspection
+#'   methods currently ignore these arguments.
 #' @return `print()` invisibly returns its input. `summary()` returns a list
 #'   of class `agecraft_summary_scheme`, with a readable print method,
 #'   containing identity, unit, group count, calculated completeness, observed
@@ -28,6 +36,15 @@
 #' @param optional Logical; if TRUE, do not check or repair column names,
 #'   following the [as.data.frame()] convention. The fixed column names are
 #'   already syntactically valid.
+#' @section Mixed-unit schemes:
+#' For an `agecraft_mixed_scheme`, `print()` shows original bands and the
+#' saved fixed-duration policy. `format()` appends that policy to the ordinary
+#' scheme description. `as.data.frame()` adds `original_start`, `original_end`,
+#' `original_start_unit` and `original_end_unit` columns alongside normalized
+#' day bounds; its `scheme_metadata` retains the conversion rules. Summary
+#' includes original bands and rules with normalized coverage and provenance.
+#' Retain the scheme separately from assignments and exported tables.
+#' See [mixed_age_scheme()] for conversion, validation and editing rules.
 #' @name age_scheme_methods
 #' @examples
 #' g <- age_interval(c(0, 10), c(5, 20), unit = "year")

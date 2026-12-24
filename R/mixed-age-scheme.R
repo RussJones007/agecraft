@@ -56,7 +56,8 @@
 #' validation checks their agreement with normalized intervals without repair.
 #' Reconstructing with `age_scheme(age_intervals(x), ...)` deliberately drops
 #' source units and fixed-duration policy, producing an ordinary day scheme.
-#' @seealso [age_scheme()], [categorize_age()], [classify_age_scheme()]
+#' @seealso [age_scheme_methods] for inspection and original-band tables;
+#'   [age_scheme()], [categorize_age()], [classify_age_scheme()]
 #' @examples
 #' bands <- data.frame(
 #'   start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
@@ -187,7 +188,7 @@ interval_scheme_definition_key.agecraft_mixed_scheme <- function(x, data) {
        conversion_rules = data$conversion_rules)
 }
 
-#' @rdname mixed_age_scheme
+#' @rdname age_scheme_methods
 #' @export
 print.agecraft_mixed_scheme <- function(x, ...) {
   validate_age_scheme(x)
@@ -197,14 +198,13 @@ print.agecraft_mixed_scheme <- function(x, ...) {
   invisible(x)
 }
 
-#' @rdname mixed_age_scheme
+#' @rdname age_scheme_methods
 #' @export
 format.agecraft_mixed_scheme <- function(x, ...) {
   paste0(format.agecraft_scheme(x, ...), " [mixed units; fixed_duration]")
 }
 
-#' @rdname mixed_age_scheme
-#' @param row.names,optional Arguments passed to [as.data.frame()].
+#' @rdname age_scheme_methods
 #' @export
 as.data.frame.agecraft_mixed_scheme <- function(x, row.names = NULL, optional = FALSE, ...) {
   out <- as.data.frame.agecraft_scheme(x, row.names = row.names, optional = optional, ...)

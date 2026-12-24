@@ -47,7 +47,7 @@ get_unit <- purrr::attr_getter("unit")
 #'
 #' @return an age_interval object represented as intervals. The attribute "symbols" is set and is used to format the
 #' age_interval when printed.
-#' @keywords internal
+#' @noRd
 new_age_interval <- function(start = double(),
                           end = double(),
                           symbols = list(below = "0-", sep = "-", above = "+"),
@@ -126,10 +126,12 @@ validate_age_interval <- function(x) {
 #' @export
 is_age_interval <- function(x){ inherits(x, "agecraft_interval")}
 
+#' @noRd
 #' @keywords internal
 #' @exportS3Method vctrs::vec_ptype_abbr
 vec_ptype_abbr.agecraft_interval <- function(x, ...){"aInt"}
 
+#' @noRd
 #' @keywords internal
 #' @exportS3Method vctrs::vec_ptype_full
 vec_ptype_full.agecraft_interval <- function(x, ...) {
@@ -139,6 +141,7 @@ vec_ptype_full.agecraft_interval <- function(x, ...) {
 
 # functions for restoring attributes -------------------------------------------------------------------------------
 
+#' @noRd
 #' @keywords internal
 #' @exportS3Method vctrs::vec_restore
 vec_restore.agecraft_interval <- function(x, to, ...){
@@ -149,6 +152,7 @@ vec_restore.agecraft_interval <- function(x, to, ...){
   return(ret)
 }
 
+#' @noRd
 #' @keywords internal
 #' @exportS3Method ivs::iv_restore
 iv_restore.agecraft_interval <- function(x, to, ...){
@@ -204,6 +208,10 @@ valid_age_interval_symbol <- function(x){
 
 #' Define age intervals from cut points or paired bounds
 #'
+#' @aliases agecraft_interval new_age_interval
+#' @seealso [age_interval-methods] for display, coercion and coverage summaries.
+#'
+#' @description
 #' Describe adjacent age bands with `by` (a width or cut points), or supply
 #' paired `start` and `end` bounds for intervals with gaps or overlaps. Use these intervals to
 #' define reporting categories, record ages known only as ranges, or compare
@@ -315,9 +323,11 @@ age_interval <- function(start = double(), end = double(), unit = NULL,
 
 # Record vectors cannot use the physical names attribute: it identifies fields.
 # Expose observation names through names(), and carry them in the slicing proxy.
+#' @noRd
 #' @exportS3Method base::names agecraft_interval
 names.agecraft_interval <- function(x) attr(x, "group_names")
 
+#' @noRd
 #' @exportS3Method base::`names<-` agecraft_interval
 `names<-.agecraft_interval` <- function(x, value) {
   if (!is.null(value)) {
@@ -329,6 +339,7 @@ names.agecraft_interval <- function(x) attr(x, "group_names")
   x
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_proxy
 vec_proxy.agecraft_interval <- function(x, ...) {
   fields <- unclass(x)
@@ -338,11 +349,13 @@ vec_proxy.agecraft_interval <- function(x, ...) {
 }
 
 # Names describe observations, not interval identity or chronological order.
+#' @noRd
 #' @exportS3Method vctrs::vec_proxy_equal
 vec_proxy_equal.agecraft_interval <- function(x, ...) {
   fields <- unclass(x)
   vctrs::new_data_frame(list(start = fields[["start"]], end = fields[["end"]]))
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_proxy_compare
 vec_proxy_compare.agecraft_interval <- function(x, ...) vec_proxy_equal.agecraft_interval(x)

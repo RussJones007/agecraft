@@ -1,3 +1,16 @@
+# agecraft 0.1.0.9015 (development version)
+
+* Organize display, coercion and summary help around age and interval classes;
+  combine scheme inspection, formatting and citation help. Preserve existing
+  help aliases and document specialized arguments and metadata behavior.
+* Link the class overview, class contracts and workflow guides to the consolidated
+  topics. Organize the website reference by measuring, defining, classifying,
+  inspecting and comparing ages. Routine interoperability methods remain
+  registered without separate public help pages.
+* Preserve mixed-unit schemes and the R-devel interval data-frame fix when
+  integrating the class documentation. The preceding registry simplification
+  removes `list_age_schemes()`; use `age_schemes()` for scheme discovery.
+
 # agecraft 0.1.0.9014 (development version)
 
 * Accept the standard `validRN` argument forwarded by R-devel when converting

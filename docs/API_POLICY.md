@@ -370,7 +370,7 @@ dots and validate their inputs. Schemes delegate to their underlying intervals.
 This predicate does not assert completeness or change classification policies.
 
 `age_scheme()`, `is_age_scheme()`, `validate_age_scheme()`, `scheme_intervals()`,
-`classify_age_scheme()`, `get_age_scheme()`, and `list_age_schemes()` are additive
+`classify_age_scheme()`, `get_age_scheme()`, and `age_schemes()` are additive
 public interfaces. A scheme contains the existing interval vector; it does not
 change `agecraft_interval` equality or vector semantics. It requires nonempty named
 intervals with an explicit supported time unit. Validation checks the complete
@@ -420,8 +420,7 @@ and geographic context), bibliographic source, URL/DOI reference, edition,
 optional publication date, verification attestation and notes. Dates preserve
 known precision as YYYY, YYYY-MM or YYYY-MM-DD character scalars.
 
-`age_schemes()` returns the list, `get_age_scheme(id)` selects an object, and
-`list_age_schemes()` derives a table from the selected registry. The option
+`age_schemes()` returns the list and `get_age_scheme(id)` selects an object. The option
 `agecraft.schemes_file` selects an external file; NULL uses the bundled RDS.
 Every call reads and validates the registry without caching or fallback.
 Local edits do not write files. Invalid keys and objects error. Empty lists

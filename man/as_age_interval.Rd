@@ -80,10 +80,10 @@ are preserved without rounding. Numeric cuts must be strictly increasing,
 with Inf allowed only at the end. At least two boundaries are required
 for nonempty input. Empty input creates an empty vector. Missing character, factor,
 and interval observations are preserved; numeric cut points cannot be missing.
-Existing age groups retain metadata unless explicitly overridden. Changing
+Existing age intervals retain metadata unless explicitly overridden. Changing
 an existing non-NULL unit requires explicit conversion first.
 
-The age_interval class is based on numeric intervals, specifically the ivs class. An \href{https://davisvaughan.github.io/ivs/articles/ivs.html}{introduction to ivs} intervals explains what they are, notation, and the math
+The \code{agecraft_interval} class is based on numeric \code{ivs_iv} intervals. An \href{https://davisvaughan.github.io/ivs/articles/ivs.html}{introduction to ivs} intervals explains what they are, notation, and the math
 that can be done with them. Regarding notation,age groups are presented as "5-10"  to represent all ages beginning
 with 5 and ending with 10. However, the underneath encoding is a right open interval in this case
 \verb{[5, 11)} which means including five and all numbers through 10 but not including 11 which is the typical way ages are

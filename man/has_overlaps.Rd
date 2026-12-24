@@ -8,12 +8,6 @@
 \title{Check whether age intervals overlap}
 \usage{
 has_overlaps(x, ...)
-
-\method{has_overlaps}{agecraft_interval}(x, ...)
-
-\method{has_overlaps}{agecraft_scheme}(x, ...)
-
-\method{has_overlaps}{agecraft_interval_scheme}(x, ...)
 }
 \arguments{
 \item{x}{An \code{agecraft_interval} vector or an \code{agecraft_scheme}.}

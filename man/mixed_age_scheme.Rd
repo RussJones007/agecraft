@@ -4,20 +4,11 @@
 \alias{mixed_age_scheme}
 \alias{agecraft_mixed_scheme}
 \alias{is_mixed_age_scheme}
-\alias{print.agecraft_mixed_scheme}
-\alias{format.agecraft_mixed_scheme}
-\alias{as.data.frame.agecraft_mixed_scheme}
 \title{Define age bands using different time units}
 \usage{
 mixed_age_scheme(bands, id, name, conversion_rules = NULL, ...)
 
 is_mixed_age_scheme(x)
-
-\method{print}{agecraft_mixed_scheme}(x, ...)
-
-\method{format}{agecraft_mixed_scheme}(x, ...)
-
-\method{as.data.frame}{agecraft_mixed_scheme}(x, row.names = NULL, optional = FALSE, ...)
 }
 \arguments{
 \item{bands}{A base data frame with exactly \code{start}, \code{end}, \code{start_unit},
@@ -41,8 +32,6 @@ including \code{allow_overlap}, \code{domain}, provenance and warning preference
 Domain bounds are always in normalized days.}
 
 \item{x}{An object to identify.}
-
-\item{row.names, optional}{Arguments passed to \code{\link[=as.data.frame]{as.data.frame()}}.}
 }
 \value{
 \code{mixed_age_scheme()} returns an \code{agecraft_mixed_scheme} subclass of
@@ -105,5 +94,6 @@ categorize_age(age(c(0, 7, 28, 200, 400), "day"), by = s)
 as.data.frame(s)
 }
 \seealso{
+\link{age_scheme_methods} for inspection and original-band tables;
 \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=categorize_age]{categorize_age()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}
 }

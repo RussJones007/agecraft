@@ -120,6 +120,14 @@ group_intervals <- function(x) {
 }
 
 #' @export
+#' @name age_group-class
+#' @rdname age_group-class
+#' @param x An `agecraft_group` vector.
+#' @param i Observation indices, following ordinary vector subsetting.
+#' @param ... For subsetting, forwarded to the inherited factor method.
+#'   `droplevels()` currently ignores these arguments.
+#' @param drop If `TRUE`, remove unused categories and their definitions after
+#'   subsetting. The default retains all category definitions.
 `[.agecraft_group` <- function(x, i, ..., drop = FALSE) {
   validate_age_group(x)
   out <- NextMethod("[", drop = FALSE)
@@ -129,10 +137,13 @@ group_intervals <- function(x) {
   out
 }
 
+#' @noRd
 #' @export
 `[[.agecraft_group` <- function(x, ...) x[..., drop = FALSE]
 
 #' @export
+#' @rdname age_group-class
+#' @param exclude Must be `NA`; missing assignments are not categories.
 droplevels.agecraft_group <- function(x, exclude = NA, ...) {
   validate_age_group(x)
   if (!identical(exclude, NA)) {
@@ -145,6 +156,7 @@ droplevels.agecraft_group <- function(x, exclude = NA, ...) {
   out
 }
 
+#' @noRd
 #' @export
 `levels<-.agecraft_group` <- function(x, value) {
   validate_age_group(x)
@@ -160,6 +172,7 @@ droplevels.agecraft_group <- function(x, exclude = NA, ...) {
   x
 }
 
+#' @noRd
 #' @export
 as.factor.agecraft_group <- function(x, ...) {
   validate_age_group(x)
@@ -168,6 +181,7 @@ as.factor.agecraft_group <- function(x, ...) {
   out
 }
 
+#' @noRd
 #' @export
 as.ordered.agecraft_group <- function(x, ...) {
   out <- as.factor.agecraft_group(x)
@@ -175,6 +189,7 @@ as.ordered.agecraft_group <- function(x, ...) {
   out
 }
 
+#' @noRd
 #' @export
 rep.agecraft_group <- function(x, ...) {
   validate_age_group(x)
@@ -182,6 +197,7 @@ rep.agecraft_group <- function(x, ...) {
   x[idx]
 }
 
+#' @noRd
 #' @export
 `[<-.agecraft_group` <- function(x, i, ..., value) {
   validate_age_group(x)
@@ -215,6 +231,7 @@ age_group_common <- function(x, y) {
   new_age_group(integer(), gx, levels(x), unit)
 }
 
+#' @noRd
 #' @export
 c.agecraft_group <- function(..., recursive = FALSE) {
   xs <- list(...)
@@ -233,6 +250,7 @@ c.agecraft_group <- function(..., recursive = FALSE) {
   out
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_proxy
 vec_proxy.agecraft_group <- function(x, ...) {
   validate_age_group(x)
@@ -241,6 +259,7 @@ vec_proxy.agecraft_group <- function(x, ...) {
   out
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_restore
 vec_restore.agecraft_group <- function(x, to, ...) {
   reject_legacy_age_group(x)
@@ -250,9 +269,11 @@ vec_restore.agecraft_group <- function(x, to, ...) {
   out
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_group.agecraft_group <- function(x, y, ...) age_group_common(x, y)
 
+#' @noRd
 #' @exportS3Method vctrs::vec_cast
 vec_cast.agecraft_group.agecraft_group <- function(x, to, ...) {
   age_group_common(x, to)
@@ -261,12 +282,14 @@ vec_cast.agecraft_group.agecraft_group <- function(x, to, ...) {
   vec_restore.agecraft_group(codes, to)
 }
 
+#' @noRd
 #' @export
 `[[<-.agecraft_group` <- function(x, i, ..., value) {
   x[i] <- value
   x
 }
 
+#' @noRd
 #' @export
 Ops.agecraft_group <- function(e1, e2) {
   reject_legacy_age_group(e1)
@@ -278,22 +301,29 @@ Ops.agecraft_group <- function(e1, e2) {
   NextMethod()
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_group.factor <- function(x, y, ...) {
   reject_legacy_age_group(x)
   age_abort("Convert explicitly before mixing age_group with other types")
 }
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.factor.agecraft_group <- function(x, y, ...) vec_ptype2.agecraft_group.factor(y, x, ...)
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_group.ordered <- function(x, y, ...) vec_ptype2.agecraft_group.factor(x, y, ...)
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.ordered.agecraft_group <- function(x, y, ...) vec_ptype2.agecraft_group.factor(y, x, ...)
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_group.character <- function(x, y, ...) vec_ptype2.agecraft_group.factor(x, y, ...)
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.character.agecraft_group <- function(x, y, ...) vec_ptype2.agecraft_group.factor(y, x, ...)
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype_full
 vec_ptype_full.agecraft_group <- function(x, ...) {
   unit <- attr(group_intervals(x), "unit", exact = TRUE)
@@ -301,6 +331,7 @@ vec_ptype_full.agecraft_group <- function(x, ...) {
   paste0("age_group [", unit, "]")
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype_abbr
 vec_ptype_abbr.agecraft_group <- function(x, ...) {
   unit <- attr(group_intervals(x), "unit", exact = TRUE)
@@ -308,6 +339,7 @@ vec_ptype_abbr.agecraft_group <- function(x, ...) {
   paste0("aGrp-", unit)
 }
 
+#' @noRd
 #' @export
 print.agecraft_group <- function(x, ...) {
   validate_age_group(x)
@@ -318,12 +350,14 @@ print.agecraft_group <- function(x, ...) {
   invisible(x)
 }
 
+#' @noRd
 #' @exportS3Method stats::reorder
 reorder.agecraft_group <- function(x, ...) {
   validate_age_group(x)
   age_abort("Category levels must remain chronological; convert to an ordinary factor for display ordering")
 }
 
+#' @noRd
 #' @exportS3Method stats::relevel
 relevel.agecraft_group <- function(x, ref, ...) {
   validate_age_group(x)
@@ -332,24 +366,28 @@ relevel.agecraft_group <- function(x, ref, ...) {
 
 # Forward valid assignments to ordinary factor methods; never interpret an old
 # interval record as factor codes through inherited coercion/formatting paths.
+#' @noRd
 #' @export
 as.character.agecraft_group <- function(x, ...) {
   validate_age_group(x)
   NextMethod("as.character")
 }
 
+#' @noRd
 #' @export
 as.integer.agecraft_group <- function(x, ...) {
   validate_age_group(x)
   NextMethod("as.integer")
 }
 
+#' @noRd
 #' @export
 format.agecraft_group <- function(x, ...) {
   validate_age_group(x)
   NextMethod("format")
 }
 
+#' @noRd
 #' @exportS3Method vctrs::vec_ptype
 vec_ptype.agecraft_group <- function(x, ...) {
   validate_age_group(x)

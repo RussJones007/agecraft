@@ -14,7 +14,7 @@ expect_derivative <- function(x, original) {
 }
 
 test_that("replacement forms create independent derivatives and preserve catalog data", {
-  for (id in list_age_schemes()$id) {
+  for (id in names(age_schemes())) {
     original <- get_age_scheme(id)
     saved <- serialize(original, NULL)
     for (mode in c("dollar", "double", "single", "position")) {

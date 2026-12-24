@@ -259,58 +259,13 @@ table(grouped)
 
 ### Group ages using the supplied definitions
 
-Age grouping involves analysis decisions based on the questions being asked. The package includes ten pre-defined and documented age group *schemes*. These objects include the interval bands and metadata with purpose, source, version number, and notes. The age group scheme can be supplied to the `by` argument of the `categorize_age()` function. Inspect their intended use and choose one with appropriate boundaries:
+Age grouping involves analysis decisions based on the questions being asked. The package includes fourteen pre-defined and documented age group *schemes*. These objects include the interval bands and metadata with purpose, source, version number, and notes. The age group scheme can be supplied to the `by` argument of the `categorize_age()` function. Inspect their intended use and choose one with appropriate boundaries:
 
 
 ``` r
 
 # List the age_group_schemes
-list_age_schemes()[c("id", "name", "provenance")]
-#>                                        id
-#> 1                         cdc_ilinet_2025
-#> 2         tx_dshs_reportable_disease_2022
-#> 3  cdc_wonder_population_5yr_county_v2024
-#> 4  cdc_wonder_population_10yr_state_v2024
-#> 5              cdc_nndss_annual_2016_2022
-#> 6            agecraft_broad_age_60plus_v1
-#> 7           agecraft_educational_stage_v1
-#> 8                       agecraft_covid_v1
-#> 9   cdc_wonder_population_5yr_state_v2024
-#> 10                  cdc_nssp_respnet_2026
-#> 11            epa_childhood_exposure_2005
-#> 12            national_academies_dri_2019
-#> 13                  diaz_health_data_2021
-#> 14                who_world_standard_2001
-#>                                               name
-#> 1                            CDC ILINet Age Groups
-#> 2              Texas Reportable Disease Age Groups
-#> 3            CDC WONDER County Population (5-Year)
-#> 4            CDC WONDER State Population (10-Year)
-#> 5                      CDC NNDSS Annual Age Groups
-#> 6                           Broad Age Groups (60+)
-#> 7                     Educational Stage Age Groups
-#> 8                              COVID-19 Age Groups
-#> 9             CDC WONDER State Population (5-Year)
-#> 10         CDC Respiratory Surveillance Age Groups
-#> 11               EPA Childhood Exposure Age Groups
-#> 12    National Academies DRI Life-Stage Age Groups
-#> 13 Diaz et al. Standardised Health Data Age Groups
-#> 14 WHO World Standard Population Age Groups (2001)
-#>                                                                             provenance
-#> 1                            Centers for Disease Control and Prevention; United States
-#> 2                      Texas Department of State Health Services; Texas, United States
-#> 3     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
-#> 4     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
-#> 5                            Centers for Disease Control and Prevention; United States
-#> 6                                                                             Agecraft
-#> 7                                                                             Agecraft
-#> 8                                                                             Agecraft
-#> 9     Centers for Disease Control and Prevention and U.S. Census Bureau; United States
-#> 10                           Centers for Disease Control and Prevention; United States
-#> 11                                 U.S. Environmental Protection Agency; United States
-#> 12 National Academies of Sciences, Engineering, and Medicine; United States and Canada
-#> 13                                                          Diaz et al.; International
-#> 14                                            World Health Organization; International
+names(age_schemes())
 
 # Retrieve a scheme
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")

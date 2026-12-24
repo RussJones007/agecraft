@@ -75,6 +75,13 @@ scheme alongside the results because assignments alone do not retain its
 provenance. This vignette follows a small set of visit records through
 that progression, showing what each class contributes to the analysis.
 
+The [class overview](../reference/agecraft-classes.html) links the four
+representations. For exact generic behavior, consult the
+[age methods](../reference/age-methods.html),
+[interval methods](../reference/age_interval-methods.html),
+[group class](../reference/age_group-class.html), and
+[scheme methods](../reference/age_scheme_methods.html) references.
+
 ## Observations to follow through the classes
 
 The following fictional visit records include two infants, a child

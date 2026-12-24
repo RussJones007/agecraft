@@ -28,8 +28,6 @@ test_that('overlap permission is a strict logical independent of completeness', 
   saved <- serialize(s, NULL)
   expect_error(s$allow_overlap <- FALSE, 'must not overlap')
   expect_identical(serialize(s, NULL), saved)
-  expect_true(is.logical(list_age_schemes()$allow_overlap))
-  expect_false('type' %in% names(list_age_schemes()))
 })
 
 test_that('saved development policies are read quietly and upgraded only on edits', {

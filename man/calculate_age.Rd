@@ -203,5 +203,5 @@ categorize_age(ages = age_vec,  sep = " to ", by = c(0, 1, 5, 18, 65, Inf))
 \seealso{
 \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} for direct date classification;
 \code{\link[=age]{age()}} for numeric age values; \code{\link[=age_scheme]{age_scheme()}} for reusable definitions;
-\code{\link[=list_age_schemes]{list_age_schemes()}} for documented reporting classifications.
+\code{\link[=age_schemes]{age_schemes()}} for documented reporting classifications.
 }

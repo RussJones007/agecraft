@@ -7,7 +7,8 @@
 #' right-open `[start, end)`. Schemes can contain overlaps, gaps, or both.
 #'
 #' Use [age_intervals()] or [scheme_intervals()] for definitions and [units()]
-#' for their coordinate unit.
+#' for their coordinate unit. See [age_scheme_methods] for inspection,
+#' formatting and citation export.
 #'
 #' @param intervals A nonempty `agecraft_interval` vector with an explicit time unit and
 #'   unique, nonblank names for every category. Missing intervals are not allowed.
@@ -43,7 +44,7 @@
 #'   not part of its definition or provenance.
 #' @param verified Logical scalar; TRUE requires source, reference and version.
 #'   This records the caller's verification claim; the constructor cannot verify
-#'   an external source. See [list_age_schemes()] for built-in source verification details.
+#'   an external source. See [age_schemes()] for built-in source verification details.
 #' @return `age_scheme()` returns a validated S3 scheme. `is_age_scheme()` returns
 #'   a logical scalar. `validate_age_scheme()` invisibly returns the valid object
 #'   or errors. `scheme_intervals()` returns its `agecraft_interval` vector. Replacement

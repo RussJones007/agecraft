@@ -35,6 +35,11 @@ classification again from the original ages. Assignments do not retain the
 original exact ages or the provenance of an age scheme, so keep that information
 separately when your analysis needs it.
 
+The [group class reference](../reference/age_group-class.html) describes
+subsetting, unused categories, relabeling and metadata preservation.
+[Interval methods](../reference/age_interval-methods.html) explain conversion
+of definitions to ordinary factors and endpoint tables.
+
 ## Assign observations to age bands
 
 Suppose you need counts by age band for a small set of records. Each row below

@@ -58,5 +58,5 @@ test_that("registered dispatch uses only the prefixed Agecraft identifiers", {
   # The arithmetic second dispatch generic also includes the actual class tag.
   expect_true(any(registered[, 1] == "vec_arith.agecraft_age" &
                     registered[, 2] == "agecraft_age"))
-  expect_length(getNamespaceExports("agecraft"), 34L)
+  expect_length(getNamespaceExports("agecraft"), 33L)
 })

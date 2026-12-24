@@ -1,13 +1,11 @@
-#' Export an age scheme as BibTeX
+#' @section Recorded citations:
 #'
 #' Export the scheme actually used, together with its recorded source and
 #' ancestry, using the standard [utils::toBibtex()] generic.
 #'
-#' @param object An `agecraft_scheme`, validated before export.
-#' @param ... Additional arguments passed to [utils::toBibtex()] for the
-#'   constructed `bibentry`.
-#' @return A character vector of class `Bibtex` containing one `@Misc` entry.
-#' @details
+#'
+#' `toBibtex()` returns a character vector of class `Bibtex` containing one `@Misc` entry.
+#'
 #' The entry key is the scheme ID and its title is the scheme name. Source and
 #' provenance are recorded in `howpublished`; reference, version, verification
 #' claim, purpose, notes and any `derived_from` metadata are recorded in `note`.
@@ -19,18 +17,21 @@
 #' does not claim the modified scheme is the original published definition.
 #' This exports recorded metadata, without verifying or fetching external sources.
 #' Use [summary()] to inspect all scheme metadata and coverage programmatically.
-#' @seealso [age_scheme()], [age_scheme_methods], [utils::bibentry()]
+#' @seealso [age_scheme()] for validation and ancestry rules;
+#'   [utils::bibentry()] for bibliographic entries.
 #' @examples
 #' s <- get_age_scheme("cdc_ilinet_2025")
 #' summary(s)
 #' utils::toBibtex(s)
 #' @importFrom utils toBibtex
 #' @export
+#' @name age_scheme_methods
+#' @rdname age_scheme_methods
 toBibtex.agecraft_scheme <- function(object, ...) {
   toBibtex.agecraft_interval_scheme(object, ...)
 }
 
-#' @rdname toBibtex.agecraft_scheme
+#' @noRd
 #' @export
 toBibtex.agecraft_interval_scheme <- function(object, ...) {
   interval_scheme_assess(object)

@@ -16,8 +16,8 @@ stopifnot(identical(as.character(x), old$labels), identical(as.integer(x), old$c
           identical(vctrs::vec_c(g, g), c(g, g)),
           identical(ivs::iv_start(g[c(3, 1)]), c(18, 0)),
           inherits(compare_age_intervals(g, g, operation = "union"), "age_interval"))
-stopifnot(nrow(list_age_schemes()) == 10L)
-for (id in list_age_schemes()$id) {
+stopifnot(length(age_schemes()) == 14L)
+for (id in names(age_schemes())) {
   stopifnot(is_age_interval(scheme_intervals(get_age_scheme(id))))
 }
 exports <- getNamespaceExports("agecraft")
