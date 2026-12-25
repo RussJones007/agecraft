@@ -23,8 +23,18 @@ microbenchmark(times = 20,
 yrs   = calculate_age(start = bdays, end = event_dates),
 mnths = calculate_age(start = bdays, end = event_dates, unit = "month"),
 dys   = calculate_age(start = bdays, end = event_dates, unit = "day"),
-hrs   = calculate_age(start = bdays, end = event_dates, unit = "hour")
+hrs   = calculate_age(start = bdays, end = event_dates, unit = "hour"),
+unts  = calculate_age(start = bdays, end = event_dates, unit = "hour", output = "units")
 )
+
+unts  <-  calculate_age(start = bdays, end = event_dates, unit = "year", output = "units")
+unts |> head() |> as.numeric()
+library(units)
+units::units(unts) <- 'd'
+class(unts)
+units(unts) <- "day"
+head(unts)
+rm(unts)
 
 #==============================
 x <- age(c(2.25, 5.75, 10.5), unit = "year")
