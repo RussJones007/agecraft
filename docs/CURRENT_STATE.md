@@ -1,3 +1,30 @@
+## Shared options reference — 2026-12-25
+
+Added the help-only `agecraft_options` topic for all six supported session
+options, organized by display, validation/diagnostics and scheme registry
+selection. It documents defaults, accepted values, scope, argument overrides,
+independent error policies, temporary changes and restoration. Registry
+selection is distinguished from display/diagnostic settings because selecting
+different definitions can change analytical results. Affected function pages
+retain brief guidance and cross-links; package help, README and the pkgdown
+reference index expose the new topic. No new exported function or API fixture
+change is needed.
+
+Validation: roxygen help regenerated without diagnostics on the final pass.
+Existing R source expression trees and NAMESPACE are identical to the committed
+baseline; the new R documentation source evaluates only NULL. The topic example
+ran and restored all options. Targeted option, missing-date, registry-storage
+and API tests passed 629 assertions with no failures, warnings or skips.
+Eleven affected help topics rendered to standalone HTML, and the central topic
+also rendered to text. Help alias inspection, all reference-index entries and
+links from the ten affected help pages were verified. Styled pkgdown rendering
+was blocked by external asset downloads because network DNS was unavailable;
+no styled-site visual review is claimed. `git diff --check` passed. No full test
+suite, package check or version change was performed, following the maintainer
+instruction. Logs: `/tmp/agecraft-options-help-verify.log` and
+`/tmp/agecraft-options-help-render.log`; standalone help is under
+`/tmp/agecraft-options-help-html/reference/`.
+
 ## Missing date-pair diagnostics — 2026-12-25
 
 Age calculations now warn when either or both dates are missing, counting each

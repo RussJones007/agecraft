@@ -64,15 +64,11 @@ Mixed-unit schemes created by \code{\link[=mixed_age_scheme]{mixed_age_scheme()}
 their saved duration rules, including for month/year source boundaries.
 No calendar-month or yearly-anniversary calculation is used for these schemes.
 
-\code{agecraft.end_before_start} and \code{agecraft.classify.unmatched} control
-reversed dates and unmatched ages. \code{agecraft.missing_dates} controls pairs
-with either or both dates missing: \code{"warn"} (default) returns missing
-assignments and warns; \code{"error"} stops. Reversed and missing pairs have
-separate count lines within one date-pair warning. Scheme construction
-warnings are not repeated.
-Unmatched ages warn by default, separating outside-domain ages from ages
-in coverage gaps. Set \code{agecraft.classify.unmatched = "allow"} to opt out
-or \code{"error"} to require successful classification of all present ages.
+Reversed dates, missing dates, and present unmatched ages warn by default.
+\code{agecraft.end_before_start}, \code{agecraft.missing_dates}, and
+\code{agecraft.classify.unmatched} control these separate diagnostics; see
+\link{agecraft_options} for their defaults and accepted values. Scheme
+construction warnings are not repeated.
 }
 \examples{
 groups <- age_interval(by = c(0, 1, 18, Inf), unit = "year")

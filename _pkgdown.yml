@@ -10,6 +10,9 @@ reference:
       - agecraft_group
       - agecraft_scheme
       - agecraft_mixed_scheme
+  - title: Configure session behavior
+    contents:
+      - agecraft_options
   - title: Calculate and convert ages
     contents:
       - calculate_age

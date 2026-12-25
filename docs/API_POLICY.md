@@ -1,3 +1,12 @@
+## Shared options reference — 2026-12-25
+
+`agecraft_options` is a help-only topic describing the six supported session
+options, their defaults, accepted values, scope and overrides. Affected function
+help retains brief guidance and links to this topic. Display/diagnostic
+settings are distinguished from selecting classification definitions through
+`agecraft.schemes_file`. No exported function, signature, registration, default,
+behavior or version changes.
+
 ## Missing date-pair diagnostics — 2026-12-25
 
 `agecraft.missing_dates` accepts `"warn"` (default) or `"error"`. Pairs with

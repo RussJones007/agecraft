@@ -42,8 +42,8 @@ Define ranges with \code{\link[=age_interval]{age_interval()}}, or convert numer
 \code{\link[=as_age_interval]{as_age_interval()}}. Use \code{\link[=categorize_age]{categorize_age()}} to assign observations to
 categories and \code{\link[=interval_definitions]{interval_definitions()}} to inspect the resulting category
 definitions. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} combines calculation and matching
-with an explicit reference date. Present unmatched ages warn by default;
-\code{options(agecraft.classify.unmatched = "allow")} opts out.
+with an explicit reference date. See \link{agecraft_options} for session defaults
+controlling display, diagnostics, and scheme registry selection.
 }
 
 \section{Guides and citation}{

@@ -41,20 +41,10 @@
 #'   outside the scheme's intervals. Even a complete scheme may have unmatched
 #'   inputs outside its declared domain.
 #'
-#'   `getOption("agecraft.classify.unmatched", "warn")` controls present ages
-#'   with no containing category. `"allow"` returns their `"unmatched"` rows
-#'   silently; `"warn"` also issues one warning reporting the number of unmatched
-#'   observations; `"error"` stops. Missing ages retain `"missing"` rows without
-#'   triggering this diagnostic. The count is per observation, not membership
-#'   row. Multiple memberships remain valid and are returned in full. The option
-#'   must be exactly `"allow"`, `"warn"`, or `"error"`; invalid settings error,
-#'   including for empty input.
-#'   Warnings are enabled by default and distinguish outside-domain observations
-#'   from unclassified observations within the domain. Explicit scheme domains
-#'   take precedence over the enclosing interval span. Within-domain numeric
-#'   ages lie in gaps; interval ages may span categories without fitting one.
-#'   Return columns and statuses remain unchanged: multiple rows identify
-#'   multiple memberships, while missing and unmatched retain separate statuses.
+#'   Present unmatched observations warn by default under
+#'   `agecraft.classify.unmatched`; missing ages do not contribute to the count.
+#'   Multiple memberships remain valid and are returned in full. See
+#'   [agecraft_options] for accepted settings and diagnostic count categories.
 #' @seealso [age_scheme()] for construction; [agecraft_scheme] and
 #'   [agecraft_mixed_scheme] for class behavior; [interval_definitions()] for definitions.
 #' @examples

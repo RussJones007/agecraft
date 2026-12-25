@@ -31,14 +31,10 @@ Surveillance systems often store a value and unit together, so 6
 days, 6 months and 6 years remain distinguishable. Values are whole numbers;
 unit labels are vector names, not a single common units attribute.
 
-\code{getOption("agecraft.end_before_start", "warn")} controls events before
-births. The default \code{"warn"} returns \code{NA} with a blank unit name for those
-entries and issues one warning per call with their count. Set
-\code{options(agecraft.end_before_start = "error")} to stop instead. Existing
-missing dates also warn, with a separate count line when reversed pairs
-occur in the same call. A pair with both dates missing counts once. Set
-\code{options(agecraft.missing_dates = "error")} to stop on missing dates
-instead; the default is \code{"warn"}. Invalid option values error.
+Reversed and missing date pairs return \code{NA} with blank unit names and
+warn by default. \code{agecraft.end_before_start} and \code{agecraft.missing_dates}
+can independently stop the calculation instead. See \link{agecraft_options}
+for the policies and restoring session settings.
 }
 \examples{
 birth <- as.Date("2024-01-01")

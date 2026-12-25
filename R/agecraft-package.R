@@ -35,8 +35,8 @@
 #' [as_age_interval()]. Use [categorize_age()] to assign observations to
 #' categories and [interval_definitions()] to inspect the resulting category
 #' definitions. [categorize_age_from_dates()] combines calculation and matching
-#' with an explicit reference date. Present unmatched ages warn by default;
-#' `options(agecraft.classify.unmatched = "allow")` opts out.
+#' with an explicit reference date. See [agecraft_options] for session defaults
+#' controlling display, diagnostics, and scheme registry selection.
 #'
 #' @section Guides and citation:
 #' Start with `vignette("v01-getting-started", package = "agecraft")`.

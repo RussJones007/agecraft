@@ -13,32 +13,14 @@
 #' produce missing ages and warn by default.
 #'
 #' @details
-#'   `getOption("agecraft.end_before_start", "warn")` controls reversed date
-#'   pairs. With `"warn"`, each affected result is `NA` and one warning reports
-#'   the number of entries, for example "Produced NA for 3 entries where `end`
-#'   occurs before `start`." Set `options(agecraft.end_before_start = "error")`
-#'   to stop instead. Missing `start` or `end` dates also produce `NA` and warn.
-#'   One warning reports reversed and missing pairs on separate lines when both
-#'   occur. A pair with both dates missing counts once. Set
-#'   `options(agecraft.missing_dates = "error")` to stop on missing dates;
-#'   its default is `"warn"`. The two policies are independent.
-#'   This applies to every output format and to the legacy `calc_age()` wrapper.
-#'   Invalid date types, incompatible lengths and unsupported arguments still
-#'   error. The option must be exactly `"warn"` or `"error"`.
+#'   Reversed and missing date pairs produce missing ages and warn by default.
+#'   `agecraft.end_before_start` and `agecraft.missing_dates` can independently
+#'   require an error instead. For classification, present unmatched ages warn
+#'   by default under `agecraft.classify.unmatched`; missing ages are excluded
+#'   from its count. See [agecraft_options] for defaults, accepted values,
+#'   diagnostic counts, and restoring session settings. Multiple-match
+#'   resolution remains controlled separately by `multiple`.
 #'
-#'   For `categorize_age()`, `getOption("agecraft.classify.unmatched", "warn")`
-#'   controls present observations with no matching category: `"allow"` returns
-#'   missing assignments silently, `"warn"` also issues one warning with their
-#'   count, and `"error"` stops. Missing input ages are excluded from this count.
-#'   Interval observations need full containment. This policy also applies to
-#'   [classify_age_scheme()]. Multiple-match resolution is
-#'   still controlled separately by `multiple`.
-#'   Warnings are enabled by default and distinguish observations outside the
-#'   effective domain from unclassified observations within it. Explicit scheme
-#'   domains are respected; other definitions use their enclosing span. Numeric
-#'   ages within the domain are in gaps. Interval observations can instead span
-#'   adjacent categories without fitting a single category. Empty definitions
-#'   have no effective domain. The same rules apply to [categorize_age_from_dates()].
 #'   For compatibility, plain numeric negative or infinite inputs to
 #'   `categorize_age()` are unmatched rather than rejected as invalid ages.
 #'   Construct an [age()] vector to validate values first. The newer
@@ -405,14 +387,10 @@ categorize_age <- function(ages, lower = 0, upper = 80, by = 10,
 #'   days, 6 months and 6 years remain distinguishable. Values are whole numbers;
 #'   unit labels are vector names, not a single common units attribute.
 #'
-#'   `getOption("agecraft.end_before_start", "warn")` controls events before
-#'   births. The default `"warn"` returns `NA` with a blank unit name for those
-#'   entries and issues one warning per call with their count. Set
-#'   `options(agecraft.end_before_start = "error")` to stop instead. Existing
-#'   missing dates also warn, with a separate count line when reversed pairs
-#'   occur in the same call. A pair with both dates missing counts once. Set
-#'   `options(agecraft.missing_dates = "error")` to stop on missing dates
-#'   instead; the default is `"warn"`. Invalid option values error.
+#'   Reversed and missing date pairs return `NA` with blank unit names and
+#'   warn by default. `agecraft.end_before_start` and `agecraft.missing_dates`
+#'   can independently stop the calculation instead. See [agecraft_options]
+#'   for the policies and restoring session settings.
 #' @examples
 #' birth <- as.Date("2024-01-01")
 #' event <- birth + c(6, 7, 28, 31, 366, NA)

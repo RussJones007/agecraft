@@ -134,7 +134,7 @@ calculate_age(as.Date("2024-01-01"), as.Date("2024-07-02"), output = "numeric")
 # 0
 ```
 
-`as.numeric(x)` on an age object retains its fractions. It is different from asking `calculate_age()` for `output = "numeric"`, which returns completed ages. Missing date pairs return `NA` and warn by default; set `options(agecraft.missing_dates = "error")` to stop instead. A pair with either or both dates missing counts once. Empty recyclable inputs return an empty vector. An end date before its start returns `NA` and triggers one warning per call with the affected count. Set `options(agecraft.end_before_start = "error")` to stop instead; the default is `"warn"`. When both kinds of date problem occur, one warning reports their counts on separate lines.
+`as.numeric(x)` on an age object retains its fractions. It is different from asking `calculate_age()` for `output = "numeric"`, which returns completed ages. Missing date pairs return `NA` and warn by default; set `options(agecraft.missing_dates = "error")` to stop instead. A pair with either or both dates missing counts once. Empty recyclable inputs return an empty vector. An end date before its start returns `NA` and triggers one warning per call with the affected count. Set `options(agecraft.end_before_start = "error")` to stop instead; the default is `"warn"`. When both kinds of date problem occur, one warning reports their counts on separate lines. See `?agecraft_options` for all session options, defaults, and examples of restoring settings.
 
 Base `as.factor(x)` uses displayed age labels, so distinct fractional ages can
 become one level when their completed ages agree. Use `factor(as.numeric(x))`

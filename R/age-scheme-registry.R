@@ -8,14 +8,10 @@
 #'   objects. Each list name equals the corresponding object's `id`.
 #'   `get_age_scheme()` returns one scheme.
 #' @details
-#' The bundled registry is installed at
-#' `system.file("extdata", "age-schemes.rds", package = "agecraft")`.
-#' Set `options(agecraft.schemes_file = "/shared/path/age-schemes.rds")` to
-#' select a different registry. Set the option to NULL to use the bundled file.
-#' The selected file supplies the entire registry. Both functions use the
-#' same option, read the file on each call, and validate every scheme and key.
-#' Missing, unreadable or invalid configured files error; no fallback is used.
-#' An empty list is permitted.
+#' Both functions use the registry selected by `agecraft.schemes_file`,
+#' defaulting to the bundle. Each call reads and validates the complete selected
+#' registry without fallback. See [agecraft_options] for the setting and its
+#' effect on classification definitions.
 #'
 #' Assign `schemes <- list_age_schemes()` to use IDE completion on `schemes$`.
 #' This local list is a snapshot: call `list_age_schemes()` again to read an updated

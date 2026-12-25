@@ -23,14 +23,10 @@ Read a named list of \code{\link[=age_scheme]{age_scheme()}} objects or retrieve
 machine identifier.
 }
 \details{
-The bundled registry is installed at
-\code{system.file("extdata", "age-schemes.rds", package = "agecraft")}.
-Set \code{options(agecraft.schemes_file = "/shared/path/age-schemes.rds")} to
-select a different registry. Set the option to NULL to use the bundled file.
-The selected file supplies the entire registry. Both functions use the
-same option, read the file on each call, and validate every scheme and key.
-Missing, unreadable or invalid configured files error; no fallback is used.
-An empty list is permitted.
+Both functions use the registry selected by \code{agecraft.schemes_file},
+defaulting to the bundle. Each call reads and validates the complete selected
+registry without fallback. See \link{agecraft_options} for the setting and its
+effect on classification definitions.
 
 Assign \code{schemes <- list_age_schemes()} to use IDE completion on \verb{schemes$}.
 This local list is a snapshot: call \code{list_age_schemes()} again to read an updated

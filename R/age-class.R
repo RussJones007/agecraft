@@ -23,9 +23,9 @@
 #' and `as.character(x, ..., fractional = ...)` return character labels with the
 #' same length, order and names as `x`. `fractional` must be a single non-missing
 #' logical value: FALSE floors ages to completed units; TRUE displays stored
-#' fractions. An explicit argument overrides the session option. Invalid option
-#' values error when the default is used. Formatting arguments such as `digits`,
-#' `nsmall` and `scientific` are forwarded to numeric `format()` with leading
+#' fractions. An explicit argument overrides `agecraft.display.fractional`;
+#' see [agecraft_options] for its default and session use. Formatting arguments
+#' such as `digits`, `nsmall` and `scientific` are forwarded to numeric `format()` with leading
 #' spaces trimmed. Printing shows the unit once in the class header; tibble
 #' headers use abbreviated labels such as `<age-year>`.
 #' Missing ages (NA or NaN) become `NA_character_`; empty input
@@ -203,7 +203,8 @@ NULL
 #' allow unsupported input units.
 #'
 #' @seealso [agecraft_age] for the age-vector class and supported operations;
-#'   [calculate_age()] for ages from dates; [categorize_age()] for age groups.
+#'   [calculate_age()] for ages from dates; [categorize_age()] for age groups;
+#'   [agecraft_options] for date-validation and display defaults.
 #' @export
 #' @examples
 #' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")

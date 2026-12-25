@@ -118,32 +118,14 @@ Date vectors use equal lengths or scalar recycling. Reversed date pairs
 produce missing ages and warn by default.
 }
 \details{
-\code{getOption("agecraft.end_before_start", "warn")} controls reversed date
-pairs. With \code{"warn"}, each affected result is \code{NA} and one warning reports
-the number of entries, for example "Produced NA for 3 entries where \code{end}
-occurs before \code{start}." Set \code{options(agecraft.end_before_start = "error")}
-to stop instead. Missing \code{start} or \code{end} dates also produce \code{NA} and warn.
-One warning reports reversed and missing pairs on separate lines when both
-occur. A pair with both dates missing counts once. Set
-\code{options(agecraft.missing_dates = "error")} to stop on missing dates;
-its default is \code{"warn"}. The two policies are independent.
-This applies to every output format and to the legacy \code{calc_age()} wrapper.
-Invalid date types, incompatible lengths and unsupported arguments still
-error. The option must be exactly \code{"warn"} or \code{"error"}.
+Reversed and missing date pairs produce missing ages and warn by default.
+\code{agecraft.end_before_start} and \code{agecraft.missing_dates} can independently
+require an error instead. For classification, present unmatched ages warn
+by default under \code{agecraft.classify.unmatched}; missing ages are excluded
+from its count. See \link{agecraft_options} for defaults, accepted values,
+diagnostic counts, and restoring session settings. Multiple-match
+resolution remains controlled separately by \code{multiple}.
 
-For \code{categorize_age()}, \code{getOption("agecraft.classify.unmatched", "warn")}
-controls present observations with no matching category: \code{"allow"} returns
-missing assignments silently, \code{"warn"} also issues one warning with their
-count, and \code{"error"} stops. Missing input ages are excluded from this count.
-Interval observations need full containment. This policy also applies to
-\code{\link[=classify_age_scheme]{classify_age_scheme()}}. Multiple-match resolution is
-still controlled separately by \code{multiple}.
-Warnings are enabled by default and distinguish observations outside the
-effective domain from unclassified observations within it. Explicit scheme
-domains are respected; other definitions use their enclosing span. Numeric
-ages within the domain are in gaps. Interval observations can instead span
-adjacent categories without fitting a single category. Empty definitions
-have no effective domain. The same rules apply to \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}}.
 For compatibility, plain numeric negative or infinite inputs to
 \code{categorize_age()} are unmatched rather than rejected as invalid ages.
 Construct an \code{\link[=age]{age()}} vector to validate values first. The newer

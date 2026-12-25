@@ -64,20 +64,10 @@ not silently interpreted as years. Missing ages differ from present ages
 outside the scheme's intervals. Even a complete scheme may have unmatched
 inputs outside its declared domain.
 
-\code{getOption("agecraft.classify.unmatched", "warn")} controls present ages
-with no containing category. \code{"allow"} returns their \code{"unmatched"} rows
-silently; \code{"warn"} also issues one warning reporting the number of unmatched
-observations; \code{"error"} stops. Missing ages retain \code{"missing"} rows without
-triggering this diagnostic. The count is per observation, not membership
-row. Multiple memberships remain valid and are returned in full. The option
-must be exactly \code{"allow"}, \code{"warn"}, or \code{"error"}; invalid settings error,
-including for empty input.
-Warnings are enabled by default and distinguish outside-domain observations
-from unclassified observations within the domain. Explicit scheme domains
-take precedence over the enclosing interval span. Within-domain numeric
-ages lie in gaps; interval ages may span categories without fitting one.
-Return columns and statuses remain unchanged: multiple rows identify
-multiple memberships, while missing and unmatched retain separate statuses.
+Present unmatched observations warn by default under
+\code{agecraft.classify.unmatched}; missing ages do not contribute to the count.
+Multiple memberships remain valid and are returned in full. See
+\link{agecraft_options} for accepted settings and diagnostic count categories.
 }
 \examples{
 g <- age_interval(c(10, 15), c(20, 25), unit = "year")

@@ -91,5 +91,6 @@ as_age(x, unit = "month", allow_approx = TRUE)
 }
 \seealso{
 \link{agecraft_age} for the age-vector class and supported operations;
-\code{\link[=calculate_age]{calculate_age()}} for ages from dates; \code{\link[=categorize_age]{categorize_age()}} for age groups.
+\code{\link[=calculate_age]{calculate_age()}} for ages from dates; \code{\link[=categorize_age]{categorize_age()}} for age groups;
+\link{agecraft_options} for date-validation and display defaults.
 }

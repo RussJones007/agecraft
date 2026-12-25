@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Document all six session options in `?agecraft_options`, covering display,
+  validation and diagnostics, and registry selection. Link affected function
+  help to this shared reference; no function or behavior changes.
+
 * Warn when either or both dates needed for age calculation are missing.
   One warning reports missing and reversed date-pair counts on separate lines;
   each missing pair counts once. Set `options(agecraft.missing_dates = "error")`

@@ -51,6 +51,8 @@ Age values and observed ranges use the classification rules of
 left-closed and right-open; an observed range must fit entirely within a
 category. Missing or unmatched ages produce missing assignments. Unit
 conversion and multiple-match policies follow \code{\link[=categorize_age]{categorize_age()}}.
+\code{agecraft.classify.unmatched} controls present unmatched ages; see
+\link{agecraft_options} for session defaults.
 
 Character and factor inputs match labels exactly, without parsing them as
 ages. Unknown labels error. Resulting levels follow the definitions, not

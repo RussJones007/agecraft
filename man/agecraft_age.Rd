@@ -28,9 +28,9 @@ this checks its class, not whether its values and metadata are valid.
 and \code{as.character(x, ..., fractional = ...)} return character labels with the
 same length, order and names as \code{x}. \code{fractional} must be a single non-missing
 logical value: FALSE floors ages to completed units; TRUE displays stored
-fractions. An explicit argument overrides the session option. Invalid option
-values error when the default is used. Formatting arguments such as \code{digits},
-\code{nsmall} and \code{scientific} are forwarded to numeric \code{format()} with leading
+fractions. An explicit argument overrides \code{agecraft.display.fractional};
+see \link{agecraft_options} for its default and session use. Formatting arguments
+such as \code{digits}, \code{nsmall} and \code{scientific} are forwarded to numeric \code{format()} with leading
 spaces trimmed. Printing shows the unit once in the class header; tibble
 headers use abbreviated labels such as \verb{<age-year>}.
 Missing ages (NA or NaN) become \code{NA_character_}; empty input

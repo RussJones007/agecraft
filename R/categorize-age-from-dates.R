@@ -38,15 +38,11 @@
 #'   their saved duration rules, including for month/year source boundaries.
 #'   No calendar-month or yearly-anniversary calculation is used for these schemes.
 #'
-#'   `agecraft.end_before_start` and `agecraft.classify.unmatched` control
-#'   reversed dates and unmatched ages. `agecraft.missing_dates` controls pairs
-#'   with either or both dates missing: `"warn"` (default) returns missing
-#'   assignments and warns; `"error"` stops. Reversed and missing pairs have
-#'   separate count lines within one date-pair warning. Scheme construction
-#'   warnings are not repeated.
-#'   Unmatched ages warn by default, separating outside-domain ages from ages
-#'   in coverage gaps. Set `agecraft.classify.unmatched = "allow"` to opt out
-#'   or `"error"` to require successful classification of all present ages.
+#'   Reversed dates, missing dates, and present unmatched ages warn by default.
+#'   `agecraft.end_before_start`, `agecraft.missing_dates`, and
+#'   `agecraft.classify.unmatched` control these separate diagnostics; see
+#'   [agecraft_options] for their defaults and accepted values. Scheme
+#'   construction warnings are not repeated.
 #' @seealso [calculate_age()], [categorize_age()], [age_scheme()], [age_interval()]
 #' @examples
 #' groups <- age_interval(by = c(0, 1, 18, Inf), unit = "year")

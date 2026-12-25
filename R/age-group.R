@@ -143,6 +143,8 @@ NULL
 #'   left-closed and right-open; an observed range must fit entirely within a
 #'   category. Missing or unmatched ages produce missing assignments. Unit
 #'   conversion and multiple-match policies follow [categorize_age()].
+#'   `agecraft.classify.unmatched` controls present unmatched ages; see
+#'   [agecraft_options] for session defaults.
 #'
 #'   Character and factor inputs match labels exactly, without parsing them as
 #'   ages. Unknown labels error. Resulting levels follow the definitions, not
