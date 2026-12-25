@@ -1,3 +1,28 @@
+## Approved age-group construction generic — 2026-12-25
+
+`age_group(x = character(), by, ..., intervals)` is an S3 generic dispatching
+on `x`. Every successful method returns an `agecraft_group` ordered factor.
+Numeric inputs (including integer), `agecraft_age`, numeric `units`,
+`agecraft_interval`, and bare `ivs_iv` observations reuse `categorize_age()`
+with factor output fixed. Existing classification defaults and policies apply;
+numeric widths, cut points, intervals and schemes are supported in `by`.
+`output` is not accepted by this constructor.
+
+Character and factor inputs retain exact label matching. They accept interval
+definitions or schemes, require empty dots and retain unused definitions.
+Ordered factors fall through to the factor method. Existing groups are rejected
+to avoid silently changing their definitions; explicit label extraction or the
+original ages are required. Unsupported observations, including dates and
+logical values, are rejected.
+
+Existing positional definition calls and named `intervals =` calls remain
+supported. `intervals` is a compatibility alias for `by`; supplying both errors.
+Empty default character input remains supported. The function signature and
+nine new S3 registrations are intentional API additions; existing exports and
+all other public signatures remain unchanged. `categorize_age()` remains an
+ordinary, supported function, including its interval-output option.
+No `as_age_group()` or group-to-interval conversion is introduced.
+
 ## Mixed-unit duration scheme extension — 2026-12-15
 
 The requested experimental branch adds `mixed_age_scheme()` and

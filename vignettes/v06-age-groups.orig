@@ -45,7 +45,7 @@ records <- data.frame(
   age = age(c(2, 5, 8, 12, NA), unit = "year")
 )
 intervals <- age_interval(by = c(0, 5, 10, Inf), unit = "year")
-records$group <- categorize_age(records$age, by = intervals)
+records$group <- age_group(records$age, by = intervals)
 records
 ```
 
@@ -63,6 +63,23 @@ age_intervals(records$group)
 An `agecraft_group` is an ordered factor with one interval per level.
 Integer codes identify age groups, not numeric ages. The levels follow
 chronological interval order.
+
+The same constructor also accepts category labels already assigned to
+observations. In that case it matches the labels to definitions without
+calculating membership from ages:
+
+```{r existing-labels}
+named_intervals <- intervals
+names(named_intervals) <- c("Young", "School age", "Older")
+age_group(c("School age", "Young", NA), by = named_intervals)
+```
+
+Labels must match exactly. Character and factor inputs require interval or
+scheme definitions. For age inputs, `by` can also be a numeric width, such as
+`5`, or explicit cut points, such as `c(0, 5, 10, Inf)`.
+`age_group()` always returns an `agecraft_group`;
+`categorize_age()` remains available when you need its `output = "interval"`
+option. The existing `intervals =` argument is accepted as an alias for `by`.
 
 The intervals `[0, 5)` and `[5, 10)` include their lower bounds and exclude
 their upper bounds. A2 is exactly 5, so it belongs to the second interval.

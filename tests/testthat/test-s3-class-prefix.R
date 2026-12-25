@@ -52,7 +52,15 @@ test_that("registered dispatch uses only the prefixed Agecraft identifiers", {
   obsolete <- c("age", "age_interval", "age_group", "age_scheme",
                 "summary_age", "summary_age_interval", "summary_age_scheme")
   for (column in 1:3) {
-    pieces <- unlist(strsplit(registered[, column], ".", fixed = TRUE))
+    values <- registered[, column]
+    # Public generic names remain concise; only class identifiers need prefixes.
+    if (column == 1L) {
+      values <- vapply(strsplit(values, ".", fixed = TRUE),
+                       function(x) paste(x[-1L], collapse = "."), character(1))
+    } else if (column == 3L) {
+      values <- substring(values, nchar(registered[, 1]) + 2L)
+    }
+    pieces <- unlist(strsplit(values, ".", fixed = TRUE))
     expect_false(any(pieces %in% obsolete))
   }
   # The arithmetic second dispatch generic also includes the actual class tag.

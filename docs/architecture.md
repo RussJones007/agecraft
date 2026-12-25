@@ -1,3 +1,13 @@
+## Age-group construction generic — 2026-12-25
+
+`age_group()` dispatches on observation type. Character/factor methods construct
+assignments from exact labels and definitions. Numeric, age, units and observed
+interval methods delegate to the existing `categorize_age()` engine with factor
+output fixed. The constructor adds no matching or conversion engine and retains
+the ordered-factor representation. `by` supplies definitions; `intervals` is a
+compatibility alias. Existing groups require explicit label extraction or original
+ages instead of implicit reinterpretation.
+
 ## Mixed-unit duration schemes — 2026-12-15
 
 `agecraft_mixed_scheme` descends from `agecraft_scheme`: its normalized day

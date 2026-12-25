@@ -374,14 +374,29 @@ With `mudnester` installed, `import_mudnester_scheme("abs_5yr")` imports a valid
 
 ## Age-category assignments
 
-`categorize_age()` returns an `agecraft_group` ordered factor with readable labels and retained interval definitions.
+`age_group(x, by)` constructs an `agecraft_group` ordered factor with readable
+labels and retained interval definitions. Numeric ages, unit-bearing ages, and
+observed age intervals are classified using `by`. Character and factor inputs
+are treated as labels already assigned to observations and matched to named
+definitions. `categorize_age()` remains available for classification and also
+returns this class by default.
 
 ``` r
 groups <- age_interval(by = c(0, 5, 10, Inf), sep = " to ")
-categories <- categorize_age(c(2, 7, NA), by = groups)
+categories <- age_group(c(2, 7, NA), by = groups)
 age_intervals(categories)
 age_intervals(droplevels(categories[1]))
+
+names(groups) <- c("Young", "School age", "Older")
+age_group(c("School age", "Young", NA), by = groups)
+age_group(c(2, 7, NA), by = 5, upper = 85)
 ```
+
+For age inputs, `by` also accepts numeric cut points or an `agecraft_scheme`.
+For label inputs, supply interval definitions or a scheme; labels must match
+exactly. The compatibility argument `intervals =` remains accepted in place of
+`by =`. `age_group()` always returns assignments and does not accept `output`;
+use `categorize_age(output = "interval")` for matched intervals.
 
 Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v06-age-groups.rmd) for the full contracts.
 

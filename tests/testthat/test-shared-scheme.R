@@ -121,6 +121,7 @@ test_that('public exports and signatures match the pre-change snapshot', {
   names(baseline$age_interval)[names(baseline$age_interval) == 'breaks'] <- 'by'
   baseline$age_interval <- as.pairlist(c(as.list(baseline$age_interval),
                                         list(lower = 0, upper = 80)))
+  baseline$age_group <- as.pairlist(alist(x = character(), by = , ... = , intervals = ))
   baseline$categorize_age$upper <- 80
   baseline$age_cat$upper <- 80
   baseline$age.cat$.upper <- 80

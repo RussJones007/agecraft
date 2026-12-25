@@ -10,15 +10,15 @@ It is an ordered factor that keeps the interval definition behind every
 level, including levels with no observations. This lets you inspect the
 boundaries and retain consistent groups when you subset or combine data.
 
-Use \code{\link[=age_group]{age_group()}} when you already have labels and definitions. To assign
-ages to groups, use \code{\link[=categorize_age]{categorize_age()}}, which returns this class by default.
+Use \code{\link[=age_group]{age_group()}} to classify ages or to match existing category labels to
+interval definitions. \code{\link[=categorize_age]{categorize_age()}} also returns this class by default.
 }
 \section{Representation and storage}{
 
 The classes are \code{c("agecraft_group", "ordered", "factor")}. Like an ordered
 factor, the vector represents assignments using integer codes and category
-levels. The labels you supply to \code{\link[=age_group]{age_group()}} become factor levels, and the
-integer codes identify each observation's level. The object does not store a
+levels. Category labels become factor levels, and the integer codes identify
+each observation's level. The object does not store a
 separate character vector of labels. These codes identify groups, not
 numerical ages.
 
@@ -35,9 +35,9 @@ does not inherit from \code{agecraft_interval}.
 
 \section{Creation and inspection}{
 
-Use \code{\link[=age_group]{age_group()}} when you already have category labels and their interval
-definitions. Use \code{\link[=categorize_age]{categorize_age()}} to classify numerical ages or observed
-intervals; its default result is an \code{agecraft_group} object.
+Use \code{\link[=age_group]{age_group()}} with ages, observed intervals, or existing category labels
+and their definitions. \code{\link[=categorize_age]{categorize_age()}} also classifies numerical ages or
+observed intervals; its default result is an \code{agecraft_group} object.
 
 \code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all
 available categories. \code{\link[=age_intervals]{age_intervals()}} retrieves one defining interval per

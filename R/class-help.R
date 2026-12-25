@@ -25,8 +25,8 @@ NULL
 #' @section Category assignments:
 #' An `agecraft_group` vector records one category assignment per observation as an
 #' ordered factor and retains the interval definition for each available
-#' category. [categorize_age()] creates it by classifying ages; [age_group()]
-#' constructs it from existing labels and definitions. [age_intervals()]
+#' category. [age_group()] constructs it from ages, observed ranges, or existing
+#' labels and definitions. [categorize_age()] also classifies ages. [age_intervals()]
 #' retrieves those definitions, including unused categories. See [age_group class][age_group-class]
 #' for the representation and supported operations.
 #' @section Reusable classification definitions:

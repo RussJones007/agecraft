@@ -1,3 +1,34 @@
+# Age-group construction generic — 2026-12-25
+
+`age_group(x, by, ...)` dispatches on observation type and always returns an
+`agecraft_group`. Numeric/integer ages, Agecraft ages, numeric units vectors,
+and Agecraft/bare ivs observed intervals reuse the classification engine with
+factor output fixed. Character and factor labels match interval or scheme
+definitions directly. Widths and numeric cut points are supported for age
+inputs. Existing `intervals =` and positional label-constructor calls remain
+compatible. Existing groups and unsupported types are rejected explicitly.
+`categorize_age()` remains supported without signature or behavior changes.
+The release API fixture records the intentionally changed constructor signature
+and nine new S3 methods. No group-to-interval coercion is added.
+
+Validation: `devtools::test(stop_on_failure = TRUE)` passed 7,766 assertions
+with no failures or warnings; one optional mudnester test was skipped because
+the package is unavailable. The constructor/class help was regenerated with
+`devtools::document()`; constructor examples executed and affected help rendered
+to HTML. The age-groups vignette was precomputed from its authoritative `.orig`
+source and rendered to HTML. `devtools::check(document = FALSE, manual = FALSE,
+args = "--no-tests")` completed with zero errors and warnings, including examples,
+S3 consistency and all vignette rebuilds. Its four notes concern unavailable
+clock verification, the top-level `experiments` directory, purrr foreign-call
+registration diagnostics and a compiler flag. Tests were run separately as
+reported above. Logs are in `/tmp/agecraft-age-group-tests-final.log` and
+`/tmp/agecraft-age-group-check.log`. A final wording refinement in the affected
+help was regenerated, checked with `tools::checkRd()` and rendered after the
+package check. The API fixture review confirmed unchanged exports and existing
+method signatures, with only the constructor signature and its nine new
+registrations added. Historical API assertions were adjusted for that approved
+change while retaining checks against obsolete class identifiers.
+
 # Development version 0.1.0.9017 — 2026-12-25
 
 ## Separate class references and revised vignette sequence

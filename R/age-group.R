@@ -8,13 +8,13 @@
 #' level, including levels with no observations. This lets you inspect the
 #' boundaries and retain consistent groups when you subset or combine data.
 #'
-#' Use [age_group()] when you already have labels and definitions. To assign
-#' ages to groups, use [categorize_age()], which returns this class by default.
+#' Use [age_group()] to classify ages or to match existing category labels to
+#' interval definitions. [categorize_age()] also returns this class by default.
 #' @section Representation and storage:
 #' The classes are `c("agecraft_group", "ordered", "factor")`. Like an ordered
 #' factor, the vector represents assignments using integer codes and category
-#' levels. The labels you supply to [age_group()] become factor levels, and the
-#' integer codes identify each observation's level. The object does not store a
+#' levels. Category labels become factor levels, and the integer codes identify
+#' each observation's level. The object does not store a
 #' separate character vector of labels. These codes identify groups, not
 #' numerical ages.
 #'
@@ -28,9 +28,9 @@
 #' separately when you need them. A group contains interval definitions; it
 #' does not inherit from `agecraft_interval`.
 #' @section Creation and inspection:
-#' Use [age_group()] when you already have category labels and their interval
-#' definitions. Use [categorize_age()] to classify numerical ages or observed
-#' intervals; its default result is an `agecraft_group` object.
+#' Use [age_group()] with ages, observed intervals, or existing category labels
+#' and their definitions. [categorize_age()] also classifies numerical ages or
+#' observed intervals; its default result is an `agecraft_group` object.
 #'
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
 #' available categories. [age_intervals()] retrieves one defining interval per
@@ -109,48 +109,156 @@
 #' droplevels(groups)       # Remove unused School age and its interval
 NULL
 
-#' Create age groups with interval definitions
+#' Construct age-group assignments from ages or category labels
 #'
-#' Use `age_group()` to create assignments from known category labels and their
-#' interval definitions. To classify numerical ages or observed intervals, use
-#' [categorize_age()] instead. See [agecraft_group] for subsetting, relabeling,
-#' combining groups, and other operations.
-#' @param x Character category labels or a factor, one value per observation.
-#'   Every non-missing label must match a category defined by `intervals`.
-#'   Missing values are allowed. For `is_age_group()` and `group_intervals()`,
+#' Use `age_group()` to classify ages or observed age intervals, or to match
+#' existing category labels to their interval definitions. The S3 generic
+#' dispatches on `x` and always returns an `agecraft_group` ordered factor.
+#' See [agecraft_group] for subsetting, relabeling, and combining assignments.
+#' @param x A numeric or integer age vector, an `agecraft_age` vector, a numeric
+#'   `units` vector, an `agecraft_interval` or bare `ivs_iv` vector of observed
+#'   ranges, or existing category labels supplied as character or factor values.
+#'   Missing values are allowed. Every non-missing label must match a category
+#'   defined by `by`. For `is_age_group()` and `group_intervals()`,
 #'   an object to identify or an `agecraft_group` object to inspect, respectively.
-#' @param intervals An `agecraft_interval` vector in chronological order. Each
-#'   interval must be present and have a unique nonblank label, supplied by
-#'   its name or formatted bounds. Unused intervals are retained as levels.
+#' @param by Category definitions. For age values or observed ranges, supply
+#'   an `agecraft_interval`, an `agecraft_scheme`, a single positive numeric
+#'   width, or numeric cut points, as in [categorize_age()]. For character or
+#'   factor labels, supply an `agecraft_interval` in chronological order or an
+#'   `agecraft_scheme`. Label definitions must be present and have unique,
+#'   nonblank labels, supplied by interval names or formatted bounds.
+#' @param ... For age values and observed ranges, classification arguments:
+#'   `lower`, `upper`, `sep`, `above.char`, `multiple`, `convert_units`, and
+#'   `allow_approx`, with the defaults and meaning in [categorize_age()].
+#'   An `output` argument is not accepted. Label methods require empty dots.
+#' @param intervals Compatibility alias for `by`. Supply only one of these
+#'   arguments. Existing positional and named interval-definition calls work.
 #' @return `age_group()` returns an `agecraft_group` ordered factor with the same
-#'   length and observation names as `x`. Its levels retain all supplied intervals,
-#'   including unused groups. `is_age_group()` returns a logical scalar;
+#'   length and observation names as `x`. Its levels retain unused categories
+#'   and their defining intervals. `is_age_group()` returns a logical scalar;
 #'   it identifies the class without fully validating metadata.
 #'   `group_intervals()` returns one defining `agecraft_interval` per level,
 #'   including unused levels.
+#' @details Age values and observed ranges use the classification rules of
+#'   [categorize_age()], with factor output fixed internally. Boundaries are
+#'   left-closed and right-open; an observed range must fit entirely within a
+#'   category. Missing or unmatched ages produce missing assignments. Unit
+#'   conversion and multiple-match policies follow [categorize_age()].
+#'
+#'   Character and factor inputs match labels exactly, without parsing them as
+#'   ages. Unknown labels error. Resulting levels follow the definitions, not
+#'   the input factor's order. Numeric `by` is not accepted for label inputs.
+#'   Original ages and full scheme provenance are not retained.
+#'
+#'   Existing `agecraft_group` inputs are rejected: use the original ages to
+#'   reclassify, or explicitly extract labels with `as.character()` to construct
+#'   assignments from known labels. Logical values, dates, and tables are not
+#'   accepted as ages.
 #' @seealso [agecraft_group] for the class and supported operations;
 #'   [categorize_age()] to classify ages; [age_intervals()] for definition access.
 #' @examples
 #' intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(intervals) <- c("Preschool", "School age", "Adult")
-#' groups <- age_group(c("Adult", "Preschool", NA), intervals)
+#' groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
 #' is_age_group(groups)
 #' group_intervals(groups)
+#' age_group(age(c(2, 5, 30, NA), "year"), by = intervals)
+#' age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
+#' age_group(c(2, 5, 30), by = 5, upper = 85)
 #' @export
-age_group <- function(x = character(), intervals) {
+age_group <- function(x = character(), by, ..., intervals) {
   reject_legacy_age_group(x)
+  if (!missing(intervals)) {
+    if (!missing(by)) age_abort("Supply only one of by and intervals")
+    # UseMethod forwards the original call; re-enter with the canonical argument.
+    return(age_group(x, by = intervals, ...))
+  }
+  if (missing(by)) age_abort("Supply category definitions with by")
+  # Make the default observation vector explicit before selecting a method.
+  if (missing(x)) return(age_group(character(), by = by, ...))
+  UseMethod("age_group")
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.character <- function(x, by, ...) {
+  rlang::check_dots_empty()
+  intervals <- if (is_age_scheme(by)) scheme_intervals(by) else by
   validate_age_interval(intervals)
   labels <- age_interval_labels(intervals)
   if (anyNA(intervals) || anyNA(labels) || anyDuplicated(labels) ||
       any(!nzchar(trimws(labels))) || !identical(order(intervals), seq_along(intervals))) {
     age_abort("intervals must have present intervals, unique nonblank labels and chronological order")
   }
-  if (!(is.character(x) || is.factor(x))) age_abort("x must contain category labels")
   values <- as.character(x)
   if (any(!is.na(values) & !values %in% labels)) age_abort("Unknown category label")
   out <- new_age_group(match(values, labels), intervals, labels)
   names(out) <- names(x)
   out
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.factor <- function(x, by, ...) {
+  age_group.character(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.numeric <- function(x, by, ...) {
+  age_group_classify(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.agecraft_age <- function(x, by, ...) {
+  age_group_classify(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.units <- function(x, by, ...) {
+  age_group_classify(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.agecraft_interval <- function(x, by, ...) {
+  age_group_classify(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.ivs_iv <- function(x, by, ...) {
+  age_group_classify(x, by, ...)
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.agecraft_group <- function(x, by, ...) {
+  age_abort("x already contains age-group assignments",
+            remedy = paste("Use the original ages to reclassify, or as.character(x)",
+                           "to construct assignments from existing labels."))
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.default <- function(x, by, ...) {
+  age_abort("x must contain ages, observed age intervals, or category labels",
+            remedy = "Supply numeric ages, supported age vectors, character labels or a factor.")
+}
+
+# Keep output fixed and validate dots before delegating to the shared engine.
+age_group_classify <- function(x, by, ..., lower = 0, upper = 80,
+                               sep = "-", above.char = " +",
+                               multiple = c("error", "first", "last"),
+                               convert_units = c("age_to_group", "group_to_age", "none"),
+                               allow_approx = FALSE) {
+  rlang::check_dots_empty()
+  categorize_age(x, by = by, lower = lower, upper = upper,
+                 sep = sep, above.char = above.char, multiple = multiple,
+                 convert_units = convert_units, allow_approx = allow_approx,
+                 output = "factor")
 }
 
 new_age_group <- function(codes, intervals, labels = age_interval_labels(intervals), units = NULL) {

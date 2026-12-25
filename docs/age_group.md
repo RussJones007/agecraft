@@ -30,7 +30,29 @@ names are independent of category names. Missing and unmatched ages use NA.
    structural edits are rejected. New boundaries require reclassification from
    original ages; disconnected categories cannot become one interval.
 
-Construct with age_group(x, intervals), where x is character labels or a factor.
+Construct with `age_group(x, by, ...)`, an S3 generic dispatching on `x`.
+Character and factor inputs match already assigned labels to interval
+definitions; ordered factors use the factor method. Their `by` must be a
+chronologically ordered interval vector or a scheme with present, uniquely
+labeled definitions. Numeric widths and cuts are not label definitions.
+
+Numeric (including integer), `agecraft_age`, numeric `units`,
+`agecraft_interval`, and bare `ivs_iv` inputs delegate to `categorize_age()`
+with factor output fixed. Numeric `by` is a width when scalar and explicit cut
+points otherwise; interval vectors and schemes are also accepted. Matching,
+unit conversion, approximation consent, overlap handling and unmatched
+diagnostics retain the existing classification rules. Observed intervals
+require full containment. Classification options are forwarded through dots;
+label methods require empty dots. No method accepts `output`.
+
+Existing `agecraft_group` inputs are rejected: reclassify original ages or
+explicitly extract labels for label construction. Logical values (including
+bare NA), dates, lists and tables are rejected. All successful methods return
+`c("agecraft_group", "ordered", "factor")`.
+
+Existing `age_group(x, intervals)` positional calls and `intervals =` keyword
+calls remain supported; `intervals` is an alias for `by`, and supplying both
+errors. The default `x = character()` still constructs empty assignments.
 Retrieve definitions with group_intervals(). Empty definitions and observations
 are allowed. Definition intervals must be present. Duplicate identical intervals
 with the same label are collapsed by categorize_age for legacy factor behavior;

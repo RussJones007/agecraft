@@ -4,44 +4,77 @@
 \alias{age_group}
 \alias{is_age_group}
 \alias{group_intervals}
-\title{Create age groups with interval definitions}
+\title{Construct age-group assignments from ages or category labels}
 \usage{
-age_group(x = character(), intervals)
+age_group(x = character(), by, ..., intervals)
 
 is_age_group(x)
 
 group_intervals(x)
 }
 \arguments{
-\item{x}{Character category labels or a factor, one value per observation.
-Every non-missing label must match a category defined by \code{intervals}.
-Missing values are allowed. For \code{is_age_group()} and \code{group_intervals()},
+\item{x}{A numeric or integer age vector, an \code{agecraft_age} vector, a numeric
+\code{units} vector, an \code{agecraft_interval} or bare \code{ivs_iv} vector of observed
+ranges, or existing category labels supplied as character or factor values.
+Missing values are allowed. Every non-missing label must match a category
+defined by \code{by}. For \code{is_age_group()} and \code{group_intervals()},
 an object to identify or an \code{agecraft_group} object to inspect, respectively.}
 
-\item{intervals}{An \code{agecraft_interval} vector in chronological order. Each
-interval must be present and have a unique nonblank label, supplied by
-its name or formatted bounds. Unused intervals are retained as levels.}
+\item{by}{Category definitions. For age values or observed ranges, supply
+an \code{agecraft_interval}, an \code{agecraft_scheme}, a single positive numeric
+width, or numeric cut points, as in \code{\link[=categorize_age]{categorize_age()}}. For character or
+factor labels, supply an \code{agecraft_interval} in chronological order or an
+\code{agecraft_scheme}. Label definitions must be present and have unique,
+nonblank labels, supplied by interval names or formatted bounds.}
+
+\item{...}{For age values and observed ranges, classification arguments:
+\code{lower}, \code{upper}, \code{sep}, \code{above.char}, \code{multiple}, \code{convert_units}, and
+\code{allow_approx}, with the defaults and meaning in \code{\link[=categorize_age]{categorize_age()}}.
+An \code{output} argument is not accepted. Label methods require empty dots.}
+
+\item{intervals}{Compatibility alias for \code{by}. Supply only one of these
+arguments. Existing positional and named interval-definition calls work.}
 }
 \value{
 \code{age_group()} returns an \code{agecraft_group} ordered factor with the same
-length and observation names as \code{x}. Its levels retain all supplied intervals,
-including unused groups. \code{is_age_group()} returns a logical scalar;
+length and observation names as \code{x}. Its levels retain unused categories
+and their defining intervals. \code{is_age_group()} returns a logical scalar;
 it identifies the class without fully validating metadata.
 \code{group_intervals()} returns one defining \code{agecraft_interval} per level,
 including unused levels.
 }
 \description{
-Use \code{age_group()} to create assignments from known category labels and their
-interval definitions. To classify numerical ages or observed intervals, use
-\code{\link[=categorize_age]{categorize_age()}} instead. See \link{agecraft_group} for subsetting, relabeling,
-combining groups, and other operations.
+Use \code{age_group()} to classify ages or observed age intervals, or to match
+existing category labels to their interval definitions. The S3 generic
+dispatches on \code{x} and always returns an \code{agecraft_group} ordered factor.
+See \link{agecraft_group} for subsetting, relabeling, and combining assignments.
+}
+\details{
+Age values and observed ranges use the classification rules of
+\code{\link[=categorize_age]{categorize_age()}}, with factor output fixed internally. Boundaries are
+left-closed and right-open; an observed range must fit entirely within a
+category. Missing or unmatched ages produce missing assignments. Unit
+conversion and multiple-match policies follow \code{\link[=categorize_age]{categorize_age()}}.
+
+Character and factor inputs match labels exactly, without parsing them as
+ages. Unknown labels error. Resulting levels follow the definitions, not
+the input factor's order. Numeric \code{by} is not accepted for label inputs.
+Original ages and full scheme provenance are not retained.
+
+Existing \code{agecraft_group} inputs are rejected: use the original ages to
+reclassify, or explicitly extract labels with \code{as.character()} to construct
+assignments from known labels. Logical values, dates, and tables are not
+accepted as ages.
 }
 \examples{
 intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(intervals) <- c("Preschool", "School age", "Adult")
-groups <- age_group(c("Adult", "Preschool", NA), intervals)
+groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
 is_age_group(groups)
 group_intervals(groups)
+age_group(age(c(2, 5, 30, NA), "year"), by = intervals)
+age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
+age_group(c(2, 5, 30), by = 5, upper = 85)
 }
 \seealso{
 \link{agecraft_group} for the class and supported operations;

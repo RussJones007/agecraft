@@ -33,8 +33,8 @@ exclusive classification.
 
 An \code{agecraft_group} vector records one category assignment per observation as an
 ordered factor and retains the interval definition for each available
-category. \code{\link[=categorize_age]{categorize_age()}} creates it by classifying ages; \code{\link[=age_group]{age_group()}}
-constructs it from existing labels and definitions. \code{\link[=age_intervals]{age_intervals()}}
+category. \code{\link[=age_group]{age_group()}} constructs it from ages, observed ranges, or existing
+labels and definitions. \code{\link[=categorize_age]{categorize_age()}} also classifies ages. \code{\link[=age_intervals]{age_intervals()}}
 retrieves those definitions, including unused categories. See \link[=age_group-class]{age_group class}
 for the representation and supported operations.
 }

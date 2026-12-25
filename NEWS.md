@@ -1,5 +1,11 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Make `age_group(x, by, ...)` an S3 constructor for ages, observed age ranges,
+  and existing category labels. Age methods reuse `categorize_age()` and always
+  return an `agecraft_group`; `output` is not accepted. Support numeric widths,
+  cut points, intervals and schemes for age inputs, and interval or scheme
+  definitions for labels. Keep existing positional calls and `intervals =` as
+  a compatibility alias. Keep `categorize_age()` available unchanged.
 * Give age, interval, group, scheme, and mixed-scheme classes separate help
   topics beside their constructors. Keep function help focused on inputs,
   conversion and validation requirements, and return values. Preserve detailed
