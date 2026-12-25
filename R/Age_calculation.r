@@ -57,6 +57,21 @@
 #'   Missing pairs return NA; empty recyclable inputs return zero-length vectors.
 #'   calc_age() retains its legacy completed-unit units output.
 #'
+#' @section Deprecated compatibility functions:
+#' `calc_age(start, end, unit)` remains exported for older code and emits a
+#' deprecation message once per session. Replace it with
+#' `calculate_age(start, end, unit, output = "units")` to retain completed-age
+#' units output. The default `calculate_age()` output retains fractional ages.
+#'
+#' `age_cat()` remains exported and warns once per session. Replace it with
+#' `categorize_age()` using the same argument names. Its default matching
+#' controls and factor output are retained.
+#'
+#' `age.cat()` remains exported with its legacy arguments `.ages`, `.lower`,
+#' `.upper`, `.by`, `.sep`, and `.above.char`. It emits a deprecation message
+#' once per session. Use `categorize_age()` with `ages`, `lower`, `upper`, `by`,
+#' `sep`, and `above.char` instead. Matching and default factor output are retained.
+#'
 #' @param start A Date or POSIXct vector, such as birth dates.
 #' @param end A Date or POSIXct end time, defaulting to [lubridate::now()].
 #'   When start is Date, end is converted using as.Date(); when start is POSIXct,
@@ -171,23 +186,7 @@ calc_month <- function(start, end) {
 }
 
 
-#' Calculate completed ages with the legacy units output
-#'
-#' A compatibility wrapper for `calculate_age(output = "units")`. It emits a
-#' deprecation message once per session; use [calculate_age()] for new work.
-#'
-#' @inheritParams calculate_age
-#' @return A `units` vector of completed ages, with the size obtained by scalar
-#'   recycling `start` and `end`. Missing pairs return missing ages.
-#' @details Years and months use calendar anniversaries; February 29 birthdays
-#'   advance on March 1 in non-leap years. Reversed pairs follow
-#'   `getOption("agecraft.end_before_start", "warn")`: warn and return missing
-#'   values, or stop with `"error"`. Invalid types or incompatible sizes error.
-#'   Fractions discarded by this interface cannot be recovered by coercion.
-#' @seealso [calculate_age()] for fractional ages and alternate leap-day policy;
-#'   [age_auto_unit()] for automatic completed-age reporting units.
-#' @examples
-#' calc_age(as.Date("2000-01-01"), as.Date("2025-07-01"))
+#' @noRd
 #' @export
 calc_age <- function(start,
                      end = lubridate::now(),
@@ -241,22 +240,8 @@ calc_year <- function(start, end, leap_day = "mar1"){
 
 
 # ==== Function age.cat =======
-#' Deprecated age categorization with legacy argument names
-#'
-#' Use [categorize_age()] instead. The legacy wrapper emits a deprecation message.
-#' @param .ages Numeric ages, optionally carrying units.
-#' @param .lower,.upper Limits for generating regular groups (defaults 0 and 80).
-#' @param .by Group width or numeric cut points.
-#' @param .sep Separator used in labels.
-#' @param .above.char Suffix for the open-ended upper group.
-#' @return An `agecraft_group` ordered-factor subclass with level-aligned
-#'   `agecraft_interval` definitions available through [group_intervals()].
-#' @seealso [categorize_age()] for the current interface and matching policies.
-#' @examples
-#' age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
+#' @noRd
 #' @export age.cat
-#' @usage age.cat(.ages, .lower = 0, .upper = 80, .by = 10,
-#'   .sep = "-", .above.char = " +")
 age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
                     .sep = "-", .above.char = " +") {
   # This legacy public name is not an age() constructor method.
@@ -466,17 +451,7 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
 }
 
 
-#' @inheritParams categorize_age
-#' @title Classify ages into ordered groups (deprecated)
-#' @description Classify ages using [categorize_age()] with its default
-#'   matching controls and factor output.
-#' @return An `agecraft_group` ordered-factor subclass with level-aligned
-#'   `agecraft_interval` definitions available through [group_intervals()].
-#'   Use [categorize_age()] for additional matching controls or interval output.
-#' @details This compatibility wrapper warns once per session. Use [categorize_age()].
-#' @seealso [categorize_age()] for matching controls and interval output.
-#' @examples
-#' age_cat(c(0, 4.9, 5, NA), by = c(0, 5, Inf))
+#' @noRd
 #' @export
 age_cat <- function(ages, lower = 0, upper = 80, by = 10,
                     sep = "-", above.char = " +") {

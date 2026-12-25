@@ -1,3 +1,20 @@
+## Deprecated wrapper help topics — 2026-12-25
+
+Removed standalone help topics and pkgdown reference entries for `calc_age()`,
+`age_cat()`, and `age.cat()`. All three remain exported with unchanged behavior
+and signatures. Their migration guidance appears in the shared
+`calculate_age()` / `categorize_age()` topic.
+
+Validation: `devtools::document()` completed. All parsed source expressions
+in `R/Age_calculation.r` and the entire NAMESPACE are identical to the
+committed baseline. Help alias inspection confirms the three deprecated topics
+are absent and replacement topics remain. The shared help rendered to HTML.
+The release API tests passed 27 assertions with no failures, warnings or skips.
+`devtools::run_examples()` completed all 25 example files, with the existing
+overlap, incomplete-coverage and unmatched-observation warnings.
+`git diff --check` passed. No full test suite or R CMD check was rerun for this
+documentation-only change. Log: `/tmp/agecraft-deprecated-help-verify.log`.
+
 ## Interval definition accessor rename — 2026-12-25
 
 Renamed `age_intervals()` to `interval_definitions()`, including its four S3

@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Remove standalone help topics for the deprecated `calc_age()`, `age_cat()`,
+  and `age.cat()` wrappers while retaining their exports. Describe their replacements in the
+  shared `calculate_age()` and `categorize_age()` help topic.
+
 * Rename `age_intervals()` to `interval_definitions()` to distinguish the
   accessor from `age_interval()`. Update calls and custom S3 methods to the
   new name; no compatibility alias is retained. Behavior is unchanged.

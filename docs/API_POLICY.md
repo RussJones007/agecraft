@@ -1,3 +1,11 @@
+## Deprecated wrapper help topics — 2026-12-25
+
+`calc_age()`, `age_cat()`, and `age.cat()` remain exported with unchanged signatures and
+behavior, but have no help topics or aliases. Their migration guidance belongs
+in the shared `calculate_age()` / `categorize_age()` help topic. This is an
+intentional exception to documenting each export separately. No exports or
+S3 registrations change.
+
 ## Interval definition accessor rename — 2026-12-25
 
 The accessor `interval_definitions(x, ...)` replaces `age_intervals(x, ...)`

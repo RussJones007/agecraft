@@ -38,13 +38,9 @@ reference:
       - map_age_intervals
   - title: Use compatibility interfaces
     desc: >
-      Retained entry points. Only calc_age(), age_cat(), and age.cat() are
-      deprecated; the formatting and symbol-checking helpers remain
-      available for advanced use.
+      Formatting and symbol-checking helpers. See calculate_age() for migration
+      from calc_age(), age_cat(), and age.cat().
     contents:
-      - calc_age
-      - age_cat
-      - age.cat
       - age_interval_to_char
       - valid_age_interval_symbol
 

@@ -166,6 +166,23 @@ A \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} explicitly selects fixed-d
 Its stored rules apply without additional approximation consent;
 \code{convert_units = "none"} still requires matching day coordinates.
 }
+\section{Deprecated compatibility functions}{
+
+\code{calc_age(start, end, unit)} remains exported for older code and emits a
+deprecation message once per session. Replace it with
+\code{calculate_age(start, end, unit, output = "units")} to retain completed-age
+units output. The default \code{calculate_age()} output retains fractional ages.
+
+\code{age_cat()} remains exported and warns once per session. Replace it with
+\code{categorize_age()} using the same argument names. Its default matching
+controls and factor output are retained.
+
+\code{age.cat()} remains exported with its legacy arguments \code{.ages}, \code{.lower},
+\code{.upper}, \code{.by}, \code{.sep}, and \code{.above.char}. It emits a deprecation message
+once per session. Use \code{categorize_age()} with \code{ages}, \code{lower}, \code{upper}, \code{by},
+\code{sep}, and \code{above.char} instead. Matching and default factor output are retained.
+}
+
 \examples{
  # create 10 random birth dates
  begin <- as.Date("1990-01-01")
