@@ -42,3 +42,18 @@ reference:
       - age.cat
       - age_interval_to_char
       - valid_age_interval_symbol
+
+articles:
+  - title: Learn Agecraft
+    navbar: ~
+    contents:
+      - v01-getting-started
+      - v02-understanding-age
+      - v03-classes
+      - v04-age-workflow
+      - v05-age_math_examples
+      - v06-age-groups
+      - v07-age_scheme_selection
+      - v08-age-schemes
+      - v09-age-range-comparisons
+      - v10-benchmarks
