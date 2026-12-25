@@ -86,7 +86,7 @@
 #'   a completed-age units vector; with output = "numeric", completed ages as doubles.
 #' @seealso [categorize_age_from_dates()] for direct date classification;
 #'   [age()] for numeric age values; [age_scheme()] for reusable definitions;
-#'   [age_schemes()] for documented reporting classifications.
+#'   [list_age_schemes()] for documented reporting classifications.
 #' @export
 #' @examples
 #'  # create 10 random birth dates

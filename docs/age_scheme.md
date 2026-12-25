@@ -38,7 +38,7 @@ The registry is a named list of complete scheme objects stored in
 `inst/extdata/age-schemes.rds`. Keys must equal object IDs and be unique.
 `data-raw/age-schemes.R` constructs the bundled definitions and generates that
 artifact. Each scheme is the single source of its metadata and intervals.
-`age_schemes()` returns the named list; `get_age_scheme(id)` selects one object.
+`list_age_schemes()` returns the named list; `get_age_scheme(id)` selects one object.
 Each object contains its own metadata.
 
 Both functions read the selected file on every call. The option

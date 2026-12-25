@@ -241,7 +241,7 @@ converts or aggregates data values. See [the design](age_interval_mapping.md).
 ## 9. Documented age schemes
 
 The S3 `agecraft_scheme` contains interval definitions, identity, purpose,
-provenance and validation policy. `age_schemes()` reads a named list from the
+provenance and validation policy. `list_age_schemes()` reads a named list from the
 bundled `inst/extdata/age-schemes.rds` or the file selected by
 `options(agecraft.schemes_file = path)`. Each scheme carries its metadata, and `get_age_scheme()` retrieves one scheme. Definitions use
 explicit units and declared domains. See `age_scheme_catalog.md`.

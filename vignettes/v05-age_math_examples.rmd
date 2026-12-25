@@ -309,7 +309,7 @@ summary(interval_definitions(scheme)) # Interval span and internal gaps
 #> Min: 0 | Max: Inf
 #> Overlaps: FALSE | Internal gaps: FALSE | Open-ended: TRUE
 
-age_schemes()            # Available built-in schemes
+list_age_schemes()            # Available built-in schemes
 #> $cdc_ilinet_2025
 #> <age_scheme: cdc_ilinet_2025 > CDC ILINet Age Groups
 #> Allow overlap: FALSE | Unit: year | Groups: 5 | Verified: TRUE

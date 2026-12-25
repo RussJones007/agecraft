@@ -54,7 +54,7 @@ registry_expected <- function() {
 
 test_that("the catalog has exactly fourteen independent, explicitly named definitions", {
   expected <- registry_expected()
-  schemes <- age_schemes()
+  schemes <- list_age_schemes()
   expect_identical(names(schemes), expected$ids)
   expect_identical(unname(vapply(schemes, `[[`, "", "name")), expected$names)
   expect_identical(unname(vapply(schemes, function(s) get_unit(s$intervals), "")), expected$units)
@@ -119,9 +119,9 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
 })
 
 test_that("catalog metadata survives inspection, serialization and reconstruction", {
-  for (s in age_schemes()) {
+  for (s in list_age_schemes()) {
     expect_false("description" %in% names(s))
-    expect_identical(s, age_schemes()[[s$id]])
+    expect_identical(s, list_age_schemes()[[s$id]])
     expect_identical(unserialize(serialize(s, NULL)), s)
     args <- unclass(s)[setdiff(names(s), c("complete", "derived_from"))]
     rebuilt <- do.call(age_scheme, args)

@@ -4,27 +4,27 @@ registry_test_options <- function(code) {
 }
 
 test_that("shared RDS registries supply all discovery and lookup functions", registry_test_options({
-  bundled <- age_schemes()
+  bundled <- list_age_schemes()
   s <- bundled$epa_childhood_exposure_2005
   file <- tempfile(fileext = ".rds")
   on.exit(unlink(file))
   shared <- list(epa_childhood_exposure_2005 = s)
   saveRDS(shared, file)
   options(agecraft.schemes_file = file)
-  expect_identical(age_schemes(), shared)
+  expect_identical(list_age_schemes(), shared)
   expect_identical(get_age_scheme(s$id), s)
-  expect_identical(names(age_schemes()), s$id)
+  expect_identical(names(list_age_schemes()), s$id)
   expect_error(get_age_scheme("cdc_ilinet_2025"), "Unknown scheme id")
   # Every call reads the selected file; an assigned local list is a snapshot.
-  snapshot <- age_schemes()
+  snapshot <- list_age_schemes()
   shared[[1]]$notes <- "Updated shared note"
   saveRDS(shared, file)
-  expect_identical(age_schemes(), shared)
+  expect_identical(list_age_schemes(), shared)
   expect_identical(snapshot[[1]]$notes, s$notes)
   snapshot[[1]]$notes <- "A local note"
   expect_identical(readRDS(file), shared)
   options(agecraft.schemes_file = NULL)
-  expect_identical(age_schemes(), bundled)
+  expect_identical(list_age_schemes(), bundled)
 }))
 
 test_that("catalog metadata is derived from objects with their actual policies", registry_test_options({
@@ -40,10 +40,10 @@ test_that("catalog metadata is derived from objects with their actual policies",
   on.exit(unlink(file))
   saveRDS(list(local = s), file)
   options(agecraft.schemes_file = file)
-  expect_identical(age_schemes(), list(local = s))
+  expect_identical(list_age_schemes(), list(local = s))
   expect_identical(get_age_scheme("local"), s)
   saveRDS(list(), file)
-  expect_identical(age_schemes(), list())
+  expect_identical(list_age_schemes(), list())
 
 }))
 
@@ -53,29 +53,29 @@ test_that("bad paths and invalid registry contents fail without fallback", regis
   s <- get_age_scheme("cdc_ilinet_2025")
   for (bad in list(NA_character_, "", "  ", 1, FALSE, character(), c("a", "b"))) {
     options(agecraft.schemes_file = bad)
-    expect_error(age_schemes(), "one nonblank file path")
+    expect_error(list_age_schemes(), "one nonblank file path")
   }
   options(agecraft.schemes_file = file)
-  expect_error(age_schemes(), "missing or unreadable")
+  expect_error(list_age_schemes(), "missing or unreadable")
   options(agecraft.schemes_file = tempdir())
-  expect_error(age_schemes(), "missing or unreadable")
+  expect_error(list_age_schemes(), "missing or unreadable")
   options(agecraft.schemes_file = file)
   writeLines("This is not an RDS registry", file)
-  expect_error(age_schemes(), "Cannot read scheme registry")
+  expect_error(list_age_schemes(), "Cannot read scheme registry")
   invalid <- list(NULL, 1, data.frame(x = 1), list(s),
                   stats::setNames(list(s), ""), stats::setNames(list(s), NA_character_),
                   stats::setNames(list(s, s), rep(s$id, 2)))
   for (bad in invalid) {
     saveRDS(bad, file)
-    expect_error(age_schemes(), "named list")
+    expect_error(list_age_schemes(), "named list")
   }
   saveRDS(list(wrong_key = s), file)
-  expect_error(age_schemes(), "key must match")
+  expect_error(list_age_schemes(), "key must match")
   malformed <- unclass(s)
   malformed$verified <- "yes"
   class(malformed) <- class(s)
   saveRDS(stats::setNames(list(malformed), s$id), file)
-  expect_error(age_schemes(), "Invalid scheme.*registry")
+  expect_error(list_age_schemes(), "Invalid scheme.*registry")
   expect_error(get_age_scheme(s$id), "Invalid scheme.*registry")
 }))
 
@@ -108,3 +108,13 @@ test_that("publication dates retain precision and participate in provenance", re
   expect_error(s$publication_date <- "not a date", "publication_date")
   expect_identical(s$publication_date, "2025")
 }))
+
+test_that("scheme discovery uses the renamed public entry point", {
+  exports <- getNamespaceExports("agecraft")
+  expect_true("list_age_schemes" %in% exports)
+  expect_false("age_schemes" %in% exports)
+  expect_false(exists("age_schemes", envir = asNamespace("agecraft"), inherits = FALSE))
+  schemes <- list_age_schemes()
+  expect_type(schemes, "list")
+  expect_identical(get_age_scheme(names(schemes)[[1]]), schemes[[1]])
+})

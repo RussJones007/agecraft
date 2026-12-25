@@ -3,8 +3,8 @@
 #' Read a named list of [age_scheme()] objects or retrieve one scheme by its
 #' machine identifier.
 #'
-#' @param id Exact, case-sensitive identifier from `names(age_schemes())`.
-#' @return `age_schemes()` returns a named list of validated `agecraft_scheme`
+#' @param id Exact, case-sensitive identifier from `names(list_age_schemes())`.
+#' @return `list_age_schemes()` returns a named list of validated `agecraft_scheme`
 #'   objects. Each list name equals the corresponding object's `id`.
 #'   `get_age_scheme()` returns one scheme.
 #' @details
@@ -17,8 +17,8 @@
 #' Missing, unreadable or invalid configured files error; no fallback is used.
 #' An empty list is permitted.
 #'
-#' Assign `schemes <- age_schemes()` to use IDE completion on `schemes$`.
-#' This local list is a snapshot: call `age_schemes()` again to read an updated
+#' Assign `schemes <- list_age_schemes()` to use IDE completion on `schemes$`.
+#' This local list is a snapshot: call `list_age_schemes()` again to read an updated
 #' file. Local edits follow ordinary R value semantics and do not write to disk.
 #' Save a complete named list with `saveRDS(schemes, file)` to share it. When
 #' replacing a shared file, write a temporary file in the same directory first
@@ -34,7 +34,7 @@
 #' without standard-population weights.
 #' @seealso [age_scheme()], [classify_age_scheme()]
 #' @examples
-#' schemes <- age_schemes()
+#' schemes <- list_age_schemes()
 #' epa <- schemes$epa_childhood_exposure_2005
 #' categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
 #'
@@ -50,7 +50,7 @@ NULL
 
 #' @rdname age_scheme_registry
 #' @export
-age_schemes <- function() {
+list_age_schemes <- function() {
   path <- getOption("agecraft.schemes_file")
   if (is.null(path)) {
     path <- system.file("extdata", "age-schemes.rds", package = "agecraft",
@@ -75,9 +75,9 @@ age_schemes <- function() {
 #' @rdname age_scheme_registry
 #' @export
 get_age_scheme <- function(id) {
-  schemes <- age_schemes()
+  schemes <- list_age_schemes()
   if (!is.character(id) || length(id) != 1L || is.na(id) || !id %in% names(schemes)) {
-    age_abort("Unknown scheme id; use names(age_schemes()) for available identifiers")
+    age_abort("Unknown scheme id; use names(list_age_schemes()) for available identifiers")
   }
   schemes[[id]]
 }

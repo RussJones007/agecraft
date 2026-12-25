@@ -307,7 +307,7 @@ a scheme before supplying it to `categorize_age()` through `by`:
 ``` r
 
 # List the age_group_schemes
-names(age_schemes())
+names(list_age_schemes())
 
 # Retrieve a scheme
 reporting_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")

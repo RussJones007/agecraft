@@ -60,7 +60,7 @@ test_that("BibTeX handles missing metadata and non-URL references honestly", {
     expect_match(text, paste0("Reference: ", reference %||% "unknown"),
                  fixed = TRUE)
   }
-  for (id in names(age_schemes())) {
+  for (id in names(list_age_schemes())) {
     expect_s3_class(utils::toBibtex(get_age_scheme(id)), "Bibtex")
   }
 })

@@ -66,7 +66,7 @@ provenance. Validation checks the structure and declared coverage of a
 scheme; it does not establish its suitability for a particular analysis
 or independently verify its source.
 
-\code{\link[=age_schemes]{age_schemes()}} reads a named list of scheme objects for direct use and IDE
+\code{\link[=list_age_schemes]{list_age_schemes()}} reads a named list of scheme objects for direct use and IDE
 completion. \code{\link[=get_age_scheme]{get_age_scheme()}}
 selects by ID. Set \code{options(agecraft.schemes_file = path)} to select a
 shared RDS registry; NULL uses the bundled registry. Each call reads the

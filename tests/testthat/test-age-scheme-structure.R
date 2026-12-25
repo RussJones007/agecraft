@@ -138,7 +138,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     expect_equal(as.data.frame(s)$start, c(0, 5, 11.5))
     expect_identical(serialize(s, NULL), before)
   }
-  for (id in names(age_schemes())) {
+  for (id in names(list_age_schemes())) {
     s <- get_age_scheme(id)
     expect_identical(validate_age_scheme(s), s)
     expect_no_error(format(scheme_intervals(s)[1]))

@@ -520,12 +520,12 @@ one category per observation. Use the long table to keep all memberships.
 
 A registry is a named list of complete schemes. The bundled registry
 contains fourteen. Each key matches its scheme's machine-readable `id`;
-`name` supplies a display title. Retrieve the list with `age_schemes()`
+`name` supplies a display title. Retrieve the list with `list_age_schemes()`
 or one scheme by ID with `get_age_scheme()`:
 
 ```{r registry}
-names(age_schemes())
-schemes <- age_schemes()
+names(list_age_schemes())
+schemes <- list_age_schemes()
 ili <- schemes$cdc_ilinet_2025
 categorize_age(age(c(2, 15, 40, 70), unit = "year"), by = ili)
 ili$source
@@ -630,7 +630,7 @@ and edition; local derivatives require their own source assessment.
 
 Install `mudnester` separately to use its public catalogue. Imports preserve
 numeric coordinates, labels and their order, including known inconsistencies.
-Use `agecraft::age_schemes()` for the bundled registry and
+Use `agecraft::list_age_schemes()` for the bundled registry and
 `mudnester::list_age_schemes()` for the external catalogue.
 
 ```{r mudnester-import, eval=requireNamespace("mudnester", quietly=TRUE)}

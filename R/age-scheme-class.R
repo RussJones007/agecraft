@@ -237,7 +237,7 @@ NULL
 #'   not part of its definition or provenance.
 #' @param verified Logical scalar; TRUE requires source, reference and version.
 #'   This records the caller's verification claim; the constructor cannot verify
-#'   an external source. See [age_schemes()] for built-in source verification details.
+#'   an external source. See [list_age_schemes()] for built-in source verification details.
 #' @return `age_scheme()` returns a validated `agecraft_scheme` object containing
 #'   the intervals and metadata. It also inherits from `agecraft_interval_scheme`.
 #'   `is_age_scheme()` returns a logical scalar checking class membership.

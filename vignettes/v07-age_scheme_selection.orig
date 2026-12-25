@@ -43,7 +43,7 @@ Supply ages in the documented coordinate. For exact calendar boundaries,
 construct a definition suited to the context.
 
 ```r
-schemes <- age_schemes()
+schemes <- list_age_schemes()
 names(schemes)
 chosen <- get_age_scheme("tx_dshs_reportable_disease_2022")
 as.data.frame(chosen)
@@ -54,10 +54,10 @@ The bundled registry is a named list at
 `system.file("extdata", "age-schemes.rds", package = "agecraft")`.
 Each scheme records its citation, provenance, edition, publication date
 where known, verification attestation, and notes. Retrieve the list with
-`age_schemes()`:
+`list_age_schemes()`:
 
 ```r
-schemes <- age_schemes()
+schemes <- list_age_schemes()
 schemes$epa_childhood_exposure_2005
 ```
 

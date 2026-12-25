@@ -195,7 +195,7 @@ summary(scheme)               # Coverage and validation summary
 format(scheme)                # One concise description
 summary(interval_definitions(scheme)) # Interval span and internal gaps
 
-age_schemes()            # Available built-in schemes
+list_age_schemes()            # Available built-in schemes
 ```
 
 ## 10. Compare interval coverage

@@ -136,7 +136,7 @@ scheme_intervals(scheme)         # Underlying intervals
 as.data.frame(scheme)         # Labels and numerical boundaries
 summary(scheme)               # Coverage and validation summary
 
-(scheme_list <- age_schemes())        # Available built-in schemes
+(scheme_list <- list_age_schemes())        # Available built-in schemes
 
 
 

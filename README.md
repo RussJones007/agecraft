@@ -234,14 +234,14 @@ completed-age interval `[18, 19)`.
 
 ### Supplied age scheme definitions
 
-`age_schemes()` returns eleven published external classifications and
+`list_age_schemes()` returns eleven published external classifications and
 three Agecraft-defined classifications. Each has an identifier, concise display
 name, purpose, provenance and source citation. EPA covers birth to <21 years;
 the others cover nonnegative ages. Units are years, months or days. The Diaz
 proposal uses an explicit 365-day year approximation; inspect normalization notes.
 
 ```r
-schemes <- age_schemes()
+schemes <- list_age_schemes()
 names(schemes)
 reporting_scheme <- get_age_scheme("cdc_ilinet_2025")
 categorize_age(visits$age, by = reporting_scheme)
@@ -250,7 +250,7 @@ categorize_age(visits$age, by = reporting_scheme)
 For IDE completion, assign the named registry list:
 
 ```r
-schemes <- age_schemes()
+schemes <- list_age_schemes()
 schemes$epa_childhood_exposure_2005
 ```
 
@@ -374,7 +374,7 @@ interval_definitions(cdc_ilinet_2025)
 units(cdc_ilinet_2025)
 ```
 
-`age_schemes()` returns a named list of fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v08-age-schemes.rmd).
+`list_age_schemes()` returns a named list of fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v08-age-schemes.rmd).
 
 Unit-bearing observations must use a supported simple time unit (second, minute, hour, day, week, month or year, including supported aliases). `as_age()` and classification functions reject compound, squared, inverse, dimensionless and non-time quantities before conversion or matching. For plain numeric ages with a known unit, use `age(x, unit = "year")` (or the appropriate supported unit).
 

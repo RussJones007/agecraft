@@ -145,7 +145,7 @@ The package is an **experimental**, S3/vctrs-oriented R package (R >= 4.1.0). It
 | Age value | S3 `agecraft_age` vector (`age()`, `as_age()`, `is_age()`) | Compact numeric observations with fractional precision and one unit per vector |
 | Age interval | S3 `agecraft_interval` vector built on `ivs` | Right-open interval boundaries, names, units, matching, comparisons, set operations |
 | Classification | `categorize_age()` | Match ages or interval observations to group intervals, return factors or intervals |
-| Reusable definitions | `age_schemes()` / `get_age_scheme()` | Fourteen documented source-specific or Agecraft-defined schemes |
+| Reusable definitions | `list_age_schemes()` / `get_age_scheme()` | Fourteen documented source-specific or Agecraft-defined schemes |
 | Scheme | S3 `agecraft_scheme` object | Compose an `agecraft_interval` vector with purpose, validation policy, provenance, and registry identity |
 
 **Design principle:** An `agecraft_scheme` **contains** an `agecraft_interval` vector. It does not inherit from `agecraft_interval` or replace the `ivs` interval engine. Schemes are small definitions shared across many observations, not an additional per-observation vector class.
@@ -211,7 +211,7 @@ constructor code generating the artifact. Objects contain their own intervals
 and compact metadata: identity, purpose, provenance, citation, reference,
 version, publication date, attestation and notes.
 
-`age_schemes()` reads and validates the selected file. `get_age_scheme()` selects
+`list_age_schemes()` reads and validates the selected file. `get_age_scheme()` selects
 one object. The option
 `agecraft.schemes_file` selects a complete external registry; NULL selects the
 bundled RDS. Reads are uncached, and invalid sources error without substitution.
@@ -247,7 +247,7 @@ returns all memberships, preserving original observation/category indices and
 distinguishing missing from unmatched observations. Both use the same private
 interval matching helper. Unitless observations are not silently assigned years.
 
-`age_schemes()` and `get_age_scheme()` read the same
+`list_age_schemes()` and `get_age_scheme()` read the same
 selected RDS registry. Citation and source qualifications reside in the scheme
 objects. See `age_scheme.md` for the current contract.
 

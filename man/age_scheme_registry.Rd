@@ -2,19 +2,19 @@
 % Please edit documentation in R/age-scheme-registry.R
 \name{age_scheme_registry}
 \alias{age_scheme_registry}
-\alias{age_schemes}
+\alias{list_age_schemes}
 \alias{get_age_scheme}
 \title{Choose and share documented age schemes}
 \usage{
-age_schemes()
+list_age_schemes()
 
 get_age_scheme(id)
 }
 \arguments{
-\item{id}{Exact, case-sensitive identifier from \code{names(age_schemes())}.}
+\item{id}{Exact, case-sensitive identifier from \code{names(list_age_schemes())}.}
 }
 \value{
-\code{age_schemes()} returns a named list of validated \code{agecraft_scheme}
+\code{list_age_schemes()} returns a named list of validated \code{agecraft_scheme}
 objects. Each list name equals the corresponding object's \code{id}.
 \code{get_age_scheme()} returns one scheme.
 }
@@ -32,8 +32,8 @@ same option, read the file on each call, and validate every scheme and key.
 Missing, unreadable or invalid configured files error; no fallback is used.
 An empty list is permitted.
 
-Assign \code{schemes <- age_schemes()} to use IDE completion on \verb{schemes$}.
-This local list is a snapshot: call \code{age_schemes()} again to read an updated
+Assign \code{schemes <- list_age_schemes()} to use IDE completion on \verb{schemes$}.
+This local list is a snapshot: call \code{list_age_schemes()} again to read an updated
 file. Local edits follow ordinary R value semantics and do not write to disk.
 Save a complete named list with \code{saveRDS(schemes, file)} to share it. When
 replacing a shared file, write a temporary file in the same directory first
@@ -49,7 +49,7 @@ fixed 365-day year approximation thereafter. WHO 2001 supplies age bands
 without standard-population weights.
 }
 \examples{
-schemes <- age_schemes()
+schemes <- list_age_schemes()
 epa <- schemes$epa_childhood_exposure_2005
 categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
 

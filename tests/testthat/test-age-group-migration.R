@@ -51,7 +51,7 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(sort(getNamespaceExports("agecraft")),
                    sort(c(setdiff(expected_exports, c("age_cat_iv", "list_age_schemes")), "has_overlaps", "categorize_age_from_dates",
                           "interval_definitions", "mixed_age_scheme", "is_mixed_age_scheme",
-                          "map_age_intervals", "age_schemes")))
+                          "map_age_intervals", "list_age_schemes")))
 })
 
 test_that("legacy interval records are not identified as assignments", {

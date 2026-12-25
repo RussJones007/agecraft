@@ -96,7 +96,7 @@ test_that("public imports are independent and edits track ancestry", {
   expect_identical(names(b$intervals), f$labels[[which(f$scheme == "abs_5yr")]])
   table <- mudnester_catalogue(); table$source[1L] <- "Edited"
   expect_identical(mudnester_catalogue()$source, f$source)
-  expect_identical(length(names(age_schemes())), 14L)
+  expect_identical(length(names(list_age_schemes())), 14L)
 })
 
 test_that("optional installed catalogue has exact import parity", {

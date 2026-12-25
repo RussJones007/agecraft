@@ -1,3 +1,15 @@
+## Scheme discovery rename — 2026-12-25
+
+`list_age_schemes()` replaces `age_schemes()` without a compatibility alias.
+This intentional pre-release rename distinguishes registry discovery from the
+`age_scheme()` constructor. The zero-argument signature, named list of validated
+scheme objects, file option, validation and read-on-each-call behavior are
+unchanged. `get_age_scheme()` uses the renamed loader. Earlier historical uses
+of `list_age_schemes()` referred to a removed metadata-table interface; the
+current function returns the complete named list, not a table. External
+`mudnester::age_schemes` data is unaffected. The release API fixture changes
+only the function name.
+
 ## Deprecated wrapper help topics — 2026-12-25
 
 `calc_age()`, `age_cat()`, and `age.cat()` remain exported with unchanged signatures and

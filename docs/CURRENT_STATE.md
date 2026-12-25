@@ -1,3 +1,32 @@
+## Scheme discovery rename — 2026-12-25
+
+Renamed `age_schemes()` to `list_age_schemes()` without an old-name alias.
+The function still returns the full named list of validated scheme objects,
+reads the selected RDS registry on every call, and honors
+`options(agecraft.schemes_file = path)`. `get_age_scheme()` uses the renamed
+loader. Constructors, class representations, registry contents and external
+`mudnester::age_schemes` data are unchanged. Earlier dated entries describe
+the historical names; an older removed `list_age_schemes()` returned a table,
+whereas the current function returns the named list.
+
+Updated references, examples, both vignette source forms and regression tests.
+The release API fixture was verified to differ only by this export/formals
+rename; S3 methods and class hierarchies are identical.
+
+Validation: roxygen documentation regenerated and registry help rendered to
+HTML. The full development suite passed 7,818 assertions with no failures or
+test warnings and one optional `mudnester` skip. R CMD check completed with
+zero errors, one warning and five notes, including successful examples,
+installed tests and vignette building/rebuilding. The warning reports the
+intentionally undocumented exports `calc_age`, `age_cat`, and `age.cat` from
+the preceding help cleanup. Notes concern remote clock verification,
+`experiments`, `age.cat` generic detection, `purrr_eval` registration and
+compiler flags. Optional suggestions were permitted to be unavailable and PDF
+manual generation was disabled. The check wrapper exited nonzero because of
+the warning. `git diff --check` passed. Logs:
+`/tmp/agecraft-scheme-rename-tests.log` and
+`/tmp/agecraft-scheme-rename-check.log`.
+
 ## Deprecated wrapper help topics — 2026-12-25
 
 Removed standalone help topics and pkgdown reference entries for `calc_age()`,
