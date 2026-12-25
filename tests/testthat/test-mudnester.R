@@ -5,7 +5,7 @@ test_that("offline imports preserve all coordinates and cut classification", {
   for (i in seq_len(nrow(fixture))) {
     row <- fixture[i, , drop = FALSE]
     expect_warning(s <- mudnester_convert_row(row, "0.7.8"), "clinical applicability")
-    g <- scheme_intervals(s)
+    g <- interval_definitions(s)
     b <- row$breaks[[1L]]
     unit <- if (as.character(row$age_unit) == "years") "year" else "day"
     expect_identical(ivs::iv_start(g), head(b, -1L))

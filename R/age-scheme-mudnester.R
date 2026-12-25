@@ -35,7 +35,7 @@
 #'   Catalogue definitions: copyright 2026 Nicolas Smoll, Sunshine Coast Hospital
 #'   and Health Service; mudnester is MIT licensed. See the installed package's
 #'   LICENSE and the upstream repository <https://github.com/nrsmoll/mudnester>.
-#' @seealso [age_scheme()], [scheme_intervals()], [list_age_schemes()]
+#' @seealso [age_scheme()], [interval_definitions()], [list_age_schemes()]
 #' @examples
 #' if (requireNamespace("mudnester", quietly = TRUE)) {
 #'   catalogue <- mudnester_catalogue()

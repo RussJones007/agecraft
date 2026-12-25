@@ -1,3 +1,33 @@
+## Consolidated interval definition access — 2026-12-25
+
+Removed `group_intervals()` and `scheme_intervals()` with no compatibility
+aliases. All current internal calls, user documentation, runnable examples and
+tests use `interval_definitions()`. Its existing S3 methods retain validation
+and metadata, including unused group definitions and normalized mixed-scheme
+intervals. No representations or matching algorithms change. Legacy objects
+with unsupported old class tags now reach the generic default rejection rather
+than a removed class-specific wrapper. Older dated entries retain the previous
+accessor names as history.
+
+The release API fixture removes only the two exports and their formals; all
+other exports, signatures, S3 methods and class hierarchies are unchanged.
+
+Validation: roxygen documentation regenerated; four affected help topics
+rendered to HTML and generated help contains no removed-accessor references.
+After updating the export-count assertion from 33 to 31, targeted API, accessor,
+legacy-object and class tests passed 296 assertions with no failures, warnings
+or skips. The final installed full suite passed 7,817 assertions with no
+failures or test warnings and one optional `mudnester` skip. R CMD check
+completed with zero errors, one warning and five notes; examples and vignette
+building/rebuilding passed. The warning is the intentional missing help for
+exported `calc_age`, `age_cat`, and `age.cat`. Notes concern remote clock
+verification, `experiments`, `age.cat` generic detection, `purrr_eval`
+registration and compiler flags. Optional suggestions were permitted to be
+unavailable and PDF manual generation was disabled. The check wrapper exited
+nonzero because of the warning. `git diff --check` passed. Logs:
+`/tmp/agecraft-accessor-removal-targeted.log` and
+`/tmp/agecraft-accessor-removal-final-check.log`.
+
 ## Scheme discovery rename — 2026-12-25
 
 Renamed `age_schemes()` to `list_age_schemes()` without an old-name alias.

@@ -56,7 +56,7 @@
 #'   Return columns and statuses remain unchanged: multiple rows identify
 #'   multiple memberships, while missing and unmatched retain separate statuses.
 #' @seealso [age_scheme()] for construction; [agecraft_scheme] and
-#'   [agecraft_mixed_scheme] for class behavior; [scheme_intervals()] for definitions.
+#'   [agecraft_mixed_scheme] for class behavior; [interval_definitions()] for definitions.
 #' @examples
 #' g <- age_interval(c(10, 15), c(20, 25), unit = "year")
 #' names(g) <- c("Group A", "Group B")
@@ -67,7 +67,7 @@
 classify_age_scheme <- function(ages, scheme,
                                 convert_units = c("age_to_group", "group_to_age", "none"),
                                 allow_approx = FALSE) {
-  groups <- scheme_intervals(scheme)
+  groups <- interval_definitions(scheme)
   convert_units <- match.arg(convert_units)
   if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
       !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {

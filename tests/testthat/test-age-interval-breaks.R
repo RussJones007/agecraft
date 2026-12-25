@@ -26,7 +26,7 @@ test_that("explicit cut points and direct numeric classification agree at bounda
   named <- age_interval(by = c(0, 5, Inf), unit = "year")
   names(named) <- c("Under 5", "5 and older")
   result <- categorize_age(age(c(0, 5, NA), unit = "year"), by = named)
-  expect_identical(group_intervals(result), named)
+  expect_identical(interval_definitions(result), named)
   expect_identical(as.character(result), c("Under 5", "5 and older", NA_character_))
 })
 
@@ -105,7 +105,7 @@ test_that("regular categorization defaults to an 80+ terminal band", {
   ages <- age(c(69, 70, 79.9, 80, 95), unit = "year")
   result <- categorize_age(ages, above.char = "+")
   expect_identical(as.character(result), c("60-69", "70-79", "70-79", "80+", "80+"))
-  expect_identical(group_intervals(result), age_interval(by = 10, unit = "year"))
+  expect_identical(interval_definitions(result), age_interval(by = 10, unit = "year"))
   expect_identical(as.character(categorize_age(ages, upper = 70, above.char = "+")),
                    c("60-69", "70+", "70+", "70+", "70+"))
   # Deprecated wrappers keep their names but follow the new default.

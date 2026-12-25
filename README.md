@@ -422,7 +422,7 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `interval_definitions()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. See the class guides for constructors and retained definitions.
+Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `interval_definitions()`. See the class guides for constructors and retained definitions.
 
 The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and explicit reconstruction is required for legacy records. See the [class reconstruction guide](docs/age_class_naming_migration.md).
 

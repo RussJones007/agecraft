@@ -41,7 +41,7 @@ test_that("table workflows retain class definitions and validate incompatible bi
   }
   expect_identical(dplyr::mutate(df, age = age + 1)$age, a + 1)
   summary <- dplyr::summarise(dplyr::group_by(df, category), count = dplyr::n(), .groups = "drop")
-  expect_identical(group_intervals(summary$category), bands)
+  expect_identical(interval_definitions(summary$category), bands)
   wrong <- df
   wrong$age <- age(c(0.5, 7, NA), unit = "day")
   expect_error(vctrs::vec_rbind(df, wrong), "incompatible units")

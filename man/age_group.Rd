@@ -3,22 +3,18 @@
 \name{age_group}
 \alias{age_group}
 \alias{is_age_group}
-\alias{group_intervals}
 \title{Construct age-group assignments from ages or category labels}
 \usage{
 age_group(x = character(), by, ..., intervals)
 
 is_age_group(x)
-
-group_intervals(x)
 }
 \arguments{
 \item{x}{A numeric or integer age vector, an \code{agecraft_age} vector, a numeric
 \code{units} vector, an \code{agecraft_interval} or bare \code{ivs_iv} vector of observed
 ranges, or existing category labels supplied as character or factor values.
 Missing values are allowed. Every non-missing label must match a category
-defined by \code{by}. For \code{is_age_group()} and \code{group_intervals()},
-an object to identify or an \code{agecraft_group} object to inspect, respectively.}
+defined by \code{by}. For \code{is_age_group()}, an object to identify.}
 
 \item{by}{Category definitions. For age values or observed ranges, supply
 an \code{agecraft_interval}, an \code{agecraft_scheme}, a single positive numeric
@@ -40,7 +36,7 @@ arguments. Existing positional and named interval-definition calls work.}
 length and observation names as \code{x}. Its levels retain unused categories
 and their defining intervals. \code{is_age_group()} returns a logical scalar;
 it identifies the class without fully validating metadata.
-\code{group_intervals()} returns one defining \code{agecraft_interval} per level,
+Use \code{\link[=interval_definitions]{interval_definitions()}} to retrieve one defining interval per level,
 including unused levels.
 }
 \description{
@@ -71,7 +67,7 @@ intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(intervals) <- c("Preschool", "School age", "Adult")
 groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
 is_age_group(groups)
-group_intervals(groups)
+interval_definitions(groups)
 age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
 age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
 age_group(c(2, 5, 30), by = 5, upper = 85)

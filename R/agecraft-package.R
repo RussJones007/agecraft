@@ -33,7 +33,7 @@
 #'
 #' Define ranges with [age_interval()], or convert numeric cutpoints with
 #' [as_age_interval()]. Use [categorize_age()] to assign observations to
-#' categories and [group_intervals()] to inspect the resulting category
+#' categories and [interval_definitions()] to inspect the resulting category
 #' definitions. [categorize_age_from_dates()] combines calculation and matching
 #' with an explicit reference date. Present unmatched ages warn by default;
 #' `options(agecraft.classify.unmatched = "allow")` opts out.
@@ -75,7 +75,7 @@
 #'
 #' groups <- categorize_age(ages, by = intervals)
 #' groups
-#' group_intervals(groups)
+#' interval_definitions(groups)
 #'
 #' @keywords internal
 "_PACKAGE"

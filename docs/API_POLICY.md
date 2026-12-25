@@ -1,3 +1,15 @@
+## Consolidated interval definition access — 2026-12-25
+
+`group_intervals()` and `scheme_intervals()` are removed without compatibility
+aliases by maintainer authorization. Call `interval_definitions()` instead.
+Its existing group, scheme and interval-vector methods retain their validation,
+empty-dots contract, return values and metadata. Group definitions remain
+level-aligned and include unused categories; scheme extraction does not transfer
+full provenance. Internal callers dispatch through the public generic. This is
+an intentional pre-release breaking removal of two exports and signatures;
+S3 registrations and representations are unchanged. Earlier dated entries
+record the superseded class-specific accessor policy.
+
 ## Scheme discovery rename — 2026-12-25
 
 `list_age_schemes()` replaces `age_schemes()` without a compatibility alias.

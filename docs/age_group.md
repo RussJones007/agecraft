@@ -8,7 +8,6 @@
 ## Shared inspection — 2026-12-11
 
 Use interval_definitions() for one defining interval per level, including unused levels.
-group_intervals() remains a compatible class-specific forwarding interface.
 units(group) returns symbolic definition units, not legacy observation units.
 These accessors validate without reclassification or structural mutation.
 
@@ -53,7 +52,7 @@ bare NA), dates, lists and tables are rejected. All successful methods return
 Existing `age_group(x, intervals)` positional calls and `intervals =` keyword
 calls remain supported; `intervals` is an alias for `by`, and supplying both
 errors. The default `x = character()` still constructs empty assignments.
-Retrieve definitions with group_intervals(). Empty definitions and observations
+Retrieve definitions with interval_definitions(). Empty definitions and observations
 are allowed. Definition intervals must be present. Duplicate identical intervals
 with the same label are collapsed by categorize_age for legacy factor behavior;
 identical intervals with distinct labels remain separate categories.

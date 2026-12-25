@@ -88,5 +88,5 @@ classify_age_scheme(age(c(12, 17, 30, NA), unit = "year"), s)
 }
 \seealso{
 \code{\link[=age_scheme]{age_scheme()}} for construction; \link{agecraft_scheme} and
-\link{agecraft_mixed_scheme} for class behavior; \code{\link[=scheme_intervals]{scheme_intervals()}} for definitions.
+\link{agecraft_mixed_scheme} for class behavior; \code{\link[=interval_definitions]{interval_definitions()}} for definitions.
 }

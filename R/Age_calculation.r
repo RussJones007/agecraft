@@ -304,13 +304,13 @@ age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
 #' @param above.char is the character used for the upper summary group.  It can be '>', '+', 'plus' and 'above'
 #' @rdname calculate_age
 #' @return For `categorize_age()`, an [age_group()] ordered factor by default,
-#'   retaining defining intervals through [group_intervals()]. Its `units`
+#'   retaining defining intervals through [interval_definitions()]. Its `units`
 #'   attribute records the original observation unit, normalized to a supported
 #'   unit name, when present. It does not specify the category boundaries' units
 #'   or necessarily the internal comparison unit. Factor integer codes identify
 #'   categories, not numerical ages. This attribute is not a complete or durable
 #'   provenance record; ordinary factor operations may discard it. Retain the
-#'   grouping definition or use `group_intervals()` for boundaries and units, or request
+#'   grouping definition or use `interval_definitions()` for boundaries and units, or request
 #'   `output = "interval"` to return matched `agecraft_interval` intervals in that
 #'   definition's units. Comparisons use group units with `"age_to_group"` and
 #'   observation units with `"group_to_age"`; the factor attribute always describes
@@ -344,7 +344,7 @@ categorize_age <- function(ages, lower = 0, upper = 80, by = 10,
     age_abort("allow_approx must be TRUE or FALSE")
   }
   scheme <- if (is_age_scheme(by)) by else NULL
-  if (!is.null(scheme)) by <- scheme_intervals(scheme)
+  if (!is.null(scheme)) by <- interval_definitions(scheme)
   if (is_age_interval(by)) {
     groups <- sort(by)
   } else {

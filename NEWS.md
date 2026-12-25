@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Remove `group_intervals()` and `scheme_intervals()`. Use
+  `interval_definitions()` for groups, schemes, and interval vectors. The
+  existing generic methods retain validation and interval metadata.
+
 * Rename `age_schemes()` to `list_age_schemes()` to distinguish registry
   discovery from the `age_scheme()` constructor. The named-list return value
   and registry-loading behavior are unchanged. No old-name alias is retained.

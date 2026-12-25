@@ -203,7 +203,7 @@ labels <- categorize_age(ages, by = as_age_interval(c(0, 5, 18, 65, Inf)))
 
 Current behavior:
 
-- Default `output = "factor"` returns an `agecraft_group` ordered-factor subclass with level-aligned `agecraft_interval` definitions available through `group_intervals()`.
+- Default `output = "factor"` returns an `agecraft_group` ordered-factor subclass with level-aligned `agecraft_interval` definitions available through `interval_definitions()`.
 - `output = "interval"` returns the matched `agecraft_interval` interval per observation.
 - Unmatched and missing ages produce missing assignments.
 - The default `multiple = "error"` rejects ages that match more than one group.
@@ -276,7 +276,7 @@ The roxygen text in `R/age-interval-coerce.R` still contains some older explanat
 ## Age-category assignments — 2026-11-11
 
 `categorize_age(output = "factor")` now returns `agecraft_group`, an ordered-factor
-subclass with level-aligned `agecraft_interval` definitions accessed by `group_intervals()`.
+subclass with level-aligned `agecraft_interval` definitions accessed by `interval_definitions()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
 Interval output is unchanged. Original ages and scheme

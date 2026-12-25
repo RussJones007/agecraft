@@ -26,7 +26,7 @@
 #' birth dates nor reference dates. Existing ordinary scheme defaults are
 #' unchanged.
 #' @section Inspection and editing:
-#' [interval_definitions()], [scheme_intervals()] and [units()] expose normalized day
+#' [interval_definitions()] and [units()] expose normalized day
 #' coordinates. Keep the scheme separately: assignments retain normalized
 #' intervals, not original bands or the conversion policy. Inspection and
 #' export formats are described below.

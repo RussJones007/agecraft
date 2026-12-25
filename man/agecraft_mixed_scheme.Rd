@@ -32,7 +32,7 @@ unchanged.
 
 \section{Inspection and editing}{
 
-\code{\link[=interval_definitions]{interval_definitions()}}, \code{\link[=scheme_intervals]{scheme_intervals()}} and \code{\link[=units]{units()}} expose normalized day
+\code{\link[=interval_definitions]{interval_definitions()}} and \code{\link[=units]{units()}} expose normalized day
 coordinates. Keep the scheme separately: assignments retain normalized
 intervals, not original bands or the conversion policy. Inspection and
 export formats are described below.

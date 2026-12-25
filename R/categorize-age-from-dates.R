@@ -67,7 +67,7 @@ categorize_age_from_dates <- function(birth_date, reference_date, by,
       !(inherits(reference_date, "Date") || inherits(reference_date, "POSIXct"))) {
     age_abort("birth_date and reference_date must be Date or POSIXct vectors")
   }
-  groups <- if (is_age_scheme(by)) scheme_intervals(by) else by
+  groups <- if (is_age_scheme(by)) interval_definitions(by) else by
   if (!is_age_interval(groups)) {
     age_abort("by must be an age_scheme or age_interval")
   }

@@ -40,7 +40,7 @@ time. Use \code{\link[=age]{age()}} to attach a known unit to numeric age values
 
 Define ranges with \code{\link[=age_interval]{age_interval()}}, or convert numeric cutpoints with
 \code{\link[=as_age_interval]{as_age_interval()}}. Use \code{\link[=categorize_age]{categorize_age()}} to assign observations to
-categories and \code{\link[=group_intervals]{group_intervals()}} to inspect the resulting category
+categories and \code{\link[=interval_definitions]{interval_definitions()}} to inspect the resulting category
 definitions. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} combines calculation and matching
 with an explicit reference date. Present unmatched ages warn by default;
 \code{options(agecraft.classify.unmatched = "allow")} opts out.
@@ -83,7 +83,7 @@ intervals <- as_age_interval(
 
 groups <- categorize_age(ages, by = intervals)
 groups
-group_intervals(groups)
+interval_definitions(groups)
 
 }
 \seealso{

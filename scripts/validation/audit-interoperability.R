@@ -34,7 +34,7 @@ for (column in c("age", "interval", "category")) {
 }
 record("dplyr arithmetic", identical(dplyr::mutate(df, age = age + 1)$age, a + 1))
 summary <- dplyr::summarise(dplyr::group_by(df, category), count = dplyr::n(), .groups = "drop")
-record("group definitions after summarise", identical(group_intervals(summary$category), bands))
+record("group definitions after summarise", identical(interval_definitions(summary$category), bands))
 record("serialization", identical(unserialize(serialize(df, NULL)), df))
 wrong <- df
 wrong$age <- age(c(0.5, 7, NA), unit = "day")
@@ -68,7 +68,7 @@ if (requireNamespace("data.table", quietly = TRUE)) {
   mixed <- suppressWarnings(data.table::rbindlist(list(
     data.table::data.table(category = groups), data.table::data.table(category = other))))
   record("data.table differing factor definitions lose the validated mapping",
-         inherits(tryCatch(group_intervals(mixed$category), error = identity), "error"),
+         inherits(tryCatch(interval_definitions(mixed$category), error = identity), "error"),
          limitation = TRUE)
 }
 result <- do.call(rbind, rows)

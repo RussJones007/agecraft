@@ -110,7 +110,7 @@ neutral names; no second classification engine or new generic was introduced.
 
 The existing four class representations remain. interval_definitions() provides validated
 identity or definition extraction; units() provides read-only symbolic-unit access.
-Both class-specific definition accessors remain compatible. New measured-age and
+Definition access uses the shared generic. New measured-age and
 interval summary classes are inspection results, not new data representations.
 Scheme format produces one description without changing print or provenance.
 See API_POLICY.md and api_review/api_refinement_implementation.md for contracts,
@@ -188,7 +188,7 @@ to retain class-aware binding and unit validation.
 
 ## 5. Classification and comparison — Current
 
-`categorize_age()` accepts numeric cut points, widths, or `agecraft_interval` definitions. It classifies using fractional age values and returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `group_intervals()`, or matched `agecraft_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.
+`categorize_age()` accepts numeric cut points, widths, or `agecraft_interval` definitions. It classifies using fractional age values and returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`, or matched `agecraft_interval` intervals (`output = "interval"`). Missing or unmatched observations remain missing.
 
 - Overlapping matches **error by default**; `multiple = "first"` or `"last"` selects in sorted interval order.
 - Unspecified group units inherit the input ages' unit; unitless ages cannot be matched to explicitly unit-bearing groups without resolution. `convert_units` governs direction/denial of conversion; month/year conversions and approximate calendar-to-finer conversions require explicit permission.
@@ -223,7 +223,7 @@ remain explicit. See `age_scheme_catalog.md`.
 
 `age_scheme()` constructs one S3 metadata object containing a named, nonempty,
 unit-bearing `agecraft_interval` vector. `is_age_scheme()`, `validate_age_scheme()`, and
-`scheme_intervals()` identify, validate, and access it. Printing, summary, and
+`interval_definitions()` identify, validate, and access it. Printing, summary, and
 data-frame inspection expose its identity, bounds, unit, provenance, coverage,
 gaps, and overlaps. Metadata is stored once per definition, not per observation.
 
@@ -326,7 +326,7 @@ not an independently authoritative built-in catalogue.
 ## Age-category assignments — 2026-11-11
 
 `categorize_age(output = "factor")` now returns `agecraft_group`, an ordered-factor
-subclass with level-aligned `agecraft_interval` definitions accessed by `group_intervals()`.
+subclass with level-aligned `agecraft_interval` definitions accessed by `interval_definitions()`.
 Readable labels, codes, unused categories, missing assignments and matching rules
 are retained. This intentionally changes exact class and attribute comparisons.
 Interval output is unchanged. Original ages and scheme

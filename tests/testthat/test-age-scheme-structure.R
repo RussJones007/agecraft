@@ -12,7 +12,7 @@ expect_scheme_rejects_groups <- function(g, pattern) {
   class(s) <- "agecraft_scheme"
   original <- serialize(s, NULL)
   expect_error(validate_age_scheme(s), pattern)
-  expect_error(scheme_intervals(s), pattern)
+  expect_error(interval_definitions(s), pattern)
   expect_error(categorize_age(age(1, unit = "second"), by = s), pattern)
   expect_error(classify_age_scheme(age(1, unit = "second"), s), pattern)
   expect_error(print(s), pattern)
@@ -122,7 +122,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     s <- age_scheme(g, "custom", "Custom", domain = c(0, Inf))
     before <- serialize(s, NULL)
     expect_identical(validate_age_scheme(s), s)
-    out <- scheme_intervals(s)
+    out <- interval_definitions(s)
     expect_identical(out, g)
     expect_identical(attr(out[c(3, 1)], "symbols"), symbols)
     expect_identical(names(out[c(3, 1)]), c("Older", "Young"))
@@ -141,8 +141,8 @@ test_that("validated schemes support ordinary operations and custom display symb
   for (id in names(list_age_schemes())) {
     s <- get_age_scheme(id)
     expect_identical(validate_age_scheme(s), s)
-    expect_no_error(format(scheme_intervals(s)[1]))
-    expect_equal(nrow(classify_age_scheme(age(1, unit = get_unit(scheme_intervals(s))), s)), 1)
+    expect_no_error(format(interval_definitions(s)[1]))
+    expect_equal(nrow(classify_age_scheme(age(1, unit = get_unit(interval_definitions(s))), s)), 1)
   }
 })
 

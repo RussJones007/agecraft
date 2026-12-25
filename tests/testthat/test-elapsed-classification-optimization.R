@@ -32,7 +32,7 @@ test_that("classification preserves complete definitions and assignment methods"
   names(expected) <- names(x)
   attr(expected,"units") <- "year"
   expect_identical(out,expected)
-  expect_identical(group_intervals(out),g)
+  expect_identical(interval_definitions(out),g)
   expect_identical(vctrs::vec_slice(out,1:2),out[1:2])
   expect_identical(c(out[1:2],out[3:6]),out)
   expect_identical(levels(categorize_age(age(numeric(),unit = "year"),by=g)),names(g))

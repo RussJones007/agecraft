@@ -13,5 +13,5 @@ benchmark_validation <- function(f, n, k, scenario, measure) {
     measure("construction", "group_kernel", n, k, scenario,
       function() agecraft:::new_age_group(codes, f$groups, labels)),
     measure("metadata", "scheme_intervals", n, k, scenario,
-      function() scheme_intervals(f$scheme)))
+      function() interval_definitions(f$scheme)))
 }

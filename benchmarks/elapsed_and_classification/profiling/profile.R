@@ -10,7 +10,7 @@ ns <- asNamespace("agecraft")
 options(agecraft.classify.unmatched="allow")
 funcs <- list(classification=function() categorize_age(f$ages,by=f$scheme),
  elapsed=function() calculate_age(f$births,f$reference,"week","numeric"),
- scheme_validation=function() scheme_intervals(f$scheme),
+ scheme_validation=function() interval_definitions(f$scheme),
  alignment=function() ns$age_align_units(f$ages,f$groups),
  locations=function() ns$age_interval_locations(f$ages,f$groups))
 locations <- funcs$locations()

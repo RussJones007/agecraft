@@ -14,8 +14,8 @@ test_that("renamed classes reproduce captured classification and interval defini
   expect_identical(as.character(x), old$labels)
   expect_identical(as.integer(x), old$codes)
   expect_identical(levels(x), levels(old$assignments))
-  expect_identical(group_intervals(x), g)
-  expect_identical(scheme_intervals(s), g)
+  expect_identical(interval_definitions(x), g)
+  expect_identical(interval_definitions(s), g)
   expect_identical(unclass(categorize_age(old$ages, by = s, output = "interval")),
                    unclass(old$matched))
   expect_identical(attr(x, "units"), attr(old$assignments, "units"))
@@ -37,10 +37,10 @@ test_that("renamed classes reproduce captured classification and interval defini
 test_that("final API exposes interval names and keeps factor assignments separate", {
   exports <- getNamespaceExports("agecraft")
   expect_true(all(c("age_interval", "as_age_interval", "is_age_interval",
-                    "compare_age_intervals", "scheme_intervals", "group_intervals",
+                    "compare_age_intervals", "interval_definitions",
                     "age_group", "is_age_group") %in% exports))
   expect_false(any(c("age_category", "category_intervals", "as.age_group", "is.age_group", "compare_age_groups",
-                     "category_groups", "scheme_groups") %in% exports))
+                     "category_groups", "scheme_groups", "group_intervals", "scheme_intervals") %in% exports))
   expect_identical(names(formals(age_scheme))[1], "intervals")
   expect_identical(names(formals(age_group)), c("x", "by", "...", "intervals"))
   expect_s3_class(categorize_age(age(c(0, 5)), by = age_interval(c(0, 5), c(5, Inf))),
@@ -53,6 +53,7 @@ test_that("final API exposes interval names and keeps factor assignments separat
 test_that("old stored schemas require explicit reconstruction", {
   old <- readRDS(test_path("fixtures", "age-class-naming", "baseline.rds"))
   expect_false(is_age_interval(old$intervals))
-  expect_error(scheme_intervals(old$scheme), "age_scheme")
-  expect_error(group_intervals(old$assignments), "age_interval structure")
+  expect_error(interval_definitions(old$scheme), "age_scheme")
+  expect_error(interval_definitions(old$assignments), "x must be an age_interval",
+               class = "agecraft_error")
 })

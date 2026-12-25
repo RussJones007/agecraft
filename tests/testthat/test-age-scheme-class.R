@@ -9,7 +9,7 @@ test_that("schemes preserve groups and validate coverage independently of overla
   s <- age_scheme(g, "test", "Test", domain = c(0, Inf))
   expect_true(is_age_scheme(s))
   expect_false(is_age_interval(s))
-  expect_identical(scheme_intervals(s), g)
+  expect_identical(interval_definitions(s), g)
   expect_identical(validate_age_scheme(s), s)
   expect_identical(unserialize(serialize(s, NULL)), s)
   overlap <- scheme_test_groups(c(0, 2), c(5, Inf))
@@ -62,6 +62,6 @@ test_that("scheme construction rejects malformed definitions and metadata", {
   s <- unclass(s)
   s$intervals <- unitless
   class(s) <- "agecraft_scheme"
-  expect_error(scheme_intervals(s))
+  expect_error(interval_definitions(s))
   expect_error(validate_age_scheme(structure(list(), class = "agecraft_scheme")), "fields")
 })

@@ -21,7 +21,7 @@ test_that("mixed schemes preserve definitions and capture dependency scales", {
   }
   expect_true(summary(s)$complete)
   expect_false(has_overlaps(s))
-  expect_identical(scheme_intervals(s), interval_definitions(s))
+  expect_identical(interval_definitions(s), s$intervals)
   expect_identical(get_unit(interval_definitions(s)), "day")
   expect_identical(units(s), units(s$intervals))
   expect_identical(unserialize(serialize(s, NULL)), s)
@@ -43,7 +43,7 @@ test_that("fixed rules give shared half-open boundaries without dates", {
   x <- age(c(cuts, NA_real_), unit = "day")
   assigned <- categorize_age(x, by = s, convert_units = "none")
   expect_identical(as.character(assigned), c(s$bands$label, NA_character_))
-  expect_identical(group_intervals(assigned), s$intervals)
+  expect_identical(interval_definitions(assigned), s$intervals)
   expect_identical(categorize_age(x, by = s, output = "interval"), s$intervals[c(1:5, NA)])
   all <- classify_age_scheme(x, s)
   expect_identical(all$group_index, c(1:5, NA_integer_))

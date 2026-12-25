@@ -46,7 +46,7 @@ test_that("interval output retains units inherited from observations", {
       expected <- as_age_interval(groups, unit = "day")[c(1, 2, NA, NA)]
       expect_identical(out, expected)
       assigned <- categorize_age(ages, by = groups, convert_units = direction)
-      expect_identical(group_intervals(assigned), as_age_interval(groups, unit = "day"))
+      expect_identical(interval_definitions(assigned), as_age_interval(groups, unit = "day"))
     }
     expect_identical(attr(categorize_age(ages[0], by = groups,
                                        output = "interval"), "unit"), "day")

@@ -242,7 +242,7 @@ NULL
 #'   the intervals and metadata. It also inherits from `agecraft_interval_scheme`.
 #'   `is_age_scheme()` returns a logical scalar checking class membership.
 #'   `validate_age_scheme()` invisibly returns the valid object or stops with
-#'   an error. `scheme_intervals()` returns its `agecraft_interval` definitions.
+#'   an error. `interval_definitions()` returns its `agecraft_interval` definitions.
 #' @details
 #' Scheme units must be second, minute, hour, day, week, month, or year.
 #' `allow_overlap = FALSE` rejects overlaps but permits gaps. Completeness is
@@ -267,7 +267,7 @@ NULL
 #'                      domain = c(0, Inf), purpose = "Illustrative reporting")
 #' is_age_scheme(scheme)
 #' validate_age_scheme(scheme)
-#' scheme_intervals(scheme)
+#' interval_definitions(scheme)
 #' @export
 age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
                        domain = NULL, purpose = NULL,
@@ -295,12 +295,6 @@ age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
 #' @param x An object to identify, validate, or inspect.
 #' @export
 is_age_scheme <- function(x) inherits(x, "agecraft_scheme")
-
-#' @rdname age_scheme
-#' @export
-scheme_intervals <- function(x) {
-  interval_definitions.agecraft_scheme(x)
-}
 
 #' @rdname age_scheme
 #' @export

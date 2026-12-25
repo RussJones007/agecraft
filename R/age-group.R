@@ -119,8 +119,7 @@ NULL
 #'   `units` vector, an `agecraft_interval` or bare `ivs_iv` vector of observed
 #'   ranges, or existing category labels supplied as character or factor values.
 #'   Missing values are allowed. Every non-missing label must match a category
-#'   defined by `by`. For `is_age_group()` and `group_intervals()`,
-#'   an object to identify or an `agecraft_group` object to inspect, respectively.
+#'   defined by `by`. For `is_age_group()`, an object to identify.
 #' @param by Category definitions. For age values or observed ranges, supply
 #'   an `agecraft_interval`, an `agecraft_scheme`, a single positive numeric
 #'   width, or numeric cut points, as in [categorize_age()]. For character or
@@ -137,7 +136,7 @@ NULL
 #'   length and observation names as `x`. Its levels retain unused categories
 #'   and their defining intervals. `is_age_group()` returns a logical scalar;
 #'   it identifies the class without fully validating metadata.
-#'   `group_intervals()` returns one defining `agecraft_interval` per level,
+#'   Use [interval_definitions()] to retrieve one defining interval per level,
 #'   including unused levels.
 #' @details Age values and observed ranges use the classification rules of
 #'   [categorize_age()], with factor output fixed internally. Boundaries are
@@ -161,7 +160,7 @@ NULL
 #' names(intervals) <- c("Preschool", "School age", "Adult")
 #' groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
 #' is_age_group(groups)
-#' group_intervals(groups)
+#' interval_definitions(groups)
 #' age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
 #' age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
 #' age_group(c(2, 5, 30), by = 5, upper = 85)
@@ -183,7 +182,7 @@ age_group <- function(x = character(), by, ..., intervals) {
 #' @exportS3Method
 age_group.character <- function(x, by, ...) {
   rlang::check_dots_empty()
-  intervals <- if (is_age_scheme(by)) scheme_intervals(by) else by
+  intervals <- if (is_age_scheme(by)) interval_definitions(by) else by
   validate_age_interval(intervals)
   labels <- age_interval_labels(intervals)
   if (anyNA(intervals) || anyNA(labels) || anyDuplicated(labels) ||
@@ -301,12 +300,6 @@ is_age_group <- function(x) {
     !inherits(x, "ivs_iv")
 }
 
-#' @rdname age_group
-#' @export
-group_intervals <- function(x) {
-  interval_definitions.agecraft_group(x)
-}
-
 #' @noRd
 #' @export
 `[.agecraft_group` <- function(x, i, ..., drop = FALSE) {
@@ -330,7 +323,7 @@ droplevels.agecraft_group <- function(x, exclude = NA, ...) {
     age_abort("age_group only supports exclude = NA; missing values are not categories")
   }
   used <- seq_along(levels(x)) %in% as.integer(x)
-  out <- new_age_group(match(as.integer(x), which(used)), group_intervals(x)[used],
+  out <- new_age_group(match(as.integer(x), which(used)), interval_definitions(x)[used],
                           levels(x)[used], attr(x, "units", exact = TRUE))
   names(out) <- names(x)
   out
@@ -345,7 +338,7 @@ droplevels.agecraft_group <- function(x, exclude = NA, ...) {
       (!identical(value, levels(x)) && setequal(value, levels(x)))) {
     age_abort("Use unique nonblank labels without reordering or merging categories")
   }
-  g <- group_intervals(x)
+  g <- interval_definitions(x)
   attr(x, "levels") <- value
   names(g) <- value
   attr(x, "intervals") <- g
@@ -394,8 +387,8 @@ rep.agecraft_group <- function(x, ...) {
 }
 
 age_group_common <- function(x, y) {
-  gx <- group_intervals(x)
-  gy <- group_intervals(y)
+  gx <- interval_definitions(x)
+  gy <- interval_definitions(y)
   if (!identical(levels(x), levels(y)) ||
       !identical(ivs::iv_start(gx), ivs::iv_start(gy)) ||
       !identical(ivs::iv_end(gx), ivs::iv_end(gy)) ||
@@ -425,7 +418,7 @@ c.agecraft_group <- function(..., recursive = FALSE) {
     names(out) <- names(x)
     out
   }))
-  out <- new_age_group(codes, group_intervals(ptype), levels(ptype), attr(ptype, "units"))
+  out <- new_age_group(codes, interval_definitions(ptype), levels(ptype), attr(ptype, "units"))
   names(out) <- names(codes)
   out
 }
@@ -443,7 +436,7 @@ vec_proxy.agecraft_group <- function(x, ...) {
 #' @exportS3Method vctrs::vec_restore
 vec_restore.agecraft_group <- function(x, to, ...) {
   reject_legacy_age_group(x)
-  out <- new_age_group(x, group_intervals(to), levels(to), attr(to, "units"))
+  out <- new_age_group(x, interval_definitions(to), levels(to), attr(to, "units"))
   names(out) <- names(x)
   validate_age_group(out)
   out
@@ -506,7 +499,7 @@ vec_ptype2.character.agecraft_group <- function(x, y, ...) vec_ptype2.agecraft_g
 #' @noRd
 #' @exportS3Method vctrs::vec_ptype_full
 vec_ptype_full.agecraft_group <- function(x, ...) {
-  unit <- attr(group_intervals(x), "unit", exact = TRUE)
+  unit <- attr(interval_definitions(x), "unit", exact = TRUE)
   if (is.null(unit)) unit <- "unspecified"
   paste0("age_group [", unit, "]")
 }
@@ -514,7 +507,7 @@ vec_ptype_full.agecraft_group <- function(x, ...) {
 #' @noRd
 #' @exportS3Method vctrs::vec_ptype_abbr
 vec_ptype_abbr.agecraft_group <- function(x, ...) {
-  unit <- attr(group_intervals(x), "unit", exact = TRUE)
+  unit <- attr(interval_definitions(x), "unit", exact = TRUE)
   if (is.null(unit)) unit <- "unk"
   paste0("aGrp-", unit)
 }

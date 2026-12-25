@@ -15,8 +15,6 @@
 #' @details All supplied methods validate their input without repair. Numeric,
 #'   character, ordinary factor and measured-age inputs are rejected; construct
 #'   definitions with [age_interval()] or [as_age_interval()] instead.
-#'   [group_intervals()] and [scheme_intervals()] remain class-specific
-#'   compatibility accessors with their existing validation behavior.
 #' @seealso [agecraft_interval], [agecraft_group], and [agecraft_scheme] for
 #'   definition units and supported operations;
 #'   [agecraft-classes] for the class relationships.

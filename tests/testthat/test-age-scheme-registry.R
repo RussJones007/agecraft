@@ -62,7 +62,7 @@ test_that("the catalog has exactly fourteen independent, explicitly named defini
     c(rep(TRUE, 5), rep(FALSE, 3), rep(TRUE, 6)))
   for (i in seq_along(expected$ids)) {
     s <- get_age_scheme(expected$ids[i])
-    g <- scheme_intervals(s)
+    g <- interval_definitions(s)
     expect_identical(s$id, expected$ids[i])
     expect_identical(s$name, expected$names[i])
     expect_identical(ivs::iv_start(g), head(expected$cuts[[i]], -1L))
@@ -170,14 +170,14 @@ test_that("new source boundaries and limitations remain explicit", {
     c(1L, 2L, 2L, 3L, 9L, 10L))
   expect_match(dri$notes, "two six-month periods", fixed = TRUE)
   diaz <- get_age_scheme("diaz_health_data_2021")
-  expect_length(scheme_intervals(diaz), 24)
+  expect_length(interval_definitions(diaz), 24)
   expect_identical(as.integer(categorize_age(
     age(c(6.999, 7, 27.999, 28, 364.999, 365, 36500), unit = "day"), by = diaz)),
     c(1L, 2L, 2L, 3L, 3L, 4L, 24L))
   expect_match(diaz$notes, "not an adopted WHO", fixed = TRUE)
   expect_match(diaz$notes, "365-day year approximation", fixed = TRUE)
   who <- get_age_scheme("who_world_standard_2001")
-  expect_length(scheme_intervals(who), 21)
+  expect_length(interval_definitions(who), 21)
   expect_identical(as.integer(categorize_age(age(c(85, 90, 95, 100)), by = who)),
                    18:21)
   expect_match(who$notes, "weights are not included", fixed = TRUE)

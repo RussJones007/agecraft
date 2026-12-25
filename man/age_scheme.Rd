@@ -3,7 +3,6 @@
 \name{age_scheme}
 \alias{age_scheme}
 \alias{is_age_scheme}
-\alias{scheme_intervals}
 \alias{validate_age_scheme}
 \title{Create and validate reusable age schemes}
 \usage{
@@ -26,8 +25,6 @@ age_scheme(
 )
 
 is_age_scheme(x)
-
-scheme_intervals(x)
 
 validate_age_scheme(x)
 }
@@ -88,7 +85,7 @@ not part of its definition or provenance.}
 the intervals and metadata. It also inherits from \code{agecraft_interval_scheme}.
 \code{is_age_scheme()} returns a logical scalar checking class membership.
 \code{validate_age_scheme()} invisibly returns the valid object or stops with
-an error. \code{scheme_intervals()} returns its \code{agecraft_interval} definitions.
+an error. \code{interval_definitions()} returns its \code{agecraft_interval} definitions.
 }
 \description{
 Use \code{age_scheme()} to keep named interval definitions with their purpose,
@@ -121,7 +118,7 @@ scheme <- age_scheme(intervals, "example", "Example age groups",
                      domain = c(0, Inf), purpose = "Illustrative reporting")
 is_age_scheme(scheme)
 validate_age_scheme(scheme)
-scheme_intervals(scheme)
+interval_definitions(scheme)
 }
 \seealso{
 \link{agecraft_scheme} for the class and supported operations;

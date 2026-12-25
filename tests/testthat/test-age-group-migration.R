@@ -33,11 +33,11 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(levels(x), old$levels)
   expect_identical(names(x), old$names)
   expect_identical(attr(x, "units"), old$units)
-  expect_identical(group_intervals(x), old$intervals)
+  expect_identical(interval_definitions(x), old$intervals)
   expect_identical(categorize_age(old$ages, by = old$scheme, output = "interval"), old$matched)
   expect_identical(classify_age_scheme(old$ages, old$scheme), old$memberships)
-  expect_identical(group_intervals(x[0]), old$intervals)
-  expect_identical(group_intervals(droplevels(x)), old$intervals[1:3])
+  expect_identical(interval_definitions(x[0]), old$intervals)
+  expect_identical(interval_definitions(droplevels(x)), old$intervals[1:3])
   expect_identical(as.character(c(x, x)), rep(old$labels, 2))
   expect_identical(as.character(vctrs::vec_c(x, x)), rep(old$labels, 2))
   # Explicitly reconstruct the captured assignment representation.
@@ -49,7 +49,7 @@ test_that("phase-two assignments match the committed phase-one results", {
     gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
   # Account for reviewed additions and removal alongside the historical baseline.
   expect_identical(sort(getNamespaceExports("agecraft")),
-                   sort(c(setdiff(expected_exports, c("age_cat_iv", "list_age_schemes")), "has_overlaps", "categorize_age_from_dates",
+                   sort(c(setdiff(expected_exports, c("age_cat_iv", "list_age_schemes", "group_intervals", "scheme_intervals")), "has_overlaps", "categorize_age_from_dates",
                           "interval_definitions", "mixed_age_scheme", "is_mixed_age_scheme",
                           "map_age_intervals", "list_age_schemes")))
 })
@@ -72,7 +72,8 @@ test_that("old interval tags do not register current assignment methods", {
   old <- legacy_interval()
   original <- serialize(old, NULL)
   expect_error(age_group(old, age_interval(0, 5)), "Legacy age_group interval object")
-  expect_error(group_intervals(old), "Legacy age_group interval object")
+  expect_error(interval_definitions(old), "x must be an age_interval",
+               class = "agecraft_error")
   methods <- getNamespaceInfo("agecraft", "S3methods")
   expect_false(any(methods[, 2] == "age_group"))
   expect_false(is_age_group(old))
@@ -87,10 +88,10 @@ test_that("guarded coercion and formatting preserve ordinary factor results", {
   expect_identical(as.integer(x), as.integer(ordinary))
   expect_identical(format(x), format(ordinary))
   expect_identical(format(x, justify = "right"), format(ordinary, justify = "right"))
-  expect_identical(group_intervals(vctrs::vec_slice(x, 2:1)), group_intervals(x))
+  expect_identical(interval_definitions(vctrs::vec_slice(x, 2:1)), interval_definitions(x))
   bound <- vctrs::vec_rbind(data.frame(x = x), data.frame(x = x))$x
   expect_identical(as.character(bound), rep(as.character(x), 2))
-  expect_identical(ivs::iv_start(group_intervals(bound)), ivs::iv_start(group_intervals(x)))
-  expect_identical(ivs::iv_end(group_intervals(bound)), ivs::iv_end(group_intervals(x)))
-  expect_identical(names(group_intervals(bound)), levels(x))
+  expect_identical(ivs::iv_start(interval_definitions(bound)), ivs::iv_start(interval_definitions(x)))
+  expect_identical(ivs::iv_end(interval_definitions(bound)), ivs::iv_end(interval_definitions(x)))
+  expect_identical(names(interval_definitions(bound)), levels(x))
 })

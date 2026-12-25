@@ -27,8 +27,6 @@ and reusable schemes.
 All supplied methods validate their input without repair. Numeric,
 character, ordinary factor and measured-age inputs are rejected; construct
 definitions with \code{\link[=age_interval]{age_interval()}} or \code{\link[=as_age_interval]{as_age_interval()}} instead.
-\code{\link[=group_intervals]{group_intervals()}} and \code{\link[=scheme_intervals]{scheme_intervals()}} remain class-specific
-compatibility accessors with their existing validation behavior.
 }
 \examples{
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
