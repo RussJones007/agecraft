@@ -1,3 +1,13 @@
+## Internal scheme validation — 2026-12-25
+
+`validate_age_scheme()` is now internal with no public help alias. Its
+implementation and internal call sites are unchanged. Constructors, registry
+loading and supported operations continue validating automatically;
+`interval_definitions()` retrieves validated definitions. This intentional
+pre-release API change removes only the validator export and public signature
+from the release fixture. No S3 methods, class representations or validation
+rules change. Earlier dated sections record the previous public interface.
+
 ## Consolidated interval definition access — 2026-12-25
 
 `group_intervals()` and `scheme_intervals()` are removed without compatibility

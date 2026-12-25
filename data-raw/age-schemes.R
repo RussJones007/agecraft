@@ -229,6 +229,6 @@ local({
     )
   )
   names(schemes) <- vapply(schemes, `[[`, character(1), "id", USE.NAMES = FALSE)
-  invisible(lapply(schemes, validate_age_scheme))
+  invisible(lapply(schemes, agecraft:::validate_age_scheme))
   saveRDS(schemes, "inst/extdata/age-schemes.rds", version = 3, compress = "xz")
 })

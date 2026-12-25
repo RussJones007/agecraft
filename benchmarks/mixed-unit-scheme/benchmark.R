@@ -53,7 +53,7 @@ results[[length(results) + 1L]] <- record(bench::mark(
   ordinary = age_scheme(ordinary_intervals, "ordinary", "Normalized day bands", domain = c(0, Inf)),
   iterations = 30, check = FALSE), 5, "construct five bands")
 results[[length(results) + 1L]] <- record(bench::mark(
-  mixed = validate_age_scheme(mixed), ordinary = validate_age_scheme(ordinary),
+  mixed = agecraft:::validate_age_scheme(mixed), ordinary = agecraft:::validate_age_scheme(ordinary),
   iterations = 30, check = FALSE), 5, "validate five bands")
 write.csv(do.call(rbind, results), file.path(path, "results.csv"), row.names = FALSE)
 write.csv(data.frame(implementation = c("mixed", "ordinary"),

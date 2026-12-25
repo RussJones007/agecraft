@@ -65,3 +65,8 @@ test_that("scheme construction rejects malformed definitions and metadata", {
   expect_error(interval_definitions(s))
   expect_error(validate_age_scheme(structure(list(), class = "agecraft_scheme")), "fields")
 })
+
+test_that("scheme validation remains internal", {
+  expect_false("validate_age_scheme" %in% getNamespaceExports("agecraft"))
+  expect_true(is.function(getFromNamespace("validate_age_scheme", "agecraft")))
+})

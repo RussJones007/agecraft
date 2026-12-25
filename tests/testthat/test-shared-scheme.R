@@ -114,6 +114,7 @@ test_that('public exports and signatures match the pre-change snapshot', {
   names(fields)[names(fields) == "organization"] <- "provenance"
   fields <- append(fields, list(publication_date = NULL), after = match("version", names(fields)))
   baseline$age_scheme <- as.pairlist(fields)
+  baseline$validate_age_scheme <- NULL
   baseline$group_intervals <- NULL
   baseline$scheme_intervals <- NULL
   baseline$age_schemes <- NULL

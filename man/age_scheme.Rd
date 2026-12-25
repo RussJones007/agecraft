@@ -3,7 +3,6 @@
 \name{age_scheme}
 \alias{age_scheme}
 \alias{is_age_scheme}
-\alias{validate_age_scheme}
 \title{Create and validate reusable age schemes}
 \usage{
 age_scheme(
@@ -25,8 +24,6 @@ age_scheme(
 )
 
 is_age_scheme(x)
-
-validate_age_scheme(x)
 }
 \arguments{
 \item{intervals}{A nonempty \code{agecraft_interval} vector with an explicit time unit and
@@ -78,14 +75,13 @@ domain, respectively. Use FALSE to acknowledge an intentional condition.
 These preferences are retained on the object for subsequent edits and are
 not part of its definition or provenance.}
 
-\item{x}{An object to identify, validate, or inspect.}
+\item{x}{An object to identify.}
 }
 \value{
 \code{age_scheme()} returns a validated \code{agecraft_scheme} object containing
 the intervals and metadata. It also inherits from \code{agecraft_interval_scheme}.
 \code{is_age_scheme()} returns a logical scalar checking class membership.
-\code{validate_age_scheme()} invisibly returns the valid object or stops with
-an error. \code{interval_definitions()} returns its \code{agecraft_interval} definitions.
+\code{\link[=interval_definitions]{interval_definitions()}} returns its validated \code{agecraft_interval} definitions.
 }
 \description{
 Use \code{age_scheme()} to keep named interval definitions with their purpose,
@@ -117,7 +113,6 @@ names(intervals) <- c("Children", "Adults", "Older adults")
 scheme <- age_scheme(intervals, "example", "Example age groups",
                      domain = c(0, Inf), purpose = "Illustrative reporting")
 is_age_scheme(scheme)
-validate_age_scheme(scheme)
 interval_definitions(scheme)
 }
 \seealso{

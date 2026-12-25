@@ -1,3 +1,29 @@
+## Internal scheme validation — 2026-12-25
+
+Removed the public export and help alias for `validate_age_scheme()`, retaining
+its implementation and all internal calls. Constructors, registry loading and
+supported operations validate automatically. Public documentation directs
+definition access through `interval_definitions()`. Developer registry-building
+and benchmark scripts explicitly access the private validator. Internal tests
+retain direct validation coverage; export inventories and the API fixture
+remove only the validator. No signatures of remaining exports, S3 methods,
+class representations or validation rules change.
+
+Validation: roxygen documentation regenerated and scheme help rendered to HTML.
+Parsed expressions in `R/age-scheme-class.R` are identical to the committed
+baseline. The API fixture differs only by the validator export/formals removal.
+Targeted tests passed 298 assertions; the full development and installed suites
+each passed 7,818 assertions with no failures or test warnings and one optional
+`mudnester` skip. R CMD check completed with zero errors, one warning and five
+notes; examples and vignette building/rebuilding passed. The warning reports
+the intentionally undocumented deprecated exports `calc_age`, `age_cat`, and
+`age.cat`. Notes concern remote clock verification, `experiments`, `age.cat`
+generic detection, `purrr_eval` registration and compiler flags. Optional
+suggestions were permitted to be unavailable and PDF manual generation was
+disabled; the check wrapper exited nonzero because of the warning.
+`git diff --check` passed. Logs: `/tmp/agecraft-internal-validator-tests.log`
+and `/tmp/agecraft-internal-validator-check.log`.
+
 ## Consolidated interval definition access — 2026-12-25
 
 Removed `group_intervals()` and `scheme_intervals()` with no compatibility

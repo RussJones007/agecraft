@@ -19,7 +19,8 @@ Built-ins declare their domain from their cut points, have complete coverage
 within that domain, and forbid overlap. EPA ends at 252 months; other built-ins
 extend to infinity.
 
-`validate_age_scheme()` validates structure, units, labels, bounds and metadata.
+Construction and supported operations validate structure, units, labels, bounds
+and metadata automatically.
 It cannot independently verify an external source. `verified = TRUE` requires
 source, reference and version and records a verification claim.
 

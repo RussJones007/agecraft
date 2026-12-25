@@ -160,7 +160,6 @@ export(map_age_intervals)
 export(mixed_age_scheme)
 export(mudnester_catalogue)
 export(valid_age_interval_symbol)
-export(validate_age_scheme)
 importFrom(Rcpp,evalCpp)
 importFrom(generics,
   as.factor,

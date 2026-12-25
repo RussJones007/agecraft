@@ -222,8 +222,9 @@ remain explicit. See `age_scheme_catalog.md`.
 ## 7. Implemented `agecraft_scheme` layer
 
 `age_scheme()` constructs one S3 metadata object containing a named, nonempty,
-unit-bearing `agecraft_interval` vector. `is_age_scheme()`, `validate_age_scheme()`, and
-`interval_definitions()` identify, validate, and access it. Printing, summary, and
+unit-bearing `agecraft_interval` vector. `is_age_scheme()` identifies the class;
+`interval_definitions()` validates and accesses its definitions. Construction and
+supported operations validate schemes automatically. Printing, summary, and
 data-frame inspection expose its identity, bounds, unit, provenance, coverage,
 gaps, and overlaps. Metadata is stored once per definition, not per observation.
 

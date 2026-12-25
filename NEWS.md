@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Make `validate_age_scheme()` internal. Scheme construction, registry loading
+  and supported operations continue to validate automatically. Use
+  `interval_definitions()` to retrieve validated scheme definitions.
+
 * Remove `group_intervals()` and `scheme_intervals()`. Use
   `interval_definitions()` for groups, schemes, and interval vectors. The
   existing generic methods retain validation and interval metadata.
