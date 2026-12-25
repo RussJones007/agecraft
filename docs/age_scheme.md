@@ -51,7 +51,7 @@ See [the catalog](age_scheme_catalog.md) for definitions and primary references.
 
 ## Inspection and classification
 
-`age_intervals()` and `scheme_intervals()` return validated definitions;
+`interval_definitions()` and `scheme_intervals()` return validated definitions;
 `units()` returns symbolic coordinate units. Keep the scheme for provenance.
 `format()` gives a concise description. `summary()` reports completeness,
 overlaps, gaps, domain and metadata. `as.data.frame()` gives one row per category

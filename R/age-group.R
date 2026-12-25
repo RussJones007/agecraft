@@ -33,13 +33,13 @@
 #' observed intervals; its default result is an `agecraft_group` object.
 #'
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
-#' available categories. [age_intervals()] retrieves one defining interval per
+#' available categories. [interval_definitions()] retrieves one defining interval per
 #' category, including unused categories, rather than one interval per
 #' observation. For matched intervals per observation, request `output =
 #' "interval"` from [categorize_age()]. [is_age_group()] identifies the
 #' assignment representation; it is not a full metadata validator.
 #'
-#' Definition units belong to the intervals returned by `age_intervals()`. An
+#' Definition units belong to the intervals returned by `interval_definitions()`. An
 #' optional observation-unit attribute on classified groups describes the
 #' original observations and can differ from the definition unit.
 #' @section Subsetting and replacement:
@@ -98,14 +98,14 @@
 #' Rebuild saved assignments with [age_group()] and their interval definitions.
 #' Objects with old class tags do not dispatch to the current group methods.
 #' @seealso [age_group()] for construction; [categorize_age()] for classification;
-#'   [age_intervals()] for definitions; [agecraft_interval] for interval
+#'   [interval_definitions()] for definitions; [agecraft_interval] for interval
 #' behavior;   [agecraft-classes] for the four class roles.
 #' @examples
 #' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- age_group(c("Adult", "Preschool", NA), intervals = bands)
 #' as.character(groups)     # One assignment per observation
-#' age_intervals(groups)  # One interval per available category
+#' interval_definitions(groups)  # One interval per available category
 #' droplevels(groups)       # Remove unused School age and its interval
 NULL
 
@@ -155,7 +155,7 @@ NULL
 #'   assignments from known labels. Logical values, dates, and tables are not
 #'   accepted as ages.
 #' @seealso [agecraft_group] for the class and supported operations;
-#'   [categorize_age()] to classify ages; [age_intervals()] for definition access.
+#'   [categorize_age()] to classify ages; [interval_definitions()] for definition access.
 #' @examples
 #' intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(intervals) <- c("Preschool", "School age", "Adult")
@@ -304,7 +304,7 @@ is_age_group <- function(x) {
 #' @rdname age_group
 #' @export
 group_intervals <- function(x) {
-  age_intervals.agecraft_group(x)
+  interval_definitions.agecraft_group(x)
 }
 
 #' @noRd

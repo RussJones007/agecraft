@@ -26,7 +26,7 @@
 #' birth dates nor reference dates. Existing ordinary scheme defaults are
 #' unchanged.
 #' @section Inspection and editing:
-#' [age_intervals()], [scheme_intervals()] and [units()] expose normalized day
+#' [interval_definitions()], [scheme_intervals()] and [units()] expose normalized day
 #' coordinates. Keep the scheme separately: assignments retain normalized
 #' intervals, not original bands or the conversion policy. Inspection and
 #' export formats are described below.
@@ -38,7 +38,7 @@
 #' domain together in one validated change. Other metadata edits follow
 #' [agecraft_scheme]. Serialization preserves factors and source bands;
 #' validation checks their agreement with normalized intervals without repair.
-#' Reconstructing with `age_scheme(age_intervals(x), ...)` deliberately drops
+#' Reconstructing with `age_scheme(interval_definitions(x), ...)` deliberately drops
 #' source units and fixed-duration policy, producing an ordinary day scheme.
 #' @section Display and inspection:
 #' `print(x)` validates the mixed scheme and shows its original bands and saved

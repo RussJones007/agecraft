@@ -274,7 +274,7 @@ classify_age_scheme(x, scheme) # Membership table
 #> 2           2   example           2 5 to under 18 matched  5-17
 #> 3           3   example           2 5 to under 18 matched  5-17
 
-age_intervals(scheme)         # Underlying intervals
+interval_definitions(scheme)         # Underlying intervals
 #> <age_interval (year) [3]>
 #> [1] 0-4  5-17 18+
 as.data.frame(scheme)         # Labels and numerical boundaries
@@ -303,7 +303,7 @@ summary(scheme)               # Coverage and validation summary
 #> <iv<double>[0]>
 format(scheme)                # One concise description
 #> [1] "Example age bands [example; 3 intervals; year; allow_overlap=FALSE]"
-summary(age_intervals(scheme)) # Interval span and internal gaps
+summary(interval_definitions(scheme)) # Interval span and internal gaps
 #> <age_interval summary (year)>
 #> Intervals: 3 | Nonmissing: 3 | Missing: 0 | Distinct: 3
 #> Min: 0 | Max: Inf

@@ -26,7 +26,7 @@ NULL
 #' An `agecraft_group` vector records one category assignment per observation as an
 #' ordered factor and retains the interval definition for each available
 #' category. [age_group()] constructs it from ages, observed ranges, or existing
-#' labels and definitions. [categorize_age()] also classifies ages. [age_intervals()]
+#' labels and definitions. [categorize_age()] also classifies ages. [interval_definitions()]
 #' retrieves those definitions, including unused categories. See [age_group class][age_group-class]
 #' for the representation and supported operations.
 #' @section Reusable classification definitions:
@@ -38,7 +38,7 @@ NULL
 #' its effective domain. The constructor's `allow_overlap = FALSE` prohibits
 #' overlaps but permits gaps; check `summary(x)$complete` separately. Its domain
 #' can be inferred from the interval span or specified explicitly; completeness
-#' is calculated. Use [age_scheme()] to construct one and [age_intervals()]
+#' is calculated. Use [age_scheme()] to construct one and [interval_definitions()]
 #' to retrieve its interval definitions. Schemes and groups contain intervals;
 #' neither inherits from the interval class. Its class reference also covers
 #' inspection, formatting and citation export. [mixed_age_scheme()] extends
@@ -59,7 +59,7 @@ NULL
 #' names(bands) <- c("Preschool", "School age", "Adult")
 #' groups <- categorize_age(ages, by = bands)
 #' as.character(groups)
-#' age_intervals(groups)
+#' interval_definitions(groups)
 #' scheme <- age_scheme(bands, "example", "Example age bands")
 #' categorize_age(ages, by = scheme)
 #' @name agecraft-classes

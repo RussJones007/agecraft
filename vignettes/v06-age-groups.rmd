@@ -63,7 +63,7 @@ has a missing age and therefore a missing assignment.
 ``` r
 class(records$group)
 #> [1] "agecraft_group" "ordered"        "factor"
-age_intervals(records$group)
+interval_definitions(records$group)
 #> <age_interval (year) [3]>
 #> [1] 0-4 5-9 10+
 ```
@@ -138,7 +138,7 @@ table(selected$group)
 #>
 #> 0-4 5-9 10+
 #>   1   2   0
-age_intervals(selected$group)
+interval_definitions(selected$group)
 #> <age_interval (year) [3]>
 #> [1] 0-4 5-9 10+
 ```
@@ -154,7 +154,7 @@ explicitly:
 observed_groups <- droplevels(selected$group)
 levels(observed_groups)
 #> [1] "0-4" "5-9"
-age_intervals(observed_groups)
+interval_definitions(observed_groups)
 #> <age_interval (year) [2]>
 #> [1] 0-4 5-9
 ```
@@ -176,9 +176,9 @@ renamed
 #> <age_group (year) [5]>
 #> [1] Under 5      5 through 9  5 through 9  10 and older <NA>
 #> Levels: Under 5 < 5 through 9 < 10 and older
-names(age_intervals(renamed))
+names(interval_definitions(renamed))
 #> [1] "Under 5"      "5 through 9"  "10 and older"
-age_intervals(renamed)
+interval_definitions(renamed)
 #> <age_interval (year) [3]>
 #> [1] 0-4 5-9 10+
 ```
@@ -270,7 +270,7 @@ infant_groups
 #> <age_group (week) [2]>
 #> [1] 0  1+
 #> Levels: 0 < 1+
-age_intervals(infant_groups)
+interval_definitions(infant_groups)
 #> <age_interval (week) [2]>
 #> [1] 0  1+
 units(infant_groups) # Definition weeks, rather than original observation days

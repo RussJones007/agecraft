@@ -8,8 +8,8 @@ bands <- data.frame(start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
                     end_unit = c("day", "day", "month", "year", "year"),
                     label = c("early", "late", "young", "older", "year_plus"))
 mixed <- mixed_age_scheme(bands, "mixed", "Mixed bands", domain = c(0, Inf))
-ordinary <- age_scheme(age_intervals(mixed), "ordinary", "Normalized day bands", domain = c(0, Inf))
-ordinary_intervals <- age_intervals(ordinary)
+ordinary <- age_scheme(interval_definitions(mixed), "ordinary", "Normalized day bands", domain = c(0, Inf))
+ordinary_intervals <- interval_definitions(ordinary)
 results <- list()
 record <- function(result, n, operation) {
   data.frame(n = n, operation = operation, implementation = as.character(result$expression),

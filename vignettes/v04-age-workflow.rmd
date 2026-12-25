@@ -334,7 +334,7 @@ identifies the CDC WONDER county population definition.
 
 ``` r
 five_year_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
-age_intervals(five_year_scheme)
+interval_definitions(five_year_scheme)
 #> <age_interval (year) [18]>
 #>  [1] 0-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54 55-59
 #> [13] 60-64 65-69 70-74 75-79 80-84 85+
@@ -406,7 +406,7 @@ reporting_scheme <- age_scheme(
   version = "Teaching example 1",
   notes = "Not an official surveillance classification; ages measured in years."
 )
-age_intervals(reporting_scheme)
+interval_definitions(reporting_scheme)
 #> <age_interval (year) [6]>
 #> [1] 0-4   5-17  18-44 45-64 65-84 85+
 ```

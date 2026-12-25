@@ -159,7 +159,7 @@ map_age_intervals <- function(source, target, unit = NULL) {
 # observations, dates and units vectors must not be mistaken for cut points.
 mapping_intervals <- function(x, unit, arg) {
   if (is_age_interval(x) || is_age_group(x) || is_age_scheme(x)) {
-    intervals <- age_intervals(x)
+    intervals <- interval_definitions(x)
   } else if (!is.object(x) && is.null(dim(x)) &&
              (is.character(x) || typeof(x) %in% c("integer", "double"))) {
     if (anyNA(x)) {

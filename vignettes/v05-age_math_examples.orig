@@ -189,11 +189,11 @@ scheme <- age_scheme(
 categorize_age(x, by = scheme)  # Ordered category factor
 classify_age_scheme(x, scheme) # Membership table
 
-age_intervals(scheme)         # Underlying intervals
+interval_definitions(scheme)         # Underlying intervals
 as.data.frame(scheme)         # Labels and numerical boundaries
 summary(scheme)               # Coverage and validation summary
 format(scheme)                # One concise description
-summary(age_intervals(scheme)) # Interval span and internal gaps
+summary(interval_definitions(scheme)) # Interval span and internal gaps
 
 age_schemes()            # Available built-in schemes
 ```

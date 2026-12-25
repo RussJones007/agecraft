@@ -78,5 +78,5 @@ age_group(c(2, 5, 30), by = 5, upper = 85)
 }
 \seealso{
 \link{agecraft_group} for the class and supported operations;
-\code{\link[=categorize_age]{categorize_age()}} to classify ages; \code{\link[=age_intervals]{age_intervals()}} for definition access.
+\code{\link[=categorize_age]{categorize_age()}} to classify ages; \code{\link[=interval_definitions]{interval_definitions()}} for definition access.
 }

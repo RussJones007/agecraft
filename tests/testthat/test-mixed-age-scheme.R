@@ -21,8 +21,8 @@ test_that("mixed schemes preserve definitions and capture dependency scales", {
   }
   expect_true(summary(s)$complete)
   expect_false(has_overlaps(s))
-  expect_identical(scheme_intervals(s), age_intervals(s))
-  expect_identical(get_unit(age_intervals(s)), "day")
+  expect_identical(scheme_intervals(s), interval_definitions(s))
+  expect_identical(get_unit(interval_definitions(s)), "day")
   expect_identical(units(s), units(s$intervals))
   expect_identical(unserialize(serialize(s, NULL)), s)
   expect_identical(validate_age_scheme(s), s)

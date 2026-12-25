@@ -273,7 +273,7 @@ An age exactly on a boundary belongs to the band that starts there.
 
 By default, `categorize_age()` returns an `agecraft_group` vector, an
 ordered-factor subclass whose levels follow interval order. You can use
-it directly in `table()` or add it to a data frame. Use `age_intervals()`
+it directly in `table()` or add it to a data frame. Use `interval_definitions()`
 to inspect the intervals behind its levels. If you need a matched
 `agecraft_interval` for each observation, set `output = "interval"`.
 
@@ -286,7 +286,7 @@ grouped
 #> Levels: 0-17 < 18-34 < 35-49 < 50-64 < 65 +
 
 # Intervals used
-age_intervals(grouped)
+interval_definitions(grouped)
 #> <age_interval (year) [5]>
 #> [1] 0-17  18-34 35-49 50-64 65 +
 
@@ -332,7 +332,7 @@ summary(reporting_scheme)
 #> <iv<double>[0]>
 
 # See the age_interval bands
-reporting_groups <- age_intervals(reporting_scheme)
+reporting_groups <- interval_definitions(reporting_scheme)
 head(reporting_groups)
 #> <age_interval (year) [6]>
 #> [1] 0-4   5-9   10-14 15-19 20-24 25-29

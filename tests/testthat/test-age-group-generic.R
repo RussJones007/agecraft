@@ -8,7 +8,7 @@ test_that("label dispatch preserves assignments and compatible constructor calls
   expect_identical(as.integer(expected), c(3L, 1L, NA_integer_))
   expect_identical(names(expected), names(labels))
   expect_identical(levels(expected), names(bands))
-  expect_identical(age_intervals(expected), bands)
+  expect_identical(interval_definitions(expected), bands)
   for (ordered in c(FALSE, TRUE)) {
     x <- factor(labels, levels = c("child", "infant", "unused"), ordered = ordered)
     expect_identical(age_group(x, by = bands), expected)

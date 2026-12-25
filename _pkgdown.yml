@@ -30,7 +30,7 @@ reference:
       - classify_age_scheme
   - title: Inspect values, definitions and provenance
     contents:
-      - age_intervals
+      - interval_definitions
   - title: Compare and reconcile interval coverage
     contents:
       - has_overlaps

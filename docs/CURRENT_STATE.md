@@ -1,3 +1,24 @@
+## Interval definition accessor rename — 2026-12-25
+
+Renamed `age_intervals()` to `interval_definitions()`, including its four S3
+methods, class-specific accessor delegation, examples and reference navigation.
+No old-name alias is retained; callers and custom methods must rename their
+uses. Validation and return behavior, constructors and class representations
+are unchanged. Earlier dated entries retain the historical name.
+
+Validation: `devtools::document()` completed; the full `devtools::test()` suite
+passed 7,813 assertions with no failures or test warnings and one optional
+`mudnester` skip. `devtools::check(document = FALSE, manual = FALSE)` completed
+with zero errors, zero warnings and six notes concerning remote clock
+verification, the existing `experiments` directory, `age.cat` method detection
+and usage markup, `purrr_eval` registration, and compiler flags. Examples,
+installed tests, vignette building and rebuilding passed. The unavailable
+optional suggestion was permitted with `_R_CHECK_FORCE_SUGGESTS_=false`.
+The API fixture was verified to differ only by accessor/method renaming;
+constructor and coercion source expressions are identical. The accessor help
+rendered to HTML, and `git diff --check` passed. Logs are in
+`/tmp/agecraft-accessor-tests.log` and `/tmp/agecraft-accessor-check.log`.
+
 ## Age construction and conversion — 2026-12-25
 
 Validation: the full development test suite passed with no test failures or

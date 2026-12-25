@@ -276,7 +276,7 @@ categorize_age(visits$age, by = 5, upper = 85)
 categorize_age(visits$age, by = c(0, 5, 18, 65, Inf))
 ```
 
-`categorize_age()` returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `age_intervals()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
+`categorize_age()` returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
 To keep one matched interval per observation, including repeats and missing assignments, request interval output:
 
@@ -370,7 +370,7 @@ ages <- age(c(2, 15, 40, 70, NA), unit = "year")
 categorize_age(ages, by = cdc_ilinet_2025)
 classify_age_scheme(ages, cdc_ilinet_2025)
 format(cdc_ilinet_2025)
-age_intervals(cdc_ilinet_2025)
+interval_definitions(cdc_ilinet_2025)
 units(cdc_ilinet_2025)
 ```
 
@@ -398,8 +398,8 @@ returns this class by default.
 ``` r
 groups <- age_interval(by = c(0, 5, 10, Inf), sep = " to ")
 categories <- age_group(c(2, 7, NA), by = groups)
-age_intervals(categories)
-age_intervals(droplevels(categories[1]))
+interval_definitions(categories)
+interval_definitions(droplevels(categories[1]))
 
 names(groups) <- c("Young", "School age", "Older")
 age_group(c("School age", "Young", NA), by = groups)
@@ -422,7 +422,7 @@ Use vctrs/dplyr binding when validating Agecraft vector metadata matters.
 
 ### Interval naming transition
 
-Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `age_intervals()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. See the class guides for constructors and retained definitions.
+Use `age_interval()` to define age ranges and `agecraft_group` for assigned categories. Schemes and categories expose definitions through `interval_definitions()`. The class-specific `scheme_intervals()` and `group_intervals()` remain available without deprecation warnings. See the class guides for constructors and retained definitions.
 
 The name `age_group` formerly described interval records. Old saved objects need reconstruction before use; `is_age_group()` identifies ordered-factor assignments, and explicit reconstruction is required for legacy records. See the [class reconstruction guide](docs/age_class_naming_migration.md).
 

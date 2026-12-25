@@ -24,15 +24,15 @@
 #' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Young", "School age", "Adult")
 #' assigned <- categorize_age(age(c(2, 30)), by = bands)
-#' age_intervals(assigned) # Includes the unused School age category
+#' interval_definitions(assigned) # Includes the unused School age category
 #' scheme <- age_scheme(bands, "example", "Example bands")
-#' age_intervals(scheme)
+#' interval_definitions(scheme)
 #' @export
-age_intervals <- function(x, ...) UseMethod("age_intervals")
+interval_definitions <- function(x, ...) UseMethod("interval_definitions")
 
 #' @noRd
 #' @exportS3Method
-age_intervals.default <- function(x, ...) {
+interval_definitions.default <- function(x, ...) {
   rlang::check_dots_empty()
   age_abort("x must be an age_interval, age_group or age_scheme",
             remedy = "Use age_interval() or as_age_interval() to construct definitions.")
@@ -40,7 +40,7 @@ age_intervals.default <- function(x, ...) {
 
 #' @noRd
 #' @exportS3Method
-age_intervals.agecraft_interval <- function(x, ...) {
+interval_definitions.agecraft_interval <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_interval(x)
   x
@@ -48,7 +48,7 @@ age_intervals.agecraft_interval <- function(x, ...) {
 
 #' @noRd
 #' @exportS3Method
-age_intervals.agecraft_group <- function(x, ...) {
+interval_definitions.agecraft_group <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_group(x)
   attr(x, "intervals", exact = TRUE)
@@ -56,7 +56,7 @@ age_intervals.agecraft_group <- function(x, ...) {
 
 #' @noRd
 #' @exportS3Method
-age_intervals.agecraft_scheme <- function(x, ...) {
+interval_definitions.agecraft_scheme <- function(x, ...) {
   rlang::check_dots_empty()
   validate_age_scheme(x)
   x$intervals

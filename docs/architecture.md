@@ -108,7 +108,7 @@ neutral names; no second classification engine or new generic was introduced.
 
 ## Generic integration — 2026-12-11
 
-The existing four class representations remain. age_intervals() provides validated
+The existing four class representations remain. interval_definitions() provides validated
 identity or definition extraction; units() provides read-only symbolic-unit access.
 Both class-specific definition accessors remain compatible. New measured-age and
 interval summary classes are inspection results, not new data representations.

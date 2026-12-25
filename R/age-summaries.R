@@ -40,7 +40,7 @@ print.agecraft_summary_age <- function(x, ..., digits = attr(x, "digits") %||% 3
 summary.agecraft_interval <- function(object, ..., digits = NULL, maxsum = 7L) {
   rlang::check_dots_empty()
   checkmate::assert_int(digits, lower = 1, upper = 22, null.ok = TRUE)
-  g <- age_intervals(object)
+  g <- interval_definitions(object)
   starts <- ivs::iv_start(g)
   ends <- ivs::iv_end(g)
   present <- !is.na(starts)

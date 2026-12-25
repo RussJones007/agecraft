@@ -22,8 +22,8 @@ test_that("constructors use package-prefixed classes and preserve external paren
       expect_false(predicates[[i]](objects[[j]]))
     }
   }
-  expect_identical(age_intervals(objects$group), intervals)
-  expect_identical(age_intervals(objects$scheme), intervals)
+  expect_identical(interval_definitions(objects$group), intervals)
+  expect_identical(interval_definitions(objects$scheme), intervals)
   expect_identical(lapply(objects[c("age", "interval", "scheme")],
                           function(x) class(summary(x))),
                    list(age = "agecraft_summary_age", interval = "agecraft_summary_interval",
@@ -42,7 +42,7 @@ test_that("unrelated objects with old class names are not Agecraft objects", {
     expect_false(is_age_interval(x))
     expect_false(is_age_group(x))
     expect_false(is_age_scheme(x))
-    expect_error(age_intervals(x), "x must be an age_interval")
+    expect_error(interval_definitions(x), "x must be an age_interval")
   }
   expect_error(validate_age_scheme(old[[4]]), "age_scheme")
 })

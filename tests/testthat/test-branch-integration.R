@@ -8,10 +8,10 @@ test_that("regular grouping reaches the compiled path with the shared boundaries
     expected <- findInterval(values, cuts)
     out <- categorize_age(age(values, unit = "year"), by = width, above.char = "+")
     expect_identical(as.integer(out), expected)
-    expect_identical(age_intervals(out), groups)
+    expect_identical(interval_definitions(out), groups)
     expect_identical(categorize_age(age(values, unit = "year"), by = groups), out)
     empty <- categorize_age(age(numeric(), unit = "year"), by = width, above.char = "+")
-    expect_identical(age_intervals(empty), groups)
+    expect_identical(interval_definitions(empty), groups)
   }
 })
 
@@ -28,7 +28,7 @@ test_that("mixed schemes map their saved day intervals without conversion", {
   saved <- unserialize(serialize(mixed, NULL))
   target <- age_interval(by = c(0, 30, Inf), unit = "day")
   mapped <- map_age_intervals(saved, target)
-  expect_identical(mapped$source, age_intervals(saved))
+  expect_identical(mapped$source, interval_definitions(saved))
   expect_identical(mapped$mapping$status, c("unique", "unique"))
   expect_identical(mapped$mapping$source_indices, list(1:2, 3L))
   expect_identical(map_age_intervals(target, saved)$mapping$status,
@@ -44,7 +44,7 @@ test_that("mixed schemes map their saved day intervals without conversion", {
                "incompatible units", class = "agecraft_error")
   expect_error(map_age_intervals(saved, target, unit = "month"),
                class = "agecraft_error_unit_conversion")
-  ordinary <- age_scheme(age_intervals(saved), "ordinary", "Ordinary days")
+  ordinary <- age_scheme(interval_definitions(saved), "ordinary", "Ordinary days")
   expect_error(categorize_age(age(1, unit = "month"), by = ordinary), "approximate")
   corrupt <- unclass(saved)
   corrupt$conversion_rules$factors[["month"]] <- 31
@@ -108,7 +108,7 @@ test_that("shared RDS registries retain mixed rules, metadata and endpoint table
     expect_identical(as.integer(categorize_age(age(c(0, 7, 30), unit = "day"), by = loaded)), 1:3)
     expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = loaded)),
                      c(1L, 3L, NA_integer_))
-    endpoints <- as.data.frame(age_intervals(loaded))
+    endpoints <- as.data.frame(interval_definitions(loaded))
     expect_identical(endpoints$start, c(0, 7, 30))
     expect_identical(endpoints$end, c(7, 30, Inf))
     expect_identical(endpoints$label, bands$label)

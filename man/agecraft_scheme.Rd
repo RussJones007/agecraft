@@ -199,7 +199,7 @@ g <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
 names(g) <- c("Children", "Adults", "Older adults")
 s <- age_scheme(g, "example", "Example bands")
 s
-age_intervals(s)
+interval_definitions(s)
 summary(s)
 # Illustrative overlapping definitions, without an external authority claim.
 g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")

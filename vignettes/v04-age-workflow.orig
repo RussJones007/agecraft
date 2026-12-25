@@ -254,7 +254,7 @@ identifies the CDC WONDER county population definition.
 
 ```{r documented-scheme}
 five_year_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
-age_intervals(five_year_scheme)
+interval_definitions(five_year_scheme)
 five_year_scheme[c("id", "source", "version", "verified")]
 
 records |>
@@ -298,7 +298,7 @@ reporting_scheme <- age_scheme(
   version = "Teaching example 1",
   notes = "Not an official surveillance classification; ages measured in years."
 )
-age_intervals(reporting_scheme)
+interval_definitions(reporting_scheme)
 ```
 
 Under 5 means `[0, 5)` years; 5–17 means `[5, 18)`. The lower bound is

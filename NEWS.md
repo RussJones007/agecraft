@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Rename `age_intervals()` to `interval_definitions()` to distinguish the
+  accessor from `age_interval()`. Update calls and custom S3 methods to the
+  new name; no compatibility alias is retained. Behavior is unchanged.
+
 * Make `age(x, y, unit, ...)` a generic for plain numeric ages and Date,
   POSIXct or POSIXlt starting dates. Date methods use `calculate_age()`;
   omitted reference values use today or the current instant. Numeric callers

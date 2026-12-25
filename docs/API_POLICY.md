@@ -1,3 +1,14 @@
+## Interval definition accessor rename — 2026-12-25
+
+The accessor `interval_definitions(x, ...)` replaces `age_intervals(x, ...)`
+to distinguish definition access from the `age_interval()` constructor. This is
+an intentional pre-release breaking rename with no compatibility alias. Callers
+and custom S3 methods must use the new generic name. The four supplied methods,
+validation, empty-dots contract and returned metadata are unchanged.
+`group_intervals()` and `scheme_intervals()` remain supported.
+`age_interval()` and `as_age_interval()` are unchanged. Earlier dated sections
+record the former name. The release API fixture records only this rename.
+
 ## Age construction and conversion — 2026-12-25
 
 `age(x = double(), y = Sys.Date(), unit = "year", ...)` dispatches on x.

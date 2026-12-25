@@ -32,7 +32,7 @@ unchanged.
 
 \section{Inspection and editing}{
 
-\code{\link[=age_intervals]{age_intervals()}}, \code{\link[=scheme_intervals]{scheme_intervals()}} and \code{\link[=units]{units()}} expose normalized day
+\code{\link[=interval_definitions]{interval_definitions()}}, \code{\link[=scheme_intervals]{scheme_intervals()}} and \code{\link[=units]{units()}} expose normalized day
 coordinates. Keep the scheme separately: assignments retain normalized
 intervals, not original bands or the conversion policy. Inspection and
 export formats are described below.
@@ -44,7 +44,7 @@ derivative. To change the boundaries, edit \code{bands}. Direct replacement of
 domain together in one validated change. Other metadata edits follow
 \link{agecraft_scheme}. Serialization preserves factors and source bands;
 validation checks their agreement with normalized intervals without repair.
-Reconstructing with \code{age_scheme(age_intervals(x), ...)} deliberately drops
+Reconstructing with \code{age_scheme(interval_definitions(x), ...)} deliberately drops
 source units and fixed-duration policy, producing an ordinary day scheme.
 }
 

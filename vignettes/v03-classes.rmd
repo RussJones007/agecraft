@@ -361,7 +361,7 @@ does not identify its cause.
 
 An `agecraft_group` stores integer category codes and readable levels,
 like an ordered factor. It also stores one interval definition per level,
-available through `age_intervals()`:
+available through `interval_definitions()`:
 
 
 ``` r
@@ -369,7 +369,7 @@ levels(visits$group)
 #> [1] "infant"       "1 to under 5" "5 and older"
 as.integer(visits$group)
 #> [1]  1  1  3  3 NA
-age_intervals(visits$group)
+interval_definitions(visits$group)
 #> <age_interval (year) [3]>
 #> [1] 0   1-4 5+
 ```
@@ -444,7 +444,7 @@ visit_scheme
 #> Allow overlap: FALSE | Unit: year | Groups: 3 | Verified: FALSE
 #> <age_interval (year) [3]>
 #> [1] 0   1-4 5+
-age_intervals(visit_scheme)
+interval_definitions(visit_scheme)
 #> <age_interval (year) [3]>
 #> [1] 0   1-4 5+
 ```
@@ -455,7 +455,7 @@ Its provenance fields can record the source, reference, provenance,
 edition, publication date, and verification status. Unknown information
 can remain unspecified. The visit records and assignments stay separate.
 
-Retrieve the interval definitions with `age_intervals()` and inspect
+Retrieve the interval definitions with `interval_definitions()` and inspect
 coverage and provenance with `summary()`.
 
 ### Locate the definition, purpose, and source
@@ -501,11 +501,11 @@ Each row describes an interval, with `start` and `end` in the reported
 `unit`. The final `Inf` marks the open-ended top group. The
 `scheme_metadata` attribute holds the remaining metadata. For interval
 operations, including classification, retrieve the vector with
-`age_intervals()`.
+`interval_definitions()`.
 
 | Concept | Supported representation or inspection |
 | --- | --- |
-| Bounds, endpoint rule, labels, units | `age_intervals(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
+| Bounds, endpoint rule, labels, units | `interval_definitions(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
 | Source and edition | `x$provenance`, `x$source`, `x$reference`, `x$version`, and `x$publication_date`; unknown information can remain `NULL`. |
 | Intended use and rationale | `x$purpose` and `x$notes`; there is no separate rationale or adaptation field. |
 | Domain and completeness | `x$domain` stores NULL for inference or explicit bounds; `summary(x)` reports effective bounds, `domain_inferred`, gaps and calculated completeness. |
@@ -579,7 +579,7 @@ provide their full construction and behavior contracts.
 
 ## Shared inspection operations
 
-`age_intervals()` retrieves existing definitions from an interval vector, assigned
+`interval_definitions()` retrieves existing definitions from an interval vector, assigned
 groups or a scheme; it does not parse labels. It includes unused category levels.
 `units()` reports measured-age units for ages and coordinate units for intervals,
 groups and schemes. Unspecified interval units return NULL. Keep the original
@@ -639,7 +639,7 @@ to classify later without birth dates. You can convert ages previously
 calculated in calendar months or years under this policy, but the result
 cannot recover exact elapsed durations.
 
-Use `age_intervals(mixed)` for normalized day intervals and
+Use `interval_definitions(mixed)` for normalized day intervals and
 `as.data.frame(mixed)` for normalized and original endpoints. Assignments
 retain day intervals but lose original units and conversion assumptions,
 so save the scheme with the outputs. See `?mixed_age_scheme` for rule

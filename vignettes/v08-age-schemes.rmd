@@ -233,7 +233,7 @@ units(result) # Category-definition days
 #>
 #> attr(,"class")
 #> [1] "symbolic_units"
-age_intervals(day_scheme) # boundaries remain in days
+interval_definitions(day_scheme) # boundaries remain in days
 #> <age_interval (day) [2]>
 #> [1] 0  1+
 categorize_age(hours, by = day_scheme, output = "interval") # matched day intervals
@@ -450,7 +450,7 @@ They describe fixed durations, not calendar anniversaries.
 
 Creating a mixed-unit scheme explicitly chooses this policy. The ordinary
 `age_scheme()` conversion safeguards still apply as described above.
-Retrieve normalized day intervals with `age_intervals(pediatric)` and
+Retrieve normalized day intervals with `interval_definitions(pediatric)` and
 coverage, provenance, and conversion metadata with `summary(pediatric)`.
 
 ### Retain elapsed-day ages
@@ -790,7 +790,7 @@ purposes, primary references and qualifications of the bundled schemes.
 
 ## Inspecting and changing a definition
 
-Use `age_intervals()` for intervals, `units()` for their coordinate unit,
+Use `interval_definitions()` for intervals, `units()` for their coordinate unit,
 `format()` for one concise description, `summary()` for coverage and provenance,
 and `as.data.frame()` for an inspection table. Its `scheme_metadata` attribute
 can be discarded by ordinary data-frame operations.

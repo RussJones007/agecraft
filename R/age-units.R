@@ -15,17 +15,17 @@ units.agecraft_age <- function(x) {
 #' @noRd
 #' @exportS3Method base::units
 units.agecraft_interval <- function(x) {
-  age_unit_symbol(get_unit(age_intervals(x)))
+  age_unit_symbol(get_unit(interval_definitions(x)))
 }
 
 #' @noRd
 #' @exportS3Method base::units
 units.agecraft_group <- function(x) {
-  age_unit_symbol(get_unit(age_intervals(x)))
+  age_unit_symbol(get_unit(interval_definitions(x)))
 }
 
 #' @noRd
 #' @exportS3Method base::units
 units.agecraft_scheme <- function(x) {
-  age_unit_symbol(get_unit(age_intervals(x)))
+  age_unit_symbol(get_unit(interval_definitions(x)))
 }

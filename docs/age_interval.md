@@ -7,7 +7,7 @@
 
 ## Shared inspection — 2026-12-11
 
-age_intervals(x) validates then returns the input interval vector unchanged.
+interval_definitions(x) validates then returns the input interval vector unchanged.
 units(x) returns symbolic coordinate units or NULL; unrecognized labels remain
 unvalidated symbols. summary(x) returns a list of counts, Min/Max/Unique_n, unit,
 overlaps, internal gaps and open-ended status. Gaps are relative to the enclosing
