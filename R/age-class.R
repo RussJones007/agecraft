@@ -1,30 +1,79 @@
-#' Fractional ages with completed-unit display
+#' Age vectors: values, units, and supported operations
 #'
-#' @aliases agecraft_age
+#' @name agecraft_age
 #' @description
-#' A numeric vctrs vector storing nonnegative fractional ages and one explicit
-#' time unit for the entire vector. Display uses completed units, but comparison,
-#' sorting and classification use the stored fractional values.
+#' An `agecraft_age` vector stores ages with one shared time unit. It is a
+#' numeric S3 vector built on vctrs. Each element is a nonnegative, finite
+#' age or a missing value; empty vectors are also supported.
 #'
-#' @param x A numeric vector for `age()`, or an age, numeric, or time-units vector
-#'   for `as_age()`. A `units` input must already carry a supported simple time
-#'   unit; compound, squared, inverse, dimensionless and non-time quantities are
-#'   rejected, including missing and empty inputs. Missing values are allowed;
-#'   negative and infinite ages are not.
-#' @param unit A single time unit: second, minute, hour, day, week, month, or year.
-#'   Common aliases are normalized. Defaults to year for numeric input and the
-#'   existing unit for age or units input.
-#' @param allow_approx Allow potentially approximate conversion between month and
-#'   year, or between either calendar unit and finer units. Defaults to FALSE.
-#'   TRUE permits numerical conversion using the units package, not birthdays.
-#' @param ... Reserved for future extensions.
-#' @details
-#' Plain numeric values acquire their unit through `age(x, unit = ...)` or
-#' `as_age(x, unit = ...)` (default year). A `units` object already has a unit:
-#' its complete expression must denote one supported simple time unit or alias.
-#' For example, `year/day`, `year^2`, `1/day`, dimensionless ratios, meters and
-#' kilograms are invalid ages. An explicit target unit or `allow_approx = TRUE`
-#' does not make an invalid dimensional expression valid.
+#' Ages keep their fractional values even when the display shows completed
+#' units. For example, 2.75 years displays as 2 by default, but calculations,
+#' comparisons, sorting, and classification use 2.75. Changing the display
+#' does not change the stored ages.
+#'
+#' @section Create an age vector:
+#' Use [age()] for plain numeric values, [as_age()] to convert supported
+#' inputs or change units, and [calculate_age()] to calculate ages from dates.
+#' Supported units are seconds, minutes, hours, days, weeks, months, and years.
+#' Use [is_age()] to check whether an object inherits from `agecraft_age`;
+#' this checks its class, not whether its values and metadata are valid.
+#'
+#' @section Display and formatting:
+#' `format(x, ..., fractional = getOption("agecraft.display.fractional", FALSE))`
+#' and `as.character(x, ..., fractional = ...)` return character labels with the
+#' same length, order and names as `x`. `fractional` must be a single non-missing
+#' logical value: FALSE floors ages to completed units; TRUE displays stored
+#' fractions. An explicit argument overrides the session option. Invalid option
+#' values error when the default is used. Formatting arguments such as `digits`,
+#' `nsmall` and `scientific` are forwarded to numeric `format()` with leading
+#' spaces trimmed. Printing shows the unit once in the class header; tibble
+#' headers use abbreviated labels such as `<age-year>`.
+#' Missing ages (NA or NaN) become `NA_character_`; empty input
+#' returns `character()`. Labels omit units and age metadata. Display rounding
+#' does not change the original ages and is not a lossless storage format.
+#' @section Numeric coercion:
+#' `as.numeric(x)` and `as.double(x)` extract stored fractional values;
+#' `as.integer(x)` truncates them to completed units. These are ordinary numeric
+#' vectors without the age class or unit. Use [as_age()] for unit conversion.
+#' @section Unit inspection:
+#' `units(x)` returns a `symbolic_units` object after validating the measured-age
+#' unit. Units-package symbol conventions apply (for example, day may display as
+#' `d`). This getter changes neither values nor metadata. There is no Agecraft
+#' unit-replacement method; use [as_age()] with its approximation safeguards.
+#' @section Calendar ages and unit conversion:
+#' [calculate_age()] constructs ages from dates, using calendar fractions for
+#' years and months and elapsed time for smaller units. [age_auto_unit()] and
+#' `calculate_age(output = "units")` still return completed units; wrapping those
+#' values cannot recover fractional precision. Converting fractional years to
+#' days is approximate and differs from calculating elapsed days from dates.
+#' Calendar month and year coordinates cannot generally be converted exactly
+#' without the original dates: fractional years use birthday-to-birthday days,
+#' whereas fractional months use month-anniversary days. Even multiplying years
+#' by twelve can differ from calculating calendar months. Near category boundaries
+#' this can change classification. For exact calendar classification, calculate
+#' age from the original dates directly in the scheme's unit.
+#' Month/year conversions require `allow_approx = TRUE`; this also applies to
+#' time-units input, since its calculation basis is not known.
+#' @section Arithmetic:
+#' Add or subtract plain numeric offsets in the age vector's unit, retaining
+#' fractional precision, names, class and unit. Numeric plus age is also supported;
+#' numeric minus age and age minus age are unsupported. Subtraction that would
+#' produce a negative age stops with an error. Offsets must be finite or missing.
+#'
+#' Adding two ages treats the right age as an elapsed offset, converts it to the
+#' left age's unit and returns that unit. This asymmetric unit policy applies only
+#' to arithmetic, not vctrs common types, concatenation or comparisons. Exact
+#' elapsed-unit conversions are automatic. Calendar conversions still require
+#' explicit opt-in: convert the right operand with
+#' `as_age(y, unit = ..., allow_approx = TRUE)` before addition. Operators do not
+#' silently opt into approximation. For example, two years plus six months can be
+#' written `age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)`.
+#'
+#' You can combine vectors of equal length, or use a single value with a vector
+#' of any length. Combining a single value with an empty vector gives an empty
+#' result. Missing values propagate.
+#' Multiplication, division, sums, logarithms and exponentials remain unsupported;
+#' extract numeric values explicitly for calculations outside this contract.
 #'
 #' @section Metadata preservation and interoperability:
 #' Names, units and precision survive slicing, sorting, repetition and binding.
@@ -38,39 +87,25 @@
 #' unit. Empty or all-missing extrema with `na.rm = TRUE`
 #' error because their infinite numeric results are not valid ages. Empty means
 #' and medians retain missing results.
-#' @section Arithmetic:
-#' Add or subtract plain numeric offsets in the age vector's unit, retaining
-#' fractional precision, names, class and unit. Numeric plus age is also supported;
-#' numeric minus age and age minus age are unsupported. Negative results error
-#' rather than being clamped to zero. Offsets must be finite or missing.
+#' @section Summary and inspection:
+#' `summary(x, ..., digits = NULL, quantile.type = 7, maxsum = 7L)` summarizes
+#' stored fractional values regardless of display settings. Dots must be empty.
+#' `quantile.type` selects the algorithm passed as `type` to [stats::quantile()].
+#' `maxsum` is accepted for `summary.data.frame()` compatibility and does not
+#' limit the statistics. `digits` is NULL or an integer from 1 to 22; it controls
+#' summary display without rounding stored statistics.
 #'
-#' Adding two ages treats the right age as an elapsed offset, converts it to the
-#' left age's unit and returns that unit. This asymmetric unit policy applies only
-#' to arithmetic, not vctrs common types, concatenation or comparisons. Exact
-#' elapsed-unit conversions are automatic. Calendar conversions still require
-#' explicit opt-in: convert the right operand with
-#' `as_age(y, unit = ..., allow_approx = TRUE)` before addition. Operators do not
-#' silently opt into approximation. For example, two years plus six months can be
-#' written `age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)`.
+#' The result is a list containing `statistics` (Min., 1st Qu., Median, Mean,
+#' 3rd Qu., Max.), the normalized character `unit`, and counts `n`,
+#' `n_nonmissing` and `n_missing`. NA and NaN both count as missing. Empty or
+#' all-missing input produces six NA statistics, including the mean, rather than
+#' a NaN mean. The summary is an inspection result, not an age vector.
 #'
-#' Operands use vctrs size rules: equal sizes or scalar recycling, including empty
-#' results when a scalar is combined with an empty vector. Missing values propagate.
-#' Multiplication, division, sums, logarithms and exponentials remain unsupported;
-#' extract numeric values explicitly for calculations outside this contract.
-#'
-#' [calculate_age()] constructs ages from dates, using calendar fractions for
-#' years and months and elapsed time for smaller units. [age_auto_unit()] and
-#' calculate_age(output = "units") still return completed units; wrapping those
-#' values cannot recover fractional precision. Converting fractional years to
-#' days is approximate and differs from calculating elapsed days from dates.
-#' Calendar month and year coordinates cannot generally be converted exactly
-#' without the original dates: fractional years use birthday-to-birthday days,
-#' whereas fractional months use month-anniversary days. Even multiplying years
-#' by twelve can differ from calculating calendar months. Near category boundaries
-#' this can change classification. For exact calendar classification, calculate
-#' age from the original dates directly in the scheme's unit.
-#' Month/year conversions require `allow_approx = TRUE`; this also applies to
-#' time-units input, since its calculation basis is not known.
+#' For a summary result `s`, `format(s, ..., digits = ...)` returns a named
+#' character vector with one entry per list field; the statistics entry contains
+#' all six labeled values. `print(s, ..., digits = ...)` invisibly returns `s`.
+#' Both require empty dots. Their default digits use the summary's saved setting,
+#' or 3 when none was supplied.
 #' @section Factor conversion:
 #' Base `as.factor()` and `as.ordered()` use character labels, so their levels
 #' can depend on the fractional-display option. For example, ages 1.2 and 1.8
@@ -93,65 +128,77 @@
 #' avoids additional classification-time conversion; it cannot recover precision
 #' lost in earlier conversions. See the age-schemes vignette for an 11-second
 #' boundary example (`vignette("v08-age-schemes", package = "agecraft")`).
-#' @return `age()` and `as_age()` return an age vector. `is_age()` returns a scalar
-#'   logical indicating whether `x` inherits from `agecraft_age`.
-#' @seealso [calculate_age()] for dates; [categorize_age()] for classification;
-#'   [agecraft-classes] for the four class roles.
-#' @section Display and formatting:
-#' `format(x, ..., fractional = getOption("agecraft.display.fractional", FALSE))`
-#' and `as.character(x, ..., fractional = ...)` return character labels with the
-#' same length, order and names as `x`. `fractional` must be a single non-missing
-#' logical value: FALSE floors ages to completed units; TRUE displays stored
-#' fractions. An explicit argument overrides the session option. Invalid option
-#' values error when the default is used. Formatting arguments such as `digits`,
-#' `nsmall` and `scientific` are forwarded to numeric `format()` with leading
-#' spaces trimmed. Printing shows the unit once in the class header; tibble
-#' headers use abbreviated labels such as `<age-year>`.
-#' Missing ages (NA or NaN) become `NA_character_`; empty input
-#' returns `character()`. Labels omit units and age metadata. Display rounding
-#' does not change the original ages and is not a lossless storage format.
-#' @section Summary and inspection:
-#' `summary(x, ..., digits = NULL, quantile.type = 7, maxsum = 7L)` summarizes
-#' stored fractional values regardless of display settings. Dots must be empty.
-#' `quantile.type` selects the algorithm passed as `type` to [stats::quantile()].
-#' `maxsum` is accepted for `summary.data.frame()` compatibility and does not
-#' limit the statistics. `digits` is NULL or an integer from 1 to 22; it controls
-#' summary display without rounding stored statistics.
-#'
-#' The result is a list containing `statistics` (Min., 1st Qu., Median, Mean,
-#' 3rd Qu., Max.), the normalized character `unit`, and counts `n`,
-#' `n_nonmissing` and `n_missing`. NA and NaN both count as missing. Empty or
-#' all-missing input produces six NA statistics, including the mean, rather than
-#' a NaN mean. The summary is an inspection result, not an age vector.
-#'
-#' For a summary result `s`, `format(s, ..., digits = ...)` returns a named
-#' character vector with one entry per list field; the statistics entry contains
-#' all six labeled values. `print(s, ..., digits = ...)` invisibly returns `s`.
-#' Both require empty dots. Their default digits use the summary's saved setting,
-#' or 3 when none was supplied.
-#' @section Numeric coercion:
-#' `as.numeric(x)` and `as.double(x)` extract stored fractional values;
-#' `as.integer(x)` truncates them to completed units. These are ordinary numeric
-#' vectors without the age class or unit. Use [as_age()] for unit conversion.
-#' @section Unit inspection:
-#' `units(x)` returns a `symbolic_units` object after validating the measured-age
-#' unit. Units-package symbol conventions apply (for example, day may display as
-#' `d`). This getter changes neither values nor metadata. There is no Agecraft
-#' unit-replacement method; use [as_age()] with its approximation safeguards.
+#' @seealso [age()] and [as_age()] for construction and conversion;
+#'   [calculate_age()] for ages from dates; [categorize_age()] for assigning
+#'   age groups; [agecraft-classes] for the four class roles.
 #' @examples
-#' x <- age(c(1.2, 1.8, 2.5, NA), "year")
+#' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
+#' x
+#' as.numeric(x)
 #' as.character(x, fractional = TRUE, nsmall = 2)
 #' summary(x, digits = 4)$statistics
 #' units(x)
+#'
+#' # Classify stored ages using interval boundaries.
+#' intervals <- age_interval(by = c(0, 1.5, 3), unit = "year")
+#' categorize_age(x, by = intervals)
+NULL
+
+#' Create and convert age vectors
+#'
+#' @description
+#' Use `age()` to create ages from numeric values and a time unit. Use
+#' `as_age()` to convert existing ages to another unit, or to create ages
+#' from numeric values or supported `units` vectors. Use `is_age()` to
+#' check whether an object is an Agecraft age vector.
+#'
+#' Ages retain fractional values but display completed units by default.
+#' See [agecraft_age] for display, arithmetic, summaries, and other supported
+#' operations. All ages in a vector share one time unit. Missing values are
+#' allowed; negative and infinite ages are not.
+#'
+#' @param x For `age()`, a numeric vector of ages. For `as_age()`, an
+#'   existing Agecraft age vector, a numeric vector, or a `units` vector
+#'   carrying a supported time unit. Missing values are allowed.
+#'   Units must describe a single time unit, such as days or years.
+#'   Compound units such as `year/day`, squared or inverse units,
+#'   dimensionless quantities, and non-time units are rejected, even
+#'   when the input is empty or contains only missing values.
+#' @param unit The time unit for the result: `"second"`, `"minute"`,
+#'   `"hour"`, `"day"`, `"week"`, `"month"`, or `"year"`. Common aliases
+#'   are accepted and converted to these names. Numeric input defaults
+#'   to years. Age and `units` input retain their existing unit unless
+#'   you supply another.
+#' @param allow_approx Whether to permit approximate unit conversion.
+#'   Defaults to `FALSE`. Set to `TRUE` when converting between months
+#'   and years, or between either calendar unit and smaller units such
+#'   as days. These conversions use numerical conversion factors from
+#'   the units package; they do not calculate calendar age from dates.
+#' @param ... Reserved for future extensions.
+#'
+#' @return `age()` and `as_age()` return an `agecraft_age` vector with
+#'   one time unit and fractional age values. `is_age()` returns `TRUE`
+#'   if `x` inherits from `agecraft_age`, and `FALSE` otherwise.
+#' @details
+#' For exact calendar ages, keep the birth and reference dates and use
+#' [calculate_age()] directly in the unit you need. Numerical unit conversion
+#' cannot generally recover calendar months or years from an existing age.
+#' `allow_approx = TRUE` permits conversion; it does not make it exact or
+#' allow unsupported input units.
+#'
+#' @seealso [agecraft_age] for the age-vector class and supported operations;
+#'   [calculate_age()] for ages from dates; [categorize_age()] for age groups.
 #' @export
 #' @examples
-#' x <- age(c(0.02, 0.5, 2.75, NA), unit = "year")
+#' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 #' x
-#' as.numeric(x)
-#' format(x, fractional = TRUE)
-#' groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3), unit = "year")
-#' names(groups) <- c("Neonate", "Infant", "Toddler")
-#' categorize_age(x, by = groups)
+#' is_age(x)
+#'
+#' # Convert elapsed-time units.
+#' as_age(age(c(7, 14), unit = "day"), unit = "week")
+#'
+#' # Calendar-unit conversion requires explicit consent.
+#' as_age(x, unit = "month", allow_approx = TRUE)
 age <- function(x = double(), unit = "year") {
   if (is.object(x) || !is.null(dim(x)) || !(is.double(x) || is.integer(x))) {
     age_abort("x must be a plain numeric vector; use as_age() for conversion")

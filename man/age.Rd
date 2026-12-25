@@ -2,10 +2,9 @@
 % Please edit documentation in R/age-class.R
 \name{age}
 \alias{age}
-\alias{agecraft_age}
 \alias{is_age}
 \alias{as_age}
-\title{Fractional ages with completed-unit display}
+\title{Create and convert age vectors}
 \usage{
 age(x = double(), unit = "year")
 
@@ -14,185 +13,63 @@ is_age(x)
 as_age(x, unit = NULL, allow_approx = FALSE, ...)
 }
 \arguments{
-\item{x}{A numeric vector for \code{age()}, or an age, numeric, or time-units vector
-for \code{as_age()}. A \code{units} input must already carry a supported simple time
-unit; compound, squared, inverse, dimensionless and non-time quantities are
-rejected, including missing and empty inputs. Missing values are allowed;
-negative and infinite ages are not.}
+\item{x}{For \code{age()}, a numeric vector of ages. For \code{as_age()}, an
+existing Agecraft age vector, a numeric vector, or a \code{units} vector
+carrying a supported time unit. Missing values are allowed.
+Units must describe a single time unit, such as days or years.
+Compound units such as \code{year/day}, squared or inverse units,
+dimensionless quantities, and non-time units are rejected, even
+when the input is empty or contains only missing values.}
 
-\item{unit}{A single time unit: second, minute, hour, day, week, month, or year.
-Common aliases are normalized. Defaults to year for numeric input and the
-existing unit for age or units input.}
+\item{unit}{The time unit for the result: \code{"second"}, \code{"minute"},
+\code{"hour"}, \code{"day"}, \code{"week"}, \code{"month"}, or \code{"year"}. Common aliases
+are accepted and converted to these names. Numeric input defaults
+to years. Age and \code{units} input retain their existing unit unless
+you supply another.}
 
-\item{allow_approx}{Allow potentially approximate conversion between month and
-year, or between either calendar unit and finer units. Defaults to FALSE.
-TRUE permits numerical conversion using the units package, not birthdays.}
+\item{allow_approx}{Whether to permit approximate unit conversion.
+Defaults to \code{FALSE}. Set to \code{TRUE} when converting between months
+and years, or between either calendar unit and smaller units such
+as days. These conversions use numerical conversion factors from
+the units package; they do not calculate calendar age from dates.}
 
 \item{...}{Reserved for future extensions.}
 }
 \value{
-\code{age()} and \code{as_age()} return an age vector. \code{is_age()} returns a scalar
-logical indicating whether \code{x} inherits from \code{agecraft_age}.
+\code{age()} and \code{as_age()} return an \code{agecraft_age} vector with
+one time unit and fractional age values. \code{is_age()} returns \code{TRUE}
+if \code{x} inherits from \code{agecraft_age}, and \code{FALSE} otherwise.
 }
 \description{
-A numeric vctrs vector storing nonnegative fractional ages and one explicit
-time unit for the entire vector. Display uses completed units, but comparison,
-sorting and classification use the stored fractional values.
+Use \code{age()} to create ages from numeric values and a time unit. Use
+\code{as_age()} to convert existing ages to another unit, or to create ages
+from numeric values or supported \code{units} vectors. Use \code{is_age()} to
+check whether an object is an Agecraft age vector.
+
+Ages retain fractional values but display completed units by default.
+See \link{agecraft_age} for display, arithmetic, summaries, and other supported
+operations. All ages in a vector share one time unit. Missing values are
+allowed; negative and infinite ages are not.
 }
 \details{
-Plain numeric values acquire their unit through \code{age(x, unit = ...)} or
-\code{as_age(x, unit = ...)} (default year). A \code{units} object already has a unit:
-its complete expression must denote one supported simple time unit or alias.
-For example, \code{year/day}, \code{year^2}, \code{1/day}, dimensionless ratios, meters and
-kilograms are invalid ages. An explicit target unit or \code{allow_approx = TRUE}
-does not make an invalid dimensional expression valid.
+For exact calendar ages, keep the birth and reference dates and use
+\code{\link[=calculate_age]{calculate_age()}} directly in the unit you need. Numerical unit conversion
+cannot generally recover calendar months or years from an existing age.
+\code{allow_approx = TRUE} permits conversion; it does not make it exact or
+allow unsupported input units.
 }
-\section{Metadata preservation and interoperability}{
-
-Names, units and precision survive slicing, sorting, repetition and binding.
-Combining or comparing ages requires matching units; convert explicitly with
-\code{as_age(x, unit = ...)} first. Bare numbers are not implicitly combined with
-ages when concatenating.
-Use \code{vctrs::vec_rbind()} or \code{dplyr::bind_rows()} for validated row binding.
-Direct \code{data.table::rbindlist()} can copy a unit attribute without checking
-whether the input units agree; normalize units and use validated binding first.
-Means, medians, extrema, absolute values and rounding retain the class and
-unit. Empty or all-missing extrema with \code{na.rm = TRUE}
-error because their infinite numeric results are not valid ages. Empty means
-and medians retain missing results.
-}
-
-\section{Arithmetic}{
-
-Add or subtract plain numeric offsets in the age vector's unit, retaining
-fractional precision, names, class and unit. Numeric plus age is also supported;
-numeric minus age and age minus age are unsupported. Negative results error
-rather than being clamped to zero. Offsets must be finite or missing.
-
-Adding two ages treats the right age as an elapsed offset, converts it to the
-left age's unit and returns that unit. This asymmetric unit policy applies only
-to arithmetic, not vctrs common types, concatenation or comparisons. Exact
-elapsed-unit conversions are automatic. Calendar conversions still require
-explicit opt-in: convert the right operand with
-\code{as_age(y, unit = ..., allow_approx = TRUE)} before addition. Operators do not
-silently opt into approximation. For example, two years plus six months can be
-written \code{age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)}.
-
-Operands use vctrs size rules: equal sizes or scalar recycling, including empty
-results when a scalar is combined with an empty vector. Missing values propagate.
-Multiplication, division, sums, logarithms and exponentials remain unsupported;
-extract numeric values explicitly for calculations outside this contract.
-
-\code{\link[=calculate_age]{calculate_age()}} constructs ages from dates, using calendar fractions for
-years and months and elapsed time for smaller units. \code{\link[=age_auto_unit]{age_auto_unit()}} and
-calculate_age(output = "units") still return completed units; wrapping those
-values cannot recover fractional precision. Converting fractional years to
-days is approximate and differs from calculating elapsed days from dates.
-Calendar month and year coordinates cannot generally be converted exactly
-without the original dates: fractional years use birthday-to-birthday days,
-whereas fractional months use month-anniversary days. Even multiplying years
-by twelve can differ from calculating calendar months. Near category boundaries
-this can change classification. For exact calendar classification, calculate
-age from the original dates directly in the scheme's unit.
-Month/year conversions require \code{allow_approx = TRUE}; this also applies to
-time-units input, since its calculation basis is not known.
-}
-
-\section{Factor conversion}{
-
-Base \code{as.factor()} and \code{as.ordered()} use character labels, so their levels
-can depend on the fractional-display option. For example, ages 1.2 and 1.8
-both display as \code{"1"} by default and become one factor level. Use
-\code{factor(as.numeric(x))} to distinguish stored numerical values, or
-\code{\link[=categorize_age]{categorize_age()}} to assign ages to interval-defined categories.
-}
-
-\section{Floating-point precision}{
-
-Age values are stored as double-precision numbers. Converting between time
-units can introduce floating-point rounding, even when the unit relationship
-is exact (for example, days and seconds). Repeated conversions need not recover
-the original stored value.
-
-Classification retains exact half-open \verb{[start, end)} comparisons on the
-coordinates used for matching, with no implicit numerical tolerance. Values
-extremely close to a category boundary may classify differently depending on
-whether \code{convert_units = "age_to_group"} converts observations or
-\code{convert_units = "group_to_age"} converts category boundaries.
-Use consistent units for ages and definitions when precise boundary
-classification matters. \code{convert_units = "none"} rejects differing units and
-avoids additional classification-time conversion; it cannot recover precision
-lost in earlier conversions. See the age-schemes vignette for an 11-second
-boundary example (\code{vignette("v08-age-schemes", package = "agecraft")}).
-}
-
-\section{Display and formatting}{
-
-\code{format(x, ..., fractional = getOption("agecraft.display.fractional", FALSE))}
-and \code{as.character(x, ..., fractional = ...)} return character labels with the
-same length, order and names as \code{x}. \code{fractional} must be a single non-missing
-logical value: FALSE floors ages to completed units; TRUE displays stored
-fractions. An explicit argument overrides the session option. Invalid option
-values error when the default is used. Formatting arguments such as \code{digits},
-\code{nsmall} and \code{scientific} are forwarded to numeric \code{format()} with leading
-spaces trimmed. Printing shows the unit once in the class header; tibble
-headers use abbreviated labels such as \verb{<age-year>}.
-Missing ages (NA or NaN) become \code{NA_character_}; empty input
-returns \code{character()}. Labels omit units and age metadata. Display rounding
-does not change the original ages and is not a lossless storage format.
-}
-
-\section{Summary and inspection}{
-
-\code{summary(x, ..., digits = NULL, quantile.type = 7, maxsum = 7L)} summarizes
-stored fractional values regardless of display settings. Dots must be empty.
-\code{quantile.type} selects the algorithm passed as \code{type} to \code{\link[stats:quantile]{stats::quantile()}}.
-\code{maxsum} is accepted for \code{summary.data.frame()} compatibility and does not
-limit the statistics. \code{digits} is NULL or an integer from 1 to 22; it controls
-summary display without rounding stored statistics.
-
-The result is a list containing \code{statistics} (Min., 1st Qu., Median, Mean,
-3rd Qu., Max.), the normalized character \code{unit}, and counts \code{n},
-\code{n_nonmissing} and \code{n_missing}. NA and NaN both count as missing. Empty or
-all-missing input produces six NA statistics, including the mean, rather than
-a NaN mean. The summary is an inspection result, not an age vector.
-
-For a summary result \code{s}, \code{format(s, ..., digits = ...)} returns a named
-character vector with one entry per list field; the statistics entry contains
-all six labeled values. \code{print(s, ..., digits = ...)} invisibly returns \code{s}.
-Both require empty dots. Their default digits use the summary's saved setting,
-or 3 when none was supplied.
-}
-
-\section{Numeric coercion}{
-
-\code{as.numeric(x)} and \code{as.double(x)} extract stored fractional values;
-\code{as.integer(x)} truncates them to completed units. These are ordinary numeric
-vectors without the age class or unit. Use \code{\link[=as_age]{as_age()}} for unit conversion.
-}
-
-\section{Unit inspection}{
-
-\code{units(x)} returns a \code{symbolic_units} object after validating the measured-age
-unit. Units-package symbol conventions apply (for example, day may display as
-\code{d}). This getter changes neither values nor metadata. There is no Agecraft
-unit-replacement method; use \code{\link[=as_age]{as_age()}} with its approximation safeguards.
-}
-
 \examples{
-x <- age(c(1.2, 1.8, 2.5, NA), "year")
-as.character(x, fractional = TRUE, nsmall = 2)
-summary(x, digits = 4)$statistics
-units(x)
-x <- age(c(0.02, 0.5, 2.75, NA), unit = "year")
+x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 x
-as.numeric(x)
-format(x, fractional = TRUE)
-groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3), unit = "year")
-names(groups) <- c("Neonate", "Infant", "Toddler")
-categorize_age(x, by = groups)
+is_age(x)
+
+# Convert elapsed-time units.
+as_age(age(c(7, 14), unit = "day"), unit = "week")
+
+# Calendar-unit conversion requires explicit consent.
+as_age(x, unit = "month", allow_approx = TRUE)
 }
 \seealso{
-\code{\link[=calculate_age]{calculate_age()}} for dates; \code{\link[=categorize_age]{categorize_age()}} for classification;
-\link{agecraft-classes} for the four class roles.
+\link{agecraft_age} for the age-vector class and supported operations;
+\code{\link[=calculate_age]{calculate_age()}} for ages from dates; \code{\link[=categorize_age]{categorize_age()}} for age groups.
 }

@@ -5,6 +5,7 @@ reference:
     desc: Choose age values, interval definitions, category assignments or reusable schemes.
     contents:
       - agecraft-classes
+      - agecraft_age
   - title: Calculate and convert ages
     contents:
       - calculate_age

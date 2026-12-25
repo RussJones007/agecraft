@@ -1,5 +1,9 @@
 # agecraft 0.1.0.9016 (development version)
 
+* Give `agecraft_age` its own class help topic, with detailed operations and
+  conversion guidance. Keep `age()`, `as_age()`, and `is_age()` help focused
+  on creating and converting age vectors, with links between both topics.
+
 * Reorder the vignettes from getting started and age measurement through
   worked reporting, focused operations, schemes, interval comparisons, and
   benchmarks. Understanding age is now `v02-understanding-age`; the reporting
