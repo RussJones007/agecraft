@@ -39,6 +39,7 @@ scheme <- age_scheme(bands, "example", "Example bands")
 age_intervals(scheme)
 }
 \seealso{
-\code{\link[=age_interval]{age_interval()}} for definition units and supported operations;
+\link{agecraft_interval}, \link{agecraft_group}, and \link{agecraft_scheme} for
+definition units and supported operations;
 \link{agecraft-classes} for the class relationships.
 }

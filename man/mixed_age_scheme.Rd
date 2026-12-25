@@ -2,9 +2,8 @@
 % Please edit documentation in R/mixed-age-scheme.R
 \name{mixed_age_scheme}
 \alias{mixed_age_scheme}
-\alias{agecraft_mixed_scheme}
 \alias{is_mixed_age_scheme}
-\title{Define age bands using different time units}
+\title{Create age schemes with mixed endpoint units}
 \usage{
 mixed_age_scheme(bands, id, name, conversion_rules = NULL, ...)
 
@@ -40,69 +39,27 @@ returns a logical scalar. The scheme stores \code{bands} and \code{conversion_ru
 separately from its normalized \code{agecraft_interval} definitions.
 }
 \description{
-Preserve each band's original endpoints and units while classifying on a
-common elapsed-day coordinate. Use this for duration-based neonatal, infant
-and adult bands when birth dates will not be retained.
+Use \code{mixed_age_scheme()} to define age groups whose endpoints use different
+time units. The result keeps the original definitions and stores classification
+intervals on a common elapsed-day scale. This is useful for duration-based neonatal,
+infant, and adult groups when you will not retain birth dates.
 }
 \details{
-Constructing this class explicitly chooses fixed-duration conversion,
-including approximate months and years. It does not define a month as 30
-days unless the supplied rules say so. Default factors come from units;
-they are saved and reused without consulting a later conversion database.
-This is not calendar-anniversary classification. Converting an age already
-calculated in calendar months or years cannot recover elapsed time exactly.
+See \link{agecraft_mixed_scheme} for saved conversion rules, classification,
+inspection, and editing.
 
-\code{\link[=categorize_age]{categorize_age()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}} use the stored rules without
-requiring \code{allow_approx = TRUE} again. \code{convert_units = "none"} still
-requires day observations; both conversion directions remain supported.
-Floating-point boundary effects remain possible. For consistent coordinates,
-retain elapsed-day ages and use \code{convert_units = "none"}.
-\code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} calculates elapsed days. It retains neither
-birth dates nor reference dates. Existing ordinary scheme defaults are unchanged.
+Constructing this class chooses fixed-duration conversion, including
+approximate durations for months and years. Default conversion factors come
+from the installed units package and are saved with the scheme. A month is
+not assumed to be 30 days unless the supplied rules specify that factor.
+A calendar age already expressed in months or years cannot generally be
+converted back to exact elapsed days.
+
+\code{\link[=categorize_age]{categorize_age()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}} reuse the saved rules without
+requiring \code{allow_approx = TRUE} again. \code{convert_units = "none"} requires day
+observations. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} calculates elapsed days and does
+not retain the dates. Ordinary schemes keep their existing conversion defaults.
 }
-\section{Inspection and editing}{
-
-\code{\link[=age_intervals]{age_intervals()}}, \code{\link[=scheme_intervals]{scheme_intervals()}} and \code{\link[=units]{units()}} expose normalized day
-coordinates. Keep the scheme separately: assignments retain normalized
-intervals, not original bands or the conversion policy. Inspection and export
-formats are described below.
-
-Validated replacement of \code{bands} or \code{conversion_rules} rebuilds normalized
-intervals, recalculates completeness and tracks derivative provenance.
-Direct replacement of \code{intervals} is rejected; edit \code{bands} instead. Batch
-replacement can update bands, rules and domain atomically. Other metadata
-edits follow \code{\link[=age_scheme]{age_scheme()}}. Serialization preserves factors and source bands;
-validation checks their agreement with normalized intervals without repair.
-Reconstructing with \code{age_scheme(age_intervals(x), ...)} deliberately drops
-source units and fixed-duration policy, producing an ordinary day scheme.
-}
-
-\section{Display and inspection}{
-
-\code{print(x)} validates the mixed scheme and shows its original bands and saved
-fixed-duration policy, invisibly returning \code{x}. Printing currently ignores dots.
-\code{format(x, ...)} uses the ordinary scheme description and appends
-\verb{[mixed units; fixed_duration]}; dots must be empty.
-
-\code{summary(x)} includes original \code{bands} and \code{conversion_rules} alongside the
-ordinary scheme coverage, provenance and ancestry fields. Coverage and units
-refer to normalized days. \code{units(x)} returns symbolic day units after scheme
-validation; neither operation reconstructs source units from assignments.
-
-\code{as.data.frame(x, row.names = NULL, optional = FALSE, ...)} adds
-\code{original_start}, \code{original_end}, \code{original_start_unit} and \code{original_end_unit}
-to the ordinary scheme table's normalized bounds. Row names and optional
-column-name checking follow \code{\link[=age_scheme]{age_scheme()}}; dots are currently ignored. The
-\code{scheme_metadata} attribute includes original bands and conversion rules, but
-table operations can discard it. Retain the scheme separately from exported
-tables and categorical assignments.
-
-Citation export and validated metadata replacement follow \code{\link[=age_scheme]{age_scheme()}}.
-Edits to bands or saved rules rebuild normalized intervals and track ancestry;
-direct replacement of normalized intervals is rejected. These inspection
-operations do not certify an external source or change saved conversion rules.
-}
-
 \examples{
 bands <- data.frame(
   start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
@@ -118,6 +75,6 @@ categorize_age(age(c(0, 7, 28, 200, 400), "day"), by = s)
 as.data.frame(s)
 }
 \seealso{
-\code{\link[=age_scheme]{age_scheme()}} for inherited inspection, editing and attribution;
-\code{\link[=categorize_age]{categorize_age()}} and \code{\link[=classify_age_scheme]{classify_age_scheme()}} for classification.
+\link{agecraft_mixed_scheme} for the class and supported operations;
+\code{\link[=age_scheme]{age_scheme()}} for metadata arguments and ordinary schemes.
 }

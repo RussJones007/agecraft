@@ -26,6 +26,10 @@ Use `help("agecraft-classes", package = "agecraft")` for an overview of the four
 classes, or `help("age_group-class", package = "agecraft")` for category
 assignments and their associated interval definitions.
 
+For detailed object behavior, use `?agecraft_age`, `?agecraft_interval`,
+`?agecraft_group`, `?agecraft_scheme`, or `?agecraft_mixed_scheme`. Constructor
+help explains how to create each object and links to its class reference.
+
 ## Development work
 
 Version 0.1.0.9000 uses cli for package diagnostics. Invalid ages, interval

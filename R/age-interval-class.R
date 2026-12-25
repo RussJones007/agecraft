@@ -202,15 +202,151 @@ valid_age_interval_symbol <- function(x){
   return(ret)
 }
 
+#' Age intervals: boundaries, labels, and supported operations
+#'
+#' @name agecraft_interval
+#' @description
+#' An `agecraft_interval` vector stores age ranges with lower and upper bounds,
+#' an optional shared unit, and optional names. Each interval includes its
+#' lower bound and excludes its upper bound: `[1, 5)` includes ages from 1 up
+#' to 5, including fractional ages such as 4.9. Missing intervals have two
+#' missing endpoints. Empty vectors are supported.
+#'
+#' The class inherits from `ivs_iv` and uses the ivs interval representation.
+#' Use [age_interval()] to create intervals from cut points or paired bounds,
+#' and [as_age_interval()] to convert supported inputs. [is_age_interval()]
+#' checks the class; it does not fully validate stored values or metadata.
+#' @section Interval relationships:
+#' Each element represents one age range with a lower and upper bound. A vector
+#' may contain overlapping intervals: some ages can belong to more than one
+#' range. Overlap is valid interval data; the vector does not necessarily
+#' define a mutually exclusive classification. Adjacent intervals `[0, 5)` and
+#' `[5, 10)` do not overlap because their upper bounds are excluded.
+#'
+#' When you classify ages, choose how to handle multiple matches. By default,
+#' [categorize_age()] stops with an error if an age matches several intervals;
+#' an explicit `multiple` policy selects one match. [classify_age_scheme()]
+#' returns all memberships in a scheme. See [age_scheme()] for completeness and
+#' partitions relative to an age domain.
+#' @section Names and metadata:
+#' Fractional bounds are preserved. Intervals with fractional endpoints display
+#' as `[start, end)`; whole-number bounds retain completed-age labels such as
+#' 1-4. Use `names(x) <- labels` to name the age groups. Classification and
+#' factor conversion use those names when they are nonblank; otherwise they use
+#' the formatted interval bounds. Distinct intervals must have unique resulting
+#' factor labels. Names follow observations through slicing, sorting,
+#' concatenation and casts; interval set operations discard names because they
+#' can create new intervals. Names do not change interval equality or ordering.
+#' Concatenation normalizes NA names to blank names; both use formatted-label
+#' fallback during classification. Raw interval record vectors are not
+#' supported as native data.table columns. In those workflows, keep the starts,
+#' ends, and units in ordinary columns and retain the original definitions
+#' separately. Use vctrs/dplyr to bind tables that contain interval vector
+#' columns.
+#' @section Display and coercion:
+#' `format(x)` and `as.character(x)` return one boundary label per interval,
+#' using completed-age labels for whole-number bounds and explicit right-open
+#' notation for fractional bounds. Assigned category names and units are
+#' omitted. Missing intervals become `NA_character_`; empty input returns
+#' `character()`. `print(x)` shows the unit and interval count and invisibly
+#' returns `x`. Dots supplied to interval display are currently ignored.
+#'
+#' `as.integer(x)` extracts truncated lower bounds as ordinary integers,
+#' dropping upper bounds, labels and units. Missing lower bounds remain
+#' missing. These values are neither category codes nor representative ages for
+#' whole intervals.
+#'
+#' `generics::as.factor(x)` returns a nominal factor and
+#' `generics::as.ordered(x)` an ordered factor. Nonblank category names supply
+#' labels; otherwise boundary labels are used. Levels follow sorted interval
+#' order, and distinct intervals require unique labels. Dots are ignored. These
+#' ordinary factors discard interval definitions, units and display symbols;
+#' they are not `agecraft_group` assignments. Base factor coercers do not
+#' dispatch to these generics-package methods. Use [age_group()] for
+#' assignments with associated definitions.
+#' @section Endpoint tables:
+#' `as.data.frame(x, row.names = NULL, optional = FALSE, ..., stringsAsFactors
+#' = FALSE, validRN = TRUE)` validates the stored vector and returns one row
+#' per interval in original order. Dots must be empty. `row.names` follows
+#' ordinary data-frame conventions; `optional = TRUE` disables column-name
+#' checking, though the four fixed names are already valid. `stringsAsFactors`
+#' and `validRN` are accepted for calls from `data.frame()`; character columns
+#' remain character and row names are always validated by the constructor.
+#'
+#' The columns are double `start`, double exclusive `end`, character `unit` and
+#' character `label`. Bounds retain fractional precision and Inf. Missing
+#' intervals have two missing endpoints. Units repeat on every row, or use
+#' `NA_character_` when unspecified. Assigned names are copied exactly,
+#' including blank or missing names; unnamed intervals receive `NA_character_`.
+#' Empty input has zero rows with the same four column types. Gaps, overlaps,
+#' duplicates and ordering are preserved without sorting, merging, conversion
+#' or completed-age formatting. Display symbols and arbitrary attributes are
+#' not included. The table does not retain the interval class. To reconstruct
+#' intervals, use paired bounds and restore any names you need.
+#'
+#' `data.frame()` expands interval arguments through this operation. To retain
+#' a native interval vector column, create the table first and assign the
+#' vector with `$<-` or `[[<-` afterward.
+#' @section Summary and inspection:
+#' `summary(x, ..., digits = NULL, maxsum = 7L)` validates the intervals and
+#' returns a list describing their coverage in the enclosing span. Dots must be
+#' empty; `digits` is NULL or an integer from 1 to 22 controlling summary
+#' formatting only. `maxsum` is accepted for data-frame compatibility without
+#' limiting the result.
+#'
+#' Fields are `n_intervals`, `n_nonmissing`, `n_missing`, `Min` (minimum
+#' present start), `Max` (maximum present end), `Unique_n` (distinct records,
+#' including a missing record if present), `unit` (character or NULL),
+#' `overlaps`, `has_gaps`, `open_ended`, and `gaps` (bare ivs intervals in the
+#' same coordinates). Missing records do not affect the enclosing span or
+#' coverage flags. Empty or all-missing input gives NA extrema, empty gaps and
+#' FALSE flags. This is not a distribution of measured ages or a completeness
+#' assessment against an external domain; use `summary(scheme)` for a scheme's
+#' declared domain.
+#'
+#' For a summary `s`, `format(s, ..., digits = ...)` returns one named
+#' character entry per list field, reporting the number of gap intervals rather
+#' than every boundary. Digits default to the saved setting or 3. `print(s)`
+#' invisibly returns `s`. Both summary display operations require empty dots.
+#' Bare `ivs_iv` vectors retain their dependency/base summary behavior.
+#' @section Units and interoperability:
+#' `units(x)` validates the definitions without repair and returns a
+#' `symbolic_units` object, or NULL for unspecified units. Nonstandard interval
+#' unit strings remain single unvalidated symbols; compound-looking strings are
+#' not parsed or registered with udunits. The units-package string `"1"`
+#' denotes specified dimensionless units, distinct from NULL. A symbol does not
+#' certify that a unit is suitable for age calculations or convertible. No
+#' values or metadata change, and there is no Agecraft unit-replacement method.
+#'
+#' Combining or casting interval vectors requires matching units, including
+#' whether units are specified. Combining inputs with conflicting display
+#' symbols uses canonical 0-, - and + symbols. A class-aware cast adopts the
+#' target prototype's display symbols and retains source interval names. Bare
+#' ivs vectors must first be converted with [as_age_interval()] before
+#' combining or intersecting with Agecraft intervals. An explicit cast to bare
+#' ivs intervals discards Agecraft metadata. Class-aware slicing and
+#' restoration preserve interval names, units and display metadata; coverage
+#' set operations discard names when creating new intervals.
+#' @seealso [age_interval()] for construction; [as_age_interval()] for conversion;
+#'   [agecraft_group] for assignments; [agecraft_scheme] for reusable
+#' definitions;   [compare_age_intervals()] for interval comparisons.
+#' @examples
+#' bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
+#' names(bands) <- c("Young", "Older", NA_character_)
+#' as.data.frame(bands)
+#' summary(bands)
+#' generics::as.ordered(bands)
+NULL
+
 #' Define age intervals from cut points or paired bounds
 #'
-#' @aliases agecraft_interval
-#' @description
-#' Describe adjacent age bands with `by` (a width or cut points), or supply
-#' paired `start` and `end` bounds for intervals with gaps or overlaps. Use these intervals to
-#' define reporting categories, record ages known only as ranges, or compare
-#' age coverage. Each interval includes `start` and excludes `end`: bounds
-#' 1 and 5 describe completed ages 1–4. Gaps and overlaps are allowed.
+#' Use `by` to create adjacent intervals from a width or cut points. Supply
+#' paired `start` and `end` bounds when you need gaps or overlaps. Each interval
+#' includes its lower bound and excludes its upper bound: bounds 1 and 5
+#' include completed ages 1 through 4.
+#'
+#' See [agecraft_interval] for naming, display, summaries, tables, and other
+#' operations on interval vectors.
 #' @param by An unclassed numeric vector. A single positive finite number
 #'   specifies the width of regular intervals; two or more strictly increasing,
 #'   nonnegative cut points specify exact boundaries. Missing values are not
@@ -225,22 +361,6 @@ valid_age_interval_symbol <- function(x){
 #' @param unit Optional time unit, such as "year" or "day".
 #' @param below,sep,above Display symbols, as in [as_age_interval()].
 #' @details
-#' `agecraft_interval` is an S3 subclass of `ivs_iv`. Classification accepts
-#' supported `units` objects and performs explicit unit conversion.
-#' @section Interval relationships:
-#' Each element represents one age range with a lower and upper bound. A vector
-#' may contain overlapping intervals: some ages can belong to more than one
-#' range. Overlap is valid interval data; the vector does not necessarily define
-#' a mutually exclusive classification. Adjacent intervals `[0, 5)` and
-#' `[5, 10)` do not overlap because their upper bounds are excluded.
-#'
-#' Operations impose their own requirements. For example, [categorize_age()]
-#' errors by default when an observation matches multiple intervals; an explicit
-#' `multiple` policy selects one match. [classify_age_scheme()] returns all
-#' memberships in a scheme. See [age_scheme()] for completeness and partitions
-#' relative to an age domain.
-#' @details
-#'
 #' With a vector of `n` cut points in `by`, the result contains `n - 1`
 #' adjacent intervals. A finite final cut is the exclusive upper boundary of the final interval; append Inf
 #' for an open-ended group. These rules agree with numeric cut points in
@@ -249,113 +369,14 @@ valid_age_interval_symbol <- function(x){
 #' Inf is appended. For example, `by = 5, upper = 72` ends with 70+,
 #' not 72+. Use explicit cut points for a different terminal boundary.
 #'
-#' Fractional bounds are preserved. Intervals with fractional endpoints display
-#' as `[start, end)`; whole-number bounds retain completed-age labels such as 1-4.
-#' Assign category labels with `names(x) <- labels`. Classification and factor
-#' coercion use nonblank names, falling back to interval labels for missing or
-#' blank names. Distinct intervals must have unique resulting factor labels.
-#' Names follow observations through slicing, sorting, concatenation and casts;
-#' interval set operations discard names because they can create new intervals.
-#' Names do not change interval equality or ordering.
-#' Concatenation normalizes NA names to blank names; both use formatted-label
-#' fallback during classification. Raw interval record vectors are not supported
-#' as native data.table columns. For those workflows, use ordinary start/end/unit
-#' columns and retain the original definition separately; use vctrs/dplyr for
-#' validated binding of interval vector columns.
 #' @return An `agecraft_interval` vector with one interval per consecutive
 #'   pair of explicit or generated cut points, or one per element of `start`
 #'   with paired bounds.
 #'   It retains the supplied bounds and one common unit. Use `names()` to
 #'   assign optional labels and [categorize_age()] to classify observations.
-#' @seealso [as_age_interval()] for label conversion; [age_group()] for assignments;
-#'   [age_scheme()] for reusable definitions; [has_overlaps()] for overlap checks.
-#' @section Display and coercion:
-#' `format(x)` and `as.character(x)` return one boundary label per interval,
-#' using completed-age labels for whole-number bounds and explicit right-open
-#' notation for fractional bounds. Assigned category names and units are omitted.
-#' Missing intervals become `NA_character_`; empty input returns `character()`.
-#' `print(x)` shows the unit and interval count and invisibly returns `x`.
-#' Dots supplied to interval display are currently ignored.
-#'
-#' `as.integer(x)` extracts truncated lower bounds as ordinary integers, dropping
-#' upper bounds, labels and units. Missing lower bounds remain missing. These
-#' values are neither category codes nor representative ages for whole intervals.
-#'
-#' `generics::as.factor(x)` returns a nominal factor and
-#' `generics::as.ordered(x)` an ordered factor. Nonblank category names supply
-#' labels; otherwise boundary labels are used. Levels follow sorted interval
-#' order, and distinct intervals require unique labels. Dots are ignored.
-#' These ordinary factors discard interval definitions, units and display symbols;
-#' they are not `agecraft_group` assignments. Base factor coercers do not dispatch
-#' to these generics-package methods. Use [age_group()] for assignments with
-#' associated definitions.
-#' @section Endpoint tables:
-#' `as.data.frame(x, row.names = NULL, optional = FALSE, ...,
-#' stringsAsFactors = FALSE, validRN = TRUE)` validates the stored vector and
-#' returns one row per interval in original order. Dots must be empty. `row.names`
-#' follows ordinary data-frame conventions; `optional = TRUE` disables column-name
-#' checking, though the four fixed names are already valid. `stringsAsFactors`
-#' and `validRN` are accepted for calls from `data.frame()`; character columns
-#' remain character and row names are always validated by the constructor.
-#'
-#' The columns are double `start`, double exclusive `end`, character `unit` and
-#' character `label`. Bounds retain fractional precision and Inf. Missing intervals
-#' have two missing endpoints. Units repeat on every row, or use `NA_character_`
-#' when unspecified. Assigned names are copied exactly, including blank or missing
-#' names; unnamed intervals receive `NA_character_`. Empty input has zero rows
-#' with the same four column types. Gaps, overlaps, duplicates and ordering are
-#' preserved without sorting, merging, conversion or completed-age formatting.
-#' Display symbols and arbitrary attributes are not included. The table does not
-#' retain the interval class; reconstruct using paired bounds and optional names.
-#'
-#' `data.frame()` expands interval arguments through this operation. To retain a
-#' native interval vector column, create the table first and assign the vector
-#' with `$<-` or `[[<-` afterward.
-#' @section Summary and inspection:
-#' `summary(x, ..., digits = NULL, maxsum = 7L)` validates the intervals and returns
-#' a list describing their coverage in the enclosing span. Dots must be empty;
-#' `digits` is NULL or an integer from 1 to 22 controlling summary formatting only.
-#' `maxsum` is accepted for data-frame compatibility without limiting the result.
-#'
-#' Fields are `n_intervals`, `n_nonmissing`, `n_missing`, `Min` (minimum present
-#' start), `Max` (maximum present end), `Unique_n` (distinct records, including a
-#' missing record if present), `unit` (character or NULL), `overlaps`, `has_gaps`,
-#' `open_ended`, and `gaps` (bare ivs intervals in the same coordinates).
-#' Missing records do not affect the enclosing span or coverage flags. Empty or
-#' all-missing input gives NA extrema, empty gaps and FALSE flags. This is not a
-#' distribution of measured ages or a completeness assessment against an external
-#' domain; use `summary(scheme)` for a scheme's declared domain.
-#'
-#' For a summary `s`, `format(s, ..., digits = ...)` returns one named character
-#' entry per list field, reporting the number of gap intervals rather than every
-#' boundary. Digits default to the saved setting or 3. `print(s)` invisibly returns
-#' `s`. Both summary display operations require empty dots. Bare `ivs_iv` vectors
-#' retain their dependency/base summary behavior.
-#' @section Units and interoperability:
-#' `units(x)` validates the definitions without repair and returns a
-#' `symbolic_units` object, or NULL for unspecified units. Nonstandard interval
-#' unit strings remain single unvalidated symbols; compound-looking strings are
-#' not parsed or registered with udunits. The units-package string `"1"` denotes
-#' specified dimensionless units, distinct from NULL. A symbol does not certify
-#' that a unit is suitable for age calculations or convertible. No values or
-#' metadata change, and there is no Agecraft unit-replacement method.
-#'
-#' Combining or casting interval vectors requires matching units, including
-#' whether units are specified. Combining inputs with conflicting display
-#' symbols uses canonical 0-, - and + symbols. A class-aware cast adopts the
-#' target prototype's display symbols and retains source interval names.
-#' Bare ivs vectors must first be converted with
-#' [as_age_interval()] before combining or intersecting with Agecraft intervals.
-#' An explicit cast to bare ivs intervals discards Agecraft metadata. Class-aware
-#' slicing and restoration preserve interval names, units and display metadata;
-#' coverage set operations discard names when creating new intervals.
-#' @examples
-#' bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
-#' names(bands) <- c("Young", "Older", NA_character_)
-#' as.data.frame(bands)
-#' summary(bands)
-#' generics::as.ordered(bands)
-#' @export
+#' @seealso [agecraft_interval] for the class and supported operations;
+#'   [as_age_interval()] for conversion; [categorize_age()] for classification;
+#'   [age_scheme()] for reusable definitions.
 #' @examples
 #' age_interval(by = 5, upper = 85, unit = "year")
 #' age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
@@ -369,6 +390,7 @@ valid_age_interval_symbol <- function(x){
 #' groups <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
 #' names(groups) <- c("Neonate", "Infant", "Toddler")
 #' categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
+#' @export
 age_interval <- function(start = double(), end = double(), unit = NULL,
                       below = "0-", sep = "-", above = "+", by = NULL,
                       lower = 0, upper = 80) {

@@ -64,10 +64,10 @@ not retain its provenance.
 
 The [class overview](../reference/agecraft-classes.html) connects these
 representations. For exact generic behavior, consult the
-[age class](../reference/age.html),
-[interval class](../reference/age_interval.html),
-[group class](../reference/age_group.html), and
-[scheme class](../reference/age_scheme.html) references.
+[age class](../reference/agecraft_age.html),
+[interval class](../reference/agecraft_interval.html),
+[group class](../reference/agecraft_group.html), and
+[scheme class](../reference/agecraft_scheme.html) references.
 
 ## Observations to follow through the classes
 

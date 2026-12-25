@@ -1,3 +1,62 @@
+# Development version 0.1.0.9017 — 2026-12-25
+
+## Separate class references and revised vignette sequence
+
+All five concrete classes have separate help topics beside their constructors:
+`agecraft_age`, `agecraft_interval`, `agecraft_group`, `agecraft_scheme`, and
+`agecraft_mixed_scheme`. Constructor and coercion help retains calling
+requirements, defaults, conversion consent, validation, and return values.
+Class pages describe representation, standard operations, metadata, inspection,
+and relevant limitations. Existing `age_group-class` and
+`agecraft_interval_scheme` aliases resolve to the appropriate class pages.
+The prose follows the Humanizer guidance while retaining technical contracts.
+
+Since the 0.1.0.9016 version bump, the ten vignettes were revised and reordered
+from getting started through age measurement, class concepts, reporting,
+focused operations, schemes, interval comparisons, and benchmarks. Editable
+`.orig` sources produce precomputed `.rmd` files. Plot paths, guide links,
+README navigation, package help, and pkgdown navigation follow that order.
+Redundant background drafts and duplicate plot output were removed.
+
+This is a documentation and tooling update. All executable R expressions match
+commit `218b4c4`, which introduced version 0.1.0.9016. The 33 exports, function
+signatures, and all S3 registrations are unchanged in the installed package.
+
+## Validation and installation
+
+Roxygen regenerated the function and class topics. The package has 28 Rd topics
+and 44 unique aliases. The new class topics resolve separately from their
+constructors, while `age_group-class` and `agecraft_interval_scheme` retain
+working aliases. Eleven affected help topics parsed and rendered, and their
+examples executed successfully. Constructor/class links resolve in both
+directions. Vignette reference links and generated plot paths were checked.
+
+The full archive test run passed 7,678 assertions with zero failures, one
+sandbox timezone warning, and one optional mudnester skip. Initial checks also
+flagged the reserved `vignettes/figure/` name. Generated plots now live in
+`vignettes/figures/`, and the precompute script preserves that path. The final
+archive was rebuilt with an explicit timezone. `R CMD check --no-manual
+--no-tests` completed with Status: OK, including examples, cross-references,
+and all ten vignette builds/rebuilds. Tests are checked separately below.
+The optional mudnester suggestion was unavailable and permitted; PDF manual
+generation was disabled.
+A second full run against the installed package, with `TZ=America/Chicago`,
+passed with zero failures or warnings and the same optional mudnester skip.
+The installed run used `testthat::test_dir()` with `load_package = "installed"`
+and both failure and warning stops enabled.
+Pkgdown rebuilt the eleven affected reference pages. Constructor/class links
+resolve in both directions, and their local section anchors resolve. Package
+help, source examples, and website navigation expose the separate class topics.
+`git diff --check` passed.
+
+The final `agecraft_0.1.0.9017.tar.gz` archive is installed in
+`/home/russ/R/x86_64-pc-linux-gnu-library/4.5`. A fresh R process confirmed the
+version, class help lookup, retained aliases, and unchanged runtime API.
+Build, check, install, and help-validation logs are under
+`/tmp/agecraft-0.1.0.9017/` and `/tmp/agecraft-class-help-review/`.
+
+---
+
 # Development version 0.1.0.9016 — 2026-12-23
 
 ## Class-centric help index, Phase 2

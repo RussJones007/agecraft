@@ -28,9 +28,9 @@ can be combined. You will also see when a change requires reclassification
 from the original ages.
 
 Assignments retain neither exact ages nor scheme provenance. Keep those
-separately when you need them. The [group class reference](../reference/age_group.html)
+separately when you need them. The [group class reference](../reference/agecraft_group.html)
 details subsetting, unused age groups, relabeling, and metadata preservation.
-[The interval class reference](../reference/age_interval.html) explains
+[The interval class reference](../reference/agecraft_interval.html) explains
 conversion to ordinary factors and endpoint tables.
 
 ## Assign observations to age groups

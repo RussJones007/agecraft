@@ -43,14 +43,8 @@ assignments; use \code{\link[=age_group]{age_group()}} for assignments. \code{is
 class membership and is not a full structural validator.
 }
 \details{
-Combining age_interval vectors preserves their class and unit. Units must match
-(including the presence or absence of units); convert explicitly beforehand.
-Differing display symbols fall back to canonical 0-, -, and + symbols.
-For \code{\link[ivs:iv_set_intersect]{ivs::iv_set_intersect()}}, both arguments must have the same class:
-mixing an age_interval with a bare ivs interval is an error in either order.
-Convert bare intervals with as_age_interval() before intersecting; their units
-must also match the age groups.
-Casting to a bare ivs interval explicitly discards age metadata.
+See \link{agecraft_interval} for combining intervals, unit requirements,
+display, and operations with bare ivs vectors.
 Finite endpoints must be nonnegative numbers; fractional boundaries
 are preserved without rounding. Numeric cuts must be strictly increasing,
 with Inf allowed only at the end. At least two boundaries are required
@@ -109,6 +103,7 @@ ag_num
 
 }
 \seealso{
+\link{agecraft_interval} for the class and supported operations;
 \code{\link[=age_interval]{age_interval()}} for exact consecutive cut-point intervals;
 \code{\link[=categorize_age]{categorize_age()}} to classify observations.
 }

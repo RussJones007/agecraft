@@ -2,7 +2,6 @@
 % Please edit documentation in R/age-interval-class.R
 \name{age_interval}
 \alias{age_interval}
-\alias{agecraft_interval}
 \title{Define age intervals from cut points or paired bounds}
 \usage{
 age_interval(
@@ -44,15 +43,14 @@ It retains the supplied bounds and one common unit. Use \code{names()} to
 assign optional labels and \code{\link[=categorize_age]{categorize_age()}} to classify observations.
 }
 \description{
-Describe adjacent age bands with \code{by} (a width or cut points), or supply
-paired \code{start} and \code{end} bounds for intervals with gaps or overlaps. Use these intervals to
-define reporting categories, record ages known only as ranges, or compare
-age coverage. Each interval includes \code{start} and excludes \code{end}: bounds
-1 and 5 describe completed ages 1–4. Gaps and overlaps are allowed.
+Use \code{by} to create adjacent intervals from a width or cut points. Supply
+paired \code{start} and \code{end} bounds when you need gaps or overlaps. Each interval
+includes its lower bound and excludes its upper bound: bounds 1 and 5
+include completed ages 1 through 4.
 }
 \details{
-\code{agecraft_interval} is an S3 subclass of \code{ivs_iv}. Classification accepts
-supported \code{units} objects and performs explicit unit conversion.
+See \link{agecraft_interval} for naming, display, summaries, tables, and other
+operations on interval vectors.
 
 With a vector of \code{n} cut points in \code{by}, the result contains \code{n - 1}
 adjacent intervals. A finite final cut is the exclusive upper boundary of the final interval; append Inf
@@ -61,133 +59,8 @@ for an open-ended group. These rules agree with numeric cut points in
 With scalar \code{by}, cut points follow \code{seq(lower, upper, by = by)} and
 Inf is appended. For example, \verb{by = 5, upper = 72} ends with 70+,
 not 72+. Use explicit cut points for a different terminal boundary.
-
-Fractional bounds are preserved. Intervals with fractional endpoints display
-as \verb{[start, end)}; whole-number bounds retain completed-age labels such as 1-4.
-Assign category labels with \code{names(x) <- labels}. Classification and factor
-coercion use nonblank names, falling back to interval labels for missing or
-blank names. Distinct intervals must have unique resulting factor labels.
-Names follow observations through slicing, sorting, concatenation and casts;
-interval set operations discard names because they can create new intervals.
-Names do not change interval equality or ordering.
-Concatenation normalizes NA names to blank names; both use formatted-label
-fallback during classification. Raw interval record vectors are not supported
-as native data.table columns. For those workflows, use ordinary start/end/unit
-columns and retain the original definition separately; use vctrs/dplyr for
-validated binding of interval vector columns.
 }
-\section{Interval relationships}{
-
-Each element represents one age range with a lower and upper bound. A vector
-may contain overlapping intervals: some ages can belong to more than one
-range. Overlap is valid interval data; the vector does not necessarily define
-a mutually exclusive classification. Adjacent intervals \verb{[0, 5)} and
-\verb{[5, 10)} do not overlap because their upper bounds are excluded.
-
-Operations impose their own requirements. For example, \code{\link[=categorize_age]{categorize_age()}}
-errors by default when an observation matches multiple intervals; an explicit
-\code{multiple} policy selects one match. \code{\link[=classify_age_scheme]{classify_age_scheme()}} returns all
-memberships in a scheme. See \code{\link[=age_scheme]{age_scheme()}} for completeness and partitions
-relative to an age domain.
-}
-
-\section{Display and coercion}{
-
-\code{format(x)} and \code{as.character(x)} return one boundary label per interval,
-using completed-age labels for whole-number bounds and explicit right-open
-notation for fractional bounds. Assigned category names and units are omitted.
-Missing intervals become \code{NA_character_}; empty input returns \code{character()}.
-\code{print(x)} shows the unit and interval count and invisibly returns \code{x}.
-Dots supplied to interval display are currently ignored.
-
-\code{as.integer(x)} extracts truncated lower bounds as ordinary integers, dropping
-upper bounds, labels and units. Missing lower bounds remain missing. These
-values are neither category codes nor representative ages for whole intervals.
-
-\code{generics::as.factor(x)} returns a nominal factor and
-\code{generics::as.ordered(x)} an ordered factor. Nonblank category names supply
-labels; otherwise boundary labels are used. Levels follow sorted interval
-order, and distinct intervals require unique labels. Dots are ignored.
-These ordinary factors discard interval definitions, units and display symbols;
-they are not \code{agecraft_group} assignments. Base factor coercers do not dispatch
-to these generics-package methods. Use \code{\link[=age_group]{age_group()}} for assignments with
-associated definitions.
-}
-
-\section{Endpoint tables}{
-
-\code{as.data.frame(x, row.names = NULL, optional = FALSE, ..., stringsAsFactors = FALSE, validRN = TRUE)} validates the stored vector and
-returns one row per interval in original order. Dots must be empty. \code{row.names}
-follows ordinary data-frame conventions; \code{optional = TRUE} disables column-name
-checking, though the four fixed names are already valid. \code{stringsAsFactors}
-and \code{validRN} are accepted for calls from \code{data.frame()}; character columns
-remain character and row names are always validated by the constructor.
-
-The columns are double \code{start}, double exclusive \code{end}, character \code{unit} and
-character \code{label}. Bounds retain fractional precision and Inf. Missing intervals
-have two missing endpoints. Units repeat on every row, or use \code{NA_character_}
-when unspecified. Assigned names are copied exactly, including blank or missing
-names; unnamed intervals receive \code{NA_character_}. Empty input has zero rows
-with the same four column types. Gaps, overlaps, duplicates and ordering are
-preserved without sorting, merging, conversion or completed-age formatting.
-Display symbols and arbitrary attributes are not included. The table does not
-retain the interval class; reconstruct using paired bounds and optional names.
-
-\code{data.frame()} expands interval arguments through this operation. To retain a
-native interval vector column, create the table first and assign the vector
-with \verb{$<-} or \verb{[[<-} afterward.
-}
-
-\section{Summary and inspection}{
-
-\code{summary(x, ..., digits = NULL, maxsum = 7L)} validates the intervals and returns
-a list describing their coverage in the enclosing span. Dots must be empty;
-\code{digits} is NULL or an integer from 1 to 22 controlling summary formatting only.
-\code{maxsum} is accepted for data-frame compatibility without limiting the result.
-
-Fields are \code{n_intervals}, \code{n_nonmissing}, \code{n_missing}, \code{Min} (minimum present
-start), \code{Max} (maximum present end), \code{Unique_n} (distinct records, including a
-missing record if present), \code{unit} (character or NULL), \code{overlaps}, \code{has_gaps},
-\code{open_ended}, and \code{gaps} (bare ivs intervals in the same coordinates).
-Missing records do not affect the enclosing span or coverage flags. Empty or
-all-missing input gives NA extrema, empty gaps and FALSE flags. This is not a
-distribution of measured ages or a completeness assessment against an external
-domain; use \code{summary(scheme)} for a scheme's declared domain.
-
-For a summary \code{s}, \code{format(s, ..., digits = ...)} returns one named character
-entry per list field, reporting the number of gap intervals rather than every
-boundary. Digits default to the saved setting or 3. \code{print(s)} invisibly returns
-\code{s}. Both summary display operations require empty dots. Bare \code{ivs_iv} vectors
-retain their dependency/base summary behavior.
-}
-
-\section{Units and interoperability}{
-
-\code{units(x)} validates the definitions without repair and returns a
-\code{symbolic_units} object, or NULL for unspecified units. Nonstandard interval
-unit strings remain single unvalidated symbols; compound-looking strings are
-not parsed or registered with udunits. The units-package string \code{"1"} denotes
-specified dimensionless units, distinct from NULL. A symbol does not certify
-that a unit is suitable for age calculations or convertible. No values or
-metadata change, and there is no Agecraft unit-replacement method.
-
-Combining or casting interval vectors requires matching units, including
-whether units are specified. Combining inputs with conflicting display
-symbols uses canonical 0-, - and + symbols. A class-aware cast adopts the
-target prototype's display symbols and retains source interval names.
-Bare ivs vectors must first be converted with
-\code{\link[=as_age_interval]{as_age_interval()}} before combining or intersecting with Agecraft intervals.
-An explicit cast to bare ivs intervals discards Agecraft metadata. Class-aware
-slicing and restoration preserve interval names, units and display metadata;
-coverage set operations discard names when creating new intervals.
-}
-
 \examples{
-bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
-names(bands) <- c("Young", "Older", NA_character_)
-as.data.frame(bands)
-summary(bands)
-generics::as.ordered(bands)
 age_interval(by = 5, upper = 85, unit = "year")
 age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
 age_interval(by = c(0, 5, 18), unit = "year")
@@ -202,6 +75,7 @@ names(groups) <- c("Neonate", "Infant", "Toddler")
 categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
 }
 \seealso{
-\code{\link[=as_age_interval]{as_age_interval()}} for label conversion; \code{\link[=age_group]{age_group()}} for assignments;
-\code{\link[=age_scheme]{age_scheme()}} for reusable definitions; \code{\link[=has_overlaps]{has_overlaps()}} for overlap checks.
+\link{agecraft_interval} for the class and supported operations;
+\code{\link[=as_age_interval]{as_age_interval()}} for conversion; \code{\link[=categorize_age]{categorize_age()}} for classification;
+\code{\link[=age_scheme]{age_scheme()}} for reusable definitions.
 }

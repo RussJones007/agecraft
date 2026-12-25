@@ -25,7 +25,7 @@ Schemes inherit from `agecraft_scheme` and `agecraft_interval_scheme`.
 The shared parent supports citation, overlap inspection, and validated
 replacement. Identify age schemes with `is_age_scheme()`.
 
-The [scheme class reference](../reference/age_scheme.html) and `?age_scheme`
+The [scheme class reference](../reference/agecraft_scheme.html) and `?agecraft_scheme`
 cover inspection, formatting, citation export, editing rules, and ancestry.
 
 ## A user-defined five-year partition

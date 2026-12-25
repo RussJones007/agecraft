@@ -109,14 +109,8 @@ as.integer.agecraft_interval <- function(x, ...){
 #' @param unit optional character string identifying the age unit (e.g. "year", "month", "day").
 #'
 #' @details
-#' Combining age_interval vectors preserves their class and unit. Units must match
-#' (including the presence or absence of units); convert explicitly beforehand.
-#' Differing display symbols fall back to canonical 0-, -, and + symbols.
-#' For [ivs::iv_set_intersect()], both arguments must have the same class:
-#' mixing an age_interval with a bare ivs interval is an error in either order.
-#' Convert bare intervals with as_age_interval() before intersecting; their units
-#' must also match the age groups.
-#' Casting to a bare ivs interval explicitly discards age metadata.
+#' See [agecraft_interval] for combining intervals, unit requirements,
+#' display, and operations with bare ivs vectors.
 #' Finite endpoints must be nonnegative numbers; fractional boundaries
 #' are preserved without rounding. Numeric cuts must be strictly increasing,
 #' with Inf allowed only at the end. At least two boundaries are required
@@ -177,7 +171,8 @@ as.integer.agecraft_interval <- function(x, ...){
 #' ag_num <- as_age_interval(num_cuts, sep = " to ", above = " plus")
 #' ag_num
 #'
-#' @seealso [age_interval()] for exact consecutive cut-point intervals;
+#' @seealso [agecraft_interval] for the class and supported operations;
+#'   [age_interval()] for exact consecutive cut-point intervals;
 #'   [categorize_age()] to classify observations.
 #' @export
 as_age_interval <- function(x = double(), below = "0-", sep = "-", above = "+", unit = NULL) {

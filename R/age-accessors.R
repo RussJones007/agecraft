@@ -17,7 +17,8 @@
 #'   definitions with [age_interval()] or [as_age_interval()] instead.
 #'   [group_intervals()] and [scheme_intervals()] remain class-specific
 #'   compatibility accessors with their existing validation behavior.
-#' @seealso [age_interval()] for definition units and supported operations;
+#' @seealso [agecraft_interval], [agecraft_group], and [agecraft_scheme] for
+#'   definition units and supported operations;
 #'   [agecraft-classes] for the class relationships.
 #' @examples
 #' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")

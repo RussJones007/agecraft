@@ -1,14 +1,21 @@
+# agecraft 0.1.0.9017 (development version)
+
+* Give age, interval, group, scheme, and mixed-scheme classes separate help
+  topics beside their constructors. Keep function help focused on inputs,
+  conversion and validation requirements, and return values. Preserve detailed
+  operation contracts on the class pages, with links in both directions.
+* Reorder the ten vignettes to start with getting started, age measurement,
+  class concepts, and a worked reporting analysis. Revise explanations and
+  examples, including calendar age, data quality, and age-group terminology.
+  Understanding age is now `v02-understanding-age`; the reporting workflow is
+  `v04-age-workflow`.
+* Maintain editable `.orig` vignette sources and precompute their `.rmd`
+  counterparts. Save generated plots beside the vignettes, remove redundant
+  background drafts and duplicate plot output, and update guide navigation.
+* Update README, package-help links, and website reference navigation. Public
+  functions, S3 registrations, and computational behavior are unchanged.
+
 # agecraft 0.1.0.9016 (development version)
-
-* Give `agecraft_age` its own class help topic, with detailed operations and
-  conversion guidance. Keep `age()`, `as_age()`, and `is_age()` help focused
-  on creating and converting age vectors, with links between both topics.
-
-* Reorder the vignettes from getting started and age measurement through
-  worked reporting, focused operations, schemes, interval comparisons, and
-  benchmarks. Understanding age is now `v02-understanding-age`; the reporting
-  workflow is `v04-age-workflow`. Update vignette links and website navigation
-  to the new identifiers.
 
 * Document standard R operations as prose on the age, interval, group, scheme
   and mixed-scheme class pages. Remove all 47 method-specific help aliases,

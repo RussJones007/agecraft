@@ -55,7 +55,8 @@
 #'   ages lie in gaps; interval ages may span categories without fitting one.
 #'   Return columns and statuses remain unchanged: multiple rows identify
 #'   multiple memberships, while missing and unmatched retain separate statuses.
-#' @seealso [age_scheme()], [scheme_intervals()]
+#' @seealso [age_scheme()] for construction; [agecraft_scheme] and
+#'   [agecraft_mixed_scheme] for class behavior; [scheme_intervals()] for definitions.
 #' @examples
 #' g <- age_interval(c(10, 15), c(20, 25), unit = "year")
 #' names(g) <- c("Group A", "Group B")

@@ -6,6 +6,10 @@ reference:
     contents:
       - agecraft-classes
       - agecraft_age
+      - agecraft_interval
+      - agecraft_group
+      - agecraft_scheme
+      - agecraft_mixed_scheme
   - title: Calculate and convert ages
     contents:
       - calculate_age

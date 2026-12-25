@@ -403,7 +403,7 @@ for (view in names(rates)) {
 ```
 
 <div class="figure">
-<img src="figure/compare-rates-1.png" alt="Three point plots on a common rate scale show the synthetic infant rate of 400 falling to 120 in ages 0-4 and 75 in ages 0-9."  />
+<img src="figures/compare-rates-1.png" alt="Three point plots on a common rate scale show the synthetic infant rate of 400 falling to 120 in ages 0-4 and 75 in ages 0-9."  />
 <p class="caption">plot of chunk compare-rates</p>
 </div>
 

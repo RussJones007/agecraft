@@ -2,12 +2,10 @@
 % Please edit documentation in R/age-scheme-class.R
 \name{age_scheme}
 \alias{age_scheme}
-\alias{agecraft_scheme}
-\alias{agecraft_interval_scheme}
 \alias{is_age_scheme}
 \alias{scheme_intervals}
 \alias{validate_age_scheme}
-\title{Organize age interval definitions and provenance}
+\title{Create and validate reusable age schemes}
 \usage{
 age_scheme(
   intervals,
@@ -86,218 +84,47 @@ not part of its definition or provenance.}
 \item{x}{An object to identify, validate, or inspect.}
 }
 \value{
-\code{age_scheme()} returns a validated S3 scheme. \code{is_age_scheme()} returns
-a logical scalar. \code{validate_age_scheme()} invisibly returns the valid object
-or errors. \code{scheme_intervals()} returns its \code{agecraft_interval} vector. Replacement
-methods return the validated updated scheme.
+\code{age_scheme()} returns a validated \code{agecraft_scheme} object containing
+the intervals and metadata. It also inherits from \code{agecraft_interval_scheme}.
+\code{is_age_scheme()} returns a logical scalar checking class membership.
+\code{validate_age_scheme()} invisibly returns the valid object or stops with
+an error. \code{scheme_intervals()} returns its \code{agecraft_interval} definitions.
 }
 \description{
-A scheme contains an existing \code{\link[=age_interval]{age_interval()}} vector and scheme-level metadata like
-its purpose, issuer and geographic context, citation, edition and notes.
-It documents age definitions and their provenance; constructing a scheme does
-not assign observations to statistical groups. Intervals are left-closed and
-right-open \verb{[start, end)}. Schemes can contain overlaps, gaps, or both.
+Use \code{age_scheme()} to keep named interval definitions with their purpose,
+source, and provenance. The constructor checks the definitions and metadata;
+it does not assign observations to age groups. Use \code{\link[=categorize_age]{categorize_age()}} or
+\code{\link[=classify_age_scheme]{classify_age_scheme()}} to apply the scheme.
 }
 \details{
-Use \code{\link[=age_intervals]{age_intervals()}} or \code{\link[=scheme_intervals]{scheme_intervals()}} for definitions and \code{\link[=units]{units()}}
-for their coordinate unit. The sections below describe inspection,
-formatting and citation export.
+See \link{agecraft_scheme} for coverage, inspection, editing, citation export,
+and the meaning of the class and its metadata.
 
-Scheme units must be second, minute, hour, day, week, month or year.
-Completeness is calculated by subtracting the intervals' coverage from the
-effective domain using \code{\link[ivs:iv_set_difference]{ivs::iv_set_difference()}}. With \code{domain = NULL},
-\code{\link[ivs:iv_span]{ivs::iv_span()}} supplies that domain. Internal gaps make coverage incomplete;
-overlap does not itself make coverage incomplete. An inferred domain cannot
-detect missing coverage outside the intervals' outer bounds. Supply an
-explicit domain, such as \code{c(0, Inf)}, when those outside ages are intended
-to be covered. \code{summary(x)$domain} reports the effective bounds and
-\code{summary(x)$domain_inferred} distinguishes inferred from explicit domains.
-The stored \code{domain} remains NULL for automatic inference. \code{x$complete} is
-calculated at construction and after edits and cannot be assigned directly.
-To require complete coverage, check \code{isTRUE(summary(x)$complete)}.
+Scheme units must be second, minute, hour, day, week, month, or year.
+\code{allow_overlap = FALSE} rejects overlaps but permits gaps. Completeness is
+calculated against the effective domain and is not a construction requirement.
+With \code{domain = NULL}, the domain is the smallest enclosing span; omitted ages
+outside that span cannot be detected. Supply an explicit domain when you need
+to check coverage of a particular range.
+
+Permitted overlaps warn unless \code{warn_overlap = FALSE}. Gaps warn only when
+the domain is explicit and \code{warn_incomplete = TRUE}. These flags control
+warnings, not validation: intervals outside an explicit domain still fail.
+Validation checks stored structure and metadata without repair. Setting
+\code{verified = TRUE} records your claim and requires source, reference, and
+version; it does not independently verify an external source.
 }
-\section{Scheme classes}{
-
-Newly constructed objects inherit from \code{agecraft_scheme} and
-\code{agecraft_interval_scheme}, in that order. A scheme is one metadata list
-containing interval definitions, rather than an interval vector. The parent
-supplies citation, overlap inspection and validated metadata replacement.
-Age schemes retain age-specific validation, units, display and classification.
-}
-
-\section{Construction and edit warnings}{
-
-\code{domain = NULL} infers the smallest enclosing span. Internal gaps are reported
-by summaries but do not trigger an incomplete-coverage warning. Inference
-cannot detect omitted ages beyond that span. An explicit domain declares
-intended coverage: uncovered ranges trigger a warning unless
-\code{warn_incomplete = FALSE}. Intervals outside an explicit domain still error.
-
-Overlapping classifications warn unless \code{warn_overlap = FALSE}; the
-\code{allow_overlap = FALSE} policy still rejects overlaps. Both warnings may occur
-for one construction. Edits warn when changed bounds overlap or when an
-explicit domain acquires different uncovered ranges. Descriptive edits,
-printing, summaries, classification, and routine validation remain quiet.
-Warning preferences survive validated edits and serialization. Reconstruct
-with the desired arguments to choose different preferences.
-
-Validation checks the complete stored \code{agecraft_interval} representation, including
-interval fields, bounds, units, category names and the actual \code{below}, \code{sep}
-and \code{above} display symbols. Malformed metadata is rejected without repair
-or substitution of defaults. Custom scalar-string display symbols remain
-valid. Structural validation does not independently verify external sources.
-Ordinary replacement validates the completed candidate; invalid edits error
-without changing the original. Identical intervals overlap, so the
-\code{allow_overlap = FALSE} policy rejects them.
-Classifications permit identical intervals with distinct category names:
-each name represents a separate category, and \code{\link[=classify_age_scheme]{classify_age_scheme()}} returns
-every membership with its original label and category index. Duplicate names
-are invalid regardless of overlap permission.
-}
-
-\section{Overlap, completeness and partitions}{
-
-Non-overlapping intervals share no age values; overlapping intervals share at
-least one. Complete intervals cover every age in the effective domain;
-incomplete intervals leave one or more ages in that domain uncovered.
-Overlap and completeness are independent. All four combinations are valid
-representations, using \code{allow_overlap = TRUE} when overlaps are present.
-
-A partition is both complete and non-overlapping relative to a defined age
-domain. This is a derived property, regardless of the scheme's overlap policy.
-The existing \code{allow_overlap = FALSE} policy enforces only non-overlap and can
-accept gaps. Use \code{summary(x)} to inspect \code{complete}, \code{overlaps}, \code{gaps} and
-the effective \code{domain}; \code{isTRUE(summary(x)$complete) && !summary(x)$overlaps} checks both properties without storing extra metadata.
-
-Analytical operations have their own requirements. \code{\link[=categorize_age]{categorize_age()}} errors
-by default on multiple matches and offers explicit single-match policies.
-\code{\link[=classify_age_scheme]{classify_age_scheme()}} returns every membership. A valid overlapping scheme
-does not make its categories suitable for additive population totals.
-}
-
-\section{Editing local copies}{
-
-Schemes are independent R value objects. Copy with \code{modified <- original},
-then edit using \verb{$<-}, \verb{[[<-} or batch \verb{[<-} replacement. Substantive changes
-to bounds, units, ordered category labels, category order, overlap permission or domain
-create a derivative. Completeness is recalculated automatically. Display
-symbols, title, purpose and notes
-are descriptive/cosmetic; valid changes to these preserve status. Identical
-definition assignments do not create derivatives or reset verification.
-
-New objects have \code{derived_from = NULL}. The first substantive edit records
-the parent's \code{id}, \code{version}, \code{source}, \code{provenance}, \code{reference} and
-\code{publication_date} there,
-assigns an \verb{_derived} ID, clears the current version and sets \code{verified = FALSE}.
-Subsequent edits retain that first ancestry and do not restore verification,
-even when reverting the definition. Generated IDs are predictable local names,
-not globally unique. An explicitly supplied distinct ID or version in a batch
-is retained. Source, provenance, reference, publication date, ID or version changes create
-ancestry on first change and clear verification. Inherited source/citation
-fields remain attribution, not verification of the derivative. A later explicit
-\code{verified = TRUE} remains a caller's claim requiring source, reference and version;
-substantive or asserted-source changes always clear it, even in a batch that
-also assigns TRUE.
-
-\code{derived_from} is protected from ordinary replacement. Use one exact field name
-or position for \verb{[[<-}; recursive indices are rejected. Use a list of values
-for atomic batch edits, for example \code{x[c("intervals", "domain")] <- list(g, c(0, Inf))}.
-Each completed assignment must be valid; batch related policy/interval changes
-rather than relying on an invalid intermediate object. Optional fields can be
-cleared with NULL without deleting schema fields.
-
-Deliberate class removal, \code{unclass()} or reconstruction bypasses ancestry
-tracking. Validation checks structure, not historical authenticity.
-}
-
-\section{Display and formatting}{
-
-\code{print(x)} validates the scheme, displays identity, definition units, overlap
-permission, verification and intervals, and invisibly returns its input.
-Derivatives display their recorded ancestor ID and version.
-\code{format(x, ...)} returns one character description containing a title limited
-to 60 characters, ID, interval count, unit and overlap permission. Line breaks
-and tabs in titles become spaces. Dots must be empty. Formatting validates
-without changing metadata or certifying external sources; it is not
-serialization. Overlap permission is a policy, not a completeness claim.
-}
-
-\section{Summary and inspection}{
-
-\code{summary(x)} returns a list with identity, purpose and recorded provenance,
-\code{unit}, \code{n_groups}, effective \code{domain}, \code{domain_inferred}, calculated \code{complete},
-\code{overlaps}, uncovered-domain \code{gaps}, and \code{derived_from}. \code{overlaps} is TRUE when
-at least one age belongs to multiple intervals; touching intervals do not
-overlap. Completeness and overlap are independent: a partition requires
-\code{complete} to be TRUE and \code{overlaps} FALSE, regardless of overlap permission.
-Printing the summary invisibly returns it. Dots supplied to scheme printing,
-summary and summary printing are currently ignored.
-
-\code{as.data.frame(x, row.names = NULL, optional = FALSE, ...)} validates the scheme
-and returns one row per category, with \code{scheme_id}, \code{group_index}, \code{label},
-numeric \code{start} and exclusive \code{end}, and character \code{unit}. \code{row.names} follows
-ordinary data-frame conventions. \code{optional = TRUE} disables column-name checking;
-the fixed names are already valid. Dots are currently ignored. The
-\code{scheme_metadata} attribute holds remaining scheme fields, including ancestry.
-This is an inspection table, not an automatic round-trip constructor;
-data-frame operations may discard the attribute. Keep the original scheme.
-
-Inspection validates stored interval and scheme metadata without repair.
-Validation cannot independently verify external provenance.
-\code{units(x)} returns symbolic definition units, validating the complete scheme;
-it changes neither coordinates nor provenance and has no Agecraft replacement
-operation. Symbol conventions follow \code{\link[=age_interval]{age_interval()}}.
-}
-
-\section{Recorded attribution}{
-
-\code{utils::toBibtex(x, ...)} validates the scheme and returns a character vector
-of class \code{Bibtex} containing one \verb{@Misc} entry. Dots are forwarded to
-\code{\link[utils:toBibtex]{utils::toBibtex()}} for the constructed \code{bibentry}. The key is the scheme ID
-and the title is its name. Source and provenance appear in \code{howpublished};
-reference, version, verification claim, purpose, notes and ancestry appear in
-\code{note}. An HTTP(S) reference also supplies \code{url}. A known publication date
-supplies the year and remains in the note. Unknown source, reference and version
-are explicitly identified. No author or year is inferred from provenance,
-version, package release or the current date. Derivatives are identified as
-adaptations of their recorded ancestor. Export records metadata without
-verifying or fetching external sources; use \code{summary(x)} to inspect it.
-}
-
-\section{Replacement syntax}{
-
-\code{x$field <- value} uses an exact field name. \code{x[[index]] <- value} accepts one
-exact field name or positive field position, not recursive or multidimensional
-indices. \code{x[i] <- values} accepts exact names, numeric positions or logical
-indices and a list with one replacement per selected field; extra dimensions
-are rejected. Optional fields can be set to NULL. All forms return a validated
-updated scheme; invalid assignments leave the original unchanged. The editing
-and ancestry rules above apply to these operations.
-}
-
 \examples{
-g <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
-names(g) <- c("Children", "Adults", "Older adults")
-s <- age_scheme(g, "example", "Example bands")
-s
-age_intervals(s)
-summary(s)
-# Illustrative overlapping definitions, without an external authority claim.
-g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
-names(g) <- c("Adolescents", "Youth", "Young people")
-overlapping <- age_scheme(g, "overlap_example", "Overlapping age definitions",
-                          allow_overlap = TRUE, domain = c(10, 25))
-summary(overlapping) # Complete over [10, 25), with overlaps.
-# The same intervals are incomplete over the wider domain [0, 25).
-wider <- overlapping
-wider$domain <- c(0, 25)
-summary(wider)
-s <- get_age_scheme("cdc_ilinet_2025")
-format(s)
-summary(s)
-as.data.frame(s)
-utils::toBibtex(s)
+intervals <- age_interval(by = c(0, 18, 65, Inf), unit = "year")
+names(intervals) <- c("Children", "Adults", "Older adults")
+scheme <- age_scheme(intervals, "example", "Example age groups",
+                     domain = c(0, Inf), purpose = "Illustrative reporting")
+is_age_scheme(scheme)
+validate_age_scheme(scheme)
+scheme_intervals(scheme)
 }
 \seealso{
-\code{\link[=categorize_age]{categorize_age()}}, \code{\link[=classify_age_scheme]{classify_age_scheme()}}, \code{\link[=get_age_scheme]{get_age_scheme()}}
+\link{agecraft_scheme} for the class and supported operations;
+\code{\link[=age_interval]{age_interval()}} for definitions; \code{\link[=get_age_scheme]{get_age_scheme()}} for bundled schemes;
+\code{\link[=mixed_age_scheme]{mixed_age_scheme()}} for mixed-unit duration definitions.
 }
