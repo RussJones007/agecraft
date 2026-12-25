@@ -18,7 +18,7 @@ test_that("interval diagnostics retain bounds and literal user text", {
   expect_match(conditionMessage(e), "[5, 5)", fixed = TRUE)
   expect_identical(e$call[[1]], quote(age_interval))
   expect_error(as_age_interval("{stop('must not evaluate')}"), "malformed")
-  expect_error(age(1, "{unit}"), "{unit}", fixed = TRUE)
+  expect_error(age(1, unit = "{unit}"), "{unit}", fixed = TRUE)
 })
 
 test_that("classification retains condition metadata and actionable indices", {

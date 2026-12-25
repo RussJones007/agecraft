@@ -186,7 +186,7 @@ test_that("serialization, legacy schema and classification remain supported", {
   expect_output(print(x), "Derived from: original")
   expect_identical(summary(x)$derived_from, x$derived_from)
   expect_identical(attr(as.data.frame(x), "scheme_metadata")$derived_from, x$derived_from)
-  ages <- age(c(0, 10, NA), "year")
+  ages <- age(c(0, 10, NA), unit = "year")
   expect_identical(as.character(categorize_age(ages, by = x)), c("Revised", "Older", NA_character_))
   expect_identical(classify_age_scheme(ages, x)$group_index, c(1L, 2L, NA_integer_))
   expect_identical(classify_age_scheme(ages, x)$scheme_id, rep(x$id, 3))

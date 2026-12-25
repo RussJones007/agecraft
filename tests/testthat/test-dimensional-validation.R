@@ -55,8 +55,8 @@ test_that("simple time quantities retain precision, missingness and classificati
       values <- c(0.5, 1, NA_real_)
       x <- units::set_units(values, alias, mode = "standard")
       expected <- c("Under one", "One or older", NA_character_)
-      expect_identical(as_age(x), age(values, unit))
-      expect_identical(age(values, alias), age(values, unit))
+      expect_identical(as_age(x), age(values, unit = unit))
+      expect_identical(age(values, unit = alias), age(values, unit = unit))
       for (direction in c("age_to_group", "group_to_age", "none")) {
         expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)),
                          expected)
@@ -67,7 +67,7 @@ test_that("simple time quantities retain precision, missingness and classificati
     }
     for (values in list(NA_real_, numeric())) {
       x <- units::set_units(values, unit, mode = "standard")
-      expect_identical(as_age(x), age(values, unit))
+      expect_identical(as_age(x), age(values, unit = unit))
       expect_length(categorize_age(x, by = s), length(values))
       out <- classify_age_scheme(x, s)
       expect_equal(nrow(out), length(values))
@@ -77,16 +77,16 @@ test_that("simple time quantities retain precision, missingness and classificati
   }
   named <- units::set_units(c(first = 0.5, absent = NA_real_), "day")
   expect_identical(names(as_age(named)), names(named))
-  expect_identical(as_age(units::set_units(1.5, "week"), "day"), age(10.5, "day"))
+  expect_identical(as_age(units::set_units(1.5, "week"), "day"), age(10.5, unit = "day"))
 })
 
 test_that("explicit constructor units and unit attributes cannot hide malformed expressions", {
   for (unit in c("year/day", "year^2", "1/day", "m", "kg", "1", "", "s^2/minute")) {
-    expect_error(age(0.5, unit), "supported simple time unit")
+    expect_error(age(0.5, unit = unit), "supported simple time unit")
     expect_error(as_age(0.5, unit), "supported simple time unit")
   }
   for (unit in list(NULL, c("year", "day"), NA_character_, 1)) {
-    expect_error(age(0.5, unit), "one time-unit string")
+    expect_error(age(0.5, unit = unit), "one time-unit string")
   }
   g <- age_interval(0, Inf, unit = "year")
   names(g) <- "All"

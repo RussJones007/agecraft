@@ -56,18 +56,18 @@ x - 0.25
 x + c(0.5, 1, 2)
 # Ages: 2.75, 6.75, 12.5 years
 
-y <- age(2, "day") + age(12, "hour")
+y <- age(2, unit = "day") + age(12, unit = "hour")
 y
 format(y, fractional = TRUE)
 # 2.5 days
 
-age(12, "hour") + age(2, "day")
+age(12, unit = "hour") + age(2, unit = "day")
 # 60 hours
 
-six_months <- as_age(age(6, "month"),unit = "year",allow_approx = TRUE)
+six_months <- as_age(age(6, unit = "month"),unit = "year",allow_approx = TRUE)
 six_months
 
-age(2, "year") + six_months
+age(2, unit = "year") + six_months
 # 2.5 years
 
 round(x)          # 2, 6, 10 years: R uses ties-to-even rounding
@@ -84,17 +84,17 @@ max(x)     # 10.5 years
 range(x)   # 2.25 and 10.5 years
 range(x) |> format(fractional = TRUE)   # 2.25 and 10.5 years
 
-y <- age(c(2.5, NA, 7), "year")
+y <- age(c(2.5, NA, 7), unit = "year")
 
 mean(y, na.rm = TRUE)    # 4.75 years
 median(y, na.rm = TRUE)  # 4.75 years
 
 y + 1                   # Missing values remain missing
 
-x > age(5, "year")
+x > age(5, unit = "year")
 # FALSE TRUE TRUE
 
-x == age(5.75, "year")
+x == age(5.75, unit = "year")
 # FALSE TRUE FALSE
 
 sort(x, decreasing = TRUE)
@@ -119,7 +119,7 @@ categorize_age(ages, by = )
 
 # Under 5, 5 to under 18, 5 to under 18, 18 and older
 
-categorize_age(age(4.5, "year") + 0.5, by = groups)
+categorize_age(age(4.5, unit = "year") + 0.5, by = groups)
 # 5 to under 18
 
 scheme <- age_scheme(
@@ -169,4 +169,4 @@ compare_age_intervals(a, operation = "width")
 # sum(x)
 # log(x)
 # exp(x)
-# age(1, "year") - 2  # Would produce a negative age
+# age(1, unit = "year") - 2  # Would produce a negative age

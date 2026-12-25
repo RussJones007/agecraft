@@ -138,7 +138,7 @@ calculate_age <- function(start,
     res <- seconds / switch(unit, second = 1, minute = 60, hour = 3600,
                             day = 86400, week = 604800)
   }
-  if (output == "age") return(age(as.numeric(res), unit))
+  if (output == "age") return(age(as.numeric(res), unit = unit))
   completed <- floor(as.numeric(res))
   if (output == "numeric") return(completed)
   units::set_units(completed, unit, mode = "standard")
@@ -254,9 +254,15 @@ calc_year <- function(start, end, leap_day = "mar1"){
 #' @seealso [categorize_age()] for the current interface and matching policies.
 #' @examples
 #' age.cat(c(0, 4.9, 5, NA), .by = c(0, 5, Inf))
-#' @export
+#' @export age.cat
+#' @usage age.cat(.ages, .lower = 0, .upper = 80, .by = 10,
+#'   .sep = "-", .above.char = " +")
 age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
                     .sep = "-", .above.char = " +") {
+  # This legacy public name is not an age() constructor method.
+  if (exists(".Generic", inherits = FALSE) && identical(.Generic, "age")) {
+    age_abort("age() requires plain numeric ages or dates; use as_age() for conversion")
+  }
   show_message_once("age_dot_cat_deprecated",
                     paste("The age.cat() function is deprecated and will eventually be removed. \n",
                           "Use categorize_age() instead. This message is shown once during the session.")

@@ -37,7 +37,7 @@ test_that("scalar, empty, alias and nonstandard conversions retain their contrac
 test_that("bulk conversion preserves public objects, interval membership and arithmetic", {
   old <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(old))
-  x <- age(c(0, 1/24, 11/86400, 1, 2.5, NA), "day")
+  x <- age(c(0, 1/24, 11/86400, 1, 2.5, NA), unit = "day")
   names(x) <- letters[seq_along(x)]
   groups <- age_interval(by = c(0, 1, 24, Inf), unit = "hour")
   names(groups) <- c("first", "second", "third")
@@ -53,15 +53,15 @@ test_that("bulk conversion preserves public objects, interval membership and ari
     quote(categorize_age(x, by = groups, convert_units = "group_to_age")),
     quote(classify_age_scheme(x, scheme)),
     quote(classify_age_scheme(intervals, target)),
-    quote(x + age(c(1, 2, 3, 4, 5, NA), "hour")))
+    quote(x + age(c(1, 2, 3, 4, 5, NA), unit = "hour")))
   for (expr in expressions) {
     expected <- with_mocked_bindings(eval(expr), age_convert_values = reference_time_conversion,
                                       .package = "agecraft")
     expect_identical(eval(expr), expected)
   }
-  expect_error(as_age(age(numeric(), "year"), "month"), "approximate")
-  expect_error(as_age(age(c(1, 2), "month"), "day"), "approximate")
-  expect_identical(as_age(age(c(1, 2), "month"), "year", allow_approx = TRUE),
-                   with_mocked_bindings(as_age(age(c(1, 2), "month"), "year", allow_approx = TRUE),
+  expect_error(as_age(age(numeric(), unit = "year"), "month"), "approximate")
+  expect_error(as_age(age(c(1, 2), unit = "month"), "day"), "approximate")
+  expect_identical(as_age(age(c(1, 2), unit = "month"), "year", allow_approx = TRUE),
+                   with_mocked_bindings(as_age(age(c(1, 2), unit = "month"), "year", allow_approx = TRUE),
                                         age_convert_values = reference_time_conversion, .package = "agecraft"))
 })

@@ -1,5 +1,11 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Make `age(x, y, unit, ...)` a generic for plain numeric ages and Date,
+  POSIXct or POSIXlt starting dates. Date methods use `calculate_age()`;
+  omitted reference values use today or the current instant. Numeric callers
+  must name `unit`; explicitly supplied `y` is rejected. Use `as_age()` for
+  existing ages and supported time-unit conversions.
+
 * Make `age_group(x, by, ...)` an S3 constructor for ages, observed age ranges,
   and existing category labels. Age methods reuse `categorize_age()` and always
   return an `agecraft_group`; `output` is not accepted. Support numeric widths,

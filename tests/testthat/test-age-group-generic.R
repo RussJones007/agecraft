@@ -45,8 +45,8 @@ test_that("age methods agree with categorize_age including boundaries and missin
                    c("0-4", "5-17", "18+"))
   days <- age_interval(by = c(0, 1, 5, Inf), unit = "week")
   names(days) <- c("early", "later", "last")
-  for (x in list(age(c(0, 7, 35, NA), "day"),
-                 units::set_units(c(0, 7, 35, NA), "day"), age(numeric(), "day"))) {
+  for (x in list(age(c(0, 7, 35, NA), unit = "day"),
+                 units::set_units(c(0, 7, 35, NA), "day"), age(numeric(), unit = "day"))) {
     for (direction in c("age_to_group", "group_to_age")) {
       expect_identical(age_group(x, days, convert_units = direction),
                        categorize_age(x, by = days, convert_units = direction))
@@ -54,7 +54,7 @@ test_that("age methods agree with categorize_age including boundaries and missin
     expect_error(age_group(x, days, convert_units = "none"), "not compatible")
   }
   years <- age_interval(by = c(0, 1, Inf), unit = "year")
-  months <- age(c(6, 18), "month")
+  months <- age(c(6, 18), unit = "month")
   expect_error(age_group(months, years), "approximate")
   expect_identical(age_group(months, years, allow_approx = TRUE),
                    categorize_age(months, by = years, allow_approx = TRUE))

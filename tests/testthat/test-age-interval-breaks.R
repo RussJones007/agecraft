@@ -25,7 +25,7 @@ test_that("explicit cut points and direct numeric classification agree at bounda
                    c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE))
   named <- age_interval(by = c(0, 5, Inf), unit = "year")
   names(named) <- c("Under 5", "5 and older")
-  result <- categorize_age(age(c(0, 5, NA), "year"), by = named)
+  result <- categorize_age(age(c(0, 5, NA), unit = "year"), by = named)
   expect_identical(group_intervals(result), named)
   expect_identical(as.character(result), c("Under 5", "5 and older", NA_character_))
 })
@@ -34,7 +34,7 @@ test_that("by rejects invalid cut points and conflicting bounds", {
   invalid <- list(numeric(), c(0, NA), c(0, NaN), c(-1, 5),
                   c(-Inf, 5), c(0, Inf, Inf), c(0, 5, 5), c(0, 5, 4),
                   c("0", "5"), c(FALSE, TRUE), list(0, 5), matrix(0:3, 2),
-                  age(c(0, 5), "year"), c(0 + 0i, 5 + 0i))
+                  age(c(0, 5), unit = "year"), c(0 + 0i, 5 + 0i))
   for (cuts in invalid) expect_error(age_interval(by = cuts), "`by` must")
   expect_error(age_interval(start = 0, by = c(0, 5)), "without `start` or `end`")
   expect_error(age_interval(end = 5, by = c(0, 5)), "without `start` or `end`")
@@ -88,7 +88,7 @@ test_that("widths and scalar limits are validated", {
 })
 
 test_that("regular interval definitions and direct classification agree", {
-  ages <- age(c(0, 1.9, 2, 4.99, 5, 10, 69.99, 70, 72, 100, NA), "year")
+  ages <- age(c(0, 1.9, 2, 4.99, 5, 10, 69.99, 70, 72, 100, NA), unit = "year")
   for (width in c(2, 5, 10, 0.5)) {
     bands <- age_interval(by = width, upper = 72, unit = "year")
     expect_identical(categorize_age(ages, by = bands),
@@ -97,12 +97,12 @@ test_that("regular interval definitions and direct classification agree", {
                      categorize_age(ages, by = width, upper = 72,
                                     above.char = "+", output = "interval"))
   }
-  expect_identical(as.character(categorize_age(age(c(70, 72, 85), "year"),
+  expect_identical(as.character(categorize_age(age(c(70, 72, 85), unit = "year"),
                    by = 5, upper = 72, above.char = "+")), rep("70+", 3))
 })
 
 test_that("regular categorization defaults to an 80+ terminal band", {
-  ages <- age(c(69, 70, 79.9, 80, 95), "year")
+  ages <- age(c(69, 70, 79.9, 80, 95), unit = "year")
   result <- categorize_age(ages, above.char = "+")
   expect_identical(as.character(result), c("60-69", "70-79", "70-79", "80+", "80+"))
   expect_identical(group_intervals(result), age_interval(by = 10, unit = "year"))

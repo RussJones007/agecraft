@@ -25,7 +25,7 @@ test_that("classification preserves complete definitions and assignment methods"
   rlang::local_options(agecraft.classify.unmatched="allow")
   g <- age_interval(by=c(0,5,18,65,Inf),unit="year")
   names(g) <- c("young","school","adult","older")
-  x <- age(c(0,5-1e-14,5,18,65,NA),"year")
+  x <- age(c(0,5-1e-14,5,18,65,NA),unit = "year")
   names(x) <- letters[1:6]
   out <- categorize_age(x,by=g)
   expected <- age_group(c("young","young","school","adult","older",NA),g)
@@ -35,7 +35,7 @@ test_that("classification preserves complete definitions and assignment methods"
   expect_identical(group_intervals(out),g)
   expect_identical(vctrs::vec_slice(out,1:2),out[1:2])
   expect_identical(c(out[1:2],out[3:6]),out)
-  expect_identical(levels(categorize_age(age(numeric(),"year"),by=g)),names(g))
+  expect_identical(levels(categorize_age(age(numeric(),unit = "year"),by=g)),names(g))
   duplicate <- c(g,g[1])
   expect_identical(categorize_age(x,by=duplicate,multiple="first"),out)
   expect_identical(categorize_age(x,by=duplicate,multiple="last"),out)
@@ -62,6 +62,6 @@ test_that("disjoint classification agrees with independent containment", {
     },character(1))
     expected <- age_group(labels,g)
     attr(expected,"units") <- "year"
-    expect_identical(categorize_age(age(values,"year"),by=g),expected)
+    expect_identical(categorize_age(age(values,unit = "year"),by=g),expected)
   }
 })

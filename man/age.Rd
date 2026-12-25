@@ -6,14 +6,15 @@
 \alias{as_age}
 \title{Create and convert age vectors}
 \usage{
-age(x = double(), unit = "year")
+age(x = double(), y = Sys.Date(), unit = "year", ...)
 
 is_age(x)
 
 as_age(x, unit = NULL, allow_approx = FALSE, ...)
 }
 \arguments{
-\item{x}{For \code{age()}, a numeric vector of ages. For \code{as_age()}, an
+\item{x}{For \code{age()}, a plain numeric vector of ages, or a Date, POSIXct
+or POSIXlt vector of starting dates. For \code{as_age()}, an
 existing Agecraft age vector, a numeric vector, or a \code{units} vector
 carrying a supported time unit. Missing values are allowed.
 Units must describe a single time unit, such as days or years.
@@ -21,19 +22,27 @@ Compound units such as \code{year/day}, squared or inverse units,
 dimensionless quantities, and non-time units are rejected, even
 when the input is empty or contains only missing values.}
 
+\item{y}{Reference dates for date input. Defaults to today for Date input
+and the current instant for POSIXct/POSIXlt input. Date-time pairs must
+use compatible types; POSIXlt pairs are converted to POSIXct. Date input
+converts \code{y} to Date as in \code{\link[=calculate_age]{calculate_age()}}. Supply \code{y} only for date
+or date-time input. Numeric ages require a named \code{unit} argument.}
+
 \item{unit}{The time unit for the result: \code{"second"}, \code{"minute"},
 \code{"hour"}, \code{"day"}, \code{"week"}, \code{"month"}, or \code{"year"}. Common aliases
 are accepted and converted to these names. Numeric input defaults
 to years. Age and \code{units} input retain their existing unit unless
 you supply another.}
 
+\item{...}{For date methods, \code{leap_day = "mar1"} (default) or \code{"feb28"}
+selects the anniversary of February 29 in non-leap years. Other arguments
+must be absent. For \code{as_age()}, reserved for future extensions.}
+
 \item{allow_approx}{Whether to permit approximate unit conversion.
 Defaults to \code{FALSE}. Set to \code{TRUE} when converting between months
 and years, or between either calendar unit and smaller units such
 as days. These conversions use numerical conversion factors from
 the units package; they do not calculate calendar age from dates.}
-
-\item{...}{Reserved for future extensions.}
 }
 \value{
 \code{age()} and \code{as_age()} return an \code{agecraft_age} vector with
@@ -41,7 +50,8 @@ one time unit and fractional age values. \code{is_age()} returns \code{TRUE}
 if \code{x} inherits from \code{agecraft_age}, and \code{FALSE} otherwise.
 }
 \description{
-Use \code{age()} to create ages from numeric values and a time unit. Use
+Use \code{age()} to assign a unit to plain numeric ages or calculate ages from
+dates and date-times. Use
 \code{as_age()} to convert existing ages to another unit, or to create ages
 from numeric values or supported \code{units} vectors. Use \code{is_age()} to
 check whether an object is an Agecraft age vector.
@@ -52,8 +62,15 @@ operations. All ages in a vector share one time unit. Missing values are
 allowed; negative and infinite ages are not.
 }
 \details{
+\code{age()} constructs an age from plain numbers or calculates it from dates.
+It rejects existing age and \code{units} objects: use \code{as_age()} to retain or
+convert their units. \code{as_age()} also accepts plain numeric ages, but does
+not interpret dates or parse character values.
+
 For exact calendar ages, keep the birth and reference dates and use
-\code{\link[=calculate_age]{calculate_age()}} directly in the unit you need. Numerical unit conversion
+\code{age(birth_date, reference_date, unit = ...)} or \code{\link[=calculate_age]{calculate_age()}} in the
+unit you need. Years and months use calendar anniversaries; smaller units
+measure elapsed time. See \code{\link[=calculate_age]{calculate_age()}} for time-zone and boundary rules. Numerical unit conversion
 cannot generally recover calendar months or years from an existing age.
 \code{allow_approx = TRUE} permits conversion; it does not make it exact or
 allow unsupported input units.
@@ -62,6 +79,9 @@ allow unsupported input units.
 x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 x
 is_age(x)
+
+# Calculate directly from dates in the desired unit.
+age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
 
 # Convert elapsed-time units.
 as_age(age(c(7, 14), unit = "day"), unit = "week")

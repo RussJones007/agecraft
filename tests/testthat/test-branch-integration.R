@@ -6,11 +6,11 @@ test_that("regular grouping reaches the compiled path with the shared boundaries
     expect_identical(ivs::iv_start(groups), head(cuts, -1L))
     expect_identical(ivs::iv_end(groups), tail(cuts, -1L))
     expected <- findInterval(values, cuts)
-    out <- categorize_age(age(values, "year"), by = width, above.char = "+")
+    out <- categorize_age(age(values, unit = "year"), by = width, above.char = "+")
     expect_identical(as.integer(out), expected)
     expect_identical(age_intervals(out), groups)
-    expect_identical(categorize_age(age(values, "year"), by = groups), out)
-    empty <- categorize_age(age(numeric(), "year"), by = width, above.char = "+")
+    expect_identical(categorize_age(age(values, unit = "year"), by = groups), out)
+    empty <- categorize_age(age(numeric(), unit = "year"), by = width, above.char = "+")
     expect_identical(age_intervals(empty), groups)
   }
 })
@@ -33,19 +33,19 @@ test_that("mixed schemes map their saved day intervals without conversion", {
   expect_identical(mapped$mapping$source_indices, list(1:2, 3L))
   expect_identical(map_age_intervals(target, saved)$mapping$status,
                    c("not_derivable", "not_derivable", "unique"))
-  expect_identical(as.integer(categorize_age(age(c(0, 7, 30, NA), "day"), by = saved)),
+  expect_identical(as.integer(categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved)),
                    c(1L, 2L, 3L, NA_integer_))
-  expect_identical(as.integer(categorize_age(age(c(0, 1, NA), "month"), by = saved)),
+  expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = saved)),
                    c(1L, 3L, NA_integer_))
   expect_identical(categorize_age_from_dates(as.Date("2024-01-01"),
                                             as.Date("2024-01-01") + c(0, 7, 30, NA), saved),
-                   categorize_age(age(c(0, 7, 30, NA), "day"), by = saved))
+                   categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved))
   expect_error(map_age_intervals(saved, age_interval(by = c(0, 1, Inf), unit = "month")),
                "incompatible units", class = "agecraft_error")
   expect_error(map_age_intervals(saved, target, unit = "month"),
                class = "agecraft_error_unit_conversion")
   ordinary <- age_scheme(age_intervals(saved), "ordinary", "Ordinary days")
-  expect_error(categorize_age(age(1, "month"), by = ordinary), "approximate")
+  expect_error(categorize_age(age(1, unit = "month"), by = ordinary), "approximate")
   corrupt <- unclass(saved)
   corrupt$conversion_rules$factors[["month"]] <- 31
   class(corrupt) <- class(saved)
@@ -75,7 +75,7 @@ test_that("catalog mapping retains the explicit cut-point and aggregation contra
   expect_identical(mapping$status, c("unique", "not_derivable", "not_derivable"))
   expect_identical(mapping$source_indices[[1]], 1:2)
   expect_length(mapping$partial_indices[[2]], 1L)
-  groups <- categorize_age(age(c(0, 5, 10, 18, NA), "year"), by = scheme)
+  groups <- categorize_age(age(c(0, 5, 10, 18, NA), unit = "year"), by = scheme)
   expect_identical(map_age_intervals(groups, target)$mapping, mapping)
 })
 
@@ -105,8 +105,8 @@ test_that("shared RDS registries retain mixed rules, metadata and endpoint table
     expect_identical(catalog$n_groups, 3L)
     expect_identical(catalog$publication_date, "2026-12")
     expect_true(catalog$verified)
-    expect_identical(as.integer(categorize_age(age(c(0, 7, 30), "day"), by = loaded)), 1:3)
-    expect_identical(as.integer(categorize_age(age(c(0, 1, NA), "month"), by = loaded)),
+    expect_identical(as.integer(categorize_age(age(c(0, 7, 30), unit = "day"), by = loaded)), 1:3)
+    expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = loaded)),
                      c(1L, 3L, NA_integer_))
     endpoints <- as.data.frame(age_intervals(loaded))
     expect_identical(endpoints$start, c(0, 7, 30))

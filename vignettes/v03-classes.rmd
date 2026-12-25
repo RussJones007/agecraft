@@ -626,7 +626,7 @@ mixed$conversion_rules
 #>
 #> $provider_version
 #> [1] "1.0.1"
-categorize_age(age(c(6, 7, 28, 200, 400), "day"), by = mixed)
+categorize_age(age(c(6, 7, 28, 200, 400), unit = "day"), by = mixed)
 #> <age_group (day) [5]>
 #> [1] Early neonatal     Late neonatal      Young infant       Older infant
 #> [5] One year and older

@@ -8,12 +8,12 @@ test_that("age invariants are enforced through construction, restore and cast", 
     expect_error(vctrs::vec_cast(corrupt, age()), "nonnegative and finite")
   }
   expect_identical(vctrs::vec_restore(c(0, 0.25, NA), age(unit = "day")),
-                   age(c(0, 0.25, NA), "day"))
+                   age(c(0, 0.25, NA), unit = "day"))
 })
 
 
 test_that("numeric offsets preserve age semantics and vector sizes", {
-  x <- age(c(a = 25.25, b = NA_real_), "year")
+  x <- age(c(a = 25.25, b = NA_real_), unit = "year")
   expect_identical(x + 1, age(c(a = 26.25, b = NA_real_)))
   expect_identical(1L + x, x + 1)
   expect_identical(x - 25.25, age(c(a = 0, b = NA_real_)))
@@ -35,41 +35,41 @@ test_that("numeric offsets preserve age semantics and vector sizes", {
 })
 
 test_that("age addition converts only exact right-hand units automatically", {
-  expect_identical(age(2, "week") + age(3.5, "day"), age(2.5, "week"))
-  expect_identical(age(3.5, "day") + age(2, "week"), age(17.5, "day"))
-  expect_identical(age(c(a = 1, b = NA), "hour") + age(30, "minute"),
-                   age(c(a = 1.5, b = NA), "hour"))
-  expect_identical(age(unit = "day") + age(1, "week"), age(unit = "day"))
-  expect_error(age(2, "year") + age(6, "month"), "approximate")
-  expect_error(age(6, "month") + age(2, "year"), "approximate")
-  expect_equal(age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE), age(2.5))
-  expect_equal(age(6, "month") + as_age(age(2, "year"), "month", allow_approx = TRUE), age(30, "month"))
-  expect_error(age(1, "day") + age(1, "month"), "approximate")
+  expect_identical(age(2, unit = "week") + age(3.5, unit = "day"), age(2.5, unit = "week"))
+  expect_identical(age(3.5, unit = "day") + age(2, unit = "week"), age(17.5, unit = "day"))
+  expect_identical(age(c(a = 1, b = NA), unit = "hour") + age(30, unit = "minute"),
+                   age(c(a = 1.5, b = NA), unit = "hour"))
+  expect_identical(age(unit = "day") + age(1, unit = "week"), age(unit = "day"))
+  expect_error(age(2, unit = "year") + age(6, unit = "month"), "approximate")
+  expect_error(age(6, unit = "month") + age(2, unit = "year"), "approximate")
+  expect_equal(age(2, unit = "year") + as_age(age(6, unit = "month"), "year", allow_approx = TRUE), age(2.5))
+  expect_equal(age(6, unit = "month") + as_age(age(2, unit = "year"), "month", allow_approx = TRUE), age(30, unit = "month"))
+  expect_error(age(1, unit = "day") + age(1, unit = "month"), "approximate")
   expect_error(age(1) - age(2), class = "vctrs_error_incompatible_op")
   expect_error(age(2) - age(1), class = "vctrs_error_incompatible_op")
   expect_error(2 - age(1), class = "vctrs_error_incompatible_op")
   for (op in c("*", "/", "^", "%%", "%/%")) {
     expect_error(do.call(op, list(age(2), 2)), class = "vctrs_error_incompatible_op")
   }
-  expect_error(age(1, "day") < age(1, "week"), "incompatible units")
-  expect_error(vctrs::vec_c(age(1, "day"), age(1, "week")), "incompatible units")
+  expect_error(age(1, unit = "day") < age(1, unit = "week"), "incompatible units")
+  expect_error(vctrs::vec_c(age(1, unit = "day"), age(1, unit = "week")), "incompatible units")
 })
 
 
 test_that("supported transformations and summaries preserve class and units", {
-  x <- age(c(1.25, 2.75, NA), "day")
+  x <- age(c(1.25, 2.75, NA), unit = "day")
   for (fn in c("round", "floor", "ceiling", "trunc", "abs")) {
     expected <- do.call(fn, list(c(1.25, 2.75, NA)))
-    expect_identical(do.call(fn, list(x)), age(expected, "day"))
+    expect_identical(do.call(fn, list(x)), age(expected, unit = "day"))
     expect_identical(do.call(fn, list(age(unit = "day"))), age(unit = "day"))
   }
   for (fn in c("mean", "median", "min", "max", "range")) {
     expected <- do.call(fn, list(c(1.25, 2.75, NA), na.rm = TRUE))
-    expect_identical(do.call(fn, list(x, na.rm = TRUE)), age(expected, "day"))
+    expect_identical(do.call(fn, list(x, na.rm = TRUE)), age(expected, unit = "day"))
     expect_identical(do.call(fn, list(x)),
-                     age(do.call(fn, list(c(1.25, 2.75, NA))), "day"))
+                     age(do.call(fn, list(c(1.25, 2.75, NA))), unit = "day"))
   }
-  expect_identical(median(age(unit = "day")), age(NA_real_, "day"))
+  expect_identical(median(age(unit = "day")), age(NA_real_, unit = "day"))
   expect_true(is.nan(as.numeric(mean(age()))))
   for (fn in c("min", "max", "range")) {
     expect_error(suppressWarnings(do.call(fn, list(age()))), "nonnegative and finite")
@@ -91,7 +91,7 @@ test_that("arithmetic preserves exact half-open classification boundaries", {
   expect_identical(x < age(10), c(TRUE, TRUE, FALSE, NA))
   weeks <- age_interval(c(1, 2), c(2, Inf), unit = "week")
   names(weeks) <- c("one week", "two plus")
-  days <- age(c(0, 7), "day") + age(1, "week")
+  days <- age(c(0, 7), unit = "day") + age(1, unit = "week")
   expect_identical(as.character(categorize_age(days, by = weeks)), c("one week", "two plus"))
   expect_identical(as.numeric(ivs::iv_end(groups)), c(10, Inf))
   expect_error(groups + 1)

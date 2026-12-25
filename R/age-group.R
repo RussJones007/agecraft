@@ -162,7 +162,7 @@ NULL
 #' groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
 #' is_age_group(groups)
 #' group_intervals(groups)
-#' age_group(age(c(2, 5, 30, NA), "year"), by = intervals)
+#' age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
 #' age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
 #' age_group(c(2, 5, 30), by = 5, upper = 85)
 #' @export

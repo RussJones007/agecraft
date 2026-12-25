@@ -1,7 +1,7 @@
 test_that("units methods use the existing generic and symbolic units", {
   expect_identical(environmentName(environment(base::units)), "base")
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
-    a <- age(c(1, NA, NaN), unit)
+    a <- age(c(1, NA, NaN), unit = unit)
     g <- age_interval(0, Inf, unit = unit)
     names(g) <- "All"
     xs <- list(a, a[0], g, g[0], age_interval(NA_real_, NA_real_, unit = unit),
@@ -14,8 +14,8 @@ test_that("units methods use the existing generic and symbolic units", {
       expect_identical(serialize(x, NULL), saved)
     }
   }
-  expect_identical(units(age(1, "days")), units(age(1, "day")))
-  expect_identical(units(age_interval(unit = "yrs")), units(age(1, "year")))
+  expect_identical(units(age(1, unit = "days")), units(age(1, unit = "day")))
+  expect_identical(units(age_interval(unit = "yrs")), units(age(1, unit = "year")))
   expect_null(units(age_interval()))
   expect_null(units(age_group(character(), age_interval())))
   for (cl in c("agecraft_age", "agecraft_interval", "agecraft_group", "agecraft_scheme")) {
@@ -26,7 +26,7 @@ test_that("units methods use the existing generic and symbolic units", {
 
 test_that("group units describe definitions and unusual labels remain inspectable", {
   g <- age_interval(by = c(0, 1, Inf), unit = "week")
-  x <- categorize_age(age(c(2, 8), "day"), by = g)
+  x <- categorize_age(age(c(2, 8), unit = "day"), by = g)
   expect_identical(attr(x, "units"), "day")
   expect_identical(units(x), units(g))
   for (label in c("unknown-time-coordinate", "year/day", "1", "meter")) {

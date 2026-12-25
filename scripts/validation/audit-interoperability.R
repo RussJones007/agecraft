@@ -11,7 +11,7 @@ record <- function(label, expression, limitation = FALSE) {
     observed = isTRUE(result), detail = if (isTRUE(result)) "" else paste(result, collapse = "; ")
   )
 }
-a <- age(c(0.5, 7, NA), "year")
+a <- age(c(0.5, 7, NA), unit = "year")
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School", "Adult")
 observed <- age_interval(c(0, 5, NA_real_), c(1, 10, NA_real_), unit = "year")
@@ -37,7 +37,7 @@ summary <- dplyr::summarise(dplyr::group_by(df, category), count = dplyr::n(), .
 record("group definitions after summarise", identical(group_intervals(summary$category), bands))
 record("serialization", identical(unserialize(serialize(df, NULL)), df))
 wrong <- df
-wrong$age <- age(c(0.5, 7, NA), "day")
+wrong$age <- age(c(0.5, 7, NA), unit = "day")
 record("vctrs rejects mixed units", inherits(tryCatch(vctrs::vec_rbind(df, wrong), error = identity), "error"))
 record("dplyr rejects mixed units", inherits(tryCatch(dplyr::bind_rows(df, wrong), error = identity), "error"))
 if (requireNamespace("data.table", quietly = TRUE)) {

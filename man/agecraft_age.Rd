@@ -84,7 +84,7 @@ elapsed-unit conversions are automatic. Calendar conversions still require
 explicit opt-in: convert the right operand with
 \code{as_age(y, unit = ..., allow_approx = TRUE)} before addition. Operators do not
 silently opt into approximation. For example, two years plus six months can be
-written \code{age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)}.
+written \code{age(2, unit = "year") + as_age(age(6, unit = "month"), "year", allow_approx = TRUE)}.
 
 You can combine vectors of equal length, or use a single value with a vector
 of any length. Combining a single value with an empty vector gives an empty

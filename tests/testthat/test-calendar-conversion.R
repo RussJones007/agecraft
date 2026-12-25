@@ -2,7 +2,7 @@ test_that("calendar month/year conversions require explicit approximation consen
   for (source in c("month", "year")) {
     target <- if (source == "month") "year" else "month"
     values <- c(0, 0.5, 1, NA_real_)
-    for (x in list(age(values, source), units::set_units(values, source, mode = "standard"))) {
+    for (x in list(age(values, unit = source), units::set_units(values, source, mode = "standard"))) {
       expect_error(as_age(x, target), "cannot generally be converted exactly without the original dates")
       expected <- as.numeric(units::set_units(
         units::set_units(values, source, mode = "standard"), target, mode = "standard"))
@@ -10,7 +10,7 @@ test_that("calendar month/year conversions require explicit approximation consen
       expect_equal(as.numeric(converted), expected)
       expect_identical(attr(converted, "unit"), target)
     }
-    expect_identical(as_age(age(values, source), source), age(values, source))
+    expect_identical(as_age(age(values, unit = source), source), age(values, unit = source))
   }
 })
 
@@ -70,7 +70,7 @@ test_that("matching calendar units and elapsed conversions keep their behavior",
     g <- age_interval(c(0, 1), c(1, Inf), unit = unit)
     names(g) <- c("Below", "Above")
     s <- age_scheme(g, "same_unit", "Same unit")
-    x <- age(c(0.5, 1, NA), unit)
+    x <- age(c(0.5, 1, NA), unit = unit)
     if (unit == "week") x <- as_age(x, "day")
     for (direction in c("age_to_group", "group_to_age")) {
       expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)),
@@ -78,6 +78,6 @@ test_that("matching calendar units and elapsed conversions keep their behavior",
       expect_identical(classify_age_scheme(x, s, convert_units = direction)$label,
                        c("Below", "Above", NA_character_))
     }
-    expect_error(categorize_age(age(1, "hour"), by = s, convert_units = "none"), "compatible")
+    expect_error(categorize_age(age(1, unit = "hour"), by = s, convert_units = "none"), "compatible")
   }
 })

@@ -4,14 +4,8 @@
 \alias{age.cat}
 \title{Deprecated age categorization with legacy argument names}
 \usage{
-age.cat(
-  .ages,
-  .lower = 0,
-  .upper = 80,
-  .by = 10,
-  .sep = "-",
-  .above.char = " +"
-)
+age.cat(.ages, .lower = 0, .upper = 80, .by = 10,
+  .sep = "-", .above.char = " +")
 }
 \arguments{
 \item{.ages}{Numeric ages, optionally carrying units.}

@@ -25,7 +25,7 @@ test_that("the public API matches its intentionally reviewed surface", {
 test_that("table workflows retain class definitions and validate incompatible binding", {
   skip_if_not_installed("tibble")
   skip_if_not_installed("dplyr")
-  a <- age(c(0.5, 7, NA), "year")
+  a <- age(c(0.5, 7, NA), unit = "year")
   bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
   names(bands) <- c("Preschool", "School", "Adult")
   observed <- age_interval(c(0, 5, NA_real_), c(1, 10, NA_real_), unit = "year")
@@ -43,7 +43,7 @@ test_that("table workflows retain class definitions and validate incompatible bi
   summary <- dplyr::summarise(dplyr::group_by(df, category), count = dplyr::n(), .groups = "drop")
   expect_identical(group_intervals(summary$category), bands)
   wrong <- df
-  wrong$age <- age(c(0.5, 7, NA), "day")
+  wrong$age <- age(c(0.5, 7, NA), unit = "day")
   expect_error(vctrs::vec_rbind(df, wrong), "incompatible units")
   expect_error(dplyr::bind_rows(df, wrong), "incompatible units")
   wrong <- df

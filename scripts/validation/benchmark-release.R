@@ -198,7 +198,7 @@ for (n in sizes) {
       })
     }
   }
-  a <- age(runif(n, 0, 105), "year")
+  a <- age(runif(n, 0, 105), unit = "year")
   a[seq.int(1L, n, by = 101L)] <- NA_real_
   for (shape in c("partition", "gapped", "overlapping", "many_bands")) {
     g <- switch(shape, partition = groups,

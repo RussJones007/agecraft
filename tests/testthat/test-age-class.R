@@ -1,5 +1,5 @@
 test_that("age stores fractional precision with one validated time unit", {
-  x <- age(c(0.02, 0.5, 2.75, NA_real_), "years")
+  x <- age(c(0.02, 0.5, 2.75, NA_real_), unit = "years")
   expect_s3_class(x, "agecraft_age")
   expect_s3_class(x, "vctrs_vctr")
   expect_true(is_age(x))
@@ -16,18 +16,17 @@ test_that("age stores fractional precision with one validated time unit", {
   expect_error(age(-1), "nonnegative")
   expect_error(age(Inf), "finite")
   expect_error(age("2.5"), "numeric")
-  expect_error(age(as.Date("2024-01-01")), "numeric")
   expect_error(age(matrix(1:4, 2)), "numeric")
-  expect_error(age(1, NULL), "one time-unit")
-  expect_error(age(1, c("day", "year")), "one time-unit")
-  expect_error(age(1, NA_character_), "one time-unit")
-  expect_error(age(1, "metre"), "Unsupported")
+  expect_error(age(1, unit = NULL), "one time-unit")
+  expect_error(age(1, unit = c("day", "year")), "one time-unit")
+  expect_error(age(1, unit = NA_character_), "one time-unit")
+  expect_error(age(1, unit = "metre"), "Unsupported")
   expect_error(format(x, fractional = NA), "TRUE or FALSE")
 })
 
 test_that("character coercion follows age display and preserves missingness", {
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
-    x <- age(c(child = 2.75, infant = 0.5, missing = NA, nan = NaN), unit)
+    x <- age(c(child = 2.75, infant = 0.5, missing = NA, nan = NaN), unit = unit)
     original <- x
     expect_identical(as.character(x),
                      c(child = "2", infant = "0", missing = NA_character_,
@@ -36,8 +35,8 @@ test_that("character coercion follows age display and preserves missingness", {
                      c(child = "2.75", infant = "0.50", missing = NA_character_,
                        nan = NA_character_))
     expect_identical(x, original)
-    expect_identical(as.character(age(numeric(), unit)), character())
-    expect_identical(as.character(age(c(NA, NaN), unit)),
+    expect_identical(as.character(age(numeric(), unit = unit)), character())
+    expect_identical(as.character(age(c(NA, NaN), unit = unit)),
                      rep(NA_character_, 2))
   }
   expect_identical(as.character(age(c(0, 1, 12))), c("0", "1", "12"))
@@ -50,7 +49,7 @@ test_that("character coercion follows age display and preserves missingness", {
 })
 
 test_that("vctrs operations retain units, precision and names", {
-  x <- age(c(older = 2.75, younger = 0.5), "year")
+  x <- age(c(older = 2.75, younger = 0.5), unit = "year")
   expect_identical(as.numeric(sort(x)), c(0.5, 2.75))
   expect_identical(names(sort(x)), c("younger", "older"))
   expect_identical(names(x[2:1]), c("younger", "older"))
@@ -65,9 +64,9 @@ test_that("vctrs operations retain units, precision and names", {
   expect_identical(x < age(1), c(FALSE, TRUE))
   expect_identical(as.numeric(mean(x)), mean(c(2.75, 0.5)))
   expect_identical(as.numeric(floor(x)), c(2, 0))
-  expect_error(vctrs::vec_c(x, age(1, "day")), "incompatible units")
+  expect_error(vctrs::vec_c(x, age(1, unit = "day")), "incompatible units")
   expect_error(vctrs::vec_cast(x, age(unit = "day")), "incompatible units")
-  expect_error(x < age(1, "day"), "incompatible units")
+  expect_error(x < age(1, unit = "day"), "incompatible units")
   expect_error(vctrs::vec_c(x, 1), class = "vctrs_error_incompatible_type")
   expect_identical(x + 1, age(c(older = 3.75, younger = 1.5)))
   expect_error(log(x), "not defined for ages")
@@ -76,16 +75,16 @@ test_that("vctrs operations retain units, precision and names", {
 
 test_that("explicit age conversions normalize units and guard approximation", {
   expect_identical(as_age(c(1, 2)), age(c(1, 2)))
-  expect_identical(as_age(1L, "days"), age(1, "day"))
-  x <- age(c(a = 1.5, b = NA_real_), "week")
+  expect_identical(as_age(1L, "days"), age(1, unit = "day"))
+  x <- age(c(a = 1.5, b = NA_real_), unit = "week")
   expect_identical(as_age(x), x)
   expect_identical(as_age(x, "weeks"), x)
   converted <- as_age(x, "day")
   expect_identical(as.numeric(converted), c(10.5, NA_real_))
   expect_identical(names(converted), names(x))
   expect_identical(attr(converted, "unit"), "day")
-  expect_identical(as_age(units::set_units(1.5, "week")), age(1.5, "week"))
-  expect_identical(as_age(units::set_units(1.5, "week"), "day"), age(10.5, "day"))
+  expect_identical(as_age(units::set_units(1.5, "week")), age(1.5, unit = "week"))
+  expect_identical(as_age(units::set_units(1.5, "week"), "day"), age(10.5, unit = "day"))
   expect_error(as_age(x, "year"), "approximate")
   expect_identical(attr(as_age(x, "year", allow_approx = TRUE), "unit"), "year")
   expect_error(as_age(units::set_units(1, "kg")), "supported simple time unit")
@@ -100,7 +99,7 @@ test_that("classification uses fractional age values and explicit units", {
   on.exit(options(previous), add = TRUE)
   groups <- age_interval(c(0, 0.077, 1), c(0.077, 1, 3), unit = "year")
   names(groups) <- c("Neonate", "Infant", "Toddler")
-  x <- age(c(0, 0.0769, 0.077, 0.5, 1, 3, NA), "year")
+  x <- age(c(0, 0.0769, 0.077, 0.5, 1, 3, NA), unit = "year")
   expected <- c("Neonate", "Neonate", "Infant", "Infant", "Toddler", NA, NA)
   expect_identical(as.character(categorize_age(x, by = groups)), expected)
   expect_identical(as.character(categorize_age(x, by = groups)), expected)
@@ -110,7 +109,7 @@ test_that("classification uses fractional age values and explicit units", {
   expect_identical(as.character(categorize_age(age(c(0.2, 0.6)), by = c(0, 0.5, 1))),
                    c("[0, 0.5)", "[0.5, 1)"))
   weeks <- age_interval(c(0, 1), c(1, 2), unit = "week")
-  days <- age(c(3.5, 7, 14), "day")
+  days <- age(c(3.5, 7, 14), unit = "day")
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
   expect_identical(as.character(categorize_age(days, by = weeks, convert_units = "group_to_age")), c("0", "1", NA))
@@ -123,17 +122,17 @@ test_that("classification uses fractional age values and explicit units", {
 
 test_that("age display puts units in headers and leaves values numeric", {
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
-    x <- age(c(a = 10.75, b = 5.25, c = NA_real_), unit)
+    x <- age(c(a = 10.75, b = 5.25, c = NA_real_), unit = unit)
     expect_identical(format(x), c(a = "10", b = "5", c = NA_character_))
     printed <- capture.output(print(x))
     expect_match(printed[1], paste0("^<age \\(", unit, "\\) ?\\[3\\]>$"))
     expect_false(any(grepl(unit, printed[-1], fixed = TRUE)))
     invisible(capture.output(result <- withVisible(print(x))))
     expect_identical(result$visible, FALSE)
-    expect_identical(format(age(numeric(), unit)), character())
-    expect_output(print(age(numeric(), unit)),
+    expect_identical(format(age(numeric(), unit = unit)), character())
+    expect_output(print(age(numeric(), unit = unit)),
                   paste0("<age \\(", unit, "\\) ?\\[0\\]>"))
-    expect_identical(format(age(NA_real_, unit)), NA_character_)
+    expect_identical(format(age(NA_real_, unit = unit)), NA_character_)
     expect_identical(as.numeric(x), c(10.75, 5.25, NA_real_))
     expect_identical(attr(x, "unit"), unit)
     expect_identical(vctrs::vec_ptype_abbr(x), paste0("age-", unit))

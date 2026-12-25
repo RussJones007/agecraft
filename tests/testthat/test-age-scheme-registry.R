@@ -158,21 +158,21 @@ test_that("new source boundaries and limitations remain explicit", {
   epa <- get_age_scheme("epa_childhood_exposure_2005")
   expect_identical(epa$domain, c(0, 252))
   expect_true(epa$complete)
-  expect_warning(out <- categorize_age(age(c(251.999, 252), "month"), by = epa),
+  expect_warning(out <- categorize_age(age(c(251.999, 252), unit = "month"), by = epa),
                  "no matching category")
   expect_identical(as.integer(out), c(10L, NA_integer_))
-  expect_warning(out <- classify_age_scheme(age(252, "month"), epa),
+  expect_warning(out <- classify_age_scheme(age(252, unit = "month"), epa),
                  "no matching category")
   expect_identical(out$status, "unmatched")
   dri <- get_age_scheme("national_academies_dri_2019")
   expect_identical(as.integer(categorize_age(
-    age(c(5.999, 6, 11.999, 12, 851.999, 852), "month"), by = dri)),
+    age(c(5.999, 6, 11.999, 12, 851.999, 852), unit = "month"), by = dri)),
     c(1L, 2L, 2L, 3L, 9L, 10L))
   expect_match(dri$notes, "two six-month periods", fixed = TRUE)
   diaz <- get_age_scheme("diaz_health_data_2021")
   expect_length(scheme_intervals(diaz), 24)
   expect_identical(as.integer(categorize_age(
-    age(c(6.999, 7, 27.999, 28, 364.999, 365, 36500), "day"), by = diaz)),
+    age(c(6.999, 7, 27.999, 28, 364.999, 365, 36500), unit = "day"), by = diaz)),
     c(1L, 2L, 2L, 3L, 3L, 4L, 24L))
   expect_match(diaz$notes, "not an adopted WHO", fixed = TRUE)
   expect_match(diaz$notes, "365-day year approximation", fixed = TRUE)

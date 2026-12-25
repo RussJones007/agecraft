@@ -67,7 +67,7 @@
 #' explicit opt-in: convert the right operand with
 #' `as_age(y, unit = ..., allow_approx = TRUE)` before addition. Operators do not
 #' silently opt into approximation. For example, two years plus six months can be
-#' written `age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)`.
+#' written `age(2, unit = "year") + as_age(age(6, unit = "month"), "year", allow_approx = TRUE)`.
 #'
 #' You can combine vectors of equal length, or use a single value with a vector
 #' of any length. Combining a single value with an empty vector gives an empty
@@ -147,7 +147,8 @@ NULL
 #' Create and convert age vectors
 #'
 #' @description
-#' Use `age()` to create ages from numeric values and a time unit. Use
+#' Use `age()` to assign a unit to plain numeric ages or calculate ages from
+#' dates and date-times. Use
 #' `as_age()` to convert existing ages to another unit, or to create ages
 #' from numeric values or supported `units` vectors. Use `is_age()` to
 #' check whether an object is an Agecraft age vector.
@@ -157,7 +158,8 @@ NULL
 #' operations. All ages in a vector share one time unit. Missing values are
 #' allowed; negative and infinite ages are not.
 #'
-#' @param x For `age()`, a numeric vector of ages. For `as_age()`, an
+#' @param x For `age()`, a plain numeric vector of ages, or a Date, POSIXct
+#'   or POSIXlt vector of starting dates. For `as_age()`, an
 #'   existing Agecraft age vector, a numeric vector, or a `units` vector
 #'   carrying a supported time unit. Missing values are allowed.
 #'   Units must describe a single time unit, such as days or years.
@@ -174,14 +176,28 @@ NULL
 #'   and years, or between either calendar unit and smaller units such
 #'   as days. These conversions use numerical conversion factors from
 #'   the units package; they do not calculate calendar age from dates.
-#' @param ... Reserved for future extensions.
+#' @param y Reference dates for date input. Defaults to today for Date input
+#'   and the current instant for POSIXct/POSIXlt input. Date-time pairs must
+#'   use compatible types; POSIXlt pairs are converted to POSIXct. Date input
+#'   converts `y` to Date as in [calculate_age()]. Supply `y` only for date
+#'   or date-time input. Numeric ages require a named `unit` argument.
+#' @param ... For date methods, `leap_day = "mar1"` (default) or `"feb28"`
+#'   selects the anniversary of February 29 in non-leap years. Other arguments
+#'   must be absent. For `as_age()`, reserved for future extensions.
 #'
 #' @return `age()` and `as_age()` return an `agecraft_age` vector with
 #'   one time unit and fractional age values. `is_age()` returns `TRUE`
 #'   if `x` inherits from `agecraft_age`, and `FALSE` otherwise.
 #' @details
+#' `age()` constructs an age from plain numbers or calculates it from dates.
+#' It rejects existing age and `units` objects: use `as_age()` to retain or
+#' convert their units. `as_age()` also accepts plain numeric ages, but does
+#' not interpret dates or parse character values.
+#'
 #' For exact calendar ages, keep the birth and reference dates and use
-#' [calculate_age()] directly in the unit you need. Numerical unit conversion
+#' `age(birth_date, reference_date, unit = ...)` or [calculate_age()] in the
+#' unit you need. Years and months use calendar anniversaries; smaller units
+#' measure elapsed time. See [calculate_age()] for time-zone and boundary rules. Numerical unit conversion
 #' cannot generally recover calendar months or years from an existing age.
 #' `allow_approx = TRUE` permits conversion; it does not make it exact or
 #' allow unsupported input units.
@@ -194,16 +210,67 @@ NULL
 #' x
 #' is_age(x)
 #'
+#' # Calculate directly from dates in the desired unit.
+#' age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
+#'
 #' # Convert elapsed-time units.
 #' as_age(age(c(7, 14), unit = "day"), unit = "week")
 #'
 #' # Calendar-unit conversion requires explicit consent.
 #' as_age(x, unit = "month", allow_approx = TRUE)
-age <- function(x = double(), unit = "year") {
-  if (is.object(x) || !is.null(dim(x)) || !(is.double(x) || is.integer(x))) {
+age <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+  UseMethod("age", x)
+}
+
+#' @noRd
+#' @exportS3Method
+age.numeric <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+  rlang::check_dots_empty()
+  if (!missing(y)) {
+    age_abort('Numeric ages do not accept y; supply the unit by name: age(x, unit = "year")')
+  }
+  if (is.object(x) || !is.null(dim(x))) {
     age_abort("x must be a plain numeric vector; use as_age() for conversion")
   }
   new_age(vctrs::vec_cast(x, double()), unit)
+}
+
+#' @noRd
+#' @exportS3Method
+age.default <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+  age_abort(paste0(
+    "age() requires plain numeric ages, Date, POSIXct or POSIXlt input; ",
+    "use as_age() to convert existing ages or supported time-unit vectors."
+  ))
+}
+
+#' @noRd
+#' @exportS3Method
+age.Date <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+                     leap_day = c("mar1", "feb28")) {
+  rlang::check_dots_empty()
+  calculate_age(x, y, unit = validate_age_unit(unit), output = "age",
+                leap_day = leap_day)
+}
+
+#' @noRd
+#' @exportS3Method
+age.POSIXct <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+                        leap_day = c("mar1", "feb28")) {
+  rlang::check_dots_empty()
+  if (missing(y)) y <- Sys.time()
+  calculate_age(x, y, unit = validate_age_unit(unit), output = "age",
+                leap_day = leap_day)
+}
+
+#' @noRd
+#' @exportS3Method
+age.POSIXlt <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+                        leap_day = c("mar1", "feb28")) {
+  rlang::check_dots_empty()
+  if (missing(y)) y <- Sys.time()
+  if (inherits(y, "POSIXlt")) y <- as.POSIXct(y)
+  age.POSIXct(as.POSIXct(x), y, unit = unit, leap_day = leap_day)
 }
 
 # Internal construction also validates results restored by vctrs.
@@ -235,7 +302,7 @@ as_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
 #' @noRd
 #' @exportS3Method
 as_age.default <- function(x, unit = NULL, allow_approx = FALSE, ...) {
-  age_abort("Cannot convert this object to age; supply numeric ages or time units")
+  age_abort("Cannot convert this object to age; supply numeric ages or time units. Use age(x, y = reference_date) to calculate ages from dates.")
 }
 
 #' @noRd

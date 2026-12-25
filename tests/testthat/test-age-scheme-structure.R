@@ -13,8 +13,8 @@ expect_scheme_rejects_groups <- function(g, pattern) {
   original <- serialize(s, NULL)
   expect_error(validate_age_scheme(s), pattern)
   expect_error(scheme_intervals(s), pattern)
-  expect_error(categorize_age(age(1, "second"), by = s), pattern)
-  expect_error(classify_age_scheme(age(1, "second"), s), pattern)
+  expect_error(categorize_age(age(1, unit = "second"), by = s), pattern)
+  expect_error(classify_age_scheme(age(1, unit = "second"), s), pattern)
   expect_error(print(s), pattern)
   expect_error(summary(s), pattern)
   expect_error(as.data.frame(s), pattern)
@@ -127,9 +127,9 @@ test_that("validated schemes support ordinary operations and custom display symb
     expect_identical(attr(out[c(3, 1)], "symbols"), symbols)
     expect_identical(names(out[c(3, 1)]), c("Older", "Young"))
     expect_identical(ivs::iv_start(out[c(3, 1)]), c(11.5, 0))
-    expect_identical(as.character(categorize_age(age(c(1, 5, 11.5), "second"), by = s)),
+    expect_identical(as.character(categorize_age(age(c(1, 5, 11.5), unit = "second"), by = s)),
                      names(g))
-    classified <- classify_age_scheme(age(c(1, 5, 11.5), "second"), s)
+    classified <- classify_age_scheme(age(c(1, 5, 11.5), unit = "second"), s)
     expect_identical(classified$group, g[seq_along(g)])
     expect_identical(attr(classified$group, "symbols"), symbols)
     expect_identical(format(out), format(g))
@@ -142,7 +142,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     s <- get_age_scheme(id)
     expect_identical(validate_age_scheme(s), s)
     expect_no_error(format(scheme_intervals(s)[1]))
-    expect_equal(nrow(classify_age_scheme(age(1, get_unit(scheme_intervals(s))), s)), 1)
+    expect_equal(nrow(classify_age_scheme(age(1, unit = get_unit(scheme_intervals(s))), s)), 1)
   }
 })
 

@@ -2,7 +2,7 @@ test_that("the documented 11-second conversion can classify differently by direc
   g <- age_interval(c(0, 11), c(11, Inf), unit = "second")
   names(g) <- c("Under eleven", "Eleven or more")
   s <- age_scheme(g, "seconds", "Second categories")
-  x <- as_age(age(11, "second"), "day")
+  x <- as_age(age(11, unit = "second"), "day")
   back <- as_age(x, "second")
   # Test the boundary effect, without requiring a particular printed decimal.
   expect_lt(as.numeric(back), 11)
@@ -27,7 +27,7 @@ test_that("same-unit classification retains exact half-open boundaries without t
   s <- age_scheme(g, "seconds", "Second categories")
   values <- c(0, 11 - step, 11, 11 + step, NA_real_)
   expected <- c("Under eleven", "Under eleven", "Eleven or more", "Eleven or more", NA_character_)
-  x <- age(values, "second")
+  x <- age(values, unit = "second")
   for (direction in c("none", "age_to_group", "group_to_age")) {
     expect_identical(classify_age_scheme(x, s, convert_units = direction)$label, expected)
     expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)), expected)
@@ -37,7 +37,7 @@ test_that("same-unit classification retains exact half-open boundaries without t
   gap <- age_interval(c(0, 11 + step), c(11, Inf), unit = "second")
   names(gap) <- names(g)
   partial <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, gap, "gap", "One-step gap", domain = c(0, Inf))
-  probes <- age(c(11 - step, 11, 11 + step), "second")
+  probes <- age(c(11 - step, 11, 11 + step), unit = "second")
   expect_identical(classify_age_scheme(probes, partial, convert_units = "none")$status,
                    c("matched", "unmatched", "matched"))
   expect_identical(as.character(categorize_age(probes, by = partial, convert_units = "none")),

@@ -1,3 +1,33 @@
+## Age construction and conversion — 2026-12-25
+
+Validation: the full development test suite passed with no test failures or
+warnings and one optional installed-mudnester skip. Constructor/conversion and
+release API tests passed 72 assertions; the historical shared-scheme API test
+also passes after recording the approved signature change. Roxygen help was
+regenerated, age help rendered to HTML, and git diff --check passed. Vignettes
+built and package examples passed. The final R CMD check ran with tests and
+vignettes skipped after their separate validation: zero errors, zero warnings,
+seven notes (environment/dependency/build findings plus apparent-method and
+help-usage findings for the retained legacy age.cat name). age.cat remains a
+standalone exported compatibility wrapper, explicitly guarded against accidental
+age() dispatch; its signature is unchanged. The earlier full package check used
+stale tests and failed on the corrected floating-point expectation and historical
+API snapshot; it is not the final validation result. Logs and rendered help:
+/tmp/age-generic-verified-tests.log, /tmp/age-generic-contract-final.log,
+/tmp/age-generic-shared-tests.log, /tmp/age-generic-final-check.log,
+/tmp/age-generic-help.html. No calculation engine, dependency, class representation
+or development version change was introduced.
+
+`age(x = double(), y = Sys.Date(), unit = "year", ...)` dispatches on x.
+Plain numeric/integer inputs assign a unit and reject explicitly supplied y.
+Date, POSIXct and POSIXlt inputs calculate ages through calculate_age(), always
+returning agecraft_age. Omitted y uses today for Date and the current instant
+for date-times. Date methods accept leap_day; other dots must be empty.
+Unsupported inputs error with conversion guidance. as_age() retains numeric,
+existing-age and supported units conversion, including approximation safeguards;
+it does not calculate ages from dates. Existing positional numeric unit calls
+must name unit instead. Class representations and calculation policies are unchanged.
+
 # Age-group construction generic — 2026-12-25
 
 `age_group(x, by, ...)` dispatches on observation type and always returns an

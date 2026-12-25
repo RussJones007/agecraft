@@ -18,7 +18,7 @@ test_that("default unmatched diagnostics separate domain gaps and missing input"
   on.exit(options(old), add = TRUE)
   g <- diagnostic_groups()
   s <- age_scheme(g, "diagnostics", "Diagnostics", domain = c(0, 30), warn_incomplete = FALSE)
-  a <- age(c(5, 12, 17, 25, 30, NA), "year")
+  a <- age(c(5, 12, 17, 25, 30, NA), unit = "year")
   for (classify in list(function() categorize_age(a, by = s),
                        function() classify_age_scheme(a, s))) {
     w <- capture_unmatched(classify())
@@ -30,8 +30,8 @@ test_that("default unmatched diagnostics separate domain gaps and missing input"
   # The same bands infer [10,25) without an explicit domain.
   w <- capture_unmatched(categorize_age(a, by = g))
   expect_identical(unname(w$counts), c(3L, 1L, 0L))
-  expect_no_warning(categorize_age(age(c(NA_real_, NA_real_), "year"), by = s))
-  expect_no_warning(categorize_age(age(numeric(), "year"), by = s))
+  expect_no_warning(categorize_age(age(c(NA_real_, NA_real_), unit = "year"), by = s))
+  expect_no_warning(categorize_age(age(numeric(), unit = "year"), by = s))
 })
 
 test_that("diagnostic domains follow unit conversion and date classification", {
@@ -40,7 +40,7 @@ test_that("diagnostic domains follow unit conversion and date classification", {
   g <- diagnostic_groups("day")
   s <- age_scheme(g, "days", "Days", domain = c(0, 30), warn_incomplete = FALSE)
   for (direction in c("age_to_group", "group_to_age")) {
-    a <- age(c(5, 17, 30, NA) * 24, "hour")
+    a <- age(c(5, 17, 30, NA) * 24, unit = "hour")
     w <- capture_unmatched(categorize_age(a, by = s, convert_units = direction))
     expect_identical(unname(w$counts), c(1L, 2L, 0L))
     w <- capture_unmatched(classify_age_scheme(a, s, convert_units = direction))

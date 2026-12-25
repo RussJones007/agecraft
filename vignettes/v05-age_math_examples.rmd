@@ -78,12 +78,12 @@ The right operand is converted to the left operand's unit before addition:
 
 
 ``` r
-age(2, "day") + age(12, "hour")
+age(2, unit = "day") + age(12, unit = "hour")
 #> <age (day)[1]>
 #> [1] 2
 # 2.5 days
 
-age(12, "hour") + age(2, "day")
+age(12, unit = "hour") + age(2, unit = "day")
 #> <age (hour)[1]>
 #> [1] 60
 # 60 hours
@@ -99,12 +99,12 @@ To permit month/year conversion, opt in to the approximation:
 
 ``` r
 six_months <- as_age(
-  age(6, "month"),
+  age(6, unit = "month"),
   unit = "year",
   allow_approx = TRUE
 )
 
-age(2, "year") + six_months
+age(2, unit = "year") + six_months
 #> <age (year)[1]>
 #> [1] 2
 # 2.5 years
@@ -166,7 +166,7 @@ When values are missing, choose whether to omit them:
 
 
 ``` r
-y <- age(c(2.5, NA, 7), "year")
+y <- age(c(2.5, NA, 7), unit = "year")
 
 mean(y, na.rm = TRUE)    # 4.75 years
 #> <age (year)[1]>
@@ -200,11 +200,11 @@ Use matching units when comparing ages:
 
 
 ``` r
-x > age(5, "year")
+x > age(5, unit = "year")
 #> [1] FALSE  TRUE  TRUE
 # FALSE TRUE TRUE
 
-x == age(5.75, "year")
+x == age(5.75, unit = "year")
 #> [1] FALSE  TRUE FALSE
 # FALSE TRUE FALSE
 
@@ -228,7 +228,7 @@ groups <- age_interval(
 names(groups) <- c("Under 5", "5 to under 18", "18 and older")
 
 categorize_age(
-  age(c(4.5, 5, 17.9, 18), "year"),
+  age(c(4.5, 5, 17.9, 18), unit = "year"),
   by = groups
 )
 #> <age_group (year) [4]>
@@ -244,7 +244,7 @@ You can also classify an arithmetic result directly:
 
 
 ``` r
-categorize_age(age(4.5, "year") + 0.5, by = groups)
+categorize_age(age(4.5, unit = "year") + 0.5, by = groups)
 #> <age_group (year) [1]>
 #> [1] 5 to under 18
 #> Levels: Under 5 < 5 to under 18 < 18 and older
@@ -446,7 +446,7 @@ a time to try them:
 # sum(x)
 # log(x)
 # exp(x)
-# age(1, "year") - 2  # Would produce a negative age
+# age(1, unit = "year") - 2  # Would produce a negative age
 ```
 
 For calculations outside the supported age operations, extract the numbers

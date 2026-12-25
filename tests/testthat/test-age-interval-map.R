@@ -112,10 +112,10 @@ test_that("mapping uses interval definitions, including unused group levels", {
   expect_identical(result$target, age_intervals(tt))
   expect_identical(result$mapping$target_label, "Combined")
   expect_identical(result$mapping$source_indices[[1]], 1:2)
-  g <- categorize_age(age(2, "year"), by = ss)
+  g <- categorize_age(age(2, unit = "year"), by = ss)
   expect_length(g, 1L)
   expect_identical(map_age_intervals(g, tt), result)
-  expect_identical(map_age_intervals(ss, categorize_age(age(2, "year"), by = tt)),
+  expect_identical(map_age_intervals(ss, categorize_age(age(2, unit = "year"), by = tt)),
                    result)
   r <- map_age_intervals(c(first = "0-4", second = "5-9"),
                          c(total = "0-9"), "year")

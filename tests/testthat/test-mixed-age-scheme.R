@@ -40,7 +40,7 @@ test_that("mixed schemes preserve definitions and capture dependency scales", {
 test_that("fixed rules give shared half-open boundaries without dates", {
   s <- mixed_test_scheme()
   cuts <- ivs::iv_start(s$intervals)
-  x <- age(c(cuts, NA_real_), "day")
+  x <- age(c(cuts, NA_real_), unit = "day")
   assigned <- categorize_age(x, by = s, convert_units = "none")
   expect_identical(as.character(assigned), c(s$bands$label, NA_character_))
   expect_identical(group_intervals(assigned), s$intervals)
@@ -48,20 +48,20 @@ test_that("fixed rules give shared half-open boundaries without dates", {
   all <- classify_age_scheme(x, s)
   expect_identical(all$group_index, c(1:5, NA_integer_))
   expect_identical(all$status, c(rep("matched", 5), "missing"))
-  expect_identical(as.character(categorize_age(age(27.999, "day"), by = s)), "late")
-  expect_length(categorize_age(age(numeric(), "month"), by = s), 0)
-  expect_equal(nrow(classify_age_scheme(age(numeric(), "month"), s)), 0)
-  expect_identical(as.character(categorize_age(age(6, "month"), by = s)), "older")
-  expect_identical(as.character(categorize_age(age(6, "month"), by = s, convert_units = "group_to_age")), "older")
-  expect_error(categorize_age(age(6, "month"), by = s, convert_units = "none"), "not compatible")
+  expect_identical(as.character(categorize_age(age(27.999, unit = "day"), by = s)), "late")
+  expect_length(categorize_age(age(numeric(), unit = "month"), by = s), 0)
+  expect_equal(nrow(classify_age_scheme(age(numeric(), unit = "month"), s)), 0)
+  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = s)), "older")
+  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = s, convert_units = "group_to_age")), "older")
+  expect_error(categorize_age(age(6, unit = "month"), by = s, convert_units = "none"), "not compatible")
   expect_error(categorize_age(6, by = s), "one has units")
   expect_error(classify_age_scheme(6, s), "one has units")
   bad_units <- units::set_units(1, "m")
   expect_error(categorize_age(bad_units, by = s), "Unsupported age unit")
   # Ordinary schemes still require explicit calendar conversion consent.
   ordinary <- mixed_scheme_base(s)
-  expect_error(categorize_age(age(6, "month"), by = ordinary), "approximate")
-  expect_identical(as.character(categorize_age(age(6, "month"), by = ordinary, allow_approx = TRUE)), "older")
+  expect_error(categorize_age(age(6, unit = "month"), by = ordinary), "approximate")
+  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = ordinary, allow_approx = TRUE)), "older")
 })
 
 test_that("frozen alternative factors are applied to bands, observations and domains", {
@@ -75,18 +75,18 @@ test_that("frozen alternative factors are applied to bands, observations and dom
   custom <- mixed_age_scheme(bands, "custom", "360-day example",
                               conversion_rules = rules, domain = c(0, 360))
   expect_equal(ivs::iv_end(custom$intervals), c(7, 28, 180, 360))
-  expect_identical(as.character(categorize_age(age(6, "month"), by = custom)), "older")
-  expect_identical(as.character(categorize_age(age(180, "day"), by = custom)), "older")
+  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = custom)), "older")
+  expect_identical(as.character(categorize_age(age(180, unit = "day"), by = custom)), "older")
   old <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(old))
-  expect_identical(classify_age_scheme(age(c(6, 12), "month"), custom,
+  expect_identical(classify_age_scheme(age(c(6, 12), unit = "month"), custom,
                                        convert_units = "group_to_age")$status,
                     c("matched", "unmatched"))
-  expect_equal(age_classification_domain(custom, age(6, "month"), "group_to_age"), c(0, 12))
+  expect_equal(age_classification_domain(custom, age(6, unit = "month"), "group_to_age"), c(0, 12))
   saved <- unserialize(serialize(custom, NULL))
   expect_identical(saved$conversion_rules, rules)
-  expect_identical(categorize_age(age(6, "month"), by = saved),
-                    categorize_age(age(6, "month"), by = custom))
+  expect_identical(categorize_age(age(6, unit = "month"), by = saved),
+                    categorize_age(age(6, unit = "month"), by = custom))
 })
 
 test_that("invalid source bands, policies and normalized tampering are rejected", {
@@ -118,7 +118,7 @@ test_that("invalid source bands, policies and normalized tampering are rejected"
   raw <- unclass(s); raw$bands$end[1] <- 8; class(raw) <- class(s)
   expect_error(validate_age_scheme(raw), "do not agree")
   raw <- unclass(s); raw$intervals <- age_interval(0, Inf, unit = "day"); class(raw) <- class(s)
-  expect_error(categorize_age(age(1, "day"), by = raw), "do not agree")
+  expect_error(categorize_age(age(1, unit = "day"), by = raw), "do not agree")
 })
 
 test_that("edits are atomic, rebuild definitions and track policy provenance", {
@@ -158,15 +158,15 @@ test_that("overlap, gaps and interval observations reuse existing policies", {
   expect_error(mixed_age_scheme(b, "overlap", "Overlap"), "overlap")
   s <- mixed_age_scheme(b, "overlap", "Overlap", allow_overlap = TRUE, warn_overlap = FALSE)
   expect_true(has_overlaps(s))
-  expect_error(categorize_age(age(8, "day"), by = s), "multiple|more than one")
-  expect_identical(as.character(categorize_age(age(8, "day"), by = s, multiple = "first")), "first")
-  expect_identical(classify_age_scheme(age(8, "day"), s)$group_index, 1:2)
+  expect_error(categorize_age(age(8, unit = "day"), by = s), "multiple|more than one")
+  expect_identical(as.character(categorize_age(age(8, unit = "day"), by = s, multiple = "first")), "first")
+  expect_identical(classify_age_scheme(age(8, unit = "day"), s)$group_index, 1:2)
   obs <- age_interval(c(0, 1, NA), c(1, 2, NA), unit = "week")
   expect_identical(classify_age_scheme(obs, s)$group_index, c(1L, 1L, 2L, NA_integer_))
   b$start[2] <- 3
   gap <- suppressWarnings(mixed_age_scheme(b, "gap", "Gap", domain = c(0, 28)))
   expect_false(summary(gap)$complete)
-  expect_identical(classify_age_scheme(age(c(15, NA), "day"), gap)$status, c("unmatched", "missing"))
+  expect_identical(classify_age_scheme(age(c(15, NA), unit = "day"), gap)$status, c("unmatched", "missing"))
 })
 
 test_that("date classification uses elapsed days and stores no dates", {
@@ -192,7 +192,7 @@ test_that("all seven observation units use the saved scale in both directions", 
   for (u in mixed_scheme_units()) {
     values <- elapsed / s$conversion_rules$factors[[u]]
     for (direction in c("age_to_group", "group_to_age")) {
-      a <- age(values, u)
+      a <- age(values, unit = u)
       expect_identical(as.character(categorize_age(a, by = s, convert_units = direction)), expected)
       expect_identical(classify_age_scheme(a, s, convert_units = direction)$label, expected)
       a <- units::set_units(values, u, mode = "standard")
@@ -201,7 +201,7 @@ test_that("all seven observation units use the saved scale in both directions", 
   }
   # Classification must not query a different conversion database after loading.
   local_mocked_bindings(age_convert_values = function(...) stop("Unexpected conversion lookup"))
-  expect_identical(as.character(categorize_age(age(6, "month"), by = s)), "older")
+  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = s)), "older")
   expect_identical(validate_age_scheme(s), s)
 })
 
@@ -227,6 +227,6 @@ test_that("missing metadata, invalid rules and unsafe edits fail without repair"
   expect_identical(changed$derived_from$id, s$id)
   b <- s$bands[c(5, 1:4), ]
   changed <- mixed_age_scheme(b, "unordered", "Unordered")
-  expect_identical(classify_age_scheme(age(c(400, 5), "day"), changed)$group_index, c(1L, 2L))
-  expect_identical(as.character(categorize_age(age(c(400, 5), "day"), by = changed)), c("year_plus", "early"))
+  expect_identical(classify_age_scheme(age(c(400, 5), unit = "day"), changed)$group_index, c(1L, 2L))
+  expect_identical(as.character(categorize_age(age(c(400, 5), unit = "day"), by = changed)), c("year_plus", "early"))
 })

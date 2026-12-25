@@ -1,3 +1,15 @@
+## Age construction and conversion — 2026-12-25
+
+`age(x = double(), y = Sys.Date(), unit = "year", ...)` dispatches on x.
+Plain numeric/integer inputs assign a unit and reject explicitly supplied y.
+Date, POSIXct and POSIXlt inputs calculate ages through calculate_age(), always
+returning agecraft_age. Omitted y uses today for Date and the current instant
+for date-times. Date methods accept leap_day; other dots must be empty.
+Unsupported inputs error with conversion guidance. as_age() retains numeric,
+existing-age and supported units conversion, including approximation safeguards;
+it does not calculate ages from dates. Existing positional numeric unit calls
+must name unit instead. Class representations and calculation policies are unchanged.
+
 ## Approved age-group construction generic — 2026-12-25
 
 `age_group(x = character(), by, ..., intervals)` is an S3 generic dispatching

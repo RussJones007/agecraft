@@ -86,7 +86,7 @@ bands <- data.frame(
 s <- mixed_age_scheme(bands, "example_mixed", "Illustrative duration bands",
                       domain = c(0, Inf))
 s$conversion_rules
-categorize_age(age(c(0, 7, 28, 200, 400), "day"), by = s)
+categorize_age(age(c(0, 7, 28, 200, 400), unit = "day"), by = s)
 as.data.frame(s)
 }
 \seealso{

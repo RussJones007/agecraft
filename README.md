@@ -157,7 +157,21 @@ For POSIXct inputs, years and months use civil dates in the starting time zone a
 
 ## Work with age vectors and units
 
-Use `age()` to construct from plain numeric values, `as_age()` to convert numeric, age, or time-units vectors, and `is_age()` to identify the class.
+Use `age()` to assign a unit to plain numeric ages or calculate an age from
+Date, POSIXct or POSIXlt values. Use `as_age()` to convert existing age or
+supported time-units vectors; it also accepts plain numeric ages. Use `is_age()`
+to identify the class.
+
+``` r
+age(c(2, 5, 27, 44), unit = "year")
+age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
+```
+
+For numeric input, name `unit`; the second positional argument is the reference
+date `y`. Omitting `y` uses today for Date input and the current instant for
+date-time input. `age()` always returns an age vector. Use `calculate_age()`
+when you need its alternate output formats. Existing age and units objects
+belong in `as_age()`; dates belong in `age()`.
 
 ``` r
 reported_ages <- age(c(0.5, 2.75, NA), unit = "year")
@@ -172,12 +186,12 @@ as_age(elapsed_days, unit = "week")
 Names, units, and fractional precision survive slicing, sorting, repetition, concatenation, and validated vctrs/dplyr data-frame binding. Combining or comparing age vectors requires matching units. Means, medians, extrema, and rounding retain the class. Numeric offsets use the age's unit; addition of two ages converts the right age to the left age's unit. Negative or infinite results are rejected. Age minus age, numeric minus age, multiplication, division, sums and general transformations remain unsupported.
 
 ``` r
-age(25, "year") + 1                 # 26 years
-age(25, "year") - 25                # zero years
-age(2, "week") + age(3.5, "day")     # 2.5 weeks
-age(3.5, "day") + age(2, "week")     # 17.5 days
+age(25, unit = "year") + 1                 # 26 years
+age(25, unit = "year") - 25                # zero years
+age(2, unit = "week") + age(3.5, unit = "day")     # 2.5 weeks
+age(3.5, unit = "day") + age(2, unit = "week")     # 17.5 days
 # Calendar conversion still needs explicit approximation consent:
-age(2, "year") + as_age(age(6, "month"), "year", allow_approx = TRUE)
+age(2, unit = "year") + as_age(age(6, unit = "month"), "year", allow_approx = TRUE)
 ```
 
 Arithmetic preserves stored fractions and uses vctrs scalar recycling rules. Convert time-units objects with `as_age()` before using them in arithmetic.
