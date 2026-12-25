@@ -92,7 +92,7 @@
 #' classification matters. `convert_units = "none"` rejects differing units and
 #' avoids additional classification-time conversion; it cannot recover precision
 #' lost in earlier conversions. See the age-schemes vignette for an 11-second
-#' boundary example (`vignette("v07-age-schemes", package = "agecraft")`).
+#' boundary example (`vignette("v08-age-schemes", package = "agecraft")`).
 #' @return `age()` and `as_age()` return an age vector. `is_age()` returns a scalar
 #'   logical indicating whether `x` inherits from `agecraft_age`.
 #' @seealso [calculate_age()] for dates; [categorize_age()] for classification;

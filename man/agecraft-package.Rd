@@ -49,7 +49,7 @@ with an explicit reference date. Present unmatched ages warn by default;
 \section{Guides and citation}{
 
 Start with \code{vignette("v01-getting-started", package = "agecraft")}.
-The background guide, \code{vignette("v09-understanding-age", package = "agecraft")},
+The background guide, \code{vignette("v02-understanding-age", package = "agecraft")},
 distinguishes cultural counting conventions and measurement limits from the
 chronological calculations implemented here. Use \code{browseVignettes("agecraft")}
 for all guides and \code{citation("agecraft")} for the package citation.

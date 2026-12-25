@@ -40,7 +40,7 @@
 #'
 #' @section Guides and citation:
 #' Start with `vignette("v01-getting-started", package = "agecraft")`.
-#' The background guide, `vignette("v09-understanding-age", package = "agecraft")`,
+#' The background guide, `vignette("v02-understanding-age", package = "agecraft")`,
 #' distinguishes cultural counting conventions and measurement limits from the
 #' chronological calculations implemented here. Use `browseVignettes("agecraft")`
 #' for all guides and `citation("agecraft")` for the package citation.
