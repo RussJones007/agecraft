@@ -1,3 +1,20 @@
+## Development version 0.1.0.9018 — 2026-12-25
+
+This increment consolidates the approved constructor generics, date-group
+methods, shared definition accessor, registry rename, internal scheme validation,
+missing-date diagnostics, options reference and example/vignette rewrite.
+The ordinary workflow uses `age()`, `age_interval()`, `age_group()`,
+`age_scheme()`, `interval_definitions()`, `list_age_schemes()` and
+`get_age_scheme()`. Specialized calculation/classification output interfaces
+remain supported. Age/interval/group/scheme representations and the existing
+calendar, elapsed-time and matching engines are retained.
+
+See [the migration guide](api-migration-0.1.0.9018.md) for intentional pre-release
+compatibility changes and [current state](CURRENT_STATE.md) for validation.
+This is a development increment, not a CRAN release. Full tests and package
+checks accompany this version-change commit; ordinary intervening changes use
+targeted checks. Earlier dated inventories remain historical records.
+
 ## Date-based age-group construction — 2026-12-25
 
 `age_group()` accepts Date and POSIXct birth dates through two new S3 methods.
@@ -335,13 +352,17 @@ continues to mean a band width, not a one-boundary vector.
 
 ## Primary workflow
 
-The main workflow uses `calculate_age()`, `age()`, `as_age()`, `is_age()`,
-`categorize_age()`, `categorize_age_from_dates()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`,
-`age_auto_unit()`, `compare_age_intervals()`, `age_group()`, `is_age_group()`,
-`group_intervals()`, `has_overlaps()`, and the scheme constructor, accessors,
-registry, and all-membership interfaces documented below. Registered S3 methods remain
-infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` are exported
-formatting/parsing helpers; use `as.character()` and `as_age_interval()` in new code.
+The ordinary workflow uses `age()`, `as_age()`, `age_interval()`,
+`as_age_interval()`, `age_group()`, `age_scheme()`, `interval_definitions()`,
+`list_age_schemes()` and `get_age_scheme()`, with their public predicates.
+`calculate_age()`, `categorize_age()` and `categorize_age_from_dates()` retain
+specialized output formats. Automatic units, comparisons, exact mappings,
+all-membership classification and overlap inspection remain supported.
+Registered S3 methods are infrastructure. `age_interval_to_char()` formats
+labels; `as.character()` is suitable for ordinary display.
+`valid_age_interval_symbol()` screens symbols, while `as_age_interval()` performs
+validated conversion. Scheme validation is internal; class-specific definition
+accessors have been replaced by `interval_definitions()`.
 
 ## Age precision and return formats
 

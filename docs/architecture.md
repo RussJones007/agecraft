@@ -1,3 +1,20 @@
+## Development version 0.1.0.9018 — 2026-12-25
+
+This increment consolidates the approved constructor generics, date-group
+methods, shared definition accessor, registry rename, internal scheme validation,
+missing-date diagnostics, options reference and example/vignette rewrite.
+The ordinary workflow uses `age()`, `age_interval()`, `age_group()`,
+`age_scheme()`, `interval_definitions()`, `list_age_schemes()` and
+`get_age_scheme()`. Specialized calculation/classification output interfaces
+remain supported. Age/interval/group/scheme representations and the existing
+calendar, elapsed-time and matching engines are retained.
+
+See [the migration guide](api-migration-0.1.0.9018.md) for intentional pre-release
+compatibility changes and [current state](CURRENT_STATE.md) for validation.
+This is a development increment, not a CRAN release. Full tests and package
+checks accompany this version-change commit; ordinary intervening changes use
+targeted checks. Earlier dated inventories remain historical records.
+
 ## Date-based age-group construction — 2026-12-25
 
 `age_group()` accepts Date and POSIXct birth dates through two new S3 methods.
@@ -274,7 +291,15 @@ Agecraft defines intervals and classification semantics; `tarr.pop` owns HDF5-ba
 
 ## 9. Public API and compatibility — Current commitments
 
-`API_POLICY.md` identifies the primary public workflow as `calculate_age()`, `age()`, `as_age()`, `is_age()`, `categorize_age()`, `age_interval()`, `as_age_interval()`, `is_age_interval()`, `age_auto_unit()`, and `compare_age_intervals()`. S3 registrations are supporting infrastructure. `age_interval_to_char()` and `valid_age_interval_symbol()` remain exported for compatibility but are not preferred for new usage.
+`API_POLICY.md` identifies `age()` and `age_group()` as the ordinary construction
+and assignment interfaces. `age_interval()` and `age_scheme()` construct their
+respective definitions; `interval_definitions()` retrieves validated definitions.
+`list_age_schemes()` and `get_age_scheme()` discover and retrieve registry
+objects. Specialized calculation/classification output, conversion, overlap
+inspection, comparison and mapping interfaces remain supported. S3 registrations
+are supporting infrastructure. `age_interval_to_char()` formats interval labels;
+`valid_age_interval_symbol()` screens recognized symbols without promising full
+interval validity. Scheme validation is internal.
 
 The deprecated `age_cat()`, `calc_age()` and `age.cat()` wrappers must remain through the **next non-development release**; removal requires a later announced breaking release, with no current removal date. The separately approved bare `as.character.ivs_iv()` and `summary.ivs_iv()` registrations have been removed. Use dependency/base behavior for bare intervals and `format()` for their display; specialize Agecraft classes for domain behavior.
 

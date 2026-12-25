@@ -2,6 +2,13 @@
 
 These are the full reports for Agecraft 0.1.0 release preparation.
 
+The current development increment is **0.1.0.9018**. See the
+[API migration guide](api-migration-0.1.0.9018.md),
+[reference-example audit](help-example-audit.md), and
+[current state](CURRENT_STATE.md) for the constructor/accessor simplification,
+documentation rewrite and version-specific validation. The phase reports below
+retain their historical inventories and evidence.
+
 | Phase | Full report | Supporting evidence |
 | --- | --- | --- |
 | 2: Performance evaluation | [Performance report](performance_phase2.md) | [Benchmark results and reproducibility records](benchmarks/phase2-2026-12-10/) |

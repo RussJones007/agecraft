@@ -30,15 +30,40 @@ For detailed object behavior, use `?agecraft_age`, `?agecraft_interval`,
 `?agecraft_group`, `?agecraft_scheme`, or `?agecraft_mixed_scheme`. Constructor
 help explains how to create each object and links to its class reference.
 
-## Development work
+## Development version 0.1.0.9018
 
-Version 0.1.0.9000 uses cli for package diagnostics. Invalid ages, interval
-bounds, reversed date pairs, and classification failures include representative
-indices and corrective guidance. Validation rules, age calculations, interval
-boundaries, and classification policies are preserved. Existing classification
-and scheme condition classes remain available; exact message text and layout
-may change. See [current development status](docs/CURRENT_STATE.md)
-for implementation and verification progress.
+This development update makes `age()` and `age_group()` the ordinary entry
+points for constructing age values and category assignments. Their S3 methods
+accept supported observation types and reuse the existing calculation and
+classification engines. `age_interval()` remains the explicit interval
+constructor, and `age_scheme()` constructs reusable definitions with metadata.
+
+This is a pre-release API update. Existing scripts may need these changes:
+
+| Previous call | Current call or guidance |
+| --- | --- |
+| `age(values, "year")` | `age(values, unit = "year")` |
+| `age_intervals(x)` | `interval_definitions(x)` |
+| `group_intervals(x)` or `scheme_intervals(x)` | `interval_definitions(x)` |
+| `age_schemes()` | `list_age_schemes()`; the result remains a named list |
+| `validate_age_scheme(x)` | Validation is automatic during construction and supported operations; use `interval_definitions(x)` to inspect validated definitions |
+
+Renamed and removed accessors have no compatibility aliases. The deprecated
+`calc_age()`, `age_cat()` and `age.cat()` wrappers remain exported; their migration
+guidance is on the shared calculation/classification help page. See the
+[development migration guide](docs/api-migration-0.1.0.9018.md) for signatures,
+date-method rules and diagnostic changes.
+
+Missing dates warn by default, independently of reversed dates. Set
+`options(agecraft.missing_dates = "error")` to stop on missing dates, or
+`options(agecraft.end_before_start = "error")` to stop on reversed dates.
+`?agecraft_options` covers all six options. Display and diagnostic settings
+leave calculation formulas unchanged; selecting another scheme registry can
+change classification definitions and results.
+
+Age precision, `ivs`-backed interval storage, `[start, end)` boundaries and the
+existing class representations are retained. See [NEWS](NEWS.md) and
+[current development status](docs/CURRENT_STATE.md) for changes and validation.
 
 ## Start with dates, finish with named categories
 
@@ -51,13 +76,13 @@ visits <- data.frame(
 )
 
 # Keep fractional ages and their year unit; display completed whole years.
-visits$age <- calculate_age(visits$birth_date, visits$visit_date, unit = "year")
+visits$age <- age(visits$birth_date, visits$visit_date, unit = "year")
 
 # Include each lower bound and exclude each upper bound.
 groups <- age_interval(by = c(0, 1, 3, 6), unit = "year")
 names(groups) <- c("Infant", "Toddler", "Young child")
 
-visits$category <- categorize_age(visits$age, by = groups)
+visits$category <- age_group(visits$age, by = groups)
 visits
 table(visits$category)
 # Infant      Toddler  Young child
@@ -66,23 +91,29 @@ table(visits$category)
 
 Names become the labels in the ordered factor and its frequency table. The example boundaries are illustrative; choose definitions that fit your analysis. An interval `[1, 3)` starts on the first birthday and ends just before the third. Its ordinary interval label is `1-2`.
 
-When only categories are needed, classify directly from birth and reference
-dates using the same interval definitions:
-
 Use `as.data.frame(groups)` to inspect numeric `start` and exclusive `end`
-bounds alongside `unit` and assigned `label` columns. This preserves gaps,
-overlaps, missing intervals and original order. Unnamed categories have NA
-labels. For a native interval vector column, create the table first and then
-assign the vector; base `data.frame(interval = groups)` expands endpoint columns.
+bounds alongside `unit` and assigned `label` columns:
 
 ```r
-categorize_age_from_dates(visits$birth_date, visits$visit_date, by = groups)
+as.data.frame(groups)
 ```
 
-Supply one common reference date or corresponding dates for each birth. The
-function calculates fractional ages in the definition's unit before matching;
-unitless intervals require an explicit `unit`. Use `categorize_age()` for ages
-you have already calculated.
+When only categories are needed, classify directly from birth and reference
+dates using those definitions:
+
+```r
+age_group(visits$birth_date, by = groups, reference_date = visits$visit_date)
+```
+
+Supply one common reference date or corresponding dates for each birth. Date
+methods calculate fractional ages in the definition's unit before matching;
+unitless intervals require an explicit `unit`. For matched intervals per date
+pair, use `categorize_age_from_dates(..., output = "interval")`.
+
+Endpoint tables preserve gaps, overlaps, missing intervals and original order.
+Unnamed categories have NA labels. For a native interval vector column, create
+the table first and then assign the vector; base `data.frame(interval = groups)`
+expands endpoint columns.
 
 ## Installation and guides
 
@@ -123,7 +154,7 @@ Supported units are `"year"` (default), `"month"`, `"week"`, `"day"`, `"hour"`, 
 | `"units"` | A units-package vector | Completed whole units, preserving the previous return format |
 
 ``` r
-x <- calculate_age(as.Date("2024-01-01"), as.Date("2024-07-02"))
+x <- age(as.Date("2024-01-01"), as.Date("2024-07-02"))
 x                            # displays 0, with year in the class header
 as.numeric(x)                # 0.5: full fractional precision
 as.integer(x)                # 0: completed whole units
@@ -138,14 +169,14 @@ calculate_age(as.Date("2024-01-01"), as.Date("2024-07-02"), output = "numeric")
 
 Base `as.factor(x)` uses displayed age labels, so distinct fractional ages can
 become one level when their completed ages agree. Use `factor(as.numeric(x))`
-for stored numerical values, or `categorize_age()` for age-band assignments.
+for stored numerical values, or `age_group()` for age-band assignments.
 With `output = "interval"`, classification retains units inherited from the
 observations when the supplied interval definitions have no unit.
 
 Session defaults also control fractional display
 (`agecraft.display.fractional = FALSE`), ambiguous comparison diagnostics
 (`agecraft.compare.ambiguous = "allow"`), and unmatched classification diagnostics
-(`agecraft.classify.unmatched = "warn"`). See the function help Details for
+(`agecraft.classify.unmatched = "warn"`). See `?agecraft_options` for
 accepted settings. Explicit `fractional` and `ambiguous` arguments override
 their session defaults.
 
@@ -213,7 +244,7 @@ The fractional part is now a fraction of a day. Conversion uses the units packag
 fine_groups <- age_interval(by = c(0, 0.077, 1, 3, 6), unit = "year")
 names(fine_groups) <- c("Neonate", "Infant", "Toddler", "Young child")
 fine_ages <- age(c(0.02, 0.5, 2, 4, NA), unit = "year")
-categorize_age(fine_ages, by = fine_groups)
+age_group(fine_ages, by = fine_groups)
 # Neonate Infant Toddler Young child <NA>
 ```
 
@@ -244,7 +275,7 @@ proposal uses an explicit 365-day year approximation; inspect normalization note
 schemes <- list_age_schemes()
 names(schemes)
 reporting_scheme <- get_age_scheme("cdc_ilinet_2025")
-categorize_age(visits$age, by = reporting_scheme)
+age_group(visits$age, by = reporting_scheme)
 ```
 
 For IDE completion, assign the named registry list:
@@ -266,17 +297,17 @@ age boundaries match your reporting system and population denominators.
 
 ## Classification and interval analysis
 
-Use a scalar width or a vector of cut points directly in `categorize_age()`.
+Use a scalar width or a vector of cut points directly in `age_group()`.
 For regular bands, the default lower and upper limits are 0 and 80, with an
 open-ended final band. For instance:
 
 ```r
-categorize_age(visits$age, by = 10)
-categorize_age(visits$age, by = 5, upper = 85)
-categorize_age(visits$age, by = c(0, 5, 18, 65, Inf))
+age_group(visits$age, by = 10)
+age_group(visits$age, by = 5, upper = 85)
+age_group(visits$age, by = c(0, 5, 18, 65, Inf))
 ```
 
-`categorize_age()` returns an `agecraft_group` ordered-factor subclass by default, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
+`age_group()` returns an `agecraft_group` ordered factor; `categorize_age()` returns the same class by default, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
 To keep one matched interval per observation, including repeats and missing assignments, request interval output:
 
@@ -293,6 +324,7 @@ Groups with unspecified units inherit the age vector's unit for matching. Unitle
 `compare_age_intervals()` supports crosswalks, definite or possible membership, ordering, possible age-gap bounds, intersection, union, difference, and widths:
 
 ``` r
+reporting_groups <- interval_definitions(reporting_scheme)
 broad_groups <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
 compare_age_intervals(broad_groups, operation = "width")
 head(compare_age_intervals(reporting_groups, broad_groups, operation = "crosswalk"))
@@ -347,13 +379,20 @@ Choose the terminal open-ended group explicitly for your analysis.
 
 ## Development
 
+For ordinary changes, run the tests relevant to the change. At a version
+increment, regenerate documentation and run the complete suite and package check:
+
 ``` r
 devtools::document()
 devtools::test()
 devtools::check()
 ```
 
-`Rscript scripts/build.r` builds a source archive into `build/`. Version changes and installation are separate steps; see the [release roadmap](docs/release_plan.md). Optional reference site generation uses `pkgdown::build_site()`. GitHub CI is configured for Linux, macOS, and Windows.
+`Rscript scripts/build.r` precomputes guides, regenerates documentation, checks
+the package, and builds source and binary archives. Version changes and
+installation are separate steps; see the [release roadmap](docs/release_plan.md).
+Optional reference-site generation uses `pkgdown::build_site()`. GitHub CI is
+configured for Linux, macOS, and Windows.
 
 ## Reusable age schemes
 
@@ -367,7 +406,7 @@ Wrap named, unit-bearing groups in `age_scheme()` to document a classification w
 ``` r
 cdc_ilinet_2025 <- get_age_scheme("cdc_ilinet_2025")
 ages <- age(c(2, 15, 40, 70, NA), unit = "year")
-categorize_age(ages, by = cdc_ilinet_2025)
+age_group(ages, by = cdc_ilinet_2025)
 classify_age_scheme(ages, cdc_ilinet_2025)
 format(cdc_ilinet_2025)
 interval_definitions(cdc_ilinet_2025)

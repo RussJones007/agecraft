@@ -1,3 +1,65 @@
+# Development version 0.1.0.9018 — 2026-12-25
+
+The package version advances from 0.1.0.9017 to 0.1.0.9018 for the approved API
+simplification and documentation rewrite. NEWS separates these changes from
+the earlier documentation-only 0.1.0.9017 increment. README leads with `age()`
+and `age_group()` workflows, describes migration and strict date policies, and
+links to the shared options reference and
+[development migration guide](api-migration-0.1.0.9018.md). The architecture,
+API policy, release roadmap and contributor/test guidance reflect this state.
+Historical audit inventories below remain dated records.
+
+## Current interface
+
+- `age()` constructs numeric ages and calculates from supported dates;
+  `as_age()` handles existing values and conversions. Name `unit` when supplying
+  it for numeric construction.
+- `age_group()` handles numeric/unit-bearing ages, observed intervals, existing
+  labels, and Date/POSIXct births with an explicit named `reference_date`.
+  All methods return assignment factors; specialized output functions remain.
+- `interval_definitions()` replaces `age_intervals()`, `group_intervals()` and
+  `scheme_intervals()`. `list_age_schemes()` replaces `age_schemes()`.
+  Removed names have no aliases. Scheme validation is internal and remains
+  automatic at construction, registry and supported operation boundaries.
+- `calc_age()`, `age_cat()` and `age.cat()` remain exported without standalone
+  help topics. Missing dates warn by default under `agecraft.missing_dates`,
+  with an independent error policy. `?agecraft_options` describes all six options.
+- The reviewed surface has **30 exports and 132 S3 registrations**, compared
+  with 33 exports and 116 registrations in the 0.1.0.9017 baseline (`860fa61`).
+  The API fixture matches the current implementation. Existing class/storage
+  representations, age precision and calculation/matching policies are retained.
+
+## Version validation
+
+- `devtools::document()` completed. The full development suite passed
+  **8,634 assertions**, with zero failures or test warnings and one optional
+  `mudnester` skip. The installed full suite passed the same 8,634 assertions.
+- `devtools::check(document = FALSE, manual = FALSE)` completed with
+  **0 errors, 1 warning and 5 notes**, including examples, installed tests and
+  vignette building/rebuilding. The warning is the intentional missing help
+  for exported `calc_age`, `age_cat` and `age.cat`. Notes concern remote clock
+  verification, the existing `experiments` directory, apparent `age.cat` S3
+  dispatch, `purrr_eval` foreign-symbol registration and compiler flags.
+  The check wrapper exits nonzero because of the warning. This is a checked
+  development increment, not a zero-warning CRAN-readiness claim.
+- The unavailable optional suggestion was permitted with
+  `_R_CHECK_FORCE_SUGGESTS_=false`; PDF manual generation was disabled.
+- README workflow examples and the migration guide examples executed; README
+  installation/development commands were excluded from example execution.
+  Fixed an undefined `reporting_groups` input using
+  `interval_definitions(reporting_scheme)`. The expected missing-date warning
+  remains in the automatic-unit example. README and the migration guide rendered
+  to HTML; Pandoc supplied fallback document titles. Migration examples restored
+  the original session options.
+- `git diff --check` passed. No production R expressions, NAMESPACE entries or
+  release-API fixture changed in this version/summary commit.
+
+Validation logs and rendered documents are local artifacts:
+`/tmp/agecraft-0.1.0.9018-tests.log`,
+`/tmp/agecraft-0.1.0.9018-check.log`,
+`/tmp/agecraft-0.1.0.9018-docs.log`, and
+`/tmp/agecraft-0.1.0.9018-docs/`.
+
 ## Reference example visibility audit — 2026-12-25
 
 Audited all 26 help topics and revised examples to display small inputs, named

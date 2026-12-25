@@ -1,3 +1,20 @@
+## Development version 0.1.0.9018 — 2026-12-25
+
+This increment consolidates the approved constructor generics, date-group
+methods, shared definition accessor, registry rename, internal scheme validation,
+missing-date diagnostics, options reference and example/vignette rewrite.
+The ordinary workflow uses `age()`, `age_interval()`, `age_group()`,
+`age_scheme()`, `interval_definitions()`, `list_age_schemes()` and
+`get_age_scheme()`. Specialized calculation/classification output interfaces
+remain supported. Age/interval/group/scheme representations and the existing
+calendar, elapsed-time and matching engines are retained.
+
+See [the migration guide](api-migration-0.1.0.9018.md) for intentional pre-release
+compatibility changes and [current state](CURRENT_STATE.md) for validation.
+This is a development increment, not a CRAN release. Full tests and package
+checks accompany this version-change commit; ordinary intervening changes use
+targeted checks. Earlier dated inventories remain historical records.
+
 # Agecraft — Roadmap to Initial CRAN Release
 
 ## Maintainer-authorized simplification — 2026-12-11

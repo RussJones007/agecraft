@@ -121,7 +121,7 @@ Use `testthat` edition 3 and add focused tests under `tests/testthat/` alongside
 - Multiple matches, missing/unmatched classifications, and partition-versus-classification validation.
 - Compatibility of existing wrappers, source-specific definitions, and documented defaults.
 
-Run `devtools::test()` for implementation changes and `devtools::check()` before calling a release-ready change complete. For documentation changes, run `devtools::document()` and relevant example/vignette checks. Record the commands and outcomes; **never claim a test or check passed if it was not executed**. Do not copy historical assertion counts from `CURRENT_STATE.md` as if they were new results.
+Run tests relevant to ordinary changes. Reserve the full development test suite and package checks for version-change commits unless the maintainer requests them earlier. At a version increment, run `devtools::test()` and `devtools::check()` before committing. For documentation changes, run `devtools::document()` and relevant example/vignette checks. Record the commands and outcomes; **never claim a test or check passed if it was not executed**. Do not copy historical assertion counts from `CURRENT_STATE.md` as if they were new results.
 
 ## 10. Documentation and releases
 

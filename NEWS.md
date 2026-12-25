@@ -1,57 +1,59 @@
+# agecraft 0.1.0.9018 (development version)
+
+## Construction and classification
+
+* Make `age(x, y, unit, ...)` an S3 constructor. Name `unit` when supplying
+  one for numeric ages; Date, POSIXct and POSIXlt inputs calculate fractional ages.
+  Omitted reference values use today for Date input or the current instant for
+  date-times. Use `as_age()` for conversion of existing ages and units.
+* Make `age_group(x, by, ...)` an S3 constructor for numeric and unit-bearing
+  ages, observed intervals, and existing character/factor labels. Date and
+  POSIXct methods require a named `reference_date` and interval or scheme
+  definitions. All methods return `agecraft_group` assignments, retain unused
+  definitions and reject `output` overrides. Keep `intervals =` as an alias
+  for `by`.
+* Retain `calculate_age()`, `categorize_age()` and
+  `categorize_age_from_dates()`, including their specialized output formats.
+  Reuse the existing calendar, elapsed-time and classification engines; age
+  precision, right-open interval boundaries and class representations are
+  unchanged.
+
+## API simplification and migration
+
+* Rename `age_intervals()` to `interval_definitions()` to distinguish definition
+  access from interval construction. Remove `group_intervals()` and
+  `scheme_intervals()`; use the shared generic for intervals, assignments and
+  schemes. Existing validation and metadata behavior is retained.
+* Rename `age_schemes()` to `list_age_schemes()` to distinguish registry
+  discovery from scheme construction. Preserve its named-list result and
+  registry-loading behavior. These renamed/removed accessors have no aliases.
+* Make `validate_age_scheme()` internal. Construction, registry loading and
+  supported operations continue validating automatically.
+* Keep `calc_age()`, `age_cat()` and `age.cat()` exported, but remove their
+  standalone help topics. Find migration guidance in the shared
+  `calculate_age()` / `categorize_age()` topic.
+* Document pre-release compatibility changes and replacements in
+  `docs/api-migration-0.1.0.9018.md`.
+
+## Diagnostics and documentation
+
+* Add `agecraft.missing_dates`, accepting `"warn"` (default) or `"error"`.
+  Pairs with either or both dates missing count once after recycling. A single
+  warning reports missing and reversed date-pair counts on separate lines;
+  configured errors stop before returning a result. Date constructors,
+  automatic units and date classification share the policy without duplicate
+  warnings. Ordinary missing numeric ages are unaffected.
+* Add `?agecraft_options` as the reference for all six session options, their
+  defaults, overrides and restoration. Link affected function help to it.
+* Audit all 26 help topics. Display small inputs, labels alongside interval
+  bounds, assignments, and relevant results. Prefer `age()` and `age_group()`
+  in ordinary examples while retaining specialized-interface examples. Use
+  fixed dates, explain intentional warnings, and restore temporary settings.
+* Synchronize the editable vignette sources and precomputed guides, update
+  README workflows, and retain the reviewed API fixture for intentional changes.
+
 # agecraft 0.1.0.9017 (development version)
 
-* Revise reference examples to display small input objects, named intervals,
-  assignments, and relevant results. Prefer `age()` and `age_group()` in
-  ordinary workflows while retaining examples of specialized output options.
-  Replace the random calculation example with a small fixed set of dates.
-
-* Add Date and POSIXct methods to `age_group()`. Supply `reference_date` by
-  name and interval or scheme definitions in `by`. Methods reuse the existing
-  date-classification engine with factor output fixed. Keep
-  `categorize_age_from_dates()` for either factor or matched interval output.
-
-* Document all six session options in `?agecraft_options`, covering display,
-  validation and diagnostics, and registry selection. Link affected function
-  help to this shared reference; no function or behavior changes.
-
-* Warn when either or both dates needed for age calculation are missing.
-  One warning reports missing and reversed date-pair counts on separate lines;
-  each missing pair counts once. Set `options(agecraft.missing_dates = "error")`
-  to stop instead. Date construction, automatic units and date-based
-  classification share the policy without duplicate warnings.
-
-* Make `validate_age_scheme()` internal. Scheme construction, registry loading
-  and supported operations continue to validate automatically. Use
-  `interval_definitions()` to retrieve validated scheme definitions.
-
-* Remove `group_intervals()` and `scheme_intervals()`. Use
-  `interval_definitions()` for groups, schemes, and interval vectors. The
-  existing generic methods retain validation and interval metadata.
-
-* Rename `age_schemes()` to `list_age_schemes()` to distinguish registry
-  discovery from the `age_scheme()` constructor. The named-list return value
-  and registry-loading behavior are unchanged. No old-name alias is retained.
-
-* Remove standalone help topics for the deprecated `calc_age()`, `age_cat()`,
-  and `age.cat()` wrappers while retaining their exports. Describe their replacements in the
-  shared `calculate_age()` and `categorize_age()` help topic.
-
-* Rename `age_intervals()` to `interval_definitions()` to distinguish the
-  accessor from `age_interval()`. Update calls and custom S3 methods to the
-  new name; no compatibility alias is retained. Behavior is unchanged.
-
-* Make `age(x, y, unit, ...)` a generic for plain numeric ages and Date,
-  POSIXct or POSIXlt starting dates. Date methods use `calculate_age()`;
-  omitted reference values use today or the current instant. Numeric callers
-  must name `unit`; explicitly supplied `y` is rejected. Use `as_age()` for
-  existing ages and supported time-unit conversions.
-
-* Make `age_group(x, by, ...)` an S3 constructor for ages, observed age ranges,
-  and existing category labels. Age methods reuse `categorize_age()` and always
-  return an `agecraft_group`; `output` is not accepted. Support numeric widths,
-  cut points, intervals and schemes for age inputs, and interval or scheme
-  definitions for labels. Keep existing positional calls and `intervals =` as
-  a compatibility alias. Keep `categorize_age()` available unchanged.
 * Give age, interval, group, scheme, and mixed-scheme classes separate help
   topics beside their constructors. Keep function help focused on inputs,
   conversion and validation requirements, and return values. Preserve detailed
