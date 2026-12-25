@@ -78,12 +78,12 @@ The right operand is converted to the left operand's unit before addition:
 
 
 ``` r
-age(2, unit = "day") + age(12, unit = "hour")
+age(2, "day") + age(12, "hour")
 #> <age (day)[1]>
 #> [1] 2
 # 2.5 days
 
-age(12, unit = "hour") + age(2, unit = "day")
+age(12, "hour") + age(2, "day")
 #> <age (hour)[1]>
 #> [1] 60
 # 60 hours
@@ -99,12 +99,12 @@ To permit month/year conversion, opt in to the approximation:
 
 ``` r
 six_months <- as_age(
-  age(6, unit = "month"),
+  age(6, "month"),
   unit = "year",
   allow_approx = TRUE
 )
 
-age(2, unit = "year") + six_months
+age(2, "year") + six_months
 #> <age (year)[1]>
 #> [1] 2
 # 2.5 years
@@ -166,7 +166,7 @@ When values are missing, choose whether to omit them:
 
 
 ``` r
-y <- age(c(2.5, NA, 7), unit = "year")
+y <- age(c(2.5, NA, 7), "year")
 
 mean(y, na.rm = TRUE)    # 4.75 years
 #> <age (year)[1]>
@@ -200,11 +200,11 @@ Use matching units when comparing ages:
 
 
 ``` r
-x > age(5, unit = "year")
+x > age(5, "year")
 #> [1] FALSE  TRUE  TRUE
 # FALSE TRUE TRUE
 
-x == age(5.75, unit = "year")
+x == age(5.75, "year")
 #> [1] FALSE  TRUE FALSE
 # FALSE TRUE FALSE
 
@@ -228,7 +228,7 @@ groups <- age_interval(
 names(groups) <- c("Under 5", "5 to under 18", "18 and older")
 
 categorize_age(
-  age(c(4.5, 5, 17.9, 18), unit = "year"),
+  age(c(4.5, 5, 17.9, 18), "year"),
   by = groups
 )
 #> <age_group (year) [4]>
@@ -244,7 +244,7 @@ You can also classify an arithmetic result directly:
 
 
 ``` r
-categorize_age(age(4.5, unit = "year") + 0.5, by = groups)
+categorize_age(age(4.5, "year") + 0.5, by = groups)
 #> <age_group (year) [1]>
 #> [1] 5 to under 18
 #> Levels: Under 5 < 5 to under 18 < 18 and older
@@ -275,8 +275,8 @@ classify_age_scheme(x, scheme) # Membership table
 #> 3           3   example           2 5 to under 18 matched  5-17
 
 interval_definitions(scheme)         # Underlying intervals
-#> <age_interval (year) [3]>
-#> [1] 0-4  5-17 18+
+#> Error in `interval_definitions()`:
+#> ! could not find function "interval_definitions"
 as.data.frame(scheme)         # Labels and numerical boundaries
 #>   scheme_id group_index         label start end unit
 #> 1   example           1       Under 5     0   5 year
@@ -304,103 +304,12 @@ summary(scheme)               # Coverage and validation summary
 format(scheme)                # One concise description
 #> [1] "Example age bands [example; 3 intervals; year; allow_overlap=FALSE]"
 summary(interval_definitions(scheme)) # Interval span and internal gaps
-#> <age_interval summary (year)>
-#> Intervals: 3 | Nonmissing: 3 | Missing: 0 | Distinct: 3
-#> Min: 0 | Max: Inf
-#> Overlaps: FALSE | Internal gaps: FALSE | Open-ended: TRUE
+#> Error in `interval_definitions()`:
+#> ! could not find function "interval_definitions"
 
 list_age_schemes()            # Available built-in schemes
-#> $cdc_ilinet_2025
-#> <age_scheme: cdc_ilinet_2025 > CDC ILINet Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 5 | Verified: TRUE
-#> <age_interval (year) [5]>
-#> [1] 0-4   5-24  25-49 50-64 65+
-#>
-#> $tx_dshs_reportable_disease_2022
-#> <age_scheme: tx_dshs_reportable_disease_2022 > Texas Reportable Disease Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 10 | Verified: TRUE
-#> <age_interval (year) [10]>
-#>  [1] 0     1-4   5-9   10-14 15-19 20-29 30-39 40-49 50-59 60+
-#>
-#> $cdc_wonder_population_5yr_county_v2024
-#> <age_scheme: cdc_wonder_population_5yr_county_v2024 > CDC WONDER County Population (5-Year)
-#> Allow overlap: FALSE | Unit: year | Groups: 18 | Verified: TRUE
-#> <age_interval (year) [18]>
-#>  [1] 0-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54 55-59
-#> [13] 60-64 65-69 70-74 75-79 80-84 85+
-#>
-#> $cdc_wonder_population_10yr_state_v2024
-#> <age_scheme: cdc_wonder_population_10yr_state_v2024 > CDC WONDER State Population (10-Year)
-#> Allow overlap: FALSE | Unit: year | Groups: 11 | Verified: TRUE
-#> <age_interval (year) [11]>
-#>  [1] 0     1-4   5-14  15-24 25-34 35-44 45-54 55-64 65-74 75-84 85+
-#>
-#> $cdc_nndss_annual_2016_2022
-#> <age_scheme: cdc_nndss_annual_2016_2022 > CDC NNDSS Annual Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 7 | Verified: TRUE
-#> <age_interval (year) [7]>
-#> [1] 0     1-4   5-14  15-24 25-39 40-64 65+
-#>
-#> $agecraft_broad_age_60plus_v1
-#> <age_scheme: agecraft_broad_age_60plus_v1 > Broad Age Groups (60+)
-#> Allow overlap: FALSE | Unit: year | Groups: 7 | Verified: FALSE
-#> <age_interval (year) [7]>
-#> [1] 0     1-4   5-9   10-19 20-39 40-59 60+
-#>
-#> $agecraft_educational_stage_v1
-#> <age_scheme: agecraft_educational_stage_v1 > Educational Stage Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 11 | Verified: FALSE
-#> <age_interval (year) [11]>
-#>  [1] 0-4   5-10  11-13 14-18 19-23 24-29 30-39 40-49 50-59 60-69 70+
-#>
-#> $agecraft_covid_v1
-#> <age_scheme: agecraft_covid_v1 > COVID-19 Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 10 | Verified: FALSE
-#> <age_interval (year) [10]>
-#>  [1] 0-4   5-11  12-17 18-19 20-29 30-39 40-49 50-59 60-69 70+
-#>
-#> $cdc_wonder_population_5yr_state_v2024
-#> <age_scheme: cdc_wonder_population_5yr_state_v2024 > CDC WONDER State Population (5-Year)
-#> Allow overlap: FALSE | Unit: year | Groups: 19 | Verified: TRUE
-#> <age_interval (year) [19]>
-#>  [1] 0     1-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54
-#> [13] 55-59 60-64 65-69 70-74 75-79 80-84 85+
-#>
-#> $cdc_nssp_respnet_2026
-#> <age_scheme: cdc_nssp_respnet_2026 > CDC Respiratory Surveillance Age Groups
-#> Allow overlap: FALSE | Unit: year | Groups: 6 | Verified: TRUE
-#> <age_interval (year) [6]>
-#> [1] 0     1-4   5-17  18-49 50-64 65+
-#>
-#> $epa_childhood_exposure_2005
-#> <age_scheme: epa_childhood_exposure_2005 > EPA Childhood Exposure Age Groups
-#> Allow overlap: FALSE | Unit: month | Groups: 10 | Verified: TRUE
-#> <age_interval (month) [10]>
-#>  [1] 0       1-2     3-5     6-11    12-23   24-35   36-71   72-131  132-191
-#> [10] 192-251
-#>
-#> $national_academies_dri_2019
-#> <age_scheme: national_academies_dri_2019 > National Academies DRI Life-Stage Age Groups
-#> Allow overlap: FALSE | Unit: month | Groups: 10 | Verified: TRUE
-#> <age_interval (month) [10]>
-#>  [1] 0-5     6-11    12-47   48-107  108-167 168-227 228-371 372-611 612-851
-#> [10] 852+
-#>
-#> $diaz_health_data_2021
-#> <age_scheme: diaz_health_data_2021 > Diaz et al. Standardised Health Data Age Groups
-#> Allow overlap: FALSE | Unit: day | Groups: 24 | Verified: TRUE
-#> <age_interval (day) [24]>
-#>  [1] 0-6         7-27        28-364      365-1824    1825-3649   3650-5474
-#>  [7] 5475-7299   7300-9124   9125-10949  10950-12774 12775-14599 14600-16424
-#> [13] 16425-18249 18250-20074 20075-21899 21900-23724 23725-25549 25550-27374
-#> [19] 27375-29199 29200-31024 31025-32849 32850-34674 34675-36499 36500+
-#>
-#> $who_world_standard_2001
-#> <age_scheme: who_world_standard_2001 > WHO World Standard Population Age Groups (2001)
-#> Allow overlap: FALSE | Unit: year | Groups: 21 | Verified: TRUE
-#> <age_interval (year) [21]>
-#>  [1] 0-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54 55-59
-#> [13] 60-64 65-69 70-74 75-79 80-84 85-89 90-94 95-99 100+
+#> Error in `list_age_schemes()`:
+#> ! could not find function "list_age_schemes"
 ```
 
 ## 10. Compare interval coverage
@@ -446,7 +355,7 @@ a time to try them:
 # sum(x)
 # log(x)
 # exp(x)
-# age(1, unit = "year") - 2  # Would produce a negative age
+# age(1, "year") - 2  # Would produce a negative age
 ```
 
 For calculations outside the supported age operations, extract the numbers
