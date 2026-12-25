@@ -43,7 +43,8 @@ change the stored numbers. Use \code{as.numeric()} to extract those numbers.
 \code{"error"}. It controls date pairs whose end precedes their start. With
 \code{"warn"}, affected ages become \code{NA} and one warning reports their count;
 \code{"error"} stops. It applies to date-based \code{\link[=age]{age()}} construction,
-\code{\link[=calculate_age]{calculate_age()}}, the legacy \code{calc_age()} wrapper, \code{\link[=age_auto_unit]{age_auto_unit()}}, and
+\code{\link[=age_group]{age_group()}} date classification, \code{\link[=calculate_age]{calculate_age()}}, the legacy \code{calc_age()}
+wrapper, \code{\link[=age_auto_unit]{age_auto_unit()}}, and
 \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}}. Automatic-unit results use blank unit names
 for missing ages.
 

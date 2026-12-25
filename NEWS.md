@@ -1,5 +1,10 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Add Date and POSIXct methods to `age_group()`. Supply `reference_date` by
+  name and interval or scheme definitions in `by`. Methods reuse the existing
+  date-classification engine with factor output fixed. Keep
+  `categorize_age_from_dates()` for either factor or matched interval output.
+
 * Document all six session options in `?agecraft_options`, covering display,
   validation and diagnostics, and registry selection. Link affected function
   help to this shared reference; no function or behavior changes.

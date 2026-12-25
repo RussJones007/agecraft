@@ -41,8 +41,9 @@ time. Use \code{\link[=age]{age()}} to attach a known unit to numeric age values
 Define ranges with \code{\link[=age_interval]{age_interval()}}, or convert numeric cutpoints with
 \code{\link[=as_age_interval]{as_age_interval()}}. Use \code{\link[=categorize_age]{categorize_age()}} to assign observations to
 categories and \code{\link[=interval_definitions]{interval_definitions()}} to inspect the resulting category
-definitions. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} combines calculation and matching
-with an explicit reference date. See \link{agecraft_options} for session defaults
+definitions. For birth dates, \code{age_group(..., reference_date = ...)} combines
+calculation and assignment. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} also supports
+matched interval output. See \link{agecraft_options} for session defaults
 controlling display, diagnostics, and scheme registry selection.
 }
 

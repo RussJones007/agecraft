@@ -53,6 +53,18 @@ Each assignment belongs to the age in the same row. Keeping both columns
 lets you check membership and reclassify if the intervals change. Record A5
 has a missing age and therefore a missing assignment.
 
+If the observations are birth dates, `age_group()` can calculate ages and assign
+categories in one call. Supply `reference_date` by name; there is no implicit
+reference date. The intervals below already specify years.
+
+```{r date-assignments}
+birth_dates <- as.Date(c("2020-02-29", "2000-01-01"))
+age_group(birth_dates, by = intervals, reference_date = as.Date("2025-02-28"))
+```
+
+This returns category assignments with the same defining intervals. For matched
+intervals per date pair, use `categorize_age_from_dates(..., output = "interval")`.
+
 ## Inspect labels and their boundaries
 
 ```{r definitions}

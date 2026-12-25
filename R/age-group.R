@@ -24,12 +24,13 @@
 #' Missing assignments use `NA`; missingness is not an additional category.
 #' Empty assignment vectors and empty category definitions are supported.
 #'
-#' Original numerical ages and scheme provenance are not retained. Keep those
-#' separately when you need them. A group contains interval definitions; it
+#' Original numerical ages, birth/reference dates, and scheme provenance are
+#' not retained. Keep those separately when you need them. A group contains interval definitions; it
 #' does not inherit from `agecraft_interval`.
 #' @section Creation and inspection:
-#' Use [age_group()] with ages, observed intervals, or existing category labels
-#' and their definitions. [categorize_age()] also classifies numerical ages or
+#' Use [age_group()] with ages, Date or POSIXct birth dates and an explicit
+#' reference date, observed intervals, or existing category labels and their
+#' definitions. [categorize_age()] also classifies numerical ages or
 #' observed intervals; its default result is an `agecraft_group` object.
 #'
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
@@ -109,15 +110,16 @@
 #' droplevels(groups)       # Remove unused School age and its interval
 NULL
 
-#' Construct age-group assignments from ages or category labels
+#' Construct age-group assignments from ages, dates, or category labels
 #'
-#' Use `age_group()` to classify ages or observed age intervals, or to match
-#' existing category labels to their interval definitions. The S3 generic
-#' dispatches on `x` and always returns an `agecraft_group` ordered factor.
+#' Use `age_group()` to classify ages, birth dates at reference dates, or observed
+#' age intervals, or to match existing category labels to their interval
+#' definitions. The S3 generic dispatches on `x` and always returns an `agecraft_group` ordered factor.
 #' See [agecraft_group] for subsetting, relabeling, and combining assignments.
 #' @param x A numeric or integer age vector, an `agecraft_age` vector, a numeric
 #'   `units` vector, an `agecraft_interval` or bare `ivs_iv` vector of observed
-#'   ranges, or existing category labels supplied as character or factor values.
+#'   ranges, Date or POSIXct birth dates, or existing category labels supplied
+#'   as character or factor values.
 #'   Missing values are allowed. Every non-missing label must match a category
 #'   defined by `by`. For `is_age_group()`, an object to identify.
 #' @param by Category definitions. For age values or observed ranges, supply
@@ -125,15 +127,21 @@ NULL
 #'   width, or numeric cut points, as in [categorize_age()]. For character or
 #'   factor labels, supply an `agecraft_interval` in chronological order or an
 #'   `agecraft_scheme`. Label definitions must be present and have unique,
-#'   nonblank labels, supplied by interval names or formatted bounds.
+#'   nonblank labels, supplied by interval names or formatted bounds. For date
+#'   input, supply an `agecraft_interval` or `agecraft_scheme`; numeric widths
+#'   and cut points are not accepted.
 #' @param ... For age values and observed ranges, classification arguments:
 #'   `lower`, `upper`, `sep`, `above.char`, `multiple`, `convert_units`, and
 #'   `allow_approx`, with the defaults and meaning in [categorize_age()].
+#'   For Date and POSIXct inputs, supply a named `reference_date` (required),
+#'   and optionally `unit`, `leap_day`, and `multiple`, as described below.
 #'   An `output` argument is not accepted. Label methods require empty dots.
 #' @param intervals Compatibility alias for `by`. Supply only one of these
 #'   arguments. Existing positional and named interval-definition calls work.
-#' @return `age_group()` returns an `agecraft_group` ordered factor with the same
-#'   length and observation names as `x`. Its levels retain unused categories
+#' @return `age_group()` returns an `agecraft_group` ordered factor. Age and
+#'   label inputs retain the length and observation names of `x`. Date inputs
+#'   return one element per recycled date pair, following
+#'   [categorize_age_from_dates()]. Its levels retain unused categories
 #'   and their defining intervals. `is_age_group()` returns a logical scalar;
 #'   it identifies the class without fully validating metadata.
 #'   Use [interval_definitions()] to retrieve one defining interval per level,
@@ -146,6 +154,18 @@ NULL
 #'   `agecraft.classify.unmatched` controls present unmatched ages; see
 #'   [agecraft_options] for session defaults.
 #'
+#'   Date and POSIXct methods delegate to [categorize_age_from_dates()] with
+#'   factor output fixed. `reference_date` must be named and explicitly supplied;
+#'   there is no current-date default. Dates recycle by scalar or equal lengths.
+#'   `unit = NULL` infers the unit from `by`; unitless definitions need an explicit
+#'   supported unit. A supplied unit must match the definition. Calendar rules,
+#'   time zones, `leap_day = "mar1"` or `"feb28"`, overlap resolution with
+#'   `multiple`, and mixed-unit scheme rules follow the date-classification
+#'   engine. No unit conversion is introduced. `agecraft.missing_dates`,
+#'   `agecraft.end_before_start`, and `agecraft.classify.unmatched` retain their
+#'   existing effects. Use [categorize_age_from_dates()] directly when matched
+#'   interval output is needed. Original dates and calculated ages are not stored.
+#'
 #'   Character and factor inputs match labels exactly, without parsing them as
 #'   ages. Unknown labels error. Resulting levels follow the definitions, not
 #'   the input factor's order. Numeric `by` is not accepted for label inputs.
@@ -153,8 +173,8 @@ NULL
 #'
 #'   Existing `agecraft_group` inputs are rejected: use the original ages to
 #'   reclassify, or explicitly extract labels with `as.character()` to construct
-#'   assignments from known labels. Logical values, dates, and tables are not
-#'   accepted as ages.
+#'   assignments from known labels. Logical values, POSIXlt inputs, and tables
+#'   are not accepted. Convert POSIXlt values explicitly to POSIXct first.
 #' @seealso [agecraft_group] for the class and supported operations;
 #'   [categorize_age()] to classify ages; [interval_definitions()] for definition access.
 #' @examples
@@ -166,6 +186,8 @@ NULL
 #' age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
 #' age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
 #' age_group(c(2, 5, 30), by = 5, upper = 85)
+#' births <- as.Date(c("2020-02-29", "2000-01-01"))
+#' age_group(births, by = intervals, reference_date = as.Date("2025-02-28"))
 #' @export
 age_group <- function(x = character(), by, ..., intervals) {
   reject_legacy_age_group(x)
@@ -212,6 +234,30 @@ age_group.numeric <- function(x, by, ...) {
 
 #' @noRd
 #' @exportS3Method
+age_group.Date <- function(x, by, ..., reference_date, unit = NULL,
+                           leap_day = c("mar1", "feb28"),
+                           multiple = c("error", "first", "last")) {
+  rlang::check_dots_empty()
+  if (missing(reference_date)) {
+    age_abort("Supply reference_date for birth-date inputs",
+              remedy = "Use age_group(birth_dates, by = definitions, reference_date = reference_dates).")
+  }
+  categorize_age_from_dates(x, reference_date, by = by, unit = unit,
+                           leap_day = leap_day, multiple = multiple,
+                           output = "factor")
+}
+
+#' @noRd
+#' @exportS3Method
+age_group.POSIXct <- function(x, by, ..., reference_date, unit = NULL,
+                              leap_day = c("mar1", "feb28"),
+                              multiple = c("error", "first", "last")) {
+  age_group.Date(x, by, ..., reference_date = reference_date, unit = unit,
+                 leap_day = leap_day, multiple = multiple)
+}
+
+#' @noRd
+#' @exportS3Method
 age_group.agecraft_age <- function(x, by, ...) {
   age_group_classify(x, by, ...)
 }
@@ -245,8 +291,9 @@ age_group.agecraft_group <- function(x, by, ...) {
 #' @noRd
 #' @exportS3Method
 age_group.default <- function(x, by, ...) {
-  age_abort("x must contain ages, observed age intervals, or category labels",
-            remedy = "Supply numeric ages, supported age vectors, character labels or a factor.")
+  age_abort("x must contain ages, birth dates, observed age intervals, or category labels",
+            remedy = paste("Supply supported age vectors, Date or POSIXct birth dates,",
+                           "character labels or a factor."))
 }
 
 # Keep output fixed and validate dots before delegating to the shared engine.

@@ -28,15 +28,16 @@ unique, nonblank label. Observation names are independent of category names.
 Missing assignments use \code{NA}; missingness is not an additional category.
 Empty assignment vectors and empty category definitions are supported.
 
-Original numerical ages and scheme provenance are not retained. Keep those
-separately when you need them. A group contains interval definitions; it
+Original numerical ages, birth/reference dates, and scheme provenance are
+not retained. Keep those separately when you need them. A group contains interval definitions; it
 does not inherit from \code{agecraft_interval}.
 }
 
 \section{Creation and inspection}{
 
-Use \code{\link[=age_group]{age_group()}} with ages, observed intervals, or existing category labels
-and their definitions. \code{\link[=categorize_age]{categorize_age()}} also classifies numerical ages or
+Use \code{\link[=age_group]{age_group()}} with ages, Date or POSIXct birth dates and an explicit
+reference date, observed intervals, or existing category labels and their
+definitions. \code{\link[=categorize_age]{categorize_age()}} also classifies numerical ages or
 observed intervals; its default result is an \code{agecraft_group} object.
 
 \code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all

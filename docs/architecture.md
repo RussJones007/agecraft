@@ -1,3 +1,19 @@
+## Date-based age-group construction — 2026-12-25
+
+`age_group()` accepts Date and POSIXct birth dates through two new S3 methods.
+A named `reference_date` is required, with scalar/equal-length recycling and
+no current-date default. Methods delegate to `categorize_age_from_dates()`
+with factor output fixed; definitions, unit rules, calendar/elapsed calculations,
+optimized dispatch, diagnostics and metadata retain that engine's behavior.
+Only named `unit`, `leap_day` and `multiple` controls are accepted alongside
+`reference_date`. Numeric cuts/widths, output overrides and POSIXlt inputs are
+not accepted by these methods. `intervals =` remains an alias for `by`.
+The existing date function remains supported, including interval output.
+
+This is an additive API change: two S3 registrations and method signatures;
+existing exports, public signatures and representations remain unchanged.
+Earlier dated descriptions rejecting all date inputs are superseded.
+
 ## Age construction and conversion — 2026-12-25
 
 `age(x = double(), y = Sys.Date(), unit = "year", ...)` dispatches on x.

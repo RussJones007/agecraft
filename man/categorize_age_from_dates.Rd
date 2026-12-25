@@ -48,7 +48,9 @@ factor output. Dates and calculated ages are not stored in the result.
 \description{
 Calculate fractional ages in a grouping definition's unit and assign them
 to its intervals. Use this when dates are available and only category
-assignments are needed. Use \code{\link[=categorize_age]{categorize_age()}} when ages are already known.
+assignments are needed. \code{\link[=age_group]{age_group()}} also provides this factor-output
+workflow with a required named \code{reference_date}. Use this function directly
+for matched interval output, or \code{\link[=categorize_age]{categorize_age()}} when ages are already known.
 }
 \details{
 Results follow \code{calculate_age(..., output = "age")}, then

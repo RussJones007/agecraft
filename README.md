@@ -406,6 +406,19 @@ age_group(c("School age", "Young", NA), by = groups)
 age_group(c(2, 7, NA), by = 5, upper = 85)
 ```
 
+When you have Date or POSIXct birth dates, supply an explicit reference date:
+
+```r
+births <- as.Date(c("2020-02-29", "2000-01-01"))
+year_groups <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
+age_group(births, by = year_groups, reference_date = as.Date("2025-02-28"))
+```
+
+Date methods use the definition's unit and the existing calendar or elapsed-time
+rules. They require an interval vector or scheme, rather than numeric cuts or
+widths. A unitless definition requires an explicit `unit`. For matched intervals
+from dates, use `categorize_age_from_dates(..., output = "interval")`.
+
 For age inputs, `by` also accepts numeric cut points or an `agecraft_scheme`.
 For label inputs, supply interval definitions or a scheme; labels must match
 exactly. The compatibility argument `intervals =` remains accepted in place of

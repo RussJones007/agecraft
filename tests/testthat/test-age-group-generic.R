@@ -103,7 +103,7 @@ test_that("construction cannot change its output type or reinterpret assigned gr
   expect_error(age_group(assigned, bands), "already contains age-group assignments")
   expect_identical(age_group(as.character(assigned), bands), assigned)
   for (x in list(TRUE, NA, NULL, list(1), data.frame(age = 1),
-                 as.Date("2020-01-01"), as.POSIXct("2020-01-01", tz = "UTC"))) {
+                 as.POSIXlt("2020-01-01", tz = "UTC"))) {
     expect_error(age_group(x, bands), "x must contain ages")
   }
 })

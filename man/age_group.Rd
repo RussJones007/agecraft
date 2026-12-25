@@ -3,7 +3,7 @@
 \name{age_group}
 \alias{age_group}
 \alias{is_age_group}
-\title{Construct age-group assignments from ages or category labels}
+\title{Construct age-group assignments from ages, dates, or category labels}
 \usage{
 age_group(x = character(), by, ..., intervals)
 
@@ -12,7 +12,8 @@ is_age_group(x)
 \arguments{
 \item{x}{A numeric or integer age vector, an \code{agecraft_age} vector, a numeric
 \code{units} vector, an \code{agecraft_interval} or bare \code{ivs_iv} vector of observed
-ranges, or existing category labels supplied as character or factor values.
+ranges, Date or POSIXct birth dates, or existing category labels supplied
+as character or factor values.
 Missing values are allowed. Every non-missing label must match a category
 defined by \code{by}. For \code{is_age_group()}, an object to identify.}
 
@@ -21,28 +22,34 @@ an \code{agecraft_interval}, an \code{agecraft_scheme}, a single positive numeri
 width, or numeric cut points, as in \code{\link[=categorize_age]{categorize_age()}}. For character or
 factor labels, supply an \code{agecraft_interval} in chronological order or an
 \code{agecraft_scheme}. Label definitions must be present and have unique,
-nonblank labels, supplied by interval names or formatted bounds.}
+nonblank labels, supplied by interval names or formatted bounds. For date
+input, supply an \code{agecraft_interval} or \code{agecraft_scheme}; numeric widths
+and cut points are not accepted.}
 
 \item{...}{For age values and observed ranges, classification arguments:
 \code{lower}, \code{upper}, \code{sep}, \code{above.char}, \code{multiple}, \code{convert_units}, and
 \code{allow_approx}, with the defaults and meaning in \code{\link[=categorize_age]{categorize_age()}}.
+For Date and POSIXct inputs, supply a named \code{reference_date} (required),
+and optionally \code{unit}, \code{leap_day}, and \code{multiple}, as described below.
 An \code{output} argument is not accepted. Label methods require empty dots.}
 
 \item{intervals}{Compatibility alias for \code{by}. Supply only one of these
 arguments. Existing positional and named interval-definition calls work.}
 }
 \value{
-\code{age_group()} returns an \code{agecraft_group} ordered factor with the same
-length and observation names as \code{x}. Its levels retain unused categories
+\code{age_group()} returns an \code{agecraft_group} ordered factor. Age and
+label inputs retain the length and observation names of \code{x}. Date inputs
+return one element per recycled date pair, following
+\code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}}. Its levels retain unused categories
 and their defining intervals. \code{is_age_group()} returns a logical scalar;
 it identifies the class without fully validating metadata.
 Use \code{\link[=interval_definitions]{interval_definitions()}} to retrieve one defining interval per level,
 including unused levels.
 }
 \description{
-Use \code{age_group()} to classify ages or observed age intervals, or to match
-existing category labels to their interval definitions. The S3 generic
-dispatches on \code{x} and always returns an \code{agecraft_group} ordered factor.
+Use \code{age_group()} to classify ages, birth dates at reference dates, or observed
+age intervals, or to match existing category labels to their interval
+definitions. The S3 generic dispatches on \code{x} and always returns an \code{agecraft_group} ordered factor.
 See \link{agecraft_group} for subsetting, relabeling, and combining assignments.
 }
 \details{
@@ -54,6 +61,18 @@ conversion and multiple-match policies follow \code{\link[=categorize_age]{categ
 \code{agecraft.classify.unmatched} controls present unmatched ages; see
 \link{agecraft_options} for session defaults.
 
+Date and POSIXct methods delegate to \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} with
+factor output fixed. \code{reference_date} must be named and explicitly supplied;
+there is no current-date default. Dates recycle by scalar or equal lengths.
+\code{unit = NULL} infers the unit from \code{by}; unitless definitions need an explicit
+supported unit. A supplied unit must match the definition. Calendar rules,
+time zones, \code{leap_day = "mar1"} or \code{"feb28"}, overlap resolution with
+\code{multiple}, and mixed-unit scheme rules follow the date-classification
+engine. No unit conversion is introduced. \code{agecraft.missing_dates},
+\code{agecraft.end_before_start}, and \code{agecraft.classify.unmatched} retain their
+existing effects. Use \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} directly when matched
+interval output is needed. Original dates and calculated ages are not stored.
+
 Character and factor inputs match labels exactly, without parsing them as
 ages. Unknown labels error. Resulting levels follow the definitions, not
 the input factor's order. Numeric \code{by} is not accepted for label inputs.
@@ -61,8 +80,8 @@ Original ages and full scheme provenance are not retained.
 
 Existing \code{agecraft_group} inputs are rejected: use the original ages to
 reclassify, or explicitly extract labels with \code{as.character()} to construct
-assignments from known labels. Logical values, dates, and tables are not
-accepted as ages.
+assignments from known labels. Logical values, POSIXlt inputs, and tables
+are not accepted. Convert POSIXlt values explicitly to POSIXct first.
 }
 \examples{
 intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
@@ -73,6 +92,8 @@ interval_definitions(groups)
 age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
 age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
 age_group(c(2, 5, 30), by = 5, upper = 85)
+births <- as.Date(c("2020-02-29", "2000-01-01"))
+age_group(births, by = intervals, reference_date = as.Date("2025-02-28"))
 }
 \seealso{
 \link{agecraft_group} for the class and supported operations;

@@ -44,9 +44,19 @@ diagnostics retain the existing classification rules. Observed intervals
 require full containment. Classification options are forwarded through dots;
 label methods require empty dots. No method accepts `output`.
 
+Date and POSIXct methods require a named `reference_date` and delegate to
+`categorize_age_from_dates(..., output = "factor")`. There is no current-date
+default. Definitions must be intervals or a scheme, with a supported unit
+inferred from the definition or supplied explicitly for unitless intervals.
+Optional `unit`, `leap_day` and `multiple` retain the date engine's contracts,
+including fused classification, diagnostics and mixed-scheme duration rules.
+Date inputs return one assignment per recycled date pair. POSIXlt inputs
+require explicit conversion to POSIXct. The standalone date-classification
+function remains supported, including interval output.
+
 Existing `agecraft_group` inputs are rejected: reclassify original ages or
 explicitly extract labels for label construction. Logical values (including
-bare NA), dates, lists and tables are rejected. All successful methods return
+bare NA), POSIXlt, lists and tables are rejected. All successful methods return
 `c("agecraft_group", "ordered", "factor")`.
 
 Existing `age_group(x, intervals)` positional calls and `intervals =` keyword

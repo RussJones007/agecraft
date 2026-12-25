@@ -34,8 +34,9 @@
 #' Define ranges with [age_interval()], or convert numeric cutpoints with
 #' [as_age_interval()]. Use [categorize_age()] to assign observations to
 #' categories and [interval_definitions()] to inspect the resulting category
-#' definitions. [categorize_age_from_dates()] combines calculation and matching
-#' with an explicit reference date. See [agecraft_options] for session defaults
+#' definitions. For birth dates, `age_group(..., reference_date = ...)` combines
+#' calculation and assignment. [categorize_age_from_dates()] also supports
+#' matched interval output. See [agecraft_options] for session defaults
 #' controlling display, diagnostics, and scheme registry selection.
 #'
 #' @section Guides and citation:

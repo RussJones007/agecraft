@@ -2,7 +2,9 @@
 #'
 #' Calculate fractional ages in a grouping definition's unit and assign them
 #' to its intervals. Use this when dates are available and only category
-#' assignments are needed. Use [categorize_age()] when ages are already known.
+#' assignments are needed. [age_group()] also provides this factor-output
+#' workflow with a required named `reference_date`. Use this function directly
+#' for matched interval output, or [categorize_age()] when ages are already known.
 #'
 #' @param birth_date A Date or POSIXct vector of birth dates or date-times.
 #' @param reference_date Required Date or POSIXct reference dates. Supply one

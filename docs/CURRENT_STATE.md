@@ -1,3 +1,35 @@
+## Date-based age-group construction — 2026-12-25
+
+Added `age_group.Date()` and `age_group.POSIXct()` as registered S3 methods.
+They require a named `reference_date` and delegate to
+`categorize_age_from_dates(..., output = "factor")`. Optional named `unit`,
+`leap_day` and `multiple` retain that engine's definition-unit rules, time-zone
+and calendar/elapsed semantics, mixed-unit duration rules, optimized path,
+recycling, missing/unmatched diagnostics and metadata. No current-date default
+is introduced. Numeric cut points/widths, output overrides and POSIXlt inputs
+remain unsupported for date methods. `intervals =` remains a definition alias.
+The standalone date function remains supported for both output types.
+
+Existing exports and public function signatures are unchanged; the API fixture
+adds exactly two S3 registrations and method signatures. Class representations,
+calculation/classification engines and version are unchanged. Updated
+constructor/class help, the standalone date-function help, options reference,
+package help, README and the age-group guide.
+
+Validation: 1,155 targeted assertions passed with no failures, warnings or skips
+across date/group construction, definition aliases, numeric/label compatibility,
+units, leap-day rules, overlap resolution, mixed schemes, missing/reversed-date
+and unmatched policies, empty/scalar-recycled inputs, optimized dispatch and the
+API inventory. An exact fixture comparison confirms only the two method
+additions; source expression comparisons confirm the date calculation and
+classification engines are unchanged. Roxygen help regenerated, constructor
+examples ran, five affected help topics rendered to HTML, and the guide was
+precomputed from its authoritative source with errors fatal and rendered to
+HTML. `git diff --check` passed. Per maintainer instruction, no full test suite
+or package check ran. Logs: `/tmp/agecraft-group-dates-targeted.log`,
+`/tmp/agecraft-group-dates-review.log`, and
+`/tmp/agecraft-group-dates-docs.log`.
+
 ## Shared options reference — 2026-12-25
 
 Added the help-only `agecraft_options` topic for all six supported session

@@ -35,7 +35,8 @@
 #' `"error"`. It controls date pairs whose end precedes their start. With
 #' `"warn"`, affected ages become `NA` and one warning reports their count;
 #' `"error"` stops. It applies to date-based [age()] construction,
-#' [calculate_age()], the legacy `calc_age()` wrapper, [age_auto_unit()], and
+#' [age_group()] date classification, [calculate_age()], the legacy `calc_age()`
+#' wrapper, [age_auto_unit()], and
 #' [categorize_age_from_dates()]. Automatic-unit results use blank unit names
 #' for missing ages.
 #'
