@@ -38,9 +38,12 @@
 #'   their saved duration rules, including for month/year source boundaries.
 #'   No calendar-month or yearly-anniversary calculation is used for these schemes.
 #'
-#'   Existing `agecraft.end_before_start` and `agecraft.classify.unmatched`
-#'   options control reversed dates and unmatched ages. Missing date pairs do
-#'   not themselves warn. Scheme construction warnings are not repeated.
+#'   `agecraft.end_before_start` and `agecraft.classify.unmatched` control
+#'   reversed dates and unmatched ages. `agecraft.missing_dates` controls pairs
+#'   with either or both dates missing: `"warn"` (default) returns missing
+#'   assignments and warns; `"error"` stops. Reversed and missing pairs have
+#'   separate count lines within one date-pair warning. Scheme construction
+#'   warnings are not repeated.
 #'   Unmatched ages warn by default, separating outside-domain ages from ages
 #'   in coverage gaps. Set `agecraft.classify.unmatched = "allow"` to opt out
 #'   or `"error"` to require successful classification of all present ages.
@@ -116,8 +119,9 @@ age_try_calendar_classification <- function(start, end, groups, unit, leap_day, 
   dates <- vctrs::vec_recycle_common(start = start, end = end)
   start <- dates$start
   end <- dates$end
-  # Emit reversed-date diagnostics only through calculate_age(), exactly once.
+  # Reversed pairs use calculate_age(); successful fused results diagnose below.
   get_option("agecraft.end_before_start", "warn", c("warn", "error"))
+  get_option("agecraft.missing_dates", "warn", c("warn", "error"))
   if (any(!is.na(start) & !is.na(end) & end < start)) return(NULL)
   if (is.null(get_unit(groups))) attr(groups, "unit") <- unit
   result <- calendar_classify_cpp(as_civil_date(start),
@@ -127,6 +131,8 @@ age_try_calendar_classification <- function(start, end, groups, unit, leap_day, 
   policy <- get_option("agecraft.classify.unmatched", "warn", c("allow", "warn", "error"))
   # The staged path preserves existing domain/gap counts, sample indices, and calls.
   if (result$unmatched && policy != "allow") return(NULL)
+  # Only diagnose a successful fused result; fallback diagnoses its own input.
+  if (anyNA(start) || anyNA(end)) age_end_before_start(start, end)
   if (output == "interval") return(groups[result$indices])
   labels <- age_interval_labels(groups)
   new_age_group(result$indices, groups, labels, units = unit)

@@ -35,7 +35,10 @@ unit labels are vector names, not a single common units attribute.
 births. The default \code{"warn"} returns \code{NA} with a blank unit name for those
 entries and issues one warning per call with their count. Set
 \code{options(agecraft.end_before_start = "error")} to stop instead. Existing
-missing dates do not trigger warnings. Invalid option values error.
+missing dates also warn, with a separate count line when reversed pairs
+occur in the same call. A pair with both dates missing counts once. Set
+\code{options(agecraft.missing_dates = "error")} to stop on missing dates
+instead; the default is \code{"warn"}. Invalid option values error.
 }
 \examples{
 birth <- as.Date("2024-01-01")

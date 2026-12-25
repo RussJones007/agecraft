@@ -168,15 +168,17 @@ produces `NA`, without a warning:
 calculate_age(as.Date("2024-01-01"),
               as.Date(c("2023-12-31", "2025-01-01", NA)))
 #> Warning in calculate_age(as.Date("2024-01-01"), as.Date(c("2023-12-31", : Produced NA for 1 entry where `end` occurs before `start`.
-#> ✖ Indices: 1.
-#> ℹ Correct the date pairs; missing input dates are allowed.
+#> ! Produced NA for 1 entry where `start` or `end` is missing.
+#> ✖ Indices: 1, 3.
+#> ℹ Check the date pairs; ages require both dates.
 #> <age (year)[3]>
 #> [1] <NA> 1    <NA>
 ```
 
 The default warning lets the calculation continue. To stop and investigate
 invalid date pairs, set `options(agecraft.end_before_start = "error")`.
-Restore the default with `options(agecraft.end_before_start = "warn")`.
+To stop on missing dates, set `options(agecraft.missing_dates = "error")`.
+Both options default to `"warn"`; each can be set independently.
 
 ### Choose a unit
 

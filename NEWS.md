@@ -1,5 +1,11 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Warn when either or both dates needed for age calculation are missing.
+  One warning reports missing and reversed date-pair counts on separate lines;
+  each missing pair counts once. Set `options(agecraft.missing_dates = "error")`
+  to stop instead. Date construction, automatic units and date-based
+  classification share the policy without duplicate warnings.
+
 * Make `validate_age_scheme()` internal. Scheme construction, registry loading
   and supported operations continue to validate automatically. Use
   `interval_definitions()` to retrieve validated scheme definitions.

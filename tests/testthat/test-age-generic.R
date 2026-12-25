@@ -14,18 +14,21 @@ test_that("numeric construction and conversion have separate contracts", {
 })
 
 test_that("date methods share the calculation engine and its policies", {
-  x <- as.Date(c("2000-02-29", "2020-01-31", NA))
-  y <- as.Date("2023-02-28")
-  for (unit in c("year", "month", "day", "hour", "minute", "second", "week")) {
-    for (leap_day in c("mar1", "feb28")) {
-      expect_identical(age(x, y, unit, leap_day = leap_day),
-                       calculate_age(x, y, unit, leap_day = leap_day))
+  # Missing-date diagnostics are asserted in test-missing-date-warnings.R.
+  suppressWarnings({
+    x <- as.Date(c("2000-02-29", "2020-01-31", NA))
+    y <- as.Date("2023-02-28")
+    for (unit in c("year", "month", "day", "hour", "minute", "second", "week")) {
+      for (leap_day in c("mar1", "feb28")) {
+        expect_identical(age(x, y, unit, leap_day = leap_day),
+                         calculate_age(x, y, unit, leap_day = leap_day))
+      }
     }
-  }
-  expect_identical(age(x), calculate_age(x, Sys.Date()))
-  expect_identical(age(x[FALSE], y), calculate_age(x[FALSE], y))
-  expect_error(age(x, y, output = "numeric"), "must be empty")
-  expect_error(age(x, y[rep(1, 2)]), "recycle")
+    expect_identical(age(x), calculate_age(x, Sys.Date()))
+    expect_identical(age(x[FALSE], y), calculate_age(x[FALSE], y))
+    expect_error(age(x, y, output = "numeric"), "must be empty")
+    expect_error(age(x, y[rep(1, 2)]), "recycle")
+  }, classes = "agecraft_warning_missing_dates")
 })
 
 test_that("date-time methods accept explicit instants and default to now", {

@@ -37,8 +37,10 @@ test_that("mixed schemes map their saved day intervals without conversion", {
                    c(1L, 2L, 3L, NA_integer_))
   expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = saved)),
                    c(1L, 3L, NA_integer_))
-  expect_identical(categorize_age_from_dates(as.Date("2024-01-01"),
+  expect_warning(dated <- categorize_age_from_dates(as.Date("2024-01-01"),
                                             as.Date("2024-01-01") + c(0, 7, 30, NA), saved),
+                 class = "agecraft_warning_missing_dates")
+  expect_identical(dated,
                    categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved))
   expect_error(map_age_intervals(saved, age_interval(by = c(0, 1, Inf), unit = "month")),
                "incompatible units", class = "agecraft_error")

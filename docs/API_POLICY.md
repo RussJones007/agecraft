@@ -1,3 +1,19 @@
+## Missing date-pair diagnostics — 2026-12-25
+
+`agecraft.missing_dates` accepts `"warn"` (default) or `"error"`. Pairs with
+either or both dates missing are counted once after scalar recycling. Under
+`"warn"`, they produce missing ages and one warning per call. When reversed
+pairs also occur, that same warning reports each reason on a separate line.
+The warning carries `reversed_dates` and `missing_dates` counts and inherits
+`agecraft_warning_missing_dates` when missing pairs are present.
+`"error"` stops with `agecraft_error_invalid_age` before returning a result.
+`agecraft.end_before_start` independently controls reversed dates; a configured
+error takes precedence over warnings. Empty inputs and complete ordered pairs
+remain quiet. Date construction, legacy calculation, automatic units and
+date-based classification share this behavior; ordinary missing numeric ages
+are unaffected. This is an intentional default-diagnostic change, with no
+public signature, representation, numerical policy or version change.
+
 ## Internal scheme validation — 2026-12-25
 
 `validate_age_scheme()` is now internal with no public help alias. Its
@@ -309,7 +325,8 @@ caller's settings. `agecraft.end_before_start` defaults to `"warn"`: reversed
 date pairs yield missing ages and one warning per call with their count, in
 every `calculate_age()` output format, `calc_age()` and `age_auto_unit()`.
 `"error"` restores strict rejection. This deliberately changes the previous
-error default; missing input dates do not trigger diagnostics.
+error default. Missing date pairs warn by default under `agecraft.missing_dates`;
+set that option to `"error"` to stop instead.
 
 `agecraft.display.fractional` defaults to FALSE and supplies omitted `fractional`
 arguments in `format.agecraft_age()` and `as.character.agecraft_age()`, including print/tibble

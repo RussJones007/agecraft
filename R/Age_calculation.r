@@ -17,7 +17,11 @@
 #'   pairs. With `"warn"`, each affected result is `NA` and one warning reports
 #'   the number of entries, for example "Produced NA for 3 entries where `end`
 #'   occurs before `start`." Set `options(agecraft.end_before_start = "error")`
-#'   to stop instead. Existing missing pairs do not contribute to the warning.
+#'   to stop instead. Missing `start` or `end` dates also produce `NA` and warn.
+#'   One warning reports reversed and missing pairs on separate lines when both
+#'   occur. A pair with both dates missing counts once. Set
+#'   `options(agecraft.missing_dates = "error")` to stop on missing dates;
+#'   its default is `"warn"`. The two policies are independent.
 #'   This applies to every output format and to the legacy `calc_age()` wrapper.
 #'   Invalid date types, incompatible lengths and unsupported arguments still
 #'   error. The option must be exactly `"warn"` or `"error"`.
@@ -405,7 +409,10 @@ categorize_age <- function(ages, lower = 0, upper = 80, by = 10,
 #'   births. The default `"warn"` returns `NA` with a blank unit name for those
 #'   entries and issues one warning per call with their count. Set
 #'   `options(agecraft.end_before_start = "error")` to stop instead. Existing
-#'   missing dates do not trigger warnings. Invalid option values error.
+#'   missing dates also warn, with a separate count line when reversed pairs
+#'   occur in the same call. A pair with both dates missing counts once. Set
+#'   `options(agecraft.missing_dates = "error")` to stop on missing dates
+#'   instead; the default is `"warn"`. Invalid option values error.
 #' @examples
 #' birth <- as.Date("2024-01-01")
 #' event <- birth + c(6, 7, 28, 31, 366, NA)
@@ -428,10 +435,15 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
     age_abort("birth and event must be Date or POSIXct vectors")
   }
   dates <- vctrs::vec_recycle_common(birth = as_civil_date(birth), event = as_civil_date(event))
-  dates$event <- age_end_before_start(dates$birth, dates$event)
   days <- as.numeric(calculate_age(dates$birth, dates$event, "day", output = "numeric"))
-  years <- as.numeric(calculate_age(dates$birth, dates$event, "year", output = "numeric"))
-  months <- as.numeric(calculate_age(dates$birth, dates$event, "month", output = "numeric"))
+  # The first calculation diagnoses all pairs. Later calculations use only
+  # present ages so missing/reversed pairs are not reported repeatedly.
+  present <- !is.na(days)
+  years <- months <- rep(NA_real_, length(days))
+  years[present] <- as.numeric(calculate_age(dates$birth[present], dates$event[present],
+                                             "year", output = "numeric"))
+  months[present] <- as.numeric(calculate_age(dates$birth[present], dates$event[present],
+                                              "month", output = "numeric"))
   legacy_days <- !"week" %in% allowed_units
   eligible <- !is.na(days) & (!legacy_days | days > 30)
   use_year <- eligible & "year" %in% allowed_units & years >= 1

@@ -170,19 +170,22 @@ test_that("overlap, gaps and interval observations reuse existing policies", {
 })
 
 test_that("date classification uses elapsed days and stores no dates", {
-  s <- mixed_test_scheme()
-  birth <- as.Date("2020-02-29")
-  ref <- birth + c(0, 7, 28, 183, 366, NA)
-  expected <- categorize_age(calculate_age(birth, ref, unit = "day"), by = s)
-  expect_identical(categorize_age_from_dates(birth, ref, by = s), expected)
-  expect_identical(categorize_age_from_dates(birth, ref, by = s, leap_day = "feb28"), expected)
-  expect_identical(categorize_age_from_dates(birth, ref, by = s, output = "interval"),
-                    categorize_age(calculate_age(birth, ref, unit = "day"), by = s, output = "interval"))
-  expect_error(categorize_age_from_dates(birth, ref, by = s, unit = "year"), "must match")
-  expect_false(any(vapply(attributes(expected), inherits, logical(1), "Date")))
-  posix <- as.POSIXct("2024-03-09 12:00:00", tz = "America/Chicago")
-  expect_identical(categorize_age_from_dates(posix, posix + c(3600, 86400), by = s),
-                    categorize_age(calculate_age(posix, posix + c(3600, 86400), unit = "day"), by = s))
+  # Missing-date diagnostics are asserted in test-missing-date-warnings.R.
+  suppressWarnings({
+    s <- mixed_test_scheme()
+    birth <- as.Date("2020-02-29")
+    ref <- birth + c(0, 7, 28, 183, 366, NA)
+    expected <- categorize_age(calculate_age(birth, ref, unit = "day"), by = s)
+    expect_identical(categorize_age_from_dates(birth, ref, by = s), expected)
+    expect_identical(categorize_age_from_dates(birth, ref, by = s, leap_day = "feb28"), expected)
+    expect_identical(categorize_age_from_dates(birth, ref, by = s, output = "interval"),
+                      categorize_age(calculate_age(birth, ref, unit = "day"), by = s, output = "interval"))
+    expect_error(categorize_age_from_dates(birth, ref, by = s, unit = "year"), "must match")
+    expect_false(any(vapply(attributes(expected), inherits, logical(1), "Date")))
+    posix <- as.POSIXct("2024-03-09 12:00:00", tz = "America/Chicago")
+    expect_identical(categorize_age_from_dates(posix, posix + c(3600, 86400), by = s),
+                      categorize_age(calculate_age(posix, posix + c(3600, 86400), unit = "day"), by = s))
+  }, classes = "agecraft_warning_missing_dates")
 })
 
 test_that("all seven observation units use the saved scale in both directions", {

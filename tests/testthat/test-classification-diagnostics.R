@@ -47,7 +47,8 @@ test_that("diagnostic domains follow unit conversion and date classification", {
     expect_identical(unname(w$counts), c(1L, 2L, 0L))
   }
   birth <- as.Date("2020-01-01")
-  w <- capture_unmatched(categorize_age_from_dates(birth, birth + c(5, 17, 30, NA), s))
+  expect_warning(w <- capture_unmatched(categorize_age_from_dates(birth, birth + c(5, 17, 30, NA), s)),
+                 class = "agecraft_warning_missing_dates")
   expect_identical(unname(w$counts), c(1L, 2L, 0L))
 })
 

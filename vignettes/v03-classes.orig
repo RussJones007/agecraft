@@ -149,10 +149,12 @@ for different birth dates.
 #### Calendar anniversaries and elapsed time
 
 `calculate_age()` returns `NA` and warns once with the affected count when an
-end precedes its start. Other valid date pairs are still calculated; missing
-date pairs remain missing without warning. Set
-`options(agecraft.end_before_start = "error")` to stop on reversed dates during
-a validation session, or `"warn"` for the default behavior.
+end precedes its start or either date is missing. The counts appear on
+separate lines when both problems occur; a pair with both dates missing
+counts once. Other valid date pairs are still calculated. Set
+`options(agecraft.end_before_start = "error")` to stop on reversed dates,
+or `options(agecraft.missing_dates = "error")` to stop on missing dates.
+Both options default to `"warn"`.
 
 When calculating an age from dates, the chosen unit determines how the
 calculation works. Years and months follow calendar anniversaries, such as
@@ -515,7 +517,7 @@ bands <- data.frame(
 mixed <- mixed_age_scheme(bands, "mixed_example", "Illustrative duration bands",
                           domain = c(0, Inf))
 mixed$conversion_rules
-categorize_age(age(c(6, 7, 28, 200, 400), "day"), by = mixed)
+categorize_age(age(c(6, 7, 28, 200, 400), unit = "day"), by = mixed)
 ```
 
 Day 7 begins the second band and day 28 the third. Month and year bounds

@@ -15,9 +15,11 @@ test_that("reversed dates warn once and become missing in every output", {
     }
   }
   expect_warning(calculate_age(start, start - 1), "1 entry where", fixed = TRUE)
-  expect_no_warning(calculate_age(start, as.Date(c(NA, "2024-01-01"))))
+  expect_warning(calculate_age(start, as.Date(c(NA, "2024-01-01"))),
+                 "1 entry where `start` or `end` is missing", fixed = TRUE)
   expect_no_warning(calculate_age(as.Date(character()), start))
-  expect_no_warning(calculate_age(as.Date(NA), start - 1))
+  expect_warning(calculate_age(as.Date(NA), start - 1),
+                 "1 entry where `start` or `end` is missing", fixed = TRUE)
   options(agecraft.end_before_start = "error")
   expect_error(calculate_age(start, end), "end must not precede start")
   expect_error(age_auto_unit(start, end), "end must not precede start")

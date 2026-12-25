@@ -1,24 +1,27 @@
 test_that("fixed durations retain second arithmetic and completed output", {
-  for (kind in c("Date", "POSIXct")) {
-    b <- as.Date("2000-02-28") + c(0, .125, 1, 7, NA)
-    e <- b + c(0, .5, 7, 14.25, 1)
-    if (kind == "POSIXct") {
-      b <- as.POSIXct(b, tz = "America/Chicago")
-      e <- as.POSIXct(e, tz = "America/Chicago")
+  # Missing-date diagnostics are asserted in test-missing-date-warnings.R.
+  suppressWarnings({
+    for (kind in c("Date", "POSIXct")) {
+      b <- as.Date("2000-02-28") + c(0, .125, 1, 7, NA)
+      e <- b + c(0, .5, 7, 14.25, 1)
+      if (kind == "POSIXct") {
+        b <- as.POSIXct(b, tz = "America/Chicago")
+        e <- as.POSIXct(e, tz = "America/Chicago")
+      }
+      divisors <- c(second=1, minute=60, hour=3600, day=86400, week=604800)
+      for (unit in names(divisors)) {
+        expected <- as.numeric(difftime(e,b,units="secs")) / divisors[[unit]]
+        expect_identical(as.numeric(calculate_age(b,e,unit)), expected)
+        expect_identical(calculate_age(b,e,unit,"numeric"), floor(expected))
+        expect_identical(as.numeric(calculate_age(b,e,unit,"units")), floor(expected))
+      }
     }
-    divisors <- c(second=1, minute=60, hour=3600, day=86400, week=604800)
-    for (unit in names(divisors)) {
-      expected <- as.numeric(difftime(e,b,units="secs")) / divisors[[unit]]
-      expect_identical(as.numeric(calculate_age(b,e,unit)), expected)
-      expect_identical(calculate_age(b,e,unit,"numeric"), floor(expected))
-      expect_identical(as.numeric(calculate_age(b,e,unit,"units")), floor(expected))
-    }
-  }
-  b <- as.POSIXct("2024-03-09 12:00:00",tz="America/Chicago")
-  e <- as.POSIXct("2024-03-10 12:00:00",tz="America/Chicago")
-  expect_equal(as.numeric(calculate_age(b,e,"hour")),23)
-  expect_length(calculate_age(as.Date(character()),as.Date("2020-01-01"),"week"),0)
-  expect_error(calculate_age(as.Date("2020-01-01")+1:2,as.Date("2021-01-01")+1:3,"day"))
+    b <- as.POSIXct("2024-03-09 12:00:00",tz="America/Chicago")
+    e <- as.POSIXct("2024-03-10 12:00:00",tz="America/Chicago")
+    expect_equal(as.numeric(calculate_age(b,e,"hour")),23)
+    expect_length(calculate_age(as.Date(character()),as.Date("2020-01-01"),"week"),0)
+    expect_error(calculate_age(as.Date("2020-01-01")+1:2,as.Date("2021-01-01")+1:3,"day"))
+  }, classes = "agecraft_warning_missing_dates")
 })
 
 test_that("classification preserves complete definitions and assignment methods", {

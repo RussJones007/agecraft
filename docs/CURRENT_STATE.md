@@ -1,3 +1,36 @@
+## Missing date-pair diagnostics — 2026-12-25
+
+Age calculations now warn when either or both dates are missing, counting each
+affected pair once after recycling. Reversed and missing counts appear on
+separate lines within one warning. `options(agecraft.missing_dates = "error")`
+stops instead; the default is `"warn"`. This option is independent of
+`agecraft.end_before_start`. Configured errors stop before returning results.
+The existing invalid-age error class is retained; missing-date warnings carry
+`agecraft_warning_missing_dates` and both warning/error conditions report
+`reversed_dates` and `missing_dates` counts. Ordinary missing numeric ages and
+empty date vectors remain unaffected.
+
+The shared date check covers Date/POSIXct construction and legacy calculation.
+Automatic units calculate year/month values only for present day results to
+avoid repeating warnings. Successful fused classification emits diagnostics
+once after fallback eligibility is known; staged paths diagnose themselves.
+Stored values, age units, calendar/elapsed arithmetic, public signatures and
+the version are unchanged.
+
+Updated help, README, both class-guide source forms and getting-started guidance.
+Existing comparison tests explicitly suppress only the newly expected
+missing-date warning; dedicated tests assert warning multiplicity, separate
+lines, counts, missing pairs, recycling, empty inputs, units/output formats,
+constructor and classification paths, option validation and error precedence.
+Targeted tests passed 1,542 assertions with zero failures, warnings or skips,
+including the API fixture tests. Roxygen regenerated help; three affected help
+topics rendered to HTML, the class guide was precomputed from its authoritative
+source, and both affected guides rendered successfully. `git diff --check`
+passed. Per maintainer instruction, no full test suite or package check was
+run; those are reserved for a version change. Logs:
+`/tmp/agecraft-missing-dates-targeted.log` and
+`/tmp/agecraft-missing-dates-docs.log`.
+
 ## Internal scheme validation — 2026-12-25
 
 Removed the public export and help alias for `validate_age_scheme()`, retaining

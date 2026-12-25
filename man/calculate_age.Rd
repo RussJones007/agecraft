@@ -122,7 +122,11 @@ produce missing ages and warn by default.
 pairs. With \code{"warn"}, each affected result is \code{NA} and one warning reports
 the number of entries, for example "Produced NA for 3 entries where \code{end}
 occurs before \code{start}." Set \code{options(agecraft.end_before_start = "error")}
-to stop instead. Existing missing pairs do not contribute to the warning.
+to stop instead. Missing \code{start} or \code{end} dates also produce \code{NA} and warn.
+One warning reports reversed and missing pairs on separate lines when both
+occur. A pair with both dates missing counts once. Set
+\code{options(agecraft.missing_dates = "error")} to stop on missing dates;
+its default is \code{"warn"}. The two policies are independent.
 This applies to every output format and to the legacy \code{calc_age()} wrapper.
 Invalid date types, incompatible lengths and unsupported arguments still
 error. The option must be exactly \code{"warn"} or \code{"error"}.

@@ -15,24 +15,49 @@ get_option <- function(name, default, choices = NULL) {
   value
 }
 
-# Mask once before calendar or elapsed calculation, including automatic units.
+# Diagnose date pairs once before calendar or elapsed calculation.
 age_end_before_start <- function(start, end) {
   policy <- get_option("agecraft.end_before_start", "warn", c("warn", "error"))
-  reversed <- !is.na(start) & !is.na(end) & end < start
-  count <- sum(reversed)
-  if (count) {
-    text <- if (policy == "error") {
+  missing_policy <- get_option("agecraft.missing_dates", "warn", c("warn", "error"))
+  missing_dates <- is.na(start) | is.na(end)
+  reversed <- !missing_dates & end < start
+  reversed_count <- sum(reversed)
+  missing_count <- sum(missing_dates)
+  if ((reversed_count && policy == "error") ||
+      (missing_count && missing_policy == "error")) {
+    text <- if (reversed_count && policy == "error") {
       "end must not precede start when calculating age"
     } else {
-      sprintf(ngettext(count,
-                       "Produced NA for %d entry where `end` occurs before `start`.",
-                       "Produced NA for %d entries where `end` occurs before `start`."), count)
+      "start and end must both be present when calculating age"
     }
-    problem <- age_problem_values(which(reversed))
-    remedy <- "Correct the date pairs; missing input dates are allowed."
-    if (policy == "error") age_abort(text, problem = problem, remedy = remedy,
-                                     class = "agecraft_error_invalid_age")
-    age_warn(text, problem = problem, remedy = remedy)
+    details <- if (reversed_count && policy == "error" && missing_count) {
+      sprintf(ngettext(missing_count,
+        "%d entry has a missing `start` or `end` date.",
+        "%d entries have a missing `start` or `end` date."), missing_count)
+    }
+    age_abort(text, details = details,
+              problem = age_problem_values(which(reversed | missing_dates)),
+              remedy = "Check the date pairs; ages require both dates.",
+              class = "agecraft_error_invalid_age",
+              counts = c(reversed_dates = reversed_count, missing_dates = missing_count))
+  }
+  if (reversed_count || missing_count) {
+    lines <- character()
+    if (reversed_count) {
+      lines <- sprintf(ngettext(reversed_count,
+        "Produced NA for %d entry where `end` occurs before `start`.",
+        "Produced NA for %d entries where `end` occurs before `start`."), reversed_count)
+    }
+    if (missing_count) {
+      lines <- c(lines, sprintf(ngettext(missing_count,
+        "Produced NA for %d entry where `start` or `end` is missing.",
+        "Produced NA for %d entries where `start` or `end` is missing."), missing_count))
+    }
+    age_warn(lines[1L], details = if (length(lines) > 1L) lines[2L],
+             class = c(if (missing_count) "agecraft_warning_missing_dates", "agecraft_warning"),
+             problem = age_problem_values(which(reversed | missing_dates)),
+             remedy = "Check the date pairs; ages require both dates.",
+             counts = c(reversed_dates = reversed_count, missing_dates = missing_count))
     end[reversed] <- NA
   }
   end

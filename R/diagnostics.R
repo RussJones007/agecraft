@@ -13,9 +13,10 @@ age_diagnostic_call <- function() {
 
 age_abort <- function(..., class = "agecraft_error", problem = NULL,
                       remedy = NULL, arg = NULL, call = age_diagnostic_call(),
-                      count = NULL, counts = NULL) {
+                      count = NULL, counts = NULL, details = NULL) {
   text <- paste0(...)
   bullets <- c(if (is.null(arg)) "{text}" else "{.arg {arg}}: {text}",
+               if (!is.null(details)) c("!" = "{details}"),
                if (!is.null(problem)) c(x = "{problem}"),
                if (!is.null(remedy)) c(i = "{remedy}"))
   cli::cli_abort(bullets, class = unique(c(class, "agecraft_error")), call = call,
@@ -23,9 +24,11 @@ age_abort <- function(..., class = "agecraft_error", problem = NULL,
 }
 
 age_warn <- function(..., class = "agecraft_warning", problem = NULL,
-                     remedy = NULL, arg = NULL, call = age_diagnostic_call(), counts = NULL) {
+                     remedy = NULL, arg = NULL, call = age_diagnostic_call(),
+                     counts = NULL, details = NULL) {
   text <- paste0(...)
   bullets <- c(if (is.null(arg)) "{text}" else "{.arg {arg}}: {text}",
+               if (!is.null(details)) c("!" = "{details}"),
                if (!is.null(problem)) c(x = "{problem}"),
                if (!is.null(remedy)) c(i = "{remedy}"))
   cli::cli_warn(bullets, class = unique(c(class, "agecraft_warning")), call = call, counts = counts)
