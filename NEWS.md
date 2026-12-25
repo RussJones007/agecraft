@@ -1,5 +1,11 @@
 # agecraft 0.1.0.9016 (development version)
 
+* Reorder the vignettes from getting started and age measurement through
+  worked reporting, focused operations, schemes, interval comparisons, and
+  benchmarks. Understanding age is now `v02-understanding-age`; the reporting
+  workflow is `v04-age-workflow`. Update vignette links and website navigation
+  to the new identifiers.
+
 * Document standard R operations as prose on the age, interval, group, scheme
   and mixed-scheme class pages. Remove all 47 method-specific help aliases,
   including summary printing/formatting and internal interoperability entries.

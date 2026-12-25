@@ -93,15 +93,16 @@ For development in the repository, use `devtools::load_all()`.
 
 | Guide | What it covers |
 |:---|:---|
-| [Understanding age](vignettes/v09-understanding-age.Rmd) | Cultural counting conventions, measurement, data quality, and interpretation |
 | [Getting started](vignettes/v01-getting-started.Rmd) | A beginner workflow: dates, output choices, supplied groups, names, and tables |
-| [Age workflow](vignettes/v02-age-workflow.Rmd) | Quick age calculation and grouping, followed by a documented analysis and frequency table of age groups |
-| [Understanding ages, intervals, groups, and schemes](vignettes/v03-classes.Rmd) | The four main classes and how they work together |
-| [Age calculations and arithmetic](vignettes/v04-age_math_examples.Rmd) | Offsets, conversions, summaries, and comparisons |
-| [Assigned age groups](vignettes/v05-age-groups.Rmd) | Labels, retained definitions, subsetting, and compatible binding |
-| [Choosing age groups](vignettes/v06-age_scheme_selection.Rmd) | Analytical purpose, denominator compatibility, and reporting detail |
-| [Reusable age schemes](vignettes/v07-age-schemes.Rmd) | Coverage, diagnostics, date classification, provenance, and table workflows |
-| [Comparing age intervals](vignettes/v08-age-range-comparisons.Rmd) | Crosswalks, membership, ordering, age gaps, and interval coverage |
+| [Understanding age](vignettes/v02-understanding-age.rmd) | Cultural counting conventions, measurement, data quality, and interpretation |
+| [Understanding ages, intervals, groups, and schemes](vignettes/v03-classes.rmd) | The four main classes and how they work together |
+| [Building an age-classification report](vignettes/v04-age-workflow.rmd) | Quick age calculation and grouping, followed by a documented analysis and frequency table of age groups |
+| [Age calculations and arithmetic](vignettes/v05-age_math_examples.rmd) | Offsets, conversions, summaries, and comparisons |
+| [Assigned age groups](vignettes/v06-age-groups.rmd) | Labels, retained definitions, subsetting, and compatible binding |
+| [Choosing age groups](vignettes/v07-age_scheme_selection.rmd) | Analytical purpose, denominator compatibility, and reporting detail |
+| [Reusable age schemes](vignettes/v08-age-schemes.rmd) | Coverage, diagnostics, date classification, provenance, and table workflows |
+| [Comparing age intervals](vignettes/v09-age-range-comparisons.rmd) | Crosswalks, membership, ordering, age gaps, and interval coverage |
+| [Benchmarks](vignettes/v10-benchmarks.rmd) | Calculation, classification, and interval-comparison performance |
 
 After installing with vignettes, use `vignette("v01-getting-started", package = "agecraft")` or `vignette("v03-classes", package = "agecraft")`.
 
@@ -355,7 +356,7 @@ age_intervals(cdc_ilinet_2025)
 units(cdc_ilinet_2025)
 ```
 
-`age_schemes()` returns a named list of fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v07-age-schemes.Rmd).
+`age_schemes()` returns a named list of fourteen documented classifications. Unit-bearing schemes require unit-bearing ages. External definitions record the checked source edition; Agecraft-defined classifications make no external authority claim. For user-defined partitions and overlapping classifications, see the [age-schemes guide](vignettes/v08-age-schemes.rmd).
 
 Unit-bearing observations must use a supported simple time unit (second, minute, hour, day, week, month or year, including supported aliases). `as_age()` and classification functions reject compound, squared, inverse, dimensionless and non-time quantities before conversion or matching. For plain numeric ages with a known unit, use `age(x, unit = "year")` (or the appropriate supported unit).
 
@@ -378,7 +379,7 @@ age_intervals(categories)
 age_intervals(droplevels(categories[1]))
 ```
 
-Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v05-age-groups.Rmd) for the full contracts.
+Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v06-age-groups.rmd) for the full contracts.
 
 Direct data.table binding can also strip category definitions or copy a unit
 attribute without validating mixed units. Raw interval record vectors are not
