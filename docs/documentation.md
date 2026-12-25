@@ -219,6 +219,12 @@ Teach the common call first, then one or two important variations. Examples shou
 - Use small built-in, package-provided, or locally constructed data.
 - Show enough setup for a reader to run the example as written.
 - Use meaningful names and short comments that explain intent.
+- Display small input definitions and assigned results when they explain the operation.
+  Show the object itself before relying only on predicates or accessors. For named
+  Agecraft intervals, an endpoint table can make the label-to-boundary mapping visible.
+- Prefer `age()` and `age_group()` in ordinary workflows when their methods fit.
+  Keep direct calculation/classification calls when teaching those functions or
+  their distinct output options; do not replace specialized operations mechanically.
 - Make grouping, missing values, or a non-obvious default visible when relevant.
 - Keep examples deterministic, quick, and independent of the reader's machine.
 - Avoid network access, credentials, interactive prompts, permanent option changes, and writes to personal files.

@@ -1,3 +1,27 @@
+## Reference example visibility audit — 2026-12-25
+
+Audited all 26 help topics and revised examples to display small inputs, named
+interval definitions, age/group objects and relevant results. Key interval
+naming examples use endpoint tables because vector printing omits assigned
+category names. Ordinary workflows use `age()` and `age_group()` where
+appropriate; specialized calculation output, interval output, all-membership,
+conversion and mapping examples retain their respective functions. Replaced
+the random date example with three fixed dates, clarified expected warnings,
+and made temporary-registry cleanup and option restoration reliable on exit.
+Documentation guidance records these example-writing conventions.
+
+All 26 generated example scripts evaluated successfully in separate environments
+and left all six Agecraft options unchanged. The optional `mudnester` branch
+was not exercised because the package is unavailable. Five example warnings
+are intentional demonstrations of missing dates, unmatched classification and
+incomplete scheme coverage. All help topics and executed-example transcripts
+rendered to standalone HTML. Roxygen regeneration and Rd checks completed;
+all R expression trees, NAMESPACE and the release fixture are unchanged.
+Targeted API tests passed 27 assertions with no failures, warnings or skips.
+`git diff --check` passed. No full suite, package check or version change ran.
+See [the topic-by-topic audit](help-example-audit.md) for coverage and temporary
+verification artifact locations.
+
 ## Date-based age-group construction — 2026-12-25
 
 Added `age_group.Date()` and `age_group.POSIXct()` as registered S3 methods.

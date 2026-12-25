@@ -39,10 +39,11 @@ for the policies and restoring session settings.
 \examples{
 birth <- as.Date("2024-01-01")
 event <- birth + c(6, 7, 28, 31, 366, NA)
-age_auto_unit(birth, event, allowed_units = c("day", "week", "month", "year"))
-if (requireNamespace("tibble", quietly = TRUE)) {
-  tibble::enframe(age_auto_unit(birth, event), name = "age_unit", value = "age")
-}
+data.frame(birth_date = birth, event_date = event)
+# The missing event warns and produces NA with a blank unit label.
+ages <- age_auto_unit(birth, event, allowed_units = c("day", "week", "month", "year"))
+ages
+data.frame(event_date = event, age = unname(ages), unit = names(ages))
 }
 \seealso{
 \code{\link[=calculate_age]{calculate_age()}}

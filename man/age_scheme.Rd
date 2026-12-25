@@ -110,8 +110,10 @@ version; it does not independently verify an external source.
 \examples{
 intervals <- age_interval(by = c(0, 18, 65, Inf), unit = "year")
 names(intervals) <- c("Children", "Adults", "Older adults")
+intervals
 scheme <- age_scheme(intervals, "example", "Example age groups",
                      domain = c(0, Inf), purpose = "Illustrative reporting")
+scheme
 is_age_scheme(scheme)
 interval_definitions(scheme)
 }

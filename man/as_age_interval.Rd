@@ -88,19 +88,19 @@ group of one year encoded as an interval \verb{[14, 15)} and is interpreted as a
 up to but not including 15.
 }
 \examples{
+# Character ranges express completed ages: "0-5" ends before age 6.
+labels <- c("0-5", "6-10", "11-20", "21+")
+labels
+bands <- as_age_interval(labels, unit = "year")
+bands
+as.data.frame(bands)
 
-# character vector of age groups
-char_age_intervals <- c("0-5", "6-10", "11-20", "20+")
-
-ag <- as_age_interval(char_age_intervals)
-ag
-attributes(ag)
-
-# numeric vector of age cut points with 80 plus grouped together
-num_cuts <- c(0,10,20,40,50,60,70,80,Inf)
-ag_num <- as_age_interval(num_cuts, sep = " to ", above = " plus")
-ag_num
-
+# Numeric cuts instead define consecutive, exclusive upper boundaries.
+cuts <- c(0, 5, 10, Inf)
+cuts
+from_cuts <- as_age_interval(cuts, unit = "year", sep = " to ", above = " plus")
+from_cuts
+as.data.frame(from_cuts)
 }
 \seealso{
 \link{agecraft_interval} for the class and supported operations;

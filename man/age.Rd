@@ -78,13 +78,21 @@ allow unsupported input units.
 \examples{
 x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 x
+as.numeric(x) # Printing completed units does not discard these fractions.
 is_age(x)
 
 # Calculate directly from dates in the desired unit.
-age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
+birth <- as.Date("2000-02-29")
+reference <- as.Date("2024-03-01")
+data.frame(birth_date = birth, reference_date = reference)
+from_dates <- age(birth, reference, unit = "year")
+from_dates
+as.numeric(from_dates)
 
 # Convert elapsed-time units.
-as_age(age(c(7, 14), unit = "day"), unit = "week")
+days <- age(c(7, 14), unit = "day")
+days
+as_age(days, unit = "week")
 
 # Calendar-unit conversion requires explicit consent.
 as_age(x, unit = "month", allow_approx = TRUE)

@@ -84,16 +84,29 @@ assignments from known labels. Logical values, POSIXlt inputs, and tables
 are not accepted. Convert POSIXlt values explicitly to POSIXct first.
 }
 \examples{
+# Define and inspect categories before assigning observations.
 intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
+intervals
 names(intervals) <- c("Preschool", "School age", "Adult")
+as.data.frame(intervals) # Labels and bounds together.
+
+# Existing labels become assignments with retained interval definitions.
 groups <- age_group(c("Adult", "Preschool", NA), by = intervals)
+groups
 is_age_group(groups)
-interval_definitions(groups)
-age_group(age(c(2, 5, 30, NA), unit = "year"), by = intervals)
-age_group(c(2, 5, 30, NA), by = c(0, 5, 18, Inf))
-age_group(c(2, 5, 30), by = 5, upper = 85)
+interval_definitions(groups) # Includes the unused School age category.
+
+# Classify measured ages using the same definitions.
+ages <- age(c(2, 5, 30, NA), unit = "year")
+ages
+age_group(ages, by = intervals) # Age 5 starts School age.
+age_group(c(2, 5, 30), by = 5, upper = 20)
+
+# Calculate and classify at an explicit reference date.
 births <- as.Date(c("2020-02-29", "2000-01-01"))
-age_group(births, by = intervals, reference_date = as.Date("2025-02-28"))
+reference <- as.Date("2025-02-28")
+data.frame(birth_date = births, reference_date = reference)
+age_group(births, by = intervals, reference_date = reference)
 }
 \seealso{
 \link{agecraft_group} for the class and supported operations;

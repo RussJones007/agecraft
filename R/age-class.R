@@ -133,15 +133,16 @@
 #'   age groups; [agecraft-classes] for the four class roles.
 #' @examples
 #' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
-#' x
-#' as.numeric(x)
+#' x                         # Completed units are displayed.
+#' as.numeric(x)             # Stored fractions are retained.
 #' as.character(x, fractional = TRUE, nsmall = 2)
 #' summary(x, digits = 4)$statistics
 #' units(x)
 #'
-#' # Classify stored ages using interval boundaries.
+#' # The first two stored ages fall on different sides of 1.5.
 #' intervals <- age_interval(by = c(0, 1.5, 3), unit = "year")
-#' categorize_age(x, by = intervals)
+#' intervals
+#' age_group(x, by = intervals)
 NULL
 
 #' Create and convert age vectors
@@ -209,13 +210,21 @@ NULL
 #' @examples
 #' x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
 #' x
+#' as.numeric(x) # Printing completed units does not discard these fractions.
 #' is_age(x)
 #'
 #' # Calculate directly from dates in the desired unit.
-#' age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
+#' birth <- as.Date("2000-02-29")
+#' reference <- as.Date("2024-03-01")
+#' data.frame(birth_date = birth, reference_date = reference)
+#' from_dates <- age(birth, reference, unit = "year")
+#' from_dates
+#' as.numeric(from_dates)
 #'
 #' # Convert elapsed-time units.
-#' as_age(age(c(7, 14), unit = "day"), unit = "week")
+#' days <- age(c(7, 14), unit = "day")
+#' days
+#' as_age(days, unit = "week")
 #'
 #' # Calendar-unit conversion requires explicit consent.
 #' as_age(x, unit = "month", allow_approx = TRUE)

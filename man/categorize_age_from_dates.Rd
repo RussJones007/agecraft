@@ -73,14 +73,17 @@ Reversed dates, missing dates, and present unmatched ages warn by default.
 construction warnings are not repeated.
 }
 \examples{
-groups <- age_interval(by = c(0, 1, 18, Inf), unit = "year")
-names(groups) <- c("Infant", "Child", "Adult")
+bands <- age_interval(by = c(0, 1, 18, Inf), unit = "year")
+names(bands) <- c("Infant", "Child", "Adult")
+bands
 births <- as.Date(c("2020-02-29", "2000-01-01", NA))
-categorize_age_from_dates(births, as.Date("2021-02-28"), by = groups)
-categorize_age_from_dates(
-  births, as.Date(c("2021-03-01", "2020-01-01", "2020-01-01")),
-  by = groups, output = "interval"
-)
+reference <- as.Date("2021-02-28")
+data.frame(birth_date = births, reference_date = reference)
+# The missing birth date warns and produces a missing assignment.
+assigned <- categorize_age_from_dates(births, reference, by = bands)
+assigned
+# The interval-output option returns the matched bounds per date pair.
+categorize_age_from_dates(births, reference, by = bands, output = "interval")
 }
 \seealso{
 \code{\link[=calculate_age]{calculate_age()}}, \code{\link[=categorize_age]{categorize_age()}}, \code{\link[=age_scheme]{age_scheme()}}, \code{\link[=age_interval]{age_interval()}}

@@ -55,9 +55,12 @@ LICENSE and the upstream repository \url{https://github.com/nrsmoll/mudnester}.
 \examples{
 if (requireNamespace("mudnester", quietly = TRUE)) {
   catalogue <- mudnester_catalogue()
-  s <- suppressWarnings(import_mudnester_scheme("abs_5yr"))
-  categorize_age(age(c(0, 4.9, 5), unit = "year"), by = s)
   catalogue[catalogue$scheme == "abs_5yr", ]
+  # Imports warn about applicability; inspect the scheme before using it.
+  s <- import_mudnester_scheme("abs_5yr")
+  s
+  interval_definitions(s)
+  age_group(age(c(0, 4.9, 5), unit = "year"), by = s)
 }
 }
 \seealso{

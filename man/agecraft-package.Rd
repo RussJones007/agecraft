@@ -76,16 +76,19 @@ selected file, while local assigned objects remain snapshots.
 
 \examples{
 ages <- age(c(0.5, 1, 4.9, 5, 17, 65), unit = "year")
-
-intervals <- as_age_interval(
-  c(0, 1, 5, 18, 65, Inf),
-  unit = "year"
-)
-
-groups <- categorize_age(ages, by = intervals)
+ages
+intervals <- age_interval(by = c(0, 1, 5, 18, 65, Inf), unit = "year")
+intervals
+groups <- age_group(ages, by = intervals)
 groups
 interval_definitions(groups)
 
+# The same generics also accept birth and reference dates.
+births <- as.Date(c("2020-02-29", "2000-01-01"))
+reference <- as.Date("2025-02-28")
+data.frame(birth_date = births, reference_date = reference)
+age(births, reference, unit = "year")
+age_group(births, by = intervals, reference_date = reference)
 }
 \seealso{
 \code{\link[=calculate_age]{calculate_age()}}, \code{\link[=age]{age()}}, \code{\link[=age_interval]{age_interval()}}, \code{\link[=as_age_interval]{as_age_interval()}},

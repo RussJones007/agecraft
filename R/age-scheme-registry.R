@@ -31,16 +31,24 @@
 #' @seealso [age_scheme()], [classify_age_scheme()]
 #' @examples
 #' schemes <- list_age_schemes()
+#' names(schemes) # Inspect the available identifiers without printing every scheme.
 #' epa <- schemes$epa_childhood_exposure_2005
-#' categorize_age(age(c(0, 1, 6, 12, 24), unit = "month"), by = epa)
+#' epa
+#' interval_definitions(epa)
+#' ages <- age(c(0, 1, 6, 12, 24), unit = "month")
+#' ages
+#' age_group(ages, by = epa)
 #'
-#' # Share a complete registry, then select it for this session.
-#' path <- tempfile(fileext = ".rds")
-#' saveRDS(schemes, path)
-#' previous <- options(agecraft.schemes_file = path)
-#' get_age_scheme("epa_childhood_exposure_2005")
-#' options(previous)
-#' unlink(path)
+#' # Share a registry; restore the option and remove the temporary file on exit.
+#' read_shared_scheme <- function(schemes, id) {
+#'   path <- tempfile(fileext = ".rds")
+#'   on.exit(unlink(path), add = TRUE)
+#'   saveRDS(schemes, path)
+#'   previous <- options(agecraft.schemes_file = path)
+#'   on.exit(options(previous), add = TRUE)
+#'   get_age_scheme(id)
+#' }
+#' read_shared_scheme(schemes, "epa_childhood_exposure_2005")
 #' @name age_scheme_registry
 NULL
 

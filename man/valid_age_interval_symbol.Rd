@@ -26,8 +26,14 @@ symbol check does not establish numeric ordering, nonnegative bounds, or
 valid syntax. Use \code{\link[=as_age_interval]{as_age_interval()}} for validated conversion.
 }
 \examples{
-valid_age_interval_symbol(c("< 5", "5-9", "10+"))
+labels <- c("< 5", "5-9", "10+")
+labels
+valid_age_interval_symbol(labels)
+
+# Inspect both the failed check and the labels it identifies.
 result <- valid_age_interval_symbol(c("5-9", "unknown", NA_character_))
+result
+attr(result, "problems")
 attr(result, "locations")
 }
 \seealso{

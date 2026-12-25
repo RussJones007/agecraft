@@ -78,13 +78,14 @@ in days does not establish policy compatibility; retain the schemes and
 assess that separately before aggregating associated values.
 }
 \examples{
-# Can five-year population bands be used with these disease-reporting bands?
-result <- map_age_intervals(
-  c("0-4", "5-9", "10-14", "15-19"),
-  c("0-9", "10-17"),
-  unit = "year"
-)
+# Can five-year population bands supply these disease-reporting bands?
+source_bands <- as_age_interval(c("0-4", "5-9", "10-14", "15-19"), unit = "year")
+target_bands <- as_age_interval(c("0-9", "10-17"), unit = "year")
+source_bands
+target_bands
+result <- map_age_intervals(source_bands, target_bands)
 result$mapping[, c("target_label", "source_indices", "status")]
+# The second target would require splitting a source band.
 result$mapping$uncovered[[2]]
 
 # An existing aggregate and its constituent categories are alternatives.

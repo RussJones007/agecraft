@@ -46,6 +46,8 @@
 #' @examples
 #' a <- age_interval(c(0, 18), c(18, 65), unit = "year")
 #' b <- age_interval(c(0, 5, 25), c(5, 25, 65), unit = "year")
+#' a
+#' b
 #' compare_age_intervals(a, b)
 #' compare_age_intervals(a, b, operation = "membership", membership = "possible")
 #' compare_age_intervals(a, operation = "width")

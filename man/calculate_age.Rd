@@ -170,38 +170,26 @@ once per session. Use \code{categorize_age()} with \code{ages}, \code{lower}, \c
 }
 
 \examples{
- # create 10 random birth dates
- begin <- as.Date("1990-01-01")
- last  <- as.Date("1998-12-31")
+birth_days <- as.Date(c("2000-01-01", "2020-02-29", "2024-07-01"))
+reference <- as.Date("2025-02-28")
+data.frame(birth_date = birth_days, reference_date = reference)
+age_vec <- calculate_age(start = birth_days, end = reference, unit = "year")
+age_vec
+as.numeric(age_vec) # Stored fractions, beyond the completed-unit display.
 
- set.seed(123)
- birth_days <- seq(begin, last, by = "week") |>
-      sample(size = 10, replace = FALSE)
- birth_days
+# This function also supports completed-age output formats.
+calculate_age(birth_days, reference, unit = "year", output = "numeric")
+calculate_age(birth_days, reference, unit = "year", output = "units")
+# Use the calculated ages above with named interval definitions.
+bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
+names(bands) <- c("Preschool", "School age", "Adult")
+bands
+grouped <- categorize_age(ages = age_vec, by = bands)
+grouped
+data.frame(age = as.numeric(age_vec), group = grouped)
 
- # Age in years as of Christmas 2025
- age_vec  <- calculate_age(start = birth_days, end = as.Date("2025-12-25"))
- age_vec
-
- # Weeks between July 4th 1959 and 1969
- age_2 <- calculate_age(start = as.Date("1959-07-04"), end = as.Date("1969-07-04"), unit = "week")
- age_2
-
-
- age_2 <- as_age(age_2, "year", allow_approx = TRUE)
- age_2
-
-
-#age_vec <- c(25, 23, 20, 1, 0, 7, 10, 50, 50, 52, 54, 56,34)
-
-#default 10 year age groups
-grp10 <- categorize_age(ages = age_vec)
-grp10
-data.frame(age = age_vec, grp10)
-
-# special age groups with a different age separator
-categorize_age(ages = age_vec,  sep = " to ", by = c(0, 1, 5, 18, 65, Inf))
-
+# Matched intervals remain available through this interface.
+categorize_age(age_vec, by = bands, output = "interval")
 }
 \seealso{
 \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} for direct date classification;

@@ -50,9 +50,14 @@
 #' @examples
 #' g <- age_interval(c(10, 15), c(20, 25), unit = "year")
 #' names(g) <- c("Group A", "Group B")
+#' g
 #' s <- age_scheme(g, "overlap_example", "Illustrative overlap",
-#'                 allow_overlap = TRUE)
-#' classify_age_scheme(age(c(12, 17, 30, NA), unit = "year"), s)
+#'                 allow_overlap = TRUE, warn_overlap = FALSE)
+#' s
+#' ages <- age(c(12, 17, 30, NA), unit = "year")
+#' ages
+#' # Age 17 has two memberships; age 30 warns as unmatched; NA is missing.
+#' classify_age_scheme(ages, s)
 #' @export
 classify_age_scheme <- function(ages, scheme,
                                 convert_units = c("age_to_group", "group_to_age", "none"),

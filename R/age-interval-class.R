@@ -178,8 +178,14 @@ get_locations <- purrr::attr_getter(("locations"))
 #' @seealso [as_age_interval()] to parse complete labels; [age_interval()]
 #'   to construct intervals directly from numeric bounds.
 #' @examples
-#' valid_age_interval_symbol(c("< 5", "5-9", "10+"))
+#' labels <- c("< 5", "5-9", "10+")
+#' labels
+#' valid_age_interval_symbol(labels)
+#'
+#' # Inspect both the failed check and the labels it identifies.
 #' result <- valid_age_interval_symbol(c("5-9", "unknown", NA_character_))
+#' result
+#' attr(result, "problems")
 #' attr(result, "locations")
 #' @export
 valid_age_interval_symbol <- function(x){
@@ -333,7 +339,8 @@ valid_age_interval_symbol <- function(x){
 #' @examples
 #' bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
 #' names(bands) <- c("Young", "Older", NA_character_)
-#' as.data.frame(bands)
+#' bands
+#' as.data.frame(bands) # Numeric bounds alongside the assigned labels.
 #' summary(bands)
 #' generics::as.ordered(bands)
 NULL
@@ -378,8 +385,10 @@ NULL
 #'   [as_age_interval()] for conversion; [categorize_age()] for classification;
 #'   [age_scheme()] for reusable definitions.
 #' @examples
-#' age_interval(by = 5, upper = 85, unit = "year")
-#' age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
+#' # A regular width includes an open-ended final band.
+#' age_interval(by = 5, upper = 20, unit = "year")
+#' # Explicit cuts use consecutive pairs; Inf must be supplied explicitly.
+#' age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' age_interval(by = c(0, 5, 18), unit = "year")
 #' # Adjacent intervals: age 5 belongs only to the second interval.
 #' age_interval(start = c(0, 5), end = c(5, 10), unit = "year")
@@ -387,9 +396,14 @@ NULL
 #' age_interval(start = c(0, 5), end = c(10, 15), unit = "year")
 #' # Gapped intervals leave ages from 5 up to 10 uncovered.
 #' age_interval(start = c(0, 10), end = c(5, 15), unit = "year")
-#' groups <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
-#' names(groups) <- c("Neonate", "Infant", "Toddler")
-#' categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
+#'
+#' bands <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
+#' names(bands) <- c("Neonate", "Infant", "Toddler")
+#' bands
+#' as.data.frame(bands) # Names do not replace the stored boundaries.
+#' ages <- age(c(0.02, 0.5, 2), unit = "year")
+#' as.numeric(ages)
+#' age_group(ages, by = bands)
 #' @export
 age_interval <- function(start = double(), end = double(), unit = NULL,
                       below = "0-", sep = "-", above = "+", by = NULL,

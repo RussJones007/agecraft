@@ -76,10 +76,15 @@
 #'   label = c("Early neonatal", "Late neonatal", "Young infant",
 #'             "Older infant", "One year and older")
 #' )
+#' bands # Original bounds use several units.
 #' s <- mixed_age_scheme(bands, "example_mixed", "Illustrative duration bands",
 #'                       domain = c(0, Inf))
-#' s$conversion_rules
-#' categorize_age(age(c(0, 7, 28, 200, 400), unit = "day"), by = s)
+#' s
+#' s$conversion_rules$factors
+#' interval_definitions(s) # Classification uses these normalized day intervals.
+#' ages <- age(c(0, 7, 28, 200, 400), unit = "day")
+#' ages
+#' age_group(ages, by = s)
 #' as.data.frame(s)
 NULL
 
@@ -135,10 +140,15 @@ NULL
 #'   label = c("Early neonatal", "Late neonatal", "Young infant",
 #'             "Older infant", "One year and older")
 #' )
+#' bands # Original bounds use several units.
 #' s <- mixed_age_scheme(bands, "example_mixed", "Illustrative duration bands",
 #'                       domain = c(0, Inf))
-#' s$conversion_rules
-#' categorize_age(age(c(0, 7, 28, 200, 400), unit = "day"), by = s)
+#' s
+#' s$conversion_rules$factors
+#' interval_definitions(s) # Classification uses these normalized day intervals.
+#' ages <- age(c(0, 7, 28, 200, 400), unit = "day")
+#' ages
+#' age_group(ages, by = s)
 #' as.data.frame(s)
 #' @export
 mixed_age_scheme <- function(bands, id, name, conversion_rules = NULL, ...) {

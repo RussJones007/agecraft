@@ -44,6 +44,7 @@ an arbitrary object or reconstruct fractions from completed-age text.
 }
 \examples{
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
+bands
 age_interval_to_char(bands)
 age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
 }

@@ -116,20 +116,25 @@
 #' @examples
 #' g <- age_interval(c(0, 18, 65), c(18, 65, Inf), unit = "year")
 #' names(g) <- c("Children", "Adults", "Older adults")
+#' g
 #' s <- age_scheme(g, "example", "Example bands")
 #' s
 #' interval_definitions(s)
-#' summary(s)
-#' # Illustrative overlapping definitions, without an external authority claim.
+#' summary(s)[c("n_groups", "complete", "overlaps")]
+#'
+#' # Overlaps are intentional in these illustrative definitions.
 #' g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
 #' names(g) <- c("Adolescents", "Youth", "Young people")
+#' g
 #' overlapping <- age_scheme(g, "overlap_example", "Overlapping age definitions",
-#'                           allow_overlap = TRUE, domain = c(10, 25))
-#' summary(overlapping) # Complete over [10, 25), with overlaps.
-#' # The same intervals are incomplete over the wider domain [0, 25).
+#'                           allow_overlap = TRUE, domain = c(10, 25),
+#'                           warn_overlap = FALSE)
+#' overlapping
+#' summary(overlapping)[c("complete", "overlaps")] # Both TRUE.
+#' # Widening the domain warns because [0, 10) is uncovered.
 #' wider <- overlapping
 #' wider$domain <- c(0, 25)
-#' summary(wider)
+#' summary(wider)[c("complete", "overlaps", "gaps")]
 #' @section Display and formatting:
 #' `print(x)` validates the scheme, displays identity, definition units, overlap
 #' permission, verification and intervals, and invisibly returns its input.
@@ -185,6 +190,7 @@
 #' and ancestry rules above apply to these operations.
 #' @examples
 #' s <- get_age_scheme("cdc_ilinet_2025")
+#' s
 #' format(s)
 #' summary(s)
 #' as.data.frame(s)
@@ -262,8 +268,10 @@ NULL
 #' @examples
 #' intervals <- age_interval(by = c(0, 18, 65, Inf), unit = "year")
 #' names(intervals) <- c("Children", "Adults", "Older adults")
+#' intervals
 #' scheme <- age_scheme(intervals, "example", "Example age groups",
 #'                      domain = c(0, Inf), purpose = "Illustrative reporting")
+#' scheme
 #' is_age_scheme(scheme)
 #' interval_definitions(scheme)
 #' @export

@@ -146,7 +146,8 @@ set operations discard names when creating new intervals.
 \examples{
 bands <- age_interval(c(0, 5, NA_real_), c(5, Inf, NA_real_), unit = "year")
 names(bands) <- c("Young", "Older", NA_character_)
-as.data.frame(bands)
+bands
+as.data.frame(bands) # Numeric bounds alongside the assigned labels.
 summary(bands)
 generics::as.ordered(bands)
 }

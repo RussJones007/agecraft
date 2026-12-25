@@ -31,9 +31,12 @@ definitions with \code{\link[=age_interval]{age_interval()}} or \code{\link[=as_
 \examples{
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Young", "School age", "Adult")
-assigned <- categorize_age(age(c(2, 30)), by = bands)
-interval_definitions(assigned) # Includes the unused School age category
+bands
+assigned <- age_group(age(c(2, 30)), by = bands)
+assigned
+interval_definitions(assigned) # Includes the unused School age category.
 scheme <- age_scheme(bands, "example", "Example bands")
+scheme
 interval_definitions(scheme)
 }
 \seealso{

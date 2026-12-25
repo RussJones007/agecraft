@@ -118,7 +118,10 @@ show_fractions <- function(x) {
   format(x)
 }
 x <- age(c(0.5, 2.75), unit = "year")
+x
+as.numeric(x) # Stored values before changing display settings.
 show_fractions(x)
+getOption("agecraft.display.fractional", FALSE) # The previous setting is restored.
 format(x, fractional = TRUE) # A choice for this call only
 
 # Inspect a setting while supplying its package default if unset.

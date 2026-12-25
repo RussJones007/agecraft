@@ -119,10 +119,13 @@ Objects with old class tags do not dispatch to the current group methods.
 \examples{
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
-groups <- age_group(c("Adult", "Preschool", NA), intervals = bands)
-as.character(groups)     # One assignment per observation
-interval_definitions(groups)  # One interval per available category
-droplevels(groups)       # Remove unused School age and its interval
+as.data.frame(bands) # Labels alongside the bounds they describe.
+# One assignment per observation; School age is an unused category.
+groups <- age_group(c("Adult", "Preschool", NA), by = bands)
+groups
+as.character(groups)
+interval_definitions(groups)
+droplevels(groups) # Removes School age and its defining interval
 }
 \seealso{
 \code{\link[=age_group]{age_group()}} for construction; \code{\link[=categorize_age]{categorize_age()}} for classification;

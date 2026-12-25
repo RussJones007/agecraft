@@ -160,15 +160,16 @@ boundary example (\code{vignette("v08-age-schemes", package = "agecraft")}).
 
 \examples{
 x <- age(c(1.2, 1.8, 2.5, NA), unit = "year")
-x
-as.numeric(x)
+x                         # Completed units are displayed.
+as.numeric(x)             # Stored fractions are retained.
 as.character(x, fractional = TRUE, nsmall = 2)
 summary(x, digits = 4)$statistics
 units(x)
 
-# Classify stored ages using interval boundaries.
+# The first two stored ages fall on different sides of 1.5.
 intervals <- age_interval(by = c(0, 1.5, 3), unit = "year")
-categorize_age(x, by = intervals)
+intervals
+age_group(x, by = intervals)
 }
 \seealso{
 \code{\link[=age]{age()}} and \code{\link[=as_age]{as_age()}} for construction and conversion;

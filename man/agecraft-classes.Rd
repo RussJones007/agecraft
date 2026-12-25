@@ -69,13 +69,17 @@ frame when categories can overlap.
 
 \examples{
 ages <- age(c(2, 10, 30, NA), unit = "year")
+ages
 bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 names(bands) <- c("Preschool", "School age", "Adult")
-groups <- categorize_age(ages, by = bands)
+as.data.frame(bands)
+groups <- age_group(ages, by = bands)
+groups
 as.character(groups)
 interval_definitions(groups)
 scheme <- age_scheme(bands, "example", "Example age bands")
-categorize_age(ages, by = scheme)
+scheme
+age_group(ages, by = scheme)
 }
 \seealso{
 \link[=age_group-class]{age_group class} for categorical assignment behavior;

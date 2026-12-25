@@ -61,8 +61,10 @@ Inf is appended. For example, \verb{by = 5, upper = 72} ends with 70+,
 not 72+. Use explicit cut points for a different terminal boundary.
 }
 \examples{
-age_interval(by = 5, upper = 85, unit = "year")
-age_interval(by = c(0, 5, 18, 65, Inf), unit = "year")
+# A regular width includes an open-ended final band.
+age_interval(by = 5, upper = 20, unit = "year")
+# Explicit cuts use consecutive pairs; Inf must be supplied explicitly.
+age_interval(by = c(0, 5, 18, Inf), unit = "year")
 age_interval(by = c(0, 5, 18), unit = "year")
 # Adjacent intervals: age 5 belongs only to the second interval.
 age_interval(start = c(0, 5), end = c(5, 10), unit = "year")
@@ -70,9 +72,14 @@ age_interval(start = c(0, 5), end = c(5, 10), unit = "year")
 age_interval(start = c(0, 5), end = c(10, 15), unit = "year")
 # Gapped intervals leave ages from 5 up to 10 uncovered.
 age_interval(start = c(0, 10), end = c(5, 15), unit = "year")
-groups <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
-names(groups) <- c("Neonate", "Infant", "Toddler")
-categorize_age(units::set_units(c(0.02, 0.5, 2), "year"), by = groups)
+
+bands <- age_interval(by = c(0, 0.077, 1, 3), unit = "year")
+names(bands) <- c("Neonate", "Infant", "Toddler")
+bands
+as.data.frame(bands) # Names do not replace the stored boundaries.
+ages <- age(c(0.02, 0.5, 2), unit = "year")
+as.numeric(ages)
+age_group(ages, by = bands)
 }
 \seealso{
 \link{agecraft_interval} for the class and supported operations;

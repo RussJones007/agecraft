@@ -1,5 +1,10 @@
 # agecraft 0.1.0.9017 (development version)
 
+* Revise reference examples to display small input objects, named intervals,
+  assignments, and relevant results. Prefer `age()` and `age_group()` in
+  ordinary workflows while retaining examples of specialized output options.
+  Replace the random calculation example with a small fixed set of dates.
+
 * Add Date and POSIXct methods to `age_group()`. Supply `reference_date` by
   name and interval or scheme definitions in `by`. Methods reuse the existing
   date-classification engine with factor output fixed. Keep
