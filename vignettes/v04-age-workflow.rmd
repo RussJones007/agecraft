@@ -1,0 +1,659 @@
+---
+title: "04. Building an age-classification report"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{04. Building an age-classification report}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+
+
+An age workflow connects date calculations with the groups used in an
+analysis. Calculate the ages, define the intervals, and assign each age
+to a group. When you need to record why those intervals were chosen and
+where they came from, keep the definition in a scheme.
+
+This vignette develops two examples. The first uses completed years and
+simple group definitions. The second builds a report that retains
+fractional ages, reviews date problems, documents a scheme, and produces
+a frequency table with enough context to interpret and reproduce it.
+
+## A quick age workflow
+
+### Calculate ages in completed years
+
+Suppose each row represents one person's visit. Use the visit date as the
+reference date and calculate completed years:
+
+
+``` r
+
+# Create the visits tibble and calculate ages.
+visits <- tibble(
+  birth_date = as.Date(c("2020-01-16", "2020-01-15", "2000-08-20", "1960-01-15")),
+  visit_date = as.Date("2025-01-15")
+) |>
+  mutate(
+    age_at_visit = calculate_age(birth_date, visit_date, unit = "year"),
+    age_years = as.integer(age_at_visit)
+  )
+
+visits
+#> # A tibble: 4 × 4
+#>   birth_date visit_date age_at_visit age_years
+#>   <date>     <date>       <age-year>     <int>
+#> 1 2020-01-16 2025-01-15            4         4
+#> 2 2020-01-15 2025-01-15            5         5
+#> 3 2000-08-20 2025-01-15           24        24
+#> 4 1960-01-15 2025-01-15           65        65
+```
+
+The ages are 4, 5, 24, and 65 completed years. Beneath the `age_at_visit`
+column name, the tibble identifies the `agecraft_age` class and year unit.
+The `age_years` column contains ordinary integers: `as.integer()` keeps
+only completed years. Those integers are sufficient for the whole-year
+cut points below. Keep the default `agecraft_age` result when you need
+fractions or unit metadata later.
+
+### Categorize with regular or custom cut points
+
+Start with five-year cut points:
+
+
+``` r
+visits <- visits |>
+  mutate(five_year_group = categorize_age(age_years, by = c(seq(0, 85, 5), Inf)))
+visits |> select(age_years, five_year_group)
+#> # A tibble: 4 × 2
+#>   age_years five_year_group
+#>       <int> <aGrp-unk>
+#> 1         4 0-4
+#> 2         5 5-9
+#> 3        24 20-24
+#> 4        65 65-69
+```
+
+Here, both the numeric ages and the cut points represent years. The last
+band starts at 85 and has no upper limit. These boundaries are a choice
+for this example; select bands that suit your question and reporting
+denominator.
+
+For different cut points, supply the boundaries directly:
+
+
+``` r
+visits <- visits |>
+  mutate(broad_group = categorize_age(age_years, by = c(0, 18, 65, Inf)))
+visits |> select(age_years, broad_group)
+#> # A tibble: 4 × 2
+#>   age_years broad_group
+#>       <int> <aGrp-unk>
+#> 1         4 0-17
+#> 2         5 0-17
+#> 3        24 18-64
+#> 4        65 65 +
+```
+
+The intervals are `[0, 18)`, `[18, 65)`, and `[65, Inf)`. Each includes
+its lower boundary and excludes its upper boundary, so someone exactly
+65 belongs to the final group. `Inf` leaves that group open-ended.
+
+To name and reuse the intervals, create an `agecraft_interval` vector:
+
+
+``` r
+broad_intervals <- age_interval(by = c(0, 18, 65, Inf), unit = "year")
+names(broad_intervals) <- c("Under 18", "18–64", "65+")
+visits <- visits |>
+  mutate(broad_group = categorize_age(age_at_visit, by = broad_intervals))
+visits |> select(age_at_visit, broad_group)
+#> # A tibble: 4 × 2
+#>   age_at_visit broad_group
+#>     <age-year> <aGrp-year>
+#> 1            4 Under 18
+#> 2            5 Under 18
+#> 3           24 18–64
+#> 4           65 65+
+```
+
+This calculation uses the original `age_at_visit` column, with its stored
+fractions and year unit. The unit matches the intervals. The result from
+`categorize_age()` is an `agecraft_group` with ordered categories and
+their interval definitions.
+
+The same steps support a report where dates need review and the group
+definition needs documentation.
+
+## An age workflow for an analysis
+
+We will prepare a frequency table for illness episodes with onset in
+January 2025. Each row represents an episode, so the counts may include
+more than one episode per person. We will keep the individual assignments,
+date-review counts, and scheme definition alongside the table.
+
+### Decide what each record and its age represent
+
+Each record has a unique ID. Assume eligibility and duplicate checks are
+complete, apart from the unresolved dates examined below.
+
+
+``` r
+# Create the example tibble.
+records <- tibble(
+  record_id = sprintf("E%02d", 1:10),
+  birth_date = as.Date(c(
+    "2020-01-16", "2020-01-15", "2010-06-01", "2000-08-20",
+    "1960-01-15", "1939-09-01", NA, "2025-02-01",
+    "1985-04-10", "2021-01-10"
+  )),
+  onset_date = as.Date(c(
+    rep("2025-01-15", 8), NA, "2025-01-20"
+  )),
+  report_date = as.Date(c(
+    rep("2025-01-22", 8), "2025-01-23", "2025-02-03"
+  ))
+)
+records
+#> # A tibble: 10 × 4
+#>    record_id birth_date onset_date report_date
+#>    <chr>     <date>     <date>     <date>
+#>  1 E01       2020-01-16 2025-01-15 2025-01-22
+#>  2 E02       2020-01-15 2025-01-15 2025-01-22
+#>  3 E03       2010-06-01 2025-01-15 2025-01-22
+#>  4 E04       2000-08-20 2025-01-15 2025-01-22
+#>  5 E05       1960-01-15 2025-01-15 2025-01-22
+#>  6 E06       1939-09-01 2025-01-15 2025-01-22
+#>  7 E07       NA         2025-01-15 2025-01-22
+#>  8 E08       2025-02-01 2025-01-15 2025-01-22
+#>  9 E09       1985-04-10 NA         2025-01-23
+#> 10 E10       2021-01-10 2025-01-20 2025-02-03
+```
+
+For this report, age means age at symptom onset. The onset date also
+determines whether an episode belongs in January. The report date records
+when the reporting system received it. E10, for example, has onset in
+January and a report date in February. E09 lacks an onset date, so these
+fields cannot establish its onset month or age at onset.
+
+The reference date can also change the age group. E01 turns five between
+onset and reporting, whereas E02 is already five at onset:
+
+
+``` r
+records |>
+  slice(1:2) |>
+  transmute(
+    record_id,
+    age_at_onset = calculate_age(birth_date, onset_date, unit = "year"),
+    age_at_report = calculate_age(birth_date, report_date, unit = "year")
+  )
+#> # A tibble: 2 × 3
+#>   record_id age_at_onset age_at_report
+#>   <chr>       <age-year>    <age-year>
+#> 1 E01                  4             5
+#> 2 E02                  5             5
+```
+
+Substituting the report date for missing onset would mix two definitions
+of age. We will keep the missing onset for review. If a reporting protocol
+specifies a fallback or derived event date, document that rule before
+applying it and retain the original dates. This example uses onset alone.
+
+### Separate date problems before calculating ages
+
+Missing dates and birth dates after onset require different follow-up.
+Record the reason in a status variable. If several problems affect one
+record, the checks below give a missing birth date priority.
+
+
+``` r
+records <- records |>
+  mutate(date_status = case_when(
+    is.na(birth_date) ~ "Missing birth date",
+    is.na(onset_date) ~ "Missing onset date",
+    birth_date > onset_date ~ "Birth after onset",
+    TRUE ~ "Ready"
+  ))
+records |> count(date_status, name = "records")
+#> # A tibble: 4 × 2
+#>   date_status        records
+#>   <chr>                <int>
+#> 1 Birth after onset        1
+#> 2 Missing birth date       1
+#> 3 Missing onset date       1
+#> 4 Ready                    7
+
+# Display the records where there is a date problem.
+records |>
+  filter(date_status != "Ready") |>
+  select(record_id, birth_date, onset_date, date_status)
+#> # A tibble: 3 × 4
+#>   record_id birth_date onset_date date_status
+#>   <chr>     <date>     <date>     <chr>
+#> 1 E07       NA         2025-01-15 Missing birth date
+#> 2 E08       2025-02-01 2025-01-15 Birth after onset
+#> 3 E09       1985-04-10 NA         Missing onset date
+```
+
+E07 needs a birth date, E08 needs its birth or onset date corrected, and
+E09 needs an onset date. These values alone cannot tell us the corrections.
+Keep all three records for review without assigning an age group.
+
+
+``` r
+reviewed_ages <- records |>
+  filter(date_status == "Ready") |>
+  transmute(
+    record_id,
+    age_at_onset = calculate_age(birth_date, onset_date, unit = "year")
+  )
+records <- records |>
+  left_join(reviewed_ages, by = "record_id")
+```
+
+Only reviewed date pairs enter `calculate_age()`. Under the default
+policy, reversed pairs would return missing ages and issue a warning.
+The review preserves the reason an age could not be calculated.
+
+The calculation uses calendar years. For February 29 births, the default
+anniversary in a non-leap year is March 1. Use `leap_day = "feb28"` if your
+reporting rule requires February 28, and record that choice. The printed
+ages show completed years; the stored values retain fractions.
+
+### Keep fractional ages until the groups are assigned
+
+For whole-year boundaries, dropping a fraction does not change membership:
+4 and 4.9 both fall below 5. Once dropped, however, the fraction is no
+longer available for a boundary within a year.
+
+
+``` r
+records |>
+  filter(date_status == "Ready") |>
+  transmute(
+    record_id,
+    completed_years = as.integer(age_at_onset),
+    fractional_years = round(as.numeric(age_at_onset), 4)
+  )
+#> # A tibble: 7 × 3
+#>   record_id completed_years fractional_years
+#>   <chr>               <int>            <dbl>
+#> 1 E01                     4             5.00
+#> 2 E02                     5             5
+#> 3 E03                    14            14.6
+#> 4 E04                    24            24.4
+#> 5 E05                    65            65
+#> 6 E06                    85            85.4
+#> 7 E10                     4             4.03
+```
+
+E01 is just short of five at onset; E02 is exactly five. The `agecraft_age`
+vector retains that distinction even though it displays completed years.
+The rounding here makes the values easier to inspect. Use the original
+ages for classification.
+
+To see why fractions matter, compare ages on either side of 4.5 years:
+
+
+``` r
+example_ages <- age(c(4.4, 4.6), unit = "year")
+half_year_intervals <- age_interval(by = c(0, 4.5, Inf), unit = "year")
+tibble(
+  stored_years = as.numeric(example_ages),
+  using_fractions = categorize_age(example_ages, by = half_year_intervals),
+  after_truncating = categorize_age(
+    age(as.integer(example_ages), unit = "year"), by = half_year_intervals
+  )
+)
+#> # A tibble: 2 × 3
+#>   stored_years using_fractions after_truncating
+#>          <dbl> <aGrp-year>     <aGrp-year>
+#> 1          4.4 [0, 4.5)        [0, 4.5)
+#> 2          4.6 [4.5, Inf)      [0, 4.5)
+```
+
+The stored ages fall in different groups. Truncating both to 4 puts them
+in the lower group and discards the information needed to recover the
+correct assignments. Keep fractions if you may need finer boundaries.
+If you need calendar months, calculate them from the dates; a fixed day
+count or conversion from fractional years cannot give an exact result.
+
+### Move from numeric cut points to documented definitions
+
+The quick example used five-year cut points ending with 85+. Numeric cuts
+use the ages' unit. An `agecraft_interval` records explicit bounds, a unit,
+and optional names. An `agecraft_scheme` also records identity, purpose,
+and provenance. The built-in scheme below uses the same boundaries and
+identifies the CDC WONDER county population definition.
+
+
+``` r
+five_year_scheme <- get_age_scheme("cdc_wonder_population_5yr_county_v2024")
+age_intervals(five_year_scheme)
+#> <age_interval (year) [18]>
+#>  [1] 0-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54 55-59
+#> [13] 60-64 65-69 70-74 75-79 80-84 85+
+five_year_scheme[c("id", "source", "version", "verified")]
+#> $id
+#> [1] "cdc_wonder_population_5yr_county_v2024"
+#>
+#> $source
+#> [1] "Centers for Disease Control and Prevention and U.S. Census Bureau. Single Race Population Estimates, United States, 2010-2024. Age Groups - county-level five-year groups; Data Source Information - Vintage 2024."
+#>
+#> $version
+#> [1] "Vintage 2024"
+#>
+#> $verified
+#> [1] TRUE
+
+records |>
+  transmute(
+    record_id,
+    five_year_group = categorize_age(age_at_onset, by = five_year_scheme)
+  )
+#> # A tibble: 10 × 2
+#>    record_id five_year_group
+#>    <chr>     <aGrp-year>
+#>  1 E01       0–4
+#>  2 E02       5–9
+#>  3 E03       10–14
+#>  4 E04       20–24
+#>  5 E05       65–69
+#>  6 E06       85+
+#>  7 E07       <NA>
+#>  8 E08       <NA>
+#>  9 E09       <NA>
+#> 10 E10       0–4
+```
+
+The scheme specifies years and records its primary reference, Vintage
+2024, and verification context. Check that its reporting specification and
+denominator fit your analysis. For this report, we will document our own
+illustrative boundaries and explain their purpose.
+
+### Document reusable age groups with an age scheme
+
+Use `age_scheme()` to keep named intervals with their descriptive metadata
+and provenance. The `agecraft_scheme` can then be reused or explained
+outside the current calculation. For its class model, see [The age_scheme
+class](v03-classes.html#age-schemes-a-reusable-definition-with-context).
+
+A saved scheme preserves the intervals, labels, unit, source, version, and
+purpose. Passing it to `categorize_age()` applies the intervals, but the
+assignments do not retain all the metadata. Keep the scheme itself with
+the analysis.
+
+Our report uses six illustrative groups covering all ages in years.
+In a reporting system, replace these with the applicable specification.
+
+
+``` r
+reporting_intervals <- age_interval(by = c(0, 5, 18, 45, 65, 85, Inf), unit = "year")
+names(reporting_intervals) <- c("Under 5", "5–17", "18–44", "45–64", "65–84", "85+")
+reporting_scheme <- age_scheme(
+  reporting_intervals,
+  id = "example_onset_report",
+  name = "Illustrative onset reporting age groups",
+  allow_overlap = FALSE,
+  domain = c(0, Inf),
+  purpose = "Count illness episodes by age at symptom onset",
+  source = "Synthetic example in the age workflow vignette",
+  version = "Teaching example 1",
+  notes = "Not an official surveillance classification; ages measured in years."
+)
+age_intervals(reporting_scheme)
+#> <age_interval (year) [6]>
+#> [1] 0-4   5-17  18-44 45-64 65-84 85+
+```
+
+Under 5 means `[0, 5)` years; 5–17 means `[5, 18)`. The lower bound is
+included and the upper bound excluded. E02 enters 5–17 on its fifth
+birthday. E01 remains Under 5 at onset, although its age at report would
+place it in the next group.
+
+### Check coverage before counting
+
+For counts that can be added across groups, check both complete coverage
+of the intended age domain and the absence of overlap.
+
+
+``` r
+coverage <- summary(reporting_scheme)
+coverage[c("domain", "domain_inferred", "complete", "overlaps")]
+#> $domain
+#> [1]   0 Inf
+#>
+#> $domain_inferred
+#> [1] FALSE
+#>
+#> $complete
+#> [1] TRUE
+#>
+#> $overlaps
+#> [1] FALSE
+coverage$gaps
+#> <iv<double>[0]>
+stopifnot(isTRUE(coverage$complete), !coverage$overlaps)
+```
+
+The explicit domain is `[0, Inf)` years. Completeness is TRUE and overlaps
+are FALSE, so the groups partition that domain. Specifying the domain
+makes the intended coverage testable. The `agecraft_scheme` constructor
+with `allow_overlap = FALSE` rejects overlaps but allows gaps; completeness
+therefore needs its own check.
+
+Overlapping definitions can serve other purposes. Choosing the first match
+settles which result the software returns, but still needs a reporting
+rationale. For intentional overlapping membership, see [Creating and using
+reusable age schemes](v08-age-schemes.html).
+
+### Assign age groups and account for every record
+
+Classify the reviewed ages with the documented scheme. Require matching
+units to avoid conversion at this step.
+
+
+``` r
+records <- records |>
+  mutate(
+    age_group = categorize_age(
+      age_at_onset, by = reporting_scheme,
+      multiple = "error", convert_units = "none"
+    ),
+    report_status = case_when(
+      date_status != "Ready" ~ date_status,
+      is.na(age_group) ~ "Age outside reporting groups",
+      TRUE ~ "Included"
+    )
+  )
+records |> select(record_id, age_at_onset, age_group, report_status)
+#> # A tibble: 10 × 4
+#>    record_id age_at_onset age_group   report_status
+#>    <chr>       <age-year> <aGrp-year> <chr>
+#>  1 E01                  4 Under 5     Included
+#>  2 E02                  5 5–17        Included
+#>  3 E03                 14 5–17        Included
+#>  4 E04                 24 18–44       Included
+#>  5 E05                 65 65–84       Included
+#>  6 E06                 85 85+         Included
+#>  7 E07                 NA <NA>        Missing birth date
+#>  8 E08                 NA <NA>        Birth after onset
+#>  9 E09                 NA <NA>        Missing onset date
+#> 10 E10                  4 Under 5     Included
+```
+
+A missing assignment can reflect a missing date, an invalid date pair,
+or an age outside the groups. The `report_status` column keeps those
+reasons distinct. All seven usable ages fall within this scheme.
+
+
+``` r
+accounting <- records |>
+  count(status = report_status, name = "records")
+accounting
+#> # A tibble: 4 × 2
+#>   status             records
+#>   <chr>                <int>
+#> 1 Birth after onset        1
+#> 2 Included                 7
+#> 3 Missing birth date       1
+#> 4 Missing onset date       1
+stopifnot(sum(accounting$records) == nrow(records))
+```
+
+Seven records are included and three need date review. The record without
+an onset date also has unresolved eligibility for the reporting period.
+Keep these counts with the frequency table so readers can see why only
+seven of the ten records contribute.
+
+### Build a frequency table of age groups
+
+An `agecraft_group` retains every defined level. Using
+`count(..., .drop = FALSE)` includes groups with no observations, such as
+45–64 here. Its zero records the absence of included episodes in a defined
+group.
+
+
+``` r
+age_report <- records |>
+  filter(report_status == "Included") |>
+  count(age_group, name = "episodes", .drop = FALSE)
+age_report
+#> # A tibble: 6 × 2
+#>   age_group episodes
+#>   <ord>        <int>
+#> 1 Under 5          2
+#> 2 5–17             2
+#> 3 18–44            1
+#> 4 45–64            0
+#> 5 65–84            1
+#> 6 85+              1
+stopifnot(sum(age_report$episodes) == sum(records$report_status == "Included"))
+```
+
+The counts are two episodes Under 5, two aged 5–17, one aged 18–44, none
+aged 45–64, one aged 65–84, and one aged 85 or older: seven in total.
+Keep `records` for individual review and `reporting_scheme` for the
+boundaries and provenance. The assignments alone retain neither the
+original ages nor the scheme's provenance.
+
+### Choose intervals that answer the analysis question
+
+Our Under 5 group combines infants with children aged 1–4. That may conceal
+a distinction central to an analysis of infancy. Five-year bands and broad
+child/adult groups preserve different information even for the same records.
+Matching labels do not guarantee matching bounds or units.
+
+[Choosing age groups for an analysis](v07-age_scheme_selection.html) compares
+schemes and explains what pooling can conceal, including how denominators
+and precision affect the choice. Validation checks a definition's structure;
+you still need to assess whether it fits the question.
+
+### Interpret counts before calculating rates
+
+The table describes included episodes. A larger count can reflect a larger
+population, so counts alone cannot establish greater disease risk.
+Population rates need denominators for the same geography, period,
+age-attribution rules, and groups. The numerator must also match the rate's
+definition. Unresolved dates may affect the apparent age distribution.
+
+Check the units, bounds, and coverage of external population counts before
+using them. Interval overlap cannot split a denominator for ages 0–9 into
+Under 5 and 5–9. Overlapping categories also cannot be added as though
+every person appeared once. [Comparing age intervals](v09-age-range-comparisons.html)
+explains what crosswalks establish and when more data or assumptions are
+needed.
+
+### Cite the scheme used in the analysis
+
+The table uses `reporting_scheme`. Export its recorded metadata with
+`utils::toBibtex()`:
+
+
+``` r
+scheme_citation <- reporting_scheme |> utils::toBibtex()
+scheme_citation
+#> @Misc{example_onset_report,
+#>   title = {Illustrative onset reporting age groups},
+#>   howpublished = {Synthetic example in the age workflow vignette},
+#>   note = {Scheme ID: example_onset_report; Source: Synthetic example in the age workflow vignette; Reference: unknown; Version: Teaching example 1; Source verification claimed: FALSE; purpose: Count illness episodes by age at symptom onset; notes: Not an official surveillance classification; ages measured in years.},
+#> }
+```
+
+The result is a BibTeX `@Misc` entry keyed by the scheme ID,
+`example_onset_report`. Its title, source, version, purpose, and notes
+identify the definition. Unknown reference information stays explicit:
+exporting a citation neither supplies missing authors or years nor verifies
+a source. This entry describes the synthetic teaching definition.
+
+For a published scheme, record the source, reference, and edition before
+exporting. Include any documented adaptation in the citation. Keep the
+scheme object too, since it preserves the exact intervals. Use
+`citation("agecraft")` for separate attribution of the package.
+
+### Keep the frequency table and its documentation together
+
+The table accounts for seven included episodes, and three records remain
+available for date review. Bundle the table with the original ages,
+assignments, and scheme so that its definitions and provenance remain
+available.
+
+
+``` r
+analysis_result <- list(
+  frequency_table = age_report,
+  record_accounting = accounting,
+  records = records,
+  scheme = reporting_scheme,
+  scheme_citation = scheme_citation,
+  age_calculation = list(
+    reference = "Symptom onset date; no fallback for missing onset",
+    unit = "year",
+    leap_day = "mar1",
+    period = "January 2025"
+  ),
+  package_version = as.character(utils::packageVersion("agecraft"))
+)
+analysis_result$scheme[c("id", "name", "purpose", "source", "version", "notes")]
+#> $id
+#> [1] "example_onset_report"
+#>
+#> $name
+#> [1] "Illustrative onset reporting age groups"
+#>
+#> $purpose
+#> [1] "Count illness episodes by age at symptom onset"
+#>
+#> $source
+#> [1] "Synthetic example in the age workflow vignette"
+#>
+#> $version
+#> [1] "Teaching example 1"
+#>
+#> $notes
+#> [1] "Not an official surveillance classification; ages measured in years."
+```
+
+The bundle keeps the table beside its data, exact intervals, purpose,
+source, and age calculation choices. Save it with `saveRDS()` to retain
+the R objects between sessions. Exporting the table alone as CSV would
+lose that context.
+
+
+``` r
+saveRDS(analysis_result, "age-workflow-result.rds")
+writeLines(as.character(scheme_citation), "age-workflow-scheme.bib")
+```
+
+These save calls write analysis files, so they are not run during vignette
+rendering. Choose a project location for each file. The `.bib` file can
+supply the bibliography entry for a report.
+
+[Working with assigned age groups](v06-age-groups.html) covers assignment
+operations. For source metadata and later adaptations, continue with
+[Creating and using reusable age schemes](v08-age-schemes.html).

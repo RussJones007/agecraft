@@ -1,5 +1,5 @@
 ---
-title: "04. Calculating, comparing, and grouping ages"
+title: "05. Calculating, comparing, and grouping ages"
 author: "Russ Jones"
 output:
   rmarkdown::html_vignette:
@@ -7,7 +7,7 @@ output:
     toc_depth: 3
     css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
 vignette: >
-  %\VignetteIndexEntry{04. Calculating, comparing, and grouping ages}
+  %\VignetteIndexEntry{05. Calculating, comparing, and grouping ages}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
 ---
@@ -18,10 +18,12 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 # Agecraft examples
 
-Practical examples of the current operators and related functions, checked
+These examples show how to calculate with ages, inspect stored precision,
+and use the results in comparisons and groups. They have been checked
 against the local development version.
 
 ## 1. Create ages and inspect their precision
+
 ```{r}
 library(agecraft)
 
@@ -33,11 +35,13 @@ as.integer(x)                # Completed units: 2, 5, 10
 format(x, fractional = TRUE) # Show fractional values
 ```
 
-Printing completed ages does not discard the stored fractions.
+The printed ages show completed units. Their fractional values remain
+available for calculations.
 
 ## 2. Add or subtract numeric offsets
 
-Numbers use the age vector's unit, so these offsets are in years:
+An offset uses the vector's unit. Here, each number represents years:
+
 ```{r}
 x + 1
 # Ages: 3.25, 6.75, 11.5 years
@@ -52,12 +56,13 @@ x + c(0.5, 1, 2)
 # Ages: 2.75, 6.75, 12.5 years
 ```
 
-Results retain the `agecraft_age` class and unit. A scalar offset applies to every
-element; otherwise, vector lengths must match.
+The result keeps the `agecraft_age` class and unit. A single offset applies
+to every age; otherwise, the vector lengths must match.
 
 ## 3. Add ages with compatible units
 
-The right operand is converted to the left operand's unit:
+The right operand is converted to the left operand's unit before addition:
+
 ```{r}
 age(2, "day") + age(12, "hour")
 # 2.5 days
@@ -66,11 +71,13 @@ age(12, "hour") + age(2, "day")
 # 60 hours
 ```
 
-Use `as.numeric()` to see fractions that completed-unit printing hides.
+Use `as.numeric()` to inspect the fractions behind the completed-unit
+display.
 
 ## 4. Explicitly allow approximate calendar conversion
 
-Month/year conversion requires an explicit opt-in:
+To permit month/year conversion, opt in to the approximation:
+
 ```{r}
 six_months <- as_age(
   age(6, "month"),
@@ -82,12 +89,13 @@ age(2, "year") + six_months
 # 2.5 years
 ```
 
-This uses numerical unit conversion. To calculate exact calendar ages, use
-the original dates directly in the desired unit.
+This is numerical unit conversion. For exact calendar ages, calculate
+directly from the original dates in the unit you need.
 
 ## 5. Round ages
 
-These functions retain the age class and unit:
+Rounding retains the age class and unit:
+
 ```{r}
 round(x)          # 2, 6, 10 years: R uses ties-to-even rounding
 round(x, digits = 1)
@@ -98,6 +106,9 @@ abs(x)            # Unchanged because ages are nonnegative
 ```
 
 ## 6. Calculate summaries
+
+Summarize the stored age values:
+
 ```{r}
 mean(x)    # About 6.166667 years
 median(x)  # 5.75 years
@@ -106,7 +117,8 @@ max(x)     # 10.5 years
 range(x)   # 2.25 and 10.5 years
 ```
 
-For missing values:
+When values are missing, choose whether to omit them:
+
 ```{r}
 y <- age(c(2.5, NA, 7), "year")
 
@@ -120,7 +132,8 @@ y + 1                   # Missing values remain missing
 
 ## 7. Compare and sort ages
 
-Compare ages expressed in matching units:
+Use matching units when comparing ages:
+
 ```{r}
 x > age(5, "year")
 # FALSE TRUE TRUE
@@ -133,6 +146,9 @@ sort(x, decreasing = TRUE)
 ```
 
 ## 8. Classify ages into named groups
+
+Define the intervals and give them names before assigning ages:
+
 ```{r}
 groups <- age_interval(
   by = c(0, 5, 18, Inf),
@@ -148,16 +164,20 @@ categorize_age(
 # Under 5, 5 to under 18, 5 to under 18, 18 and older
 ```
 
-Intervals include the lower boundary and exclude the upper boundary. Exactly
-5 therefore belongs in the second group.
+The lower boundary is included and the upper boundary excluded, so age
+5 belongs to the second group.
 
-Arithmetic results can be classified directly:
+You can also classify an arithmetic result directly:
+
 ```{r}
 categorize_age(age(4.5, "year") + 0.5, by = groups)
 # 5 to under 18
 ```
 
 ## 9. Create and inspect a reusable scheme
+
+Keep the interval definition in a scheme when you need to reuse it:
+
 ```{r}
 scheme <- age_scheme(
   groups,
@@ -179,6 +199,9 @@ age_schemes()            # Available built-in schemes
 ```
 
 ## 10. Compare interval coverage
+
+Inspect how the two sets of intervals overlap:
+
 ```{r}
 a <- age_interval(0, 18, unit = "year")
 b <- age_interval(5, 25, unit = "year")
@@ -198,7 +221,9 @@ compare_age_intervals(a, operation = "width")
 
 ## Currently unsupported arithmetic
 
-These expressions intentionally error (uncomment individually to try them):
+The following expressions intentionally produce errors. Uncomment one at
+a time to try them:
+
 ```{r}
 # x - x
 # 10 - x
@@ -210,5 +235,5 @@ These expressions intentionally error (uncomment individually to try them):
 # age(1, "year") - 2  # Would produce a negative age
 ```
 
-For calculations outside the supported age contract, explicitly extract
-numbers. For example, `as.numeric(x) * 2` returns plain numeric values.
+For calculations outside the supported age operations, extract the numbers
+explicitly. For example, `as.numeric(x) * 2` returns plain numeric values.

@@ -1,0 +1,996 @@
+---
+title: "08. Creating and using reusable age schemes"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{08. Creating and using reusable age schemes}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+
+
+Use an `agecraft_scheme` to keep interval definitions with their identifier,
+purpose, provenance, and validation rules. Store the scheme once and reuse
+it across observations. It is a scalar S3 metadata object containing an
+`agecraft_interval` vector.
+
+Schemes inherit from `agecraft_scheme` and `agecraft_interval_scheme`.
+The shared parent supports citation, overlap inspection, and validated
+replacement. Identify age schemes with `is_age_scheme()`.
+
+The [scheme class reference](../reference/age_scheme.html) and `?age_scheme`
+cover inspection, formatting, citation export, editing rules, and ancestry.
+
+## A user-defined five-year partition
+
+An interval includes its lower bound and excludes its upper bound:
+`[0,5)` contains ages below 5, including 4.9. The default
+`allow_overlap = FALSE` rejects overlaps; `allow_overlap = TRUE` permits
+them. Completeness is assessed separately against the effective domain.
+A partition is both complete and nonoverlapping.
+
+
+``` r
+cuts <- c(seq(0, 85, by = 5), Inf)
+g <- age_interval(by = cuts, unit = "year")
+names(g) <- as.character(g)
+five_year <- age_scheme(
+  g, id = "example_five_year", name = "Illustrative five-year bands",
+  purpose = "Example population tabulation"
+)
+five_year
+#> <age_scheme: example_five_year > Illustrative five-year bands
+#> Allow overlap: FALSE | Unit: year | Groups: 18 | Verified: FALSE
+#> <age_interval (year) [18]>
+#>  [1] 0-4   5-9   10-14 15-19 20-24 25-29 30-34 35-39 40-44 45-49 50-54 55-59
+#> [13] 60-64 65-69 70-74 75-79 80-84 85+
+summary(five_year)
+#> <age_scheme summary: example_five_year > Illustrative five-year bands
+#> allow_overlap: FALSE
+#> unit: year
+#> n_groups: 18
+#> domain: 0, Inf
+#> domain_inferred: TRUE
+#> complete: TRUE
+#> overlaps: FALSE
+#> purpose: Example population tabulation
+#> provenance: unknown
+#> source: unknown
+#> reference: unknown
+#> version: unknown
+#> publication_date: unknown
+#> verified: FALSE
+#> notes: unknown
+#> Uncovered domain intervals:
+#> <iv<double>[0]>
+head(as.data.frame(five_year))
+#>           scheme_id group_index label start end unit
+#> 1 example_five_year           1   0-4     0   5 year
+#> 2 example_five_year           2   5-9     5  10 year
+#> 3 example_five_year           3 10-14    10  15 year
+#> 4 example_five_year           4 15-19    15  20 year
+#> 5 example_five_year           5 20-24    20  25 year
+#> 6 example_five_year           6 25-29    25  30 year
+```
+
+Without an explicit domain, the smallest interval start and largest end
+define the coverage to check. Here that span is `[0, Inf)`.
+The summary reports it in `summary(five_year)$domain`, with
+`domain_inferred` set to TRUE. Its `complete` field is TRUE when no gaps
+remain within that domain, even if the intervals overlap. This is the
+scheme summary's sole completeness result.
+
+Inference cannot detect omitted ages outside the interval span. Bands
+covering `[18,65)` are complete over their own span but do not cover all
+ages. Declare the intended domain to test that broader coverage:
+
+
+``` r
+adult_bands <- age_interval(by = c(18, 40, 65), unit = "year")
+names(adult_bands) <- c("18-39", "40-64")
+adult_only <- age_scheme(adult_bands, "adults", "Adult bands")
+all_ages <- age_scheme(adult_bands, "all_ages", "Intended all-age coverage",
+                       domain = c(0, Inf))
+#> Warning in age_scheme(adult_bands, "all_ages", "Intended all-age coverage", : Scheme does not completely cover its explicit domain. Uncovered: [0, 18), [65,
+#> Inf). Use warn_incomplete = FALSE for intentional gaps.
+summary(adult_only)$complete # TRUE
+#> [1] TRUE
+summary(all_ages)$complete  # FALSE
+#> [1] FALSE
+summary(all_ages)$gaps
+#> <iv<double>[2]>
+#> [1] [0, 18)   [65, Inf)
+```
+
+With `domain = NULL`, interval edits also update the inferred domain.
+An explicit domain stays fixed until you change it. Completeness is
+read-only and recalculated after edits. To require full coverage, choose
+the intended domain and use `stopifnot(isTRUE(summary(all_ages)$complete))`.
+The last example would fail because it omits ages outside its bands.
+
+The explicit all-age domain above produces a warning identifying `[0, 18)` and
+`[65, Inf)` as uncovered. Use `warn_incomplete = FALSE` when these omissions are
+intentional. With `domain = NULL`, Agecraft assumes the supplied outer bounds
+are intentional: internal gaps appear in the summary but do not produce this
+coverage warning. Intervals extending outside an explicit domain still error.
+
+An overlapping classification also warns by default. Set
+`warn_overlap = FALSE` to acknowledge intentional overlap. The controls are
+independent and default to TRUE. They do not change interval boundaries,
+completeness, or the error for overlaps under `allow_overlap = FALSE`.
+Their preferences stay with the scheme through edits and serialization.
+Edits warn for changed overlapping bounds or changed gaps in an explicit domain;
+descriptive edits, inspection, and classification remain quiet. Raw interval construction and concatenation do not issue these diagnostics.
+
+`provenance` identifies the issuer and geographic context, for example
+`"Example County Health Department, Texas, USA"`. `source` gives the citation,
+including a table or page locator when useful. `reference` holds the URL or
+DOI, `version` identifies the edition, and `publication_date` preserves the
+known date precision, such as `"2025"` or `"2025-06"`. These are optional;
+unknown values remain NULL. `verified` records the creator's attestation.
+Use `notes` for additional explanation and consequential boundary assumptions.
+
+
+``` r
+a <- age(c(0, 4.9, 5, 84.9, 85, NA), unit = "year")
+categorize_age(a, by = five_year)
+#> <age_group (year) [6]>
+#> [1] 0-4   0-4   5-9   80-84 85+   <NA>
+#> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85+
+categorize_age(a, by = five_year, output = "interval")
+#> <age_interval (year) [6]>
+#> [1] 0-4   0-4   5-9   80-84 85+   <NA>
+```
+
+Classification uses stored fractions even when an `agecraft_age` prints
+as completed units. Plain numbers have no declared unit. Give known year
+values their unit with `age(x, unit = "year")`; schemes will not assume
+it. Explicit conversion controls and approximation guards still apply.
+
+## Classifying directly from dates
+
+Use `categorize_age_from_dates()` to go directly from birth and reference
+dates to assignments. It calculates fractional ages in the scheme's unit
+and applies the classification rules of `categorize_age()`. Use
+`categorize_age()` when you already have ages or want to keep them for
+other calculations.
+
+
+``` r
+# Synthetic birth dates, classified at a common reporting date.
+births <- as.Date(c("2020-02-29", "2000-01-01", NA))
+categorize_age_from_dates(births, as.Date("2021-02-28"), by = five_year)
+#> <age_group (year) [3]>
+#> [1] 0-4   20-24 <NA>
+#> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85+
+
+# Each birth can instead have its own corresponding event date.
+events <- as.Date(c("2021-03-01", "2020-01-01", "2020-01-01"))
+from_dates <- categorize_age_from_dates(births, events, by = five_year)
+from_ages <- categorize_age(
+  calculate_age(births, events, unit = "year"), by = five_year
+)
+stopifnot(identical(from_dates, from_ages))
+from_dates
+#> <age_group (year) [3]>
+#> [1] 0-4   20-24 <NA>
+#> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85+
+```
+
+Supply the reference date explicitly; it has no default of today. A single
+reference date is recycled. Corresponding date vectors are paired without
+expansion to every combination. Missing dates give missing assignments.
+Years and months use calendar anniversaries. For February 29 births,
+`leap_day = "feb28"` selects February 28 in non-leap years instead of the
+default March 1. Date-times follow the time-zone and elapsed-time rules
+of `calculate_age()`.
+
+Supply a scheme or interval vector as the grouping definition. A definition
+with units supplies the calculation unit; unitless intervals need an
+explicit `unit`. A conflicting unit is rejected, avoiding approximate
+calendar conversion. Request matched intervals with `output = "interval"`.
+For intentional single-assignment overlap resolution, choose
+`multiple = "first"` or `"last"`. Unmatched-age and reversed-date options
+also apply.
+
+## Units on category factors
+
+The `units` attribute on a `categorize_age()` factor records the original
+observation unit, normalized to a supported name. The intervals themselves
+record the boundary units. For example, hour-based ages can match
+day-based bands:
+
+
+``` r
+day_groups <- age_interval(by = c(0, 1, Inf), unit = "day")
+names(day_groups) <- c("Under one day", "One day or older")
+day_scheme <- age_scheme(day_groups, "example_days", "Illustrative day bands")
+hours <- age(c(12, 36, NA), unit = "hour")
+result <- categorize_age(hours, by = day_scheme)
+result
+#> <age_group (day) [3]>
+#> [1] Under one day    One day or older <NA>
+#> Levels: Under one day < One day or older
+units(hours)  # Observation hours
+#> $numerator
+#> [1] "h"
+#>
+#> $denominator
+#> character(0)
+#>
+#> attr(,"class")
+#> [1] "symbolic_units"
+units(result) # Category-definition days
+#> $numerator
+#> [1] "d"
+#>
+#> $denominator
+#> character(0)
+#>
+#> attr(,"class")
+#> [1] "symbolic_units"
+age_intervals(day_scheme) # boundaries remain in days
+#> <age_interval (day) [2]>
+#> [1] 0  1+
+categorize_age(hours, by = day_scheme, output = "interval") # matched day intervals
+#> <age_interval (day) [3]>
+#> [1] 0    1+   <NA>
+```
+
+`convert_units = "age_to_group"` compares in days here; `"group_to_age"`
+compares in hours. Both retain `"hour"` on the factor. The scheme's intervals
+define the category boundaries and units regardless of conversion direction.
+Factor codes identify categories and cannot be interpreted as ages or
+time quantities. Ordinary factor operations can discard the unit attribute,
+so it is unsuitable as a complete or durable provenance record. Retain the scheme
+or request interval output when boundaries and units are needed.
+`classify_age_scheme()` likewise returns its `group` column in scheme units.
+
+## Valid unit-bearing observations
+
+An age must carry one supported simple time unit: second, minute, hour, day,
+week, month or year. Common aliases, including the `units` representations
+`s`, `min`, `h` and `d`, are accepted. Plain numeric observations can be given
+a known meaning explicitly with `age(x, unit = "year")`; `age()` and numeric
+`as_age()` default to years. A `units` object already expresses a quantity and
+must have a valid time unit before it can be converted or classified.
+
+`as_age()`, `categorize_age()` and `classify_age_scheme()` reject
+compound expressions such as `year/day`, squared units such as `year^2`, inverse
+units such as `1/day`, dimensionless quantities (including time ratios), and
+non-time quantities such as meters or kilograms. Unsupported time units such as
+milliseconds must first be explicitly converted with `units` to a supported
+simple unit. Validation checks the whole stored expression before extracting numbers or
+accepting matching units. Missing values and empty vectors do not
+exempt their units from validation. Neither an explicit target unit nor
+`allow_approx = TRUE` overrides the dimensional requirement.
+
+
+``` r
+x <- units::set_units(c(0.5, 5, NA), "year")
+categorize_age(x, by = five_year)
+#> <age_group (year) [3]>
+#> [1] 0-4  5-9  <NA>
+#> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85+
+# categorize_age(units::set_units(0.5, "year/day"), by = five_year)
+# errors: an age must have a supported simple time unit
+```
+
+## Floating-point boundaries
+
+Ages are stored as double-precision numbers. Conversion can round them,
+even between elapsed-time units with exact scale relationships. Extremely
+close to a boundary, converting observations to group units may therefore
+give a different assignment from converting boundaries to observation
+units. The backend used here gives this example:
+
+
+``` r
+g <- age_interval(by = c(0, 11, Inf), unit = "second")
+names(g) <- c("Under eleven", "Eleven or more")
+seconds <- age_scheme(g, "seconds", "Second categories")
+x <- as_age(age(11, unit = "second"), unit = "day")
+sprintf("%.17g", as.numeric(as_age(x, unit = "second")))
+#> [1] "10.999999999999998"
+# "10.999999999999998"
+classify_age_scheme(x, seconds, convert_units = "age_to_group")$label
+#> [1] "Under eleven"
+# "Under eleven"
+classify_age_scheme(x, seconds, convert_units = "group_to_age")$label
+#> [1] "Eleven or more"
+# "Eleven or more"
+```
+
+In the first calculation, the converted observation is below 11 seconds.
+In the second, the converted boundary equals the stored day value.
+The same floating-point effect applies to `categorize_age()`. Matching
+still uses exact half-open `[start, end)` rules in its coordinates;
+there is no tolerance or snapping of nearby values.
+
+For precise boundary classification, keep observations and definitions
+in consistent units. The setting `convert_units = "none"` rejects unit
+mismatches and prevents conversion during classification. It cannot
+restore lost precision: converting `x` back to seconds still gives less
+than 11 on this backend. Supplying `age(11, unit = "second")` directly
+with `"none"` includes it in "Eleven or more". See `?age` for the shared
+precision policy. Calendar approximation raises a separate issue.
+
+## Calendar conversion and exact classification
+
+A fractional year measures progress between birthdays; a fractional month
+measures progress between monthly anniversaries. Multiplying the year
+coordinate by twelve does not generally recover the month coordinate
+calculated from the dates.
+
+Month/year conversion requires `allow_approx = TRUE` in `as_age()`,
+`categorize_age()`, and `classify_age_scheme()`. The same permission is
+required between either calendar unit and elapsed-time units. This applies
+whether you convert observations or boundaries, using
+`convert_units = "age_to_group"` or `"group_to_age"`. Matching units and
+conversions among elapsed-time units retain their usual behavior.
+
+
+``` r
+birth <- as.Date("2021-02-01")
+reference <- as.Date("2021-03-01")
+months <- calculate_age(birth, reference, unit = "month")
+years <- calculate_age(birth, reference, unit = "year")
+g <- age_interval(by = c(0, 1, Inf), unit = "month")
+names(g) <- c("Under one month", "One month or older")
+monthly <- age_scheme(g, "example_monthly", "Illustrative monthly bands")
+as.numeric(months) # 1 calendar month
+#> [1] 1
+as.numeric(as_age(years, "month", allow_approx = TRUE)) # about 0.921
+#> [1] 0.9205479
+classify_age_scheme(months, monthly)$label # One month or older
+#> [1] "One month or older"
+# classify_age_scheme(years, monthly) errors: conversion needs original dates
+classify_age_scheme(years, monthly, allow_approx = TRUE)$label # Under one month
+#> [1] "Under one month"
+```
+
+The setting `allow_approx = TRUE` permits numerical unit-factor conversion.
+It cannot recalculate calendar age, and near a boundary the result can
+differ from an age calculated directly in the target unit. For exact
+calendar classification, use the original birth and reference dates to
+calculate in the scheme's unit.
+
+An `agecraft_age` stores only values and a unit; it cannot recover those
+dates. The safeguard also applies to `units` inputs whose calculation
+basis is unknown. Existing month/year conversion calls need explicit
+permission when numerical conversion is intended.
+
+## Mixed-unit bands without retaining birth dates
+
+A duration-based scheme can describe newborn bands in days, infant bands
+in months, and later bands in years. Use `mixed_age_scheme()` to preserve
+the source units and a conversion policy alongside normalized day
+intervals. The pediatric bands below are illustrative, without official
+reporting authority.
+
+
+``` r
+pediatric_bands <- data.frame(
+  start = c(0, 28, 6, 1),
+  end = c(28, 6, 1, Inf),
+  start_unit = c("day", "day", "month", "year"),
+  end_unit = c("day", "month", "year", "year"),
+  label = c("Neonatal", "Young infant", "Older infant", "One year and older")
+)
+pediatric <- mixed_age_scheme(
+  pediatric_bands,
+  id = "example_pediatric",
+  name = "Illustrative pediatric duration bands",
+  domain = c(0, Inf)
+)
+pediatric
+#> <mixed_age_scheme: example_pediatric > Illustrative pediatric duration bands
+#> Policy: fixed_duration | Coordinate: day | Groups: 4
+#>  start end start_unit end_unit              label
+#>      0  28        day      day           Neonatal
+#>     28   6        day    month       Young infant
+#>      6   1      month     year       Older infant
+#>      1 Inf       year     year One year and older
+```
+
+Each band includes its lower bound and excludes its upper bound.
+The declared domain uses normalized days. Inspect the original bands,
+normalized intervals, and saved conversion assumptions:
+
+
+``` r
+pediatric$bands
+#>   start end start_unit end_unit              label
+#> 1     0  28        day      day           Neonatal
+#> 2    28   6        day    month       Young infant
+#> 3     6   1      month     year       Older infant
+#> 4     1 Inf       year     year One year and older
+as.data.frame(pediatric)
+#>           scheme_id group_index              label    start      end unit
+#> 1 example_pediatric           1           Neonatal   0.0000  28.0000  day
+#> 2 example_pediatric           2       Young infant  28.0000 182.6211  day
+#> 3 example_pediatric           3       Older infant 182.6211 365.2422  day
+#> 4 example_pediatric           4 One year and older 365.2422      Inf  day
+#>   original_start original_end original_start_unit original_end_unit
+#> 1              0           28                 day               day
+#> 2             28            6                 day             month
+#> 3              6            1               month              year
+#> 4              1          Inf                year              year
+pediatric$conversion_rules
+#> $policy
+#> [1] "fixed_duration"
+#>
+#> $unit
+#> [1] "day"
+#>
+#> $factors
+#>       second       minute         hour          day         week        month
+#> 1.157407e-05 6.944444e-04 4.166667e-02 1.000000e+00 7.000000e+00 3.043685e+01
+#>         year
+#> 3.652422e+02
+#>
+#> $provider
+#> [1] "units"
+#>
+#> $provider_version
+#> [1] "1.0.1"
+pediatric$conversion_rules$factors[c("month", "year")]
+#>     month      year
+#>  30.43685 365.24220
+```
+
+On this backend, the default factors from `units` are about 30.43685 days
+per month and 365.24220 days per year. The scheme saves these factors,
+their provider, and its version, and reuses them after serialization.
+They describe fixed durations, not calendar anniversaries.
+
+Creating a mixed-unit scheme explicitly chooses this policy. The ordinary
+`age_scheme()` conversion safeguards still apply as described above.
+Retrieve normalized day intervals with `age_intervals(pediatric)` and
+coverage, provenance, and conversion metadata with `summary(pediatric)`.
+
+### Retain elapsed-day ages
+
+While the dates are available, calculate elapsed-day ages before discarding
+them. These synthetic observations include day 28, which begins the second
+band, and day 180, which will show the effect of changing the month rule.
+
+
+``` r
+birth_date <- as.Date("2025-01-01") + 0:4
+reference_date <- birth_date + c(7, 28, 180, 200, 400)
+elapsed_ages <- calculate_age(birth_date, reference_date, unit = "day")
+rm(birth_date, reference_date)
+
+assigned <- categorize_age(elapsed_ages, by = pediatric, convert_units = "none")
+as.character(assigned)
+#> [1] "Neonatal"           "Young infant"       "Young infant"
+#> [4] "Older infant"       "One year and older"
+```
+
+The assignments are Neonatal, Young infant, Young infant, Older infant,
+and One year and older. These retained ages can be classified without birth
+dates. The setting `convert_units = "none"` keeps the observations and
+intervals in days.
+
+Keeping only categories would lose the detail needed for arbitrary later
+schemes. Elapsed days, in turn, cannot recover exact calendar-month or
+calendar-year ages without the dates.
+
+### Change the conversion rules
+
+Suppose a reporting convention defines a month as 30 days and a year as
+360 days. Copy the scheme and replace the rules, recording the local
+convention explicitly:
+
+
+``` r
+pediatric_30_360 <- pediatric
+rules <- pediatric$conversion_rules
+rules$factors["month"] <- 30
+rules$factors["year"] <- 360
+rules$provider <- "Local convention"
+rules$provider_version <- "1"
+pediatric_30_360$conversion_rules <- rules
+
+data.frame(
+  age_days = as.numeric(elapsed_ages),
+  original = as.character(assigned),
+  revised = as.character(categorize_age(
+    elapsed_ages, by = pediatric_30_360, convert_units = "none"
+  ))
+)
+#>   age_days           original            revised
+#> 1        7           Neonatal           Neonatal
+#> 2       28       Young infant       Young infant
+#> 3      180       Young infant       Older infant
+#> 4      200       Older infant       Older infant
+#> 5      400 One year and older One year and older
+```
+
+Day 180 moves from Young infant to Older infant because six months now
+equals 180 days, which belongs to the later band. The original scheme
+stays unchanged. Replacing the rules validates the candidate, rebuilds
+the day intervals, recalculates coverage, and records ancestry in
+`pediatric_30_360$derived_from`.
+
+Edit source `bands` or `conversion_rules`; normalized mixed-scheme
+intervals cannot be replaced directly.
+
+### Save inputs for later classification
+
+Save the elapsed ages with the chosen scheme. A temporary file keeps this
+example runnable without writing to a personal directory. For an analysis
+archive, choose an RDS path:
+
+
+``` r
+classification_file <- tempfile("agecraft-classification-", fileext = ".rds")
+saveRDS(
+  list(ages = elapsed_ages, scheme = pediatric_30_360),
+  classification_file
+)
+
+saved_inputs <- readRDS(classification_file)
+later_assigned <- categorize_age(
+  saved_inputs$ages, by = saved_inputs$scheme, convert_units = "none"
+)
+as.character(later_assigned)
+#> [1] "Neonatal"           "Young infant"       "Older infant"
+#> [4] "Older infant"       "One year and older"
+unlink(classification_file)
+```
+
+The restored scheme retains factors, source bands, and provenance.
+The saved list contains no birth or reference dates. Assignments keep
+normalized interval definitions but lose the full conversion policy,
+so save the scheme with the inputs or results. See `?mixed_age_scheme`
+for the rule metadata and editing contract.
+
+## An overlapping classification
+
+These invented bands illustrate overlapping membership. They have no
+WHO, CDC, or clinical authority.
+
+
+``` r
+g <- age_interval(c(10, 15, 10), c(20, 25, 25), unit = "year")
+names(g) <- c("Example A", "Example B", "Example C")
+overlapping <- age_scheme(
+  g, id = "example_overlap", name = "Illustrative overlapping bands",
+  allow_overlap = TRUE, domain = c(10, 25), warn_overlap = FALSE,
+  notes = "Invented example; not an authoritative life-stage definition"
+)
+classify_age_scheme(age(c(12, 17, 24, 30, NA), unit = "year"), overlapping)
+#> Warning in classify_age_scheme(age(c(12, 17, 24, 30, NA), unit = "year"), : 1 non-missing age observation has no matching category. 1 outside the domain; 0
+#> within the domain in coverage gaps.
+#> ✖ Indices: 4.
+#> ℹ Review the category bounds and units; set options(agecraft.classify.unmatched
+#>   = "allow") for intentional unmatched values.
+#>   observation       scheme_id group_index     label    status group
+#> 1           1 example_overlap           1 Example A   matched 10-19
+#> 2           1 example_overlap           3 Example C   matched 10-24
+#> 3           2 example_overlap           1 Example A   matched 10-19
+#> 4           2 example_overlap           2 Example B   matched 15-24
+#> 5           2 example_overlap           3 Example C   matched 10-24
+#> 6           3 example_overlap           2 Example B   matched 15-24
+#> 7           3 example_overlap           3 Example C   matched 10-24
+#> 8           4 example_overlap          NA      <NA> unmatched  <NA>
+#> 9           5 example_overlap          NA      <NA>   missing  <NA>
+```
+
+Each table row represents a membership. The `observation` column gives
+the original input position and `group_index` the original group position.
+Missing and unmatched ages have distinct statuses, with one placeholder
+row each.
+The `group` column contains matched intervals in the scheme's original units.
+Interval-valued observations match only if fully contained in a category.
+
+`getOption("agecraft.classify.unmatched", "warn")` controls diagnostics for
+present observations without a match in this table and in `categorize_age()`.
+The default is one warning per call reporting their count;
+use `options(agecraft.classify.unmatched = "allow")` to opt out or `"error"`
+for strict classification. Missing inputs are
+excluded, and overlapping memberships are not unmatched observations.
+
+Warnings distinguish ages outside the effective domain from unclassified ages
+within it. A declared scheme domain is used when supplied; otherwise the
+enclosing interval span is inferred. For numeric ages, within-domain failures
+are coverage gaps. Interval observations can also cross adjacent categories
+without fitting any single category, even when coverage is complete.
+
+
+``` r
+diagnostic_bands <- age_interval(c(10, 20), c(15, 25), unit = "year")
+names(diagnostic_bands) <- c("First", "Second")
+diagnostic_scheme <- age_scheme(
+  diagnostic_bands, "diagnostics", "Illustrative incomplete definition",
+  domain = c(0, 30), warn_incomplete = FALSE
+)
+# 5 and 17 are in gaps in the explicit domain; 30 is outside [0,30).
+# The missing observation does not contribute to the warning.
+classify_age_scheme(age(c(5, 12, 17, 30, NA)), diagnostic_scheme)
+#> Warning in classify_age_scheme(age(c(5, 12, 17, 30, NA)), diagnostic_scheme): 3 non-missing age observations have no matching category. 1 outside the domain;
+#> 2 within the domain in coverage gaps.
+#> ✖ Indices: 1, 3, 4.
+#> ℹ Review the category bounds and units; set options(agecraft.classify.unmatched
+#>   = "allow") for intentional unmatched values.
+#>   observation   scheme_id group_index label    status group
+#> 1           1 diagnostics          NA  <NA> unmatched  <NA>
+#> 2           2 diagnostics           1 First   matched 10-14
+#> 3           3 diagnostics          NA  <NA> unmatched  <NA>
+#> 4           4 diagnostics          NA  <NA> unmatched  <NA>
+#> 5           5 diagnostics          NA  <NA>   missing  <NA>
+```
+
+The warning controls reporting, not assignments. The table still identifies
+`matched`, `missing`, and `unmatched` observations. Multiple memberships have
+multiple matched rows; single-assignment classification errors by default when
+an age matches more than one category. Use the option above for strict handling of unmatched observations.
+
+`categorize_age()` errors on multiple matches by default. An explicit
+`multiple = "first"` or `"last"` selects one match in sorted interval order.
+Overlapping categories cannot be summed as if they were mutually exclusive
+population bands. A crosswalk also cannot determine how counts in a broad band
+should be split into finer bands without additional data or assumptions.
+
+### Identical intervals with different labels
+
+An overlapping classification can use identical intervals for distinct semantic
+categories. The following labels are illustrative, not authoritative definitions.
+Every scheme requires unique, nonblank labels. Identical intervals are
+allowed here, provided their labels differ. Bare `agecraft_interval` vectors retain
+their more permissive naming rules.
+
+
+``` r
+g <- age_interval(c(0, 0), c(5, 5), unit = "year")
+names(g) <- c("Early childhood", "Preschool age")
+s <- age_scheme(
+  intervals = g, id = "example", name = "Illustrative shared age range",
+  allow_overlap = TRUE, domain = c(0, 5)
+)
+#> Warning in age_scheme(intervals = g, id = "example", name = "Illustrative shared age range", : Scheme intervals overlap; categories are not mutually exclusive. Use
+#> warn_overlap = FALSE for intentional overlap.
+classify_age_scheme(age(c(2, 5), unit = "year"), s)
+#> Warning in classify_age_scheme(age(c(2, 5), unit = "year"), s): 1 non-missing age observation has no matching category. 1 outside the domain; 0
+#> within the domain in coverage gaps.
+#> ✖ Indices: 2.
+#> ℹ Review the category bounds and units; set options(agecraft.classify.unmatched
+#>   = "allow") for intentional unmatched values.
+#>   observation scheme_id group_index           label    status group
+#> 1           1   example           1 Early childhood   matched   0-4
+#> 2           1   example           2   Preschool age   matched   0-4
+#> 3           2   example          NA            <NA> unmatched  <NA>
+```
+
+Age 2 has two memberships, carrying the original labels and indices 1 and
+2. Age 5 matches neither interval because both use `[0,5)`. Completeness
+covers only the declared domain. Repeated intervals cannot extend coverage
+or fill a gap.
+
+Disallowing overlap rejects the identical intervals:
+
+
+``` r
+age_scheme(g, "example_partition", "Invalid partition", allow_overlap = FALSE)
+#> Error in `age_scheme()`:
+#> ! intervals must not overlap when allow_overlap is FALSE
+```
+
+For a single assignment, choose how to resolve multiple matches:
+
+
+``` r
+categorize_age(age(2, unit = "year"), by = s)
+#> Error in `categorize_age()`:
+#> ! 1 age observation(s) match more than one group in the intervals
+#>   argument
+#> ✖ Indices: 1.
+#> ℹ Choose multiple = "first" or "last", or use classify_age_scheme() for all
+#>   memberships.
+```
+
+
+``` r
+categorize_age(age(2, unit = "year"), by = s, multiple = "first") # Early childhood
+#> <age_group (year) [1]>
+#> [1] Early childhood
+#> Levels: Early childhood < Preschool age
+categorize_age(age(2, unit = "year"), by = s, multiple = "last")  # Preschool age
+#> <age_group (year) [1]>
+#> [1] Preschool age
+#> Levels: Early childhood < Preschool age
+```
+
+The output of `classify_age_scheme()` follows original category order.
+The function `categorize_age()` resolves matches in interval order. In
+this example, exact ties keep the displayed order in the current
+implementation; that is neither a semantic ranking nor an additional
+ordering guarantee. Factor output can retain both levels but assigns
+one category per observation. Use the long table to keep all memberships.
+
+## Choose and share a registry
+
+A registry is a named list of complete schemes. The bundled registry
+contains fourteen. Each key matches its scheme's machine-readable `id`;
+`name` supplies a display title. Retrieve the list with `age_schemes()`
+or one scheme by ID with `get_age_scheme()`:
+
+
+``` r
+names(age_schemes())
+#>  [1] "cdc_ilinet_2025"
+#>  [2] "tx_dshs_reportable_disease_2022"
+#>  [3] "cdc_wonder_population_5yr_county_v2024"
+#>  [4] "cdc_wonder_population_10yr_state_v2024"
+#>  [5] "cdc_nndss_annual_2016_2022"
+#>  [6] "agecraft_broad_age_60plus_v1"
+#>  [7] "agecraft_educational_stage_v1"
+#>  [8] "agecraft_covid_v1"
+#>  [9] "cdc_wonder_population_5yr_state_v2024"
+#> [10] "cdc_nssp_respnet_2026"
+#> [11] "epa_childhood_exposure_2005"
+#> [12] "national_academies_dri_2019"
+#> [13] "diaz_health_data_2021"
+#> [14] "who_world_standard_2001"
+schemes <- age_schemes()
+ili <- schemes$cdc_ilinet_2025
+categorize_age(age(c(2, 15, 40, 70), unit = "year"), by = ili)
+#> <age_group (year) [4]>
+#> [1] 0–4   5–24  25–49 65+
+#> Levels: 0–4 < 5–24 < 25–49 < 50–64 < 65+
+ili$source
+#> [1] "Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet."
+ili$notes
+#> [1] "The cited methodology describes the 2025-2026 season. It does not establish a 2024-2025 source edition or the first use of these bands."
+```
+
+The list supports IDE completion after `schemes$`. Each object carries
+its identity, purpose, intervals, provenance, citation, edition, publication
+date, attestation, and notes, without a separate metadata table.
+
+EPA stops at 252 months; the other bundled schemes extend to infinity.
+Coordinates may be years, months, or days. The Diaz proposal uses exact
+neonatal day cuts and fixed 365-day years thereafter. Read the notes before
+applying any scheme.
+
+To share schemes, save a complete named list. The external file supplies
+the whole registry, including local additions. Discovery functions read
+the file selected by `agecraft.schemes_file` on each call.
+
+
+``` r
+registry_file <- tempfile(fileext = ".rds")
+saveRDS(schemes, registry_file)
+previous <- options(agecraft.schemes_file = registry_file)
+get_age_scheme("cdc_ilinet_2025")
+#> <age_scheme: cdc_ilinet_2025 > CDC ILINet Age Groups
+#> Allow overlap: FALSE | Unit: year | Groups: 5 | Verified: TRUE
+#> <age_interval (year) [5]>
+#> [1] 0-4   5-24  25-49 50-64 65+
+options(previous)
+unlink(registry_file)
+```
+
+For a network share, use its path in the option, for example
+`options(agecraft.schemes_file = "/shared/age-schemes.rds")`.
+Set the option to NULL to use the bundled registry. Invalid files or scheme
+keys error. A local list remains a snapshot; editing it does not update the shared
+file. When publishing changes, write a temporary file
+in the same directory and rename it into place when the storage system
+supports atomic replacement, avoiding partial reads.
+
+See [Choosing age groups](v07-age_scheme_selection.html) for the definitions,
+purposes, primary references and qualifications of the bundled schemes.
+
+## Inspecting and changing a definition
+
+Use `age_intervals()` for intervals, `units()` for their coordinate unit,
+`format()` for one concise description, `summary()` for coverage and provenance,
+and `as.data.frame()` for an inspection table. Its `scheme_metadata` attribute
+can be discarded by ordinary data-frame operations.
+
+Schemes follow R copy-on-modify rules. Editing a retrieved copy leaves
+the local original and package catalog unchanged:
+
+
+``` r
+original <- get_age_scheme("cdc_ilinet_2025")
+modified <- original
+names(modified$intervals)[1] <- "Revised youngest category"
+modified$id                         # cdc_ilinet_2025_derived
+#> [1] "cdc_ilinet_2025_derived"
+modified$verified                   # FALSE
+#> [1] FALSE
+modified$derived_from               # original ID, version and source information
+#> $id
+#> [1] "cdc_ilinet_2025"
+#>
+#> $version
+#> [1] "2025-12-02; 2025-2026 season"
+#>
+#> $source
+#> [1] "Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet."
+#>
+#> $provenance
+#> [1] "Centers for Disease Control and Prevention; United States"
+#>
+#> $reference
+#> [1] "https://www.cdc.gov/fluview/overview/"
+#>
+#> $publication_date
+#> [1] "2025-12-02"
+names(original$intervals)[1]            # original category label
+#> [1] "0–4"
+modified$name <- "My reporting title" # descriptive: no new derivative
+```
+
+Substantive edits change bounds, units, category labels or their order,
+overlap policy, or domain. Completeness is calculated from the definition.
+Labels carry meaning even when their bounds match. The first edit captures `derived_from`; later edits keep
+that ancestry unchanged. Reverting a definition does not restore verification.
+Valid title, purpose, notes and cosmetic display-symbol changes preserve status.
+Assigning an identical substantive definition is a no-op for provenance.
+
+The current ID receives an `_derived` suffix on the first substantive edit and
+the current version is cleared, while the original version remains in
+`derived_from`. IDs are local, predictable names, not globally unique; assign a
+distinct local ID if needed. Identity or asserted-source edits (ID, version,
+source, provenance or reference) also capture first ancestry and clear current
+verification. Explicitly supplied IDs/versions are retained; the current ID must
+remain distinct from the ancestor's ID. Source and citation fields retained on
+a derivative are attribution, not a claim that the changed definition was
+published or verified. A separate later `verified = TRUE` is an explicit caller
+claim, requiring source, reference and version; the package does not verify it.
+
+Use `$<-`, `[[<-` or `[<-` for edits. Changing intervals recalculates
+coverage automatically:
+
+
+``` r
+partial <- original
+partial$intervals <- original$intervals[1:2]
+#> Warning in `$<-.agecraft_scheme`(`*tmp*`, intervals, value = structure(list(: Scheme does not completely cover its explicit domain. Uncovered: [25, Inf). Use
+#> warn_incomplete = FALSE for intentional gaps.
+summary(partial)$complete # FALSE
+#> [1] FALSE
+```
+
+Each assignment must leave a valid scheme. If an edit would contradict
+the current domain or overlap policy, make the related changes as a batch. `[[<-` accepts one exact field name or position and rejects recursive
+indices. `derived_from` cannot be replaced through the ordinary setters.
+Optional metadata can be cleared with NULL without deleting its schema field.
+
+Removing the class with `unclass()` or rebuilding an object arbitrarily
+bypasses automatic tracking. Schemes do not store definition snapshots,
+timestamps, or a full edit history.
+Structural validation checks actual interval metadata and ancestry shape; it
+cannot prove source authenticity or detect valid changes made through such
+bypasses. Built-in external verification applies only to the documented source
+and edition; local derivatives require their own source assessment.
+
+## Optional mudnester catalogue imports
+
+Install `mudnester` separately to use its public catalogue. Imports preserve
+numeric coordinates, labels and their order, including known inconsistencies.
+Use `agecraft::age_schemes()` for the bundled registry and
+`mudnester::list_age_schemes()` for the external catalogue.
+
+
+``` r
+catalogue <- agecraft::mudnester_catalogue()
+scheme <- agecraft::import_mudnester_scheme("abs_5yr")
+agecraft::categorize_age(agecraft::age(c(0, 4.9, 5), unit = "year"), by = scheme)
+catalogue[catalogue$scheme == "abs_5yr", ]
+scheme$verified # FALSE, even for non-illustrative upstream definitions
+```
+
+Save the companion table alongside the imported scheme: it preserves `scheme`,
+`family`, `focus_tags`, `source`, `source_url`, `last_checked`, `is_illustrative`,
+and the installed `package_version`, plus `imported_id` and a list of `issues`.
+The table describes the installed catalogue; it cannot retrieve historical
+imports or edits. The package snapshot is not the external guidance edition; the latter
+remains unknown (`scheme$version` is NULL). Missing source information stays
+missing. Neither a check date, a non-illustrative flag, nor an organization-like
+identifier independently verifies guidance. Catalogue definitions are copyright
+2026 Nicolas Smoll, Sunshine Coast Hospital and Health Service, under MIT;
+see [mudnester](https://github.com/nrsmoll/mudnester) and its LICENSE.
+
+Every import warns about applicability, with additional diagnostics in the
+companion table and scheme notes. Version 0.7.8 includes COVID-19 severity labels
+that disagree with numeric boundaries, UNICEF's `"0-1"` label on `[0,1)`, and an
+approximate `28/365.25`-year neonatal boundary. Imports preserve these inconsistencies and do not convert year
+coordinates into exact elapsed days. Some definitions are
+illustrative or have no source URL. Catch-all categories may extend beyond a
+scheme's substantive scope, and age-only guidance may collapse risk distinctions.
+Numerical completeness over `[0, Inf)` does not establish clinical applicability
+or eligibility. Review the actual guidance before applying it. Any correction
+belongs in a separately identified local derivative, using ordinary scheme edits
+and their existing ancestry tracking.
+
+## Inspect and reference the scheme used
+
+Inspect the provenance for your analysis plan and export the reference
+with standard generics. You can also access summary fields directly.
+
+
+``` r
+s <- get_age_scheme("cdc_ilinet_2025")
+summary(s)
+#> <age_scheme summary: cdc_ilinet_2025 > CDC ILINet Age Groups
+#> allow_overlap: FALSE
+#> unit: year
+#> n_groups: 5
+#> domain: 0, Inf
+#> domain_inferred: FALSE
+#> complete: TRUE
+#> overlaps: FALSE
+#> purpose: Outpatient influenza-like illness surveillance
+#> provenance: Centers for Disease Control and Prevention; United States
+#> source: Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet.
+#> reference: https://www.cdc.gov/fluview/overview/
+#> version: 2025-12-02; 2025-2026 season
+#> publication_date: 2025-12-02
+#> verified: TRUE
+#> notes: The cited methodology describes the 2025-2026 season. It does not establish a 2024-2025 source edition or the first use of these bands.
+#> Uncovered domain intervals:
+#> <iv<double>[0]>
+summary(s)$source
+#> [1] "Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet."
+utils::toBibtex(s)
+#> @Misc{cdc_ilinet_2025,
+#>   title = {CDC ILINet Age Groups},
+#>   howpublished = {Centers for Disease Control and Prevention; United States: Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet.},
+#>   year = {2025},
+#>   url = {https://www.cdc.gov/fluview/overview/},
+#>   note = {Scheme ID: cdc_ilinet_2025; Source: Centers for Disease Control and Prevention. (2025-12-02). U.S. Influenza Surveillance: Purpose and Methods. Outpatient Illness Surveillance - ILINet.; Reference: https://www.cdc.gov/fluview/overview/; Version: 2025-12-02; 2025-2026 season; Source verification claimed: TRUE; publication_date: 2025-12-02; purpose: Outpatient influenza-like illness surveillance; notes: The cited methodology describes the 2025-2026 season. It does not establish a 2024-2025 source edition or the first use of these bands.},
+#> }
+```
+
+BibTeX export identifies the current scheme, its source, edition,
+verification claim, and any ancestor. It omits unknown publication years
+and does not interpret version strings as dates. Derivatives are labeled
+as adapted from the recorded ancestor. Summary and citation export cannot
+independently verify a source.
+
+## Keep definitions intact in table workflows
+
+Use `vctrs::vec_rbind()` or `dplyr::bind_rows()` to combine rows containing
+ages or categories. These check units and category definitions. Matching
+labels alone cannot establish that category columns describe the same
+intervals.
+
+
+``` r
+assignments <- data.frame(id = seq_along(from_dates), category = from_dates)
+combined <- vctrs::vec_rbind(assignments[1, , drop = FALSE],
+                            assignments[-1, , drop = FALSE])
+stopifnot(identical(combined$category, from_dates))
+
+# An ordinary boundary table for tools that cannot store interval records.
+definition_table <- as.data.frame(five_year)[c("label", "start", "end", "unit")]
+head(definition_table)
+#>   label start end unit
+#> 1   0-4     0   5 year
+#> 2   5-9     5  10 year
+#> 3 10-14    10  15 year
+#> 4 15-19    15  20 year
+#> 5 20-24    20  25 year
+#> 6 25-29    25  30 year
+```
+
+Base factor row binding can discard category metadata. Direct data.table
+binding can strip the `agecraft_group` class and definitions even when
+levels match, or copy the first age unit without rejecting incompatible
+units. Numeric age and category subsetting was checked independently of
+interval columns; that check does not establish safe binding behavior.
+
+The tested data.table workflow does not support raw `agecraft_interval`
+records as native columns. Use a boundary table such as `definition_table`
+and keep `five_year` separately. Plain bounds support inspection but do
+not reconstruct the original interval object or its provenance.

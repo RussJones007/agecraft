@@ -1,0 +1,234 @@
+---
+title: "06. Working with assigned age groups"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{06. Working with assigned age groups}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(agecraft)
+```
+
+Assigning ages to age groups lets you count and compare observations. To
+interpret a label such as "5 through 9", you also need its boundaries.
+In Agecraft, an `agecraft_interval` defines the boundaries of each age group.
+An `agecraft_group` keeps each observation's assignment with those definitions.
+
+This vignette follows synthetic observations through classification,
+subsetting, relabeling, and combination. It explains how bounds determine
+membership, why subsetting retains unused age groups, and which definitions
+can be combined. You will also see when a change requires reclassification
+from the original ages.
+
+Assignments retain neither exact ages nor scheme provenance. Keep those
+separately when you need them. The [group class reference](../reference/age_group.html)
+details subsetting, unused age groups, relabeling, and metadata preservation.
+[The interval class reference](../reference/age_interval.html) explains
+conversion to ordinary factors and endpoint tables.
+
+## Assign observations to age groups
+
+Suppose you need counts by age group. Each row below is a synthetic
+observation with an identifier and an age in years. The age groups illustrate
+a reporting choice; they are not an external standard.
+
+```{r observations}
+records <- data.frame(
+  id = paste0("A", 1:5),
+  age = age(c(2, 5, 8, 12, NA), unit = "year")
+)
+intervals <- age_interval(by = c(0, 5, 10, Inf), unit = "year")
+records$group <- categorize_age(records$age, by = intervals)
+records
+```
+
+Each assignment belongs to the age in the same row. Keeping both columns
+lets you check membership and reclassify if the intervals change. Record A5
+has a missing age and therefore a missing assignment.
+
+## Inspect labels and their boundaries
+
+```{r definitions}
+class(records$group)
+age_intervals(records$group)
+```
+
+An `agecraft_group` is an ordered factor with one interval per level.
+Integer codes identify age groups, not numeric ages. The levels follow
+chronological interval order.
+
+The intervals `[0, 5)` and `[5, 10)` include their lower bounds and exclude
+their upper bounds. A2 is exactly 5, so it belongs to the second interval.
+The final `Inf` extends the third interval from age 10 onward. See
+`help("age_interval")` for constructing intervals.
+
+An assignment can also be missing when an observed age falls outside the
+intervals. Temporarily restrict coverage to ages below 10 to see both causes:
+
+```{r incomplete-coverage}
+under_ten <- age_interval(by = c(0, 5, 10), unit = "year")
+data.frame(
+  id = records$id,
+  age = records$age,
+  group = categorize_age(records$age, by = under_ten)
+)
+```
+
+A4, aged 12, lies outside these intervals; A5 has no observed age.
+Both receive `NA`, so the assignments alone cannot distinguish the causes.
+Missingness is not an age group.
+
+## Subset records and retain reporting age groups
+
+Return to the original three age groups and select the first three records.
+None belongs to the oldest age group:
+
+```{r subset-records}
+selected <- records[1:3, ]
+table(selected$group)
+age_intervals(selected$group)
+```
+
+The oldest age group still appears, with a count of zero. Keeping unused levels
+lets reports for different subsets share the same age groups.
+
+To retain only age groups observed in this subset, drop unused levels
+explicitly:
+
+```{r drop-unused}
+observed_groups <- droplevels(selected$group)
+levels(observed_groups)
+age_intervals(observed_groups)
+```
+
+The call to `droplevels()` removes unused levels and their interval
+definitions together. This changes which age groups remain available
+for later reports and combination.
+
+## Relabel age groups without changing membership
+
+Give the original assignments descriptive labels while keeping their
+boundaries:
+
+```{r relabel}
+renamed <- records$group
+levels(renamed) <- c("Under 5", "5 through 9", "10 and older")
+renamed
+names(age_intervals(renamed))
+age_intervals(renamed)
+```
+
+The interval names follow the new labels. Bounds and membership stay the
+same. Labels must be unique and nonblank; implicit merging and reordering
+of levels are rejected.
+
+For different boundaries, create new intervals and classify `records$age`
+again. The original ages are needed because an assignment does not record
+where an observation falls within its interval.
+
+## Combine batches with compatible definitions
+
+When two more observations arrive, classify them with the same definition
+before combining the batches:
+
+```{r combine-batches}
+new_records <- data.frame(
+  id = c("B1", "B2"),
+  age = age(c(4, 10), unit = "year")
+)
+new_records$group <- categorize_age(new_records$age, by = intervals)
+all_records <- vctrs::vec_rbind(records, new_records)
+all_records
+table(all_records$group, useNA = "ifany")
+```
+
+The combined table counts both batches and shows missing assignments
+separately. Combination requires matching chronological bounds, labels,
+and definition units. Identical labels alone are insufficient. The
+relabeled vector cannot be combined directly with the original assignments,
+and the definition reduced by `droplevels()` no longer matches the full one.
+
+Use `vctrs::vec_rbind()` to preserve group definitions when binding records.
+Base `rbind.data.frame()` can rebuild factor columns and lose the subclass
+and definitions. To combine group vectors alone, use
+`c(records$group, new_records$group)` with compatible definitions.
+
+## Convert to ordinary factors when needed
+
+For a display that needs another age group order, convert a copy to an
+ordinary factor before changing its levels:
+
+```{r ordinary-factor}
+plot_groups <- generics::as.factor(all_records$group)
+plot_groups <- factor(plot_groups, levels = rev(levels(plot_groups)))
+levels(plot_groups)
+class(plot_groups)
+```
+
+The copy has no interval definitions. Keep `all_records$group` for
+operations that need the connection between labels and bounds.
+
+The explicit `generics::as.ordered()` conversion also removes group
+metadata and returns an ordinary ordered factor. Base `as.factor()` and
+`as.ordered()` leave existing factor subclasses unchanged. Use the
+`generics` conversions when you need to remove the subclass, and convert
+all inputs before combining groups with ordinary factors or character
+vectors.
+
+## Understand the units of the definition
+
+So far, ages and intervals have both used years. When units differ,
+classification can convert observations to the definition's unit.
+For example, an infant report might group ages recorded in days into
+age groups whose intervals are defined in weeks:
+
+```{r definition-units}
+weekly_intervals <- age_interval(by = c(0, 1, Inf), unit = "week")
+infant_groups <- categorize_age(age(c(3, 8), unit = "day"), by = weekly_intervals)
+infant_groups
+age_intervals(infant_groups)
+units(infant_groups) # Definition weeks, rather than original observation days
+```
+
+Three days is less than one week; eight days belongs to `[1, Inf)` weeks.
+The retrieved intervals use weeks. When their unit is unspecified,
+definitions inherit the observation unit. Explicit units make the scale
+clear when definitions are reused.
+
+Days and weeks are elapsed-time units. Conversions involving calendar
+months or years require `allow_approx = TRUE`. For exact calendar
+classification, calculate from the original dates in the definition's
+unit. See `help("categorize_age")` for conversion controls and outputs.
+
+The legacy `units` attribute records the observation unit, days here,
+which can differ from the boundary unit. Combining compatible groups
+whose observation units differ drops that attribute. Their definition
+units must still match.
+
+## Reconstruct saved objects from earlier versions
+
+Older versions used `agecraft_group` for interval records. Rebuild those
+with `age_interval()`. Reconstruct saved `age_category` assignments with
+`age_group(labels, intervals)`, using their labels and rebuilt definitions.
+Changing the class attribute alone does not validate an object. The
+[class naming migration guide](https://github.com/RussJones007/agecraft/blob/main/docs/age_class_naming_migration.md)
+provides reconstruction examples.
+
+## Carry definitions forward
+
+Subsetting, relabeling, and compatible combination preserve the meaning
+of assigned age groups. Keep original ages for reclassification and a separate
+scheme for identity and provenance. Group counts describe the observed
+records; rates also need compatible population denominators.
+
+[Understanding ages, intervals, groups, and schemes](v03-classes.html) explains
+the representations together. [Creating and using reusable age schemes](v08-age-schemes.html)
+shows how to document purpose and provenance. For the full interfaces,
+use `help("age_group")` and `help("categorize_age")`.

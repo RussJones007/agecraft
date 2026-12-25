@@ -1,0 +1,247 @@
+---
+title: "09. Comparing age intervals"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{09. Comparing age intervals}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(agecraft)
+```
+
+Sometimes an age is known only as a range. A historical record may give
+an approximate age, or a survey may publish grouped counts. Before
+comparing sources with different ranges, establish which ages they share
+and what conclusions that overlap supports.
+
+Interval comparisons can test whether records agree, relate reporting
+groups, distinguish definite from possible membership, and locate gaps.
+They also describe possible age differences when exact ages are unknown.
+This vignette develops those uses through historical-record, survey, and
+study examples. All reporting bands are illustrative.
+
+Overlap alone cannot tell you how to divide a group's population count
+among narrower groups. The examples keep that limitation separate from
+what the boundaries establish.
+
+Completed-age labels follow the usual agecraft convention. The range
+`20-24` starts at the twentieth birthday and ends just before the
+twenty-fifth, including ages such as 24.8 years. Supply paired bounds of
+20 and 25 to construct it. All comparisons below use years; ages compared
+across people or records must refer to the same date.
+
+## Find the ages shared by two records
+
+Suppose historical records place someone in `20-24` and `23-27` on
+January 1, 1900. Their intersection gives the ages consistent with both:
+
+```{r genealogy}
+record_a <- age_interval(20, 25, unit = "year")
+record_b <- age_interval(23, 28, unit = "year")
+compare_age_intervals(record_a, record_b)
+```
+
+The shared range, `23-24`, narrows the possible age without establishing
+an exact value. Both records must refer to the same date. Agecraft does
+not shift ranges between reference dates or infer a birth-date range.
+
+A third record reports `30-34`. It shares no ages with `20-24`, so those
+two records conflict under the shared-date assumption.
+
+```{r conflicting-records}
+record_c <- age_interval(30, 35, unit = "year")
+compare_age_intervals(record_a, record_c, keep_empty = TRUE)
+```
+
+The status `empty` means the ranges have no overlap; `missing` means
+comparison evidence is unavailable. By default, both are omitted.
+Use `keep_empty = TRUE` to retain and distinguish them. A missing interval
+has both endpoints missing.
+
+## Compare different reporting groups
+
+Suppose Survey A uses `0-17` and `18-64`, while Survey B uses `0-4`,
+`5-24`, and `25-64`. A crosswalk identifies shared ages for each
+overlapping pair of source groups:
+
+```{r surveys}
+survey_a <- age_interval(c(0, 18), c(18, 65), unit = "year")
+survey_b <- age_interval(c(0, 5, 25), c(5, 25, 65), unit = "year")
+compare_age_intervals(survey_a, survey_b)
+```
+
+The shared ranges are `0-4`, `5-17`, `18-24`, and `25-64`. Each row
+keeps source-group identifiers and labels so you can trace its bounds.
+Crosswalks are the default result from `compare_age_intervals()`, or you
+can request `operation = "crosswalk"` explicitly.
+
+The adjacent groups `0-17` and `18-64` meet at the eighteenth birthday
+without overlapping. Exactly 18 belongs to the second group.
+
+## Distinguish definite and possible membership
+
+An observation reported as `17-18` crosses Survey A's boundary at 18.
+Either category is possible, but neither is certain. Definite membership
+requires the whole reported range to fit inside a category; possible
+membership requires some overlap.
+
+```{r uncertain-membership}
+reported <- age_interval(17, 19, unit = "year")
+compare_age_intervals(reported, survey_a, operation = "membership")
+compare_age_intervals(reported, survey_a, operation = "membership",
+                      membership = "possible")
+```
+
+Both categories are possible matches and neither is definite.
+To flag multiple possible matches, set `ambiguous = "warn"` or
+`ambiguous = "error"`. The session option
+`options(agecraft.compare.ambiguous = "warn")` or `"error"` supplies a
+default. The default is otherwise `"allow"`, and an explicit `ambiguous`
+argument overrides it. This also controls unresolved ordering comparisons.
+
+Single-category classification requires a definite match for an interval
+observation. The same range therefore receives a missing assignment:
+
+```{r uncertain-classification}
+categorize_age(reported, by = survey_a, output = "interval")
+```
+
+The unmatched interval triggers a warning by default. Set
+`options(agecraft.classify.unmatched = "allow")` to return it silently,
+or `"error"` to stop. Missing input intervals do not trigger this diagnostic.
+
+Here the report lacks enough precision for the categories. The age report
+itself is present. An age group also cannot establish a birth cohort
+without a reference date and calendar assumptions.
+
+## Check which ages a study covers
+
+A study includes `18-64`, but published data use `15-24`, `25-54`, and
+`55-74`. A crosswalk finds the parts relevant to the study:
+
+```{r study-coverage}
+study <- age_interval(18, 65, unit = "year")
+published <- age_interval(c(15, 25, 55), c(25, 55, 75), unit = "year")
+compare_age_intervals(study, published)
+```
+
+The relevant ranges are `18-24`, `25-54`, and `55-64`. Knowing these
+bounds cannot tell us how many people in `15-24` are aged `18-24`.
+That requires finer data or an explicit allocation assumption.
+
+To remove the middle published group from the study ages, request a
+difference:
+
+```{r study-difference}
+compare_age_intervals(study, published[2], operation = "difference")
+compare_age_intervals(study, operation = "width")
+```
+
+Removing `25-54` leaves `18-24` and `55-64`, separated by a gap.
+The original interval spans 47 years, from the lower bound of 18 to the
+upper bound of 65. This width measures an age range, not a population
+count or an exact elapsed-day duration.
+
+## Determine whether grouped data can be combined exactly
+
+Suppose a report needs bands 0–9 and 10–17, but its population denominators
+come in five-year bands. Shared ages are only part of the question.
+We also need to check whether whole source bands reproduce each target
+without gaps or double-counting.
+
+```{r exact-mapping}
+population_bands <- c("0-4", "5-9", "10-14", "15-19")
+report_bands <- c("0-9", "10-17")
+
+mapping <- map_age_intervals(population_bands, report_bands, unit = "year")
+mapping$mapping[, c("target_label", "source_indices", "status")]
+mapping$mapping$uncovered[[2]]
+```
+
+Source positions 1 and 2 together reproduce the 0–9 target. The 10–17
+target cannot be reproduced because ages 15–17 lie within the broader
+15–19 source band. The uncovered interval shows what wholly contained
+sources fail to cover; those ages may still exist in the original data.
+A denominator for 10–17 needs additional information.
+
+A source may also contain both detailed bands and a published total.
+These offer alternative ways to form a target:
+
+```{r ambiguous-mapping}
+alternatives <- map_age_intervals(
+  c(population_bands, "0-9"), "0-9", unit = "year"
+)
+alternatives$mapping[, c("exact_derivable", "source_indices", "status")]
+```
+
+The target is exactly derivable in two ways: use the published 0–9 band
+or combine the two five-year bands. Agecraft reports the ambiguity without
+choosing. Assess which values are appropriate and comparable before using
+them. Even an exact interval mapping does not justify summing rates,
+percentages, medians, or overlapping targets.
+
+See `?map_age_intervals` for the result structure and unit rules.
+It also accepts interval objects and age schemes.
+
+## Describe possible age differences
+
+If one person is aged `20-24` and another `40-44` on the same date,
+the second is more than 15 but less than 25 years older:
+
+```{r genealogy-gap}
+older_relative <- age_interval(40, 45, unit = "year")
+compare_age_intervals(record_a, older_relative, operation = "age_gap")
+```
+
+The limits describe the second person's age minus the first's.
+Neither endpoint can be reached: the first age is below 25 and the
+second below 45. These limits use possible fractional ages.
+
+Overlapping ranges can also leave age order unresolved. Consider two
+household members reported as `30-34` and `32-36` at the same survey date:
+
+```{r household}
+person_a <- age_interval(c(30, NA), c(35, NA), unit = "year")
+person_b <- age_interval(32, 37, unit = "year")
+compare_age_intervals(person_a, person_b, operation = "age_gap")
+compare_age_intervals(person_a, person_b, operation = "ordering")
+```
+
+For the observed pair, the second-minus-first difference lies strictly
+between -3 and 7 years. Negative values mean the second person is younger;
+positive values mean older. Since either is possible, the records cannot
+establish age order. The missing range in `person_a` yields missing gap
+bounds because that comparison lacks evidence.
+
+## Choose between group comparisons and overall coverage
+
+Use crosswalks to retain relationships between individual groups.
+For combined coverage, use `operation = "intersection"`, `"union"`, or
+`"difference"`. Intersection keeps shared ages, union keeps ages in either
+input, and difference keeps ages in the first input outside the second.
+
+```{r combined-coverage}
+compare_age_intervals(survey_a, survey_b, operation = "intersection")
+```
+
+Both surveys cover `0-64`, so their overall intersection is one interval.
+The earlier crosswalk returned four shared ranges because it retained
+source-group identities. Overall coverage operations merge adjacent ranges
+while keeping genuine gaps.
+
+Comparison requires matching units and performs no automatic conversion.
+Fractional bounds are preserved without rounding; an infinite upper bound
+leaves the range open-ended. Fractional intervals may print in mathematical
+notation when a completed-age label would mislead. Every interval includes
+its lower bound and excludes its upper bound.
+
+Choose the operation for the conclusion you need: shared ages, possible
+membership, remaining coverage, or age-difference limits. Save source
+definitions and reference dates with the results to preserve their context.

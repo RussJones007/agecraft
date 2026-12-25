@@ -1,0 +1,459 @@
+---
+title: "07. Choosing age groups for an analysis"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{07. Choosing age groups for an analysis}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(agecraft)
+```
+
+Age group boundaries determine which differences a summary preserves and
+which it combines. Choose them for the question you need to answer, the
+precision your data support, and the comparisons you intend to make.
+
+This vignette examines how much childhood detail to retain in a report of
+pertussis incidence. You will compare three schemes, see what pooling
+conceals, and document a choice. It assumes familiarity with R data frames,
+age values, and intervals; [Understanding agecraft classes](v03-classes.html)
+introduces those concepts.
+
+## Built-in classification catalog
+
+The fourteen schemes below serve different reporting purposes. All are
+nonoverlapping and complete within their declared domain. EPA covers
+birth to less than 21 years; the others cover nonnegative ages. Inspect
+`unit` and the scheme notes before classifying: coordinates may be years,
+months, or days. A completed-year category a–b becomes `[a, b+1)` years.
+Unknown age is missing information, not a numeric interval.
+
+EPA and DRI use months to preserve infant boundaries. The Diaz et al.
+proposal uses days, with exact neonatal cuts and a fixed 365-day year
+approximation for later ages. That approximation differs from calendar
+birthday classification and from the units package's conversion.
+Supply ages in the documented coordinate. For exact calendar boundaries,
+construct a definition suited to the context.
+
+```r
+schemes <- age_schemes()
+names(schemes)
+chosen <- get_age_scheme("tx_dshs_reportable_disease_2022")
+as.data.frame(chosen)
+chosen$notes
+```
+
+The bundled registry is a named list at
+`system.file("extdata", "age-schemes.rds", package = "agecraft")`.
+Each scheme records its citation, provenance, edition, publication date
+where known, verification attestation, and notes. Retrieve the list with
+`age_schemes()`:
+
+```r
+schemes <- age_schemes()
+schemes$epa_childhood_exposure_2005
+```
+
+To share a registry, save the complete named list with `saveRDS()` and set
+`options(agecraft.schemes_file = "/shared/path/age-schemes.rds")`.
+This file supplies the entire registry. Each call reads it afresh, while
+a list already assigned in R remains a snapshot. Set the option to NULL
+to return to the bundled registry.
+
+### Authoritative external classifications
+
+**CDC ILINet Age Groups** (`cdc_ilinet_2025`)
+
+Age groups used by the U.S. Outpatient Influenza-like Illness Surveillance Network. Purpose: Outpatient influenza-like illness surveillance.
+
+Categories: 0–4; 5–24; 25–49; 50–64; 65+.
+
+Source: [U.S. Influenza Surveillance: Purpose and Methods](https://www.cdc.gov/fluview/overview/), 2025-12-02; 2025-2026 season. Locator: Outpatient Illness Surveillance - ILINet. Effective scope: 2025-2026 season.
+
+The cited methodology describes the 2025-2026 season. It does not establish a 2024-2025 source edition or the first use of these bands.
+
+**Texas Reportable Disease Age Groups** (`tx_dshs_reportable_disease_2022`)
+
+Age groups used by Texas DSHS to report age-specific rates of reportable diseases. Purpose: Reportable disease surveillance and age-specific disease rates.
+
+Categories: Under 1; 1–4; 5–9; 10–14; 15–19; 20–29; 30–39; 40–49; 50–59; 60+.
+
+Source: [Reported Disease Rates by Age Group - Texas, 2022](https://www.dshs.texas.gov/sites/default/files/IDCU/data/annual/2000s/2022/Table-V-Reported-Diseases-by-Age-Group-Rates-2022.pdf), 2022. Locator: Table V, page 1, disease column headings; page 2, footnotes. Effective scope: 2022 reporting year.
+
+The table uses <1 for the infant category. Publication date not established; 2022 is the reporting year. TOTAL is excluded.
+
+**CDC WONDER County Population (5-Year)** (`cdc_wonder_population_5yr_county_v2024`)
+
+Five-year age groups used in CDC WONDER county population estimates, with an open-ended category beginning at age 85. Purpose: County population estimates and age-specific population denominators.
+
+Categories: 0–4; 5–9; 10–14; 15–19; 20–24; 25–29; 30–34; 35–39; 40–44; 45–49; 50–54; 55–59; 60–64; 65–69; 70–74; 75–79; 80–84; 85+.
+
+Source: [Single Race Population Estimates, United States, 2010-2024](https://wonder.cdc.gov/wonder/help/single-race.html), Vintage 2024. Locator: Age Groups - county-level five-year groups; Data Source Information - Vintage 2024. Effective scope: 2020-2024 estimates (Vintage 2024).
+
+The documentation covers multiple vintages; Vintage 2024 estimates were released June 26, 2025. The terminal group begins at age 85.
+
+**CDC WONDER State Population (10-Year)** (`cdc_wonder_population_10yr_state_v2024`)
+
+Ten-year age groups used in CDC WONDER state population estimates, with separate infant and early childhood categories. Purpose: State population estimates and age-specific population denominators.
+
+Categories: Under 1; 1–4; 5–14; 15–24; 25–34; 35–44; 45–54; 55–64; 65–74; 75–84; 85+.
+
+Source: [Single Race Population Estimates, United States, 2010-2024](https://wonder.cdc.gov/wonder/help/single-race.html), Vintage 2024. Locator: Age Groups - state-level ten-year groups; Data Source Information - Vintage 2024. Effective scope: 2020-2024 estimates (Vintage 2024).
+
+The documentation covers multiple vintages; Vintage 2024 estimates were released June 26, 2025. The terminal group begins at age 85.
+
+**CDC NNDSS Annual Age Groups** (`cdc_nndss_annual_2016_2022`)
+
+Age groups used in annual reporting of nationally notifiable diseases. Purpose: Annual national notifiable disease surveillance reporting.
+
+Categories: Under 1; 1–4; 5–14; 15–24; 25–39; 40–64; 65+.
+
+Source: [National Notifiable Diseases Surveillance System - CDC WONDER documentation](https://wonder.cdc.gov/wonder/help/nndss.html), 2016-2022 reporting period. Locator: Age section; Year Reported section; Annual Summary Data heading. Effective scope: 2016-2022 reporting years.
+
+Unknown age is not a numeric age interval. The current page heading covers 2016-2023, while Year Reported sections still say 2016-2022. This scheme deliberately identifies only the requested 2016-2022 reporting period. Publication date not established.
+
+**CDC WONDER State Population (5-Year)** (`cdc_wonder_population_5yr_state_v2024`)
+
+Five-year age groups used in CDC WONDER state population estimates, including a separate infant category. Purpose: State population estimates and age-specific population denominators.
+
+Categories: Under 1; 1–4; 5–9; 10–14; 15–19; 20–24; 25–29; 30–34; 35–39; 40–44; 45–49; 50–54; 55–59; 60–64; 65–69; 70–74; 75–79; 80–84; 85+.
+
+Source: [Single Race Population Estimates, United States, 2010-2024](https://wonder.cdc.gov/wonder/help/single-race.html), Vintage 2024. Locator: Age Groups - state-level five-year groups; Data Source Information - Vintage 2024. Effective scope: 2020-2024 estimates (Vintage 2024).
+
+The documentation covers multiple vintages; Vintage 2024 estimates were released June 26, 2025. The state five-year code 55-59 has the contradictory source label 54 TO 59 YEARS. Agecraft uses 55-59, consistent with the code and five-year sequence; the source typo is not used as a boundary.
+
+**CDC Respiratory Surveillance Age Groups** (`cdc_nssp_respnet_2026`)
+
+Standardized age groups used in CDC respiratory disease emergency department and hospitalization surveillance. Purpose: Respiratory disease emergency department and hospitalization surveillance.
+
+Categories: Under 1; 1–4; 5–17; 18–49; 50–64; 65+.
+
+Source: [Respiratory Illnesses - Release Notes and Frequently Asked Questions](https://www.cdc.gov/respiratory-viruses/data/faqs.html), 2026-01-16 release. Locator: January 16, 2026 release - Change in Age Group Reporting for Emergency Department Visit (NSSP) and Hospitalization (RESP-NET) Data. Effective scope: Effective January 16, 2026.
+
+Program-specific reporting groups; not a universal ESSENCE age classification. The page is dated December 11, 2026; the cited release entry is dated January 16, 2026.
+
+### Additional published classifications
+
+**EPA Childhood Exposure Age Groups** (`epa_childhood_exposure_2005`)
+
+Purpose: Assess childhood environmental exposures using developmental differences in feeding, mobility, mouthing behavior and physiology.
+
+Categories: Birth to <1 month; 1 to <3 months; 3 to <6 months; 6 to <12 months; 1 to <2 years; 2 to <3 years; 3 to <6 years; 6 to <11 years; 11 to <16 years; 16 to <21 years.
+
+Coordinate unit: `month`. Normalization: Single month coordinate: year boundaries multiplied by 12. Domain [0,252) months; no adult category appended. Calendar month/year conversion remains subject to the existing approximation policy.
+
+Source: [Guidance on Selecting Age Groups for Monitoring and Assessing Childhood Exposures to Environmental Contaminants](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=2000D2JZ.TXT), EPA/630/P-03/003F; November 2005. Locator: Table 4, printed page 13; rationale on pages 11-14.
+
+Recommended starting groups for exposure assessment; justify splitting, combining or excluding groups. Not a universal toxicity classification.
+
+**National Academies DRI Life-Stage Age Groups** (`national_academies_dri_2019`)
+
+Purpose: Group ages for nutrient intake assessment and dietary planning across growth and adult life stages.
+
+Categories: Birth to <6 months; 6 to <12 months; 1–3 years; 4–8 years; 9–13 years; 14–18 years; 19–30 years; 31–50 years; 51–70 years; 71+ years.
+
+Coordinate unit: `month`. Normalization: Infant labels 0–6 and 7–12 months denote two six-month periods, normalized to [0,6) and [6,12) months. See https://www.ncbi.nlm.nih.gov/books/NBK56072/ and https://www.ncbi.nlm.nih.gov/books/NBK208878/. Completed-year endpoints advance by one year and are multiplied by 12; >70 becomes [852,Inf) months.
+
+Source: [Dietary Reference Intakes for Sodium and Potassium (2019), Appendix J: Dietary Reference Intakes Summary Tables](https://www.ncbi.nlm.nih.gov/sites/books/NBK545442/?report=printable), 2019 summary tables. Locator: Appendix J, life-stage rows; DRI Calcium and Vitamin D (2011), Introduction, Life Stage Groups.
+
+Age dimension only: sex, pregnancy and lactation strata and nutrient recommendation values are not encoded. Infant labels are normalized explicitly rather than interpreted as completed-month bands.
+
+**Diaz et al. Standardised Health Data Age Groups** (`diaz_health_data_2021`)
+
+Purpose: Disaggregate health data across the life course using finer neonatal groups and five-year older-age groups.
+
+Categories: 0–6 days; 7–27 days; 28–364 days; 1–4 years; 5–9 years; 10–14 years; 15–19 years; 20–24 years; 25–29 years; 30–34 years; 35–39 years; 40–44 years; 45–49 years; 50–54 years; 55–59 years; 60–64 years; 65–69 years; 70–74 years; 75–79 years; 80–84 years; 85–89 years; 90–94 years; 95–99 years; 100+ years.
+
+Coordinate unit: `day`. Normalization: Single day coordinate: exact cuts at 7, 28 and 365 days. Later year boundaries use an explicit fixed 365-day year approximation, not calendar birthdays. Supply ages in this coordinate; automatic unit conversion does not implement this normalization.
+
+Source: [A call for standardised age-disaggregated health data](https://doi.org/10.1016/S2666-7568(21)00115-X), 2021; corrected July 9, 2021. Locator: Table, pages e440-e441; 24-group recommendation on e439; corrected author-hosted PDF https://drvchandramouli.com/wp-content/uploads/2021/10/PIIS266675682100115X.pdf.
+
+Published proposal by the authors, not an adopted WHO institutional standard. Table wording older than 100 is normalized to 100+ to follow 95–99 without a gap. Figures aggregate older ages at 85+; the catalog follows the table. For exact calendar-year classification from dates, construct a context-specific scheme; this numeric approximation can differ around birthdays.
+
+**WHO World Standard Population Age Groups (2001)** (`who_world_standard_2001`)
+
+Purpose: Define age bands for international age-standardized rate comparisons using the 2001 world standard.
+
+Categories: 0–4; 5–9; 10–14; 15–19; 20–24; 25–29; 30–34; 35–39; 40–44; 45–49; 50–54; 55–59; 60–64; 65–69; 70–74; 75–79; 80–84; 85–89; 90–94; 95–99; 100+.
+
+Coordinate unit: `year`. Normalization: Completed-age ranges a-b become [a,b+1) years; 100+ becomes [100,Inf). Full Table 4 specification, not the collapsed 85+ comparison in Table 1.
+
+Source: [Age Standardization of Rates: A New WHO Standard](https://cdn.who.int/media/docs/default-source/gho-documents/global-health-estimates/gpe_discussion_paper_series_paper31_2001_age_standardization_rates.pdf), 2001; GPE Discussion Paper 31. Locator: Table 4, printed page 12; Summary, printed page 2.
+
+Age intervals only; standard-population weights are not included. The standard is based on the average world population for 2000-2025. Does not assert that this edition remains the latest standard.
+
+### Agecraft-defined classifications
+
+**Broad Age Groups (60+)** (`agecraft_broad_age_60plus_v1`)
+
+Broad age categories with separate infant and early childhood groups and an open-ended category beginning at age 60. Purpose: Aggregated age reporting, particularly when broader categories are desirable.
+
+Categories: Under 1; 1–4; 5–9; 10–19; 20–39; 40–59; 60+.
+
+Provenance: Agecraft. Version: 1. External verification is not asserted.
+
+No authoritative external specification established.
+
+**Educational Stage Age Groups** (`agecraft_educational_stage_v1`)
+
+Age categories approximating educational stages during childhood and young adulthood, followed by broader adult age groups. Purpose: Age-based approximation of educational stages and adult demographic reporting.
+
+Categories: 0–4; 5–10; 11–13; 14–18; 19–23; 24–29; 30–39; 40–49; 50–59; 60–69; 70+.
+
+Provenance: Agecraft. Version: 1. External verification is not asserted.
+
+These categories do not represent official grade assignments or school enrollment classifications. No authoritative external specification established.
+
+**COVID-19 Age Groups** (`agecraft_covid_v1`)
+
+Age categories for COVID-19 reporting that distinguish pediatric age groups and broader adult age groups. Purpose: COVID-19 surveillance and descriptive reporting.
+
+Categories: 0–4; 5–11; 12–17; 18–19; 20–29; 30–39; 40–49; 50–59; 60–69; 70+.
+
+Provenance: Agecraft. Version: 1. External verification is not asserted.
+
+This is not an official CDC COVID-19 reporting scheme. No authoritative external specification established.
+
+### Construct regular bands for your analysis
+
+Construct regular bands of the width you need, and choose where the
+open-ended category starts:
+
+```{r regular-scheme}
+regular <- age_interval(by = 10, upper = 90, unit = "year")
+names(regular) <- as.character(regular)
+regular_scheme <- age_scheme(regular, "analysis_ten_year", "Analysis ten-year bands",
+                             domain = c(0, Inf), purpose = "Population description")
+summary(regular_scheme)
+```
+
+These bands are choices for your analysis and have no external source
+attribution.
+
+## Start with the question
+
+A population description and a study of vaccination timeliness may need
+different boundaries. Establish the measure and comparison first.
+
+| Task | What should determine the boundaries? |
+| --- | --- |
+| Disease surveillance | Age-related occurrence, exposure, and the reporting question |
+| Vaccination coverage | The age by which receipt is assessed and the eligible cohort |
+| Population description | The demographic structure and detail needed for comparison |
+| Age adjustment | Compatible age-specific rates and standard-population weights |
+
+CDC's archived [surveillance guidance][cdc-surveillance] describes a childhood
+pattern of under 1, 1–4, 5–9, 10–14, 15–19, and 20+. It is historical teaching
+guidance, not a current universal reporting requirement or vaccination
+schedule. The [CDC pertussis teaching example][cdc-pertussis] shows why
+separating infants from children aged 1–4 can matter.
+
+## Preserve differences that matter
+
+The synthetic data below illustrate that distinction. Each row represents
+one completed year of age in a fictional population during the same year.
+The counts deliberately give infants higher incidence. They are neither
+CDC observations nor estimates of current pertussis risk. For this
+example, the population values are compatible annual denominators.
+
+```{r teaching-data}
+pertussis <- data.frame(
+  age_year = 0:19,
+  cases = c(40, rep(5, 4), rep(3, 5), rep(4, 5), rep(2, 5)),
+  population = rep(10000, 20)
+)
+pertussis$age <- age(pertussis$age_year, unit = "year")
+```
+
+Completed age zero represents the under-one interval. Integer ages suffice
+because every proposed cut point is a whole year; they could not support
+splitting infancy into month-based groups.
+
+Build each complete scheme, including adult and terminal intervals, then
+display the childhood rates. The first follows CDC's childhood pattern.
+The other two use uniform bands ending at 85+ and 90+. Those terminal
+bands are explicit teaching choices.
+
+```{r define-schemes}
+make_bands <- function(breaks, labels = NULL) {
+  intervals <- age_interval(by = breaks, unit = "year")
+  if (is.null(labels)) {
+    starts <- head(breaks, -1)
+    ends <- tail(breaks, -1)
+    labels <- ifelse(is.infinite(ends), paste0(starts, "+"),
+                     paste0(starts, "-", ends - 1))
+  }
+  names(intervals) <- labels
+  intervals
+}
+
+childhood <- age_scheme(
+  make_bands(c(0, 1, 5, 10, 15, 20, Inf),
+             c("Under 1", "1-4", "5-9", "10-14", "15-19", "20+")),
+  id = "cdc_childhood_teaching", name = "CDC childhood teaching pattern",
+  domain = c(0, Inf),
+  purpose = "Preserve infant and childhood distinctions in a teaching analysis",
+  provenance = "Centers for Disease Control and Prevention",
+  source = "Principles of Epidemiology, Lesson 5, Section 5 (archived)",
+  reference = paste0("https://archive.cdc.gov/www_cdc_gov/csels/dsepd/",
+                     "ss1978/lesson5/section5.html"),
+  verified = FALSE,
+  notes = "Historical teaching pattern; source edition not recorded. Not a vaccine schedule."
+)
+five_year <- age_scheme(
+  make_bands(c(seq(0, 85, 5), Inf)),
+  id = "five_year_teaching", name = "Five-year teaching bands",
+  domain = c(0, Inf),
+  purpose = "Compare pooling infants with ages 1-4"
+)
+ten_year <- age_scheme(
+  make_bands(c(seq(0, 90, 10), Inf)),
+  id = "ten_year_teaching", name = "Ten-year teaching bands",
+  domain = c(0, Inf),
+  purpose = "Compare further pooling of childhood ages"
+)
+schemes <- list("Childhood pattern" = childhood,
+                "Five-year bands" = five_year, "Ten-year bands" = ten_year)
+```
+
+The first scheme attributes the published pattern. Its `verified = FALSE`
+records that a verified source edition has not been supplied. The two
+uniform schemes are teaching definitions, without institutional authority.
+
+Apply each scheme to the same age rows and sum the counts and populations.
+Every source row falls wholly within one destination interval, so this
+aggregation is exact and divides no population across a boundary.
+
+```{r calculate-rates}
+summarize_rates <- function(scheme) {
+  group <- categorize_age(pertussis$age, by = scheme)
+  totals <- aggregate(pertussis[c("cases", "population")],
+                      by = list(group = group), FUN = sum)
+  totals$rate <- 100000 * totals$cases / totals$population
+  totals
+}
+rates <- lapply(schemes, summarize_rates)
+knitr::kable(do.call(rbind, lapply(names(rates), function(view) {
+  data.frame(view = view, rates[[view]], row.names = NULL)
+})), digits = 1, row.names = FALSE,
+caption = "Synthetic childhood incidence per 100,000 population")
+```
+
+Infant incidence is 400 per 100,000 in these data. Pooling ages 0–4 gives
+120 per 100,000; pooling ages 0–9 gives 75 per 100,000. The observations
+are identical, but each broader summary conceals more of the infant
+contrast. Actual data may show a different pattern.
+
+```{r compare-rates, fig.width=8, fig.height=3.5, fig.alt="Three point plots on a common rate scale show the synthetic infant rate of 400 falling to 120 in ages 0-4 and 75 in ages 0-9."}
+old_par <- par(mfrow = c(1, 3), mar = c(5, 4, 3, 1))
+for (view in names(rates)) {
+  result <- rates[[view]]
+  plot(seq_len(nrow(result)), result$rate, xaxt = "n", pch = 19,
+       ylim = c(0, 420), xlab = "Age group (years)",
+       ylab = "Cases per 100,000", main = view)
+  axis(1, at = seq_len(nrow(result)), labels = result$group, las = 2)
+}
+par(old_par)
+```
+
+Each point shows a rate for an interval. The points do not describe a
+continuous age curve, and equally spaced labels do not indicate equal
+interval widths. A shared vertical scale makes the rates comparable
+without suggesting that bar areas represent them.
+
+Pool rates by summing cases and populations:
+
+\[
+R = 100{,}000\frac{\sum_i C_i}{\sum_i N_i}.
+\]
+
+This gives a population-weighted combination of the component rates.
+The simple mean of the under-one and 1–4 rates, 400 and 50, would be 225.
+Their pooled rate is 120.
+
+## Check whether the denominators support the choice
+
+Separate infant reporting requires both infant cases and an infant
+denominator. A population total for ages 0–4 cannot supply separate
+under-one and 1–4 populations without more information or an estimation
+assumption. Match age bounds, geography, period, and relevant population
+characteristics before calculating rates. CDC's [surveillance guidance][cdc-surveillance]
+specifically warns against mismatched case and population categories.
+
+Keep the finest suitable source ages when permitted. Compatible single-year
+populations can be aggregated into broader groups. Recovering single-year
+populations from ten-year totals requires assumptions. Interval crosswalks
+show overlap, but cannot justify allocating aggregate counts.
+
+## Balance detail against precision
+
+Narrow groups can reveal differences while yielding uncertain estimates.
+Review counts with rates and use confidence intervals appropriate to the
+measure and study design. No universal minimum count guarantees reliability,
+and zero observed cases does not establish absence of risk.
+
+This display omits uncertainty to isolate the effect of pooling. In a
+report, assess uncertainty before choosing the reporting resolution.
+Options include combining periods, retaining detail with uncertainty
+intervals, or combining adjacent groups and describing the detail lost.
+A striking contrast alone is not a reason to choose boundaries.
+
+Monthly infant groups could address vaccination opportunities, provided
+the age precision, denominators, and separately cited schedule version
+support them. Coverage by a milestone and incidence within an interval
+are different measures. Where needed, calculate calendar ages from the
+original dates in the target unit; months do not have a fixed day count.
+
+## Preserve the comparisons you need
+
+Check definitions and editions when comparing reports. [NCI SEER's
+age-adjustment tutorial][seer] describes a 20-group standard ending in
+85–89 and 90+, alongside an earlier 19-group arrangement ending in 85+.
+Age-adjusted comparisons require compatible groups, standard-population
+weights, and methods. A scheme supplies definitions; it neither calculates
+the adjusted rate nor assesses weights and denominators.
+
+If required bands conceal a relevant distinction, consider keeping the
+required summary and adding a detailed view with its limitations stated.
+
+## Make boundaries and rationale explicit
+
+Agecraft intervals include their lower endpoint and exclude their upper
+endpoint. Ages 1–4 use `[1, 5)` years, including 4.9. Exactly 5 belongs to
+the next interval. Use `Inf` for an open-ended upper bound.
+
+```{r boundary-example}
+categorize_age(age(c(0.9, 1, 4.9, 5, NA), unit = "year"), by = childhood)
+```
+
+The missing age stays unassigned. All three schemes cover nonnegative
+finite ages, so every valid age has a match. With partial coverage,
+an age outside the intervals also receives a missing assignment.
+The status column from `classify_age_scheme()` distinguishes missing
+input from unmatched input.
+
+For this teaching question, choose the childhood pattern: it preserves
+the infant distinction, and the synthetic denominators support it.
+Record that rationale with the source and any adaptations. Purpose
+explains the intended use; provenance records origin and history.
+Use `purpose` for the analysis and `notes` for rationale, caveats, or
+adaptations without a dedicated field.
+
+Before adopting a scheme, document the question, risk distinctions,
+denominator compatibility, uncertainty, comparisons, and boundary rules.
+These decisions need not all become class fields. Save the scheme with
+the analysis: an `agecraft_group` retains interval definitions, but not
+scheme provenance. The [classes vignette](v03-classes.html#age-schemes-a-reusable-definition-with-context)
+explains the storage model. [Reusable age schemes](v08-age-schemes.html)
+covers validation and derivative tracking.
+
+[cdc-surveillance]: https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson5/section5.html
+[cdc-pertussis]: https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson1/section6.html
+[seer]: https://seer.cancer.gov/seerstat/tutorials/aarates/definition.html

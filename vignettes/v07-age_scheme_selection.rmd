@@ -1,47 +1,43 @@
 ---
-title: "06. Choosing age groups for an analysis"
+title: "07. Choosing age groups for an analysis"
 output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
     css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
 vignette: >
-  %\VignetteIndexEntry{06. Choosing age groups for an analysis}
+  %\VignetteIndexEntry{07. Choosing age groups for an analysis}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(agecraft)
-```
 
-Age groups are analytical choices. Their boundaries determine which differences
-remain visible and which are combined into a single summary. Choose boundaries
-that preserve distinctions relevant to your question, support reliable estimates,
-and permit the intended comparisons.
 
-This vignette follows one decision: how much childhood detail to retain when
-reporting pertussis incidence. You will compare three schemes, examine what
-pooling conceals, and document a choice. It assumes familiarity with R data
-frames and with age values and intervals; see [Understanding agecraft
-classes](v03-classes.html) for those concepts.
+Age group boundaries determine which differences a summary preserves and
+which it combines. Choose them for the question you need to answer, the
+precision your data support, and the comparisons you intend to make.
+
+This vignette examines how much childhood detail to retain in a report of
+pertussis incidence. You will compare three schemes, see what pooling
+conceals, and document a choice. It assumes familiarity with R data frames,
+age values, and intervals; [Understanding agecraft classes](v03-classes.html)
+introduces those concepts.
 
 ## Built-in classification catalog
 
-Use the fourteen schemes below to choose a classification for the reporting
-purpose. All are nonoverlapping and complete within their declared domain.
-EPA covers birth to less than 21 years; the others cover nonnegative ages.
-Coordinates are years, months or days: inspect `unit` and scheme notes before
-classifying observations. A completed-year category a–b becomes `[a, b+1)` years.
+The fourteen schemes below serve different reporting purposes. All are
+nonoverlapping and complete within their declared domain. EPA covers
+birth to less than 21 years; the others cover nonnegative ages. Inspect
+`unit` and the scheme notes before classifying: coordinates may be years,
+months, or days. A completed-year category a–b becomes `[a, b+1)` years.
 Unknown age is missing information, not a numeric interval.
 
-EPA and DRI use month coordinates to retain infant boundaries. The Diaz et al.
-proposal uses day coordinates with exact neonatal cuts and an explicit 365-day
-year approximation for later ages. This approximation is not calendar birthday
-classification and is not the conversion used by the units package. Supply ages
-in the documented coordinate; use a context-specific definition when exact
-calendar boundaries are required.
+EPA and DRI use months to preserve infant boundaries. The Diaz et al.
+proposal uses days, with exact neonatal cuts and a fixed 365-day year
+approximation for later ages. That approximation differs from calendar
+birthday classification and from the units package's conversion.
+Supply ages in the documented coordinate. For exact calendar boundaries,
+construct a definition suited to the context.
 
 ```r
 schemes <- age_schemes()
@@ -51,10 +47,11 @@ as.data.frame(chosen)
 chosen$notes
 ```
 
-The bundled registry is a named list of scheme objects stored at
-`system.file("extdata", "age-schemes.rds", package = "agecraft")`. Each scheme
-contains its citation, provenance, edition, publication date where known,
-verification attestation and explanatory notes. `age_schemes()` returns the list for direct use.
+The bundled registry is a named list at
+`system.file("extdata", "age-schemes.rds", package = "agecraft")`.
+Each scheme records its citation, provenance, edition, publication date
+where known, verification attestation, and notes. Retrieve the list with
+`age_schemes()`:
 
 ```r
 schemes <- age_schemes()
@@ -63,8 +60,9 @@ schemes$epa_childhood_exposure_2005
 
 To share a registry, save the complete named list with `saveRDS()` and set
 `options(agecraft.schemes_file = "/shared/path/age-schemes.rds")`.
-The file supplies all schemes. Calls read it afresh; an assigned local list is
-a snapshot. Set the option to NULL to use the bundled registry.
+This file supplies the entire registry. Each call reads it afresh, while
+a list already assigned in R remains a snapshot. Set the option to NULL
+to return to the bundled registry.
 
 ### Authoritative external classifications
 
@@ -222,24 +220,43 @@ This is not an official CDC COVID-19 reporting scheme. No authoritative external
 
 ### Construct regular bands for your analysis
 
-Five-year, ten-year and other regular bands can be constructed through the
-existing API. Choose the upper open-ended category explicitly:
+Construct regular bands of the width you need, and choose where the
+open-ended category starts:
 
-```{r regular-scheme}
+
+``` r
 regular <- age_interval(by = 10, upper = 90, unit = "year")
 names(regular) <- as.character(regular)
 regular_scheme <- age_scheme(regular, "analysis_ten_year", "Analysis ten-year bands",
                              domain = c(0, Inf), purpose = "Population description")
 summary(regular_scheme)
+#> <age_scheme summary: analysis_ten_year > Analysis ten-year bands
+#> allow_overlap: FALSE
+#> unit: year
+#> n_groups: 10
+#> domain: 0, Inf
+#> domain_inferred: FALSE
+#> complete: TRUE
+#> overlaps: FALSE
+#> purpose: Population description
+#> provenance: unknown
+#> source: unknown
+#> reference: unknown
+#> version: unknown
+#> publication_date: unknown
+#> verified: FALSE
+#> notes: unknown
+#> Uncovered domain intervals:
+#> <iv<double>[0]>
 ```
 
-These are analytical choices, with no external source attribution.
+These bands are choices for your analysis and have no external source
+attribution.
 
 ## Start with the question
 
-A scheme suitable for describing a population may be unsuitable for measuring
-vaccination timeliness. Establish the measure and comparison before choosing
-boundaries.
+A population description and a study of vaccination timeliness may need
+different boundaries. Establish the measure and comparison first.
 
 | Task | What should determine the boundaries? |
 | --- | --- |
@@ -248,21 +265,22 @@ boundaries.
 | Population description | The demographic structure and detail needed for comparison |
 | Age adjustment | Compatible age-specific rates and standard-population weights |
 
-CDC's archived [surveillance guidance][cdc-surveillance] gives a childhood
-pattern of under 1, 1–4, 5–9, 10–14, 15–19, and 20+. This is historical teaching
-guidance, not a universal current reporting requirement or a vaccination
-schedule. The [CDC pertussis teaching example][cdc-pertussis] illustrates why
-separating infants from ages 1–4 can matter.
+CDC's archived [surveillance guidance][cdc-surveillance] describes a childhood
+pattern of under 1, 1–4, 5–9, 10–14, 15–19, and 20+. It is historical teaching
+guidance, not a current universal reporting requirement or vaccination
+schedule. The [CDC pertussis teaching example][cdc-pertussis] shows why
+separating infants from children aged 1–4 can matter.
 
 ## Preserve differences that matter
 
-To examine that consequence, use the following **synthetic data**. Each row is
-one completed year of age in a fictional population during the same one-year
-period. The counts deliberately illustrate higher infant incidence; they are
-not CDC observations or estimates of present-day pertussis risk. Population
-values represent compatible annual population denominators for this example.
+The synthetic data below illustrate that distinction. Each row represents
+one completed year of age in a fictional population during the same year.
+The counts deliberately give infants higher incidence. They are neither
+CDC observations nor estimates of current pertussis risk. For this
+example, the population values are compatible annual denominators.
 
-```{r teaching-data}
+
+``` r
 pertussis <- data.frame(
   age_year = 0:19,
   cases = c(40, rep(5, 4), rep(3, 5), rep(4, 5), rep(2, 5)),
@@ -271,16 +289,17 @@ pertussis <- data.frame(
 pertussis$age <- age(pertussis$age_year, unit = "year")
 ```
 
-Here a completed age of zero identifies the under-one interval. The integer
-coordinates are sufficient because all the proposed cutpoints are whole years.
-They would not support splitting infants into month-based groups.
+Completed age zero represents the under-one interval. Integer ages suffice
+because every proposed cut point is a whole year; they could not support
+splitting infancy into month-based groups.
 
-Construct the complete schemes, including their adult and terminal intervals,
-then display only childhood rates. The first follows CDC's childhood pattern;
-the other two use uniform bands ending at 85+ and 90+, respectively. Those
-terminal groups are explicit teaching choices.
+Build each complete scheme, including adult and terminal intervals, then
+display the childhood rates. The first follows CDC's childhood pattern.
+The other two use uniform bands ending at 85+ and 90+. Those terminal
+bands are explicit teaching choices.
 
-```{r define-schemes}
+
+``` r
 make_bands <- function(breaks, labels = NULL) {
   intervals <- age_interval(by = breaks, unit = "year")
   if (is.null(labels)) {
@@ -322,15 +341,16 @@ schemes <- list("Childhood pattern" = childhood,
                 "Five-year bands" = five_year, "Ten-year bands" = ten_year)
 ```
 
-The published pattern is attributed, while `verified = FALSE` avoids claiming
-a verified source edition that has not been recorded. Neither uniform scheme
-is presented as an institutional standard.
+The first scheme attributes the published pattern. Its `verified = FALSE`
+records that a verified source edition has not been supplied. The two
+uniform schemes are teaching definitions, without institutional authority.
 
-For each scheme, assign the same age rows and add their counts and populations.
-This is exact aggregation: every source row falls wholly within one destination
-interval. No population is divided across a boundary.
+Apply each scheme to the same age rows and sum the counts and populations.
+Every source row falls wholly within one destination interval, so this
+aggregation is exact and divides no population across a boundary.
 
-```{r calculate-rates}
+
+``` r
 summarize_rates <- function(scheme) {
   group <- categorize_age(pertussis$age, by = scheme)
   totals <- aggregate(pertussis[c("cases", "population")],
@@ -345,12 +365,33 @@ knitr::kable(do.call(rbind, lapply(names(rates), function(view) {
 caption = "Synthetic childhood incidence per 100,000 population")
 ```
 
-Infant incidence is 400 per 100,000 in these data. Pooling ages 0–4 produces
-120 per 100,000; pooling ages 0–9 produces 75 per 100,000. The observations
-have not changed. The summaries answer progressively broader questions and
-conceal the infant contrast. Actual data need not show this same pattern.
 
-```{r compare-rates, fig.width=8, fig.height=3.5, fig.alt="Three point plots on a common rate scale show the synthetic infant rate of 400 falling to 120 in ages 0-4 and 75 in ages 0-9."}
+
+Table: Synthetic childhood incidence per 100,000 population
+
+|view              |group   | cases| population| rate|
+|:-----------------|:-------|-----:|----------:|----:|
+|Childhood pattern |Under 1 |    40|      1e+04|  400|
+|Childhood pattern |1-4     |    20|      4e+04|   50|
+|Childhood pattern |5-9     |    15|      5e+04|   30|
+|Childhood pattern |10-14   |    20|      5e+04|   40|
+|Childhood pattern |15-19   |    10|      5e+04|   20|
+|Five-year bands   |0-4     |    60|      5e+04|  120|
+|Five-year bands   |5-9     |    15|      5e+04|   30|
+|Five-year bands   |10-14   |    20|      5e+04|   40|
+|Five-year bands   |15-19   |    10|      5e+04|   20|
+|Ten-year bands    |0-9     |    75|      1e+05|   75|
+|Ten-year bands    |10-19   |    30|      1e+05|   30|
+
+
+
+Infant incidence is 400 per 100,000 in these data. Pooling ages 0–4 gives
+120 per 100,000; pooling ages 0–9 gives 75 per 100,000. The observations
+are identical, but each broader summary conceals more of the infant
+contrast. Actual data may show a different pattern.
+
+
+``` r
 old_par <- par(mfrow = c(1, 3), mar = c(5, 4, 3, 1))
 for (view in names(rates)) {
   result <- rates[[view]]
@@ -359,99 +400,111 @@ for (view in names(rates)) {
        ylab = "Cases per 100,000", main = view)
   axis(1, at = seq_len(nrow(result)), labels = result$group, las = 2)
 }
+```
+
+<div class="figure">
+<img src="figure/compare-rates-1.png" alt="Three point plots on a common rate scale show the synthetic infant rate of 400 falling to 120 in ages 0-4 and 75 in ages 0-9."  />
+<p class="caption">plot of chunk compare-rates</p>
+</div>
+
+``` r
 par(old_par)
 ```
 
-These points represent interval-specific rates, not a continuous age curve.
-Equally spaced labels do not imply equal interval widths. A common vertical
-scale keeps the comparison visible without using bar areas to represent rates.
+Each point shows a rate for an interval. The points do not describe a
+continuous age curve, and equally spaced labels do not indicate equal
+interval widths. A shared vertical scale makes the rates comparable
+without suggesting that bar areas represent them.
 
-The pooled rate is a population-weighted combination of component rates:
+Pool rates by summing cases and populations:
 
 \[
 R = 100{,}000\frac{\sum_i C_i}{\sum_i N_i}.
 \]
 
-Do not average rates without their populations. For under 1 and ages 1–4 here,
-the simple mean of 400 and 50 would be 225, whereas their pooled rate is 120.
+This gives a population-weighted combination of the component rates.
+The simple mean of the under-one and 1–4 rates, 400 and 50, would be 225.
+Their pooled rate is 120.
 
 ## Check whether the denominators support the choice
 
-Preserving infant detail requires both infant cases and an infant denominator.
-A population total for ages 0–4 cannot supply separate under-one and 1–4
-populations without further information or an estimation assumption. Match age
-bounds, geography, period, and relevant population characteristics before
-calculating rates. CDC's [surveillance guidance][cdc-surveillance] specifically
-warns against mismatched case and population age categories.
+Separate infant reporting requires both infant cases and an infant
+denominator. A population total for ages 0–4 cannot supply separate
+under-one and 1–4 populations without more information or an estimation
+assumption. Match age bounds, geography, period, and relevant population
+characteristics before calculating rates. CDC's [surveillance guidance][cdc-surveillance]
+specifically warns against mismatched case and population categories.
 
-Keep the finest suitable source ages when permitted. Aggregating compatible
-single-year populations to broader groups is possible; recovering single-year
-populations from ten-year totals is not an exact operation. Interval crosswalks
-can identify overlap but do not justify allocating aggregate counts.
+Keep the finest suitable source ages when permitted. Compatible single-year
+populations can be aggregated into broader groups. Recovering single-year
+populations from ten-year totals requires assumptions. Interval crosswalks
+show overlap, but cannot justify allocating aggregate counts.
 
 ## Balance detail against precision
 
-Narrow groups can expose a useful difference while producing uncertain estimates.
-Review counts alongside rates and use confidence intervals appropriate to the
-measure and study design. There is no universal minimum count that makes every
-rate reliable. Zero observed cases also do not establish absence of risk.
+Narrow groups can reveal differences while yielding uncertain estimates.
+Review counts with rates and use confidence intervals appropriate to the
+measure and study design. No universal minimum count guarantees reliability,
+and zero observed cases does not establish absence of risk.
 
-This teaching display omits uncertainty to isolate the effect of pooling. In an
-actual report, assess uncertainty before choosing a reporting resolution. You
-might combine periods, retain detail with uncertainty intervals, or combine
-adjacent groups and state the detail lost. Avoid selecting boundaries solely to
-produce a striking contrast.
+This display omits uncertainty to isolate the effect of pooling. In a
+report, assess uncertainty before choosing the reporting resolution.
+Options include combining periods, retaining detail with uncertainty
+intervals, or combining adjacent groups and describing the detail lost.
+A striking contrast alone is not a reason to choose boundaries.
 
-An infant analysis in months could address vaccination opportunities, but needs
-suitable age precision, denominators, and a separately cited schedule version.
-Coverage achieved by a milestone is a different measure from incidence within
-an age interval. Calculate age in the target calendar unit from the original
-dates where needed; do not assume a fixed number of days per month.
+Monthly infant groups could address vaccination opportunities, provided
+the age precision, denominators, and separately cited schedule version
+support them. Coverage by a milestone and incidence within an interval
+are different measures. Where needed, calculate calendar ages from the
+original dates in the target unit; months do not have a fixed day count.
 
 ## Preserve the comparisons you need
 
-When comparing reports, check definitions and editions as well as labels.
-[NCI SEER's age-adjustment tutorial][seer] illustrates why: it describes a
-20-group standard ending in 85–89 and 90+, alongside an earlier 19-group
-arrangement ending at 85+. An age-adjusted comparison requires compatible
-age groups, standard-population weights, and methods. A scheme object supplies
-definitions; it does not calculate an age-adjusted rate or establish that its
-weights and denominators are appropriate.
+Check definitions and editions when comparing reports. [NCI SEER's
+age-adjustment tutorial][seer] describes a 20-group standard ending in
+85–89 and 90+, alongside an earlier 19-group arrangement ending in 85+.
+Age-adjusted comparisons require compatible groups, standard-population
+weights, and methods. A scheme supplies definitions; it neither calculates
+the adjusted rate nor assesses weights and denominators.
 
-If mandatory reporting bands hide a relevant distinction, consider retaining
-the required summary and providing a supplementary detailed view with its
-limitations stated.
+If required bands conceal a relevant distinction, consider keeping the
+required summary and adding a detailed view with its limitations stated.
 
 ## Make boundaries and rationale explicit
 
-In agecraft, intervals include their lower endpoint and exclude their upper
-endpoint. Ages 1–4 mean `[1, 5)` years, including 4.9; a value exactly 5 belongs
-to the next interval. An open-ended group uses `Inf` as its upper bound.
+Agecraft intervals include their lower endpoint and exclude their upper
+endpoint. Ages 1–4 use `[1, 5)` years, including 4.9. Exactly 5 belongs to
+the next interval. Use `Inf` for an open-ended upper bound.
 
-```{r boundary-example}
+
+``` r
 categorize_age(age(c(0.9, 1, 4.9, 5, NA), unit = "year"), by = childhood)
+#> <age_group (year) [5]>
+#> [1] Under 1 1-4     1-4     5-9     <NA>
+#> Levels: Under 1 < 1-4 < 5-9 < 10-14 < 15-19 < 20+
 ```
 
-The missing age remains unassigned. All three schemes cover nonnegative finite
-ages, so valid age values have a match. With partial coverage, an unmatched age
-also gives a missing assignment; `classify_age_scheme()` can distinguish missing
-input from unmatched input in its status column.
+The missing age stays unassigned. All three schemes cover nonnegative
+finite ages, so every valid age has a match. With partial coverage,
+an age outside the intervals also receives a missing assignment.
+The status column from `classify_age_scheme()` distinguishes missing
+input from unmatched input.
 
-For this teaching question, retain the childhood pattern because it exposes the
-infant distinction and the synthetic denominators support it. Document that
-rationale alongside the source and any adaptations. Purpose explains why a
-scheme was selected; provenance records where it came from and its history.
-Use `purpose` for the intended analysis and `notes` for rationale, caveats, or
-adaptations that lack a dedicated field.
+For this teaching question, choose the childhood pattern: it preserves
+the infant distinction, and the synthetic denominators support it.
+Record that rationale with the source and any adaptations. Purpose
+explains the intended use; provenance records origin and history.
+Use `purpose` for the analysis and `notes` for rationale, caveats, or
+adaptations without a dedicated field.
 
-Before adopting a scheme, record the question, the risk distinctions retained,
-denominator compatibility, uncertainty, intended comparisons, and boundary
-rules. These are analytical decisions; they need not all become class fields.
-Save the scheme with the analysis because classified `agecraft_group` results retain
-interval definitions but do not retain scheme provenance. See the
-[classes vignette](v03-classes.html#the-age_scheme-class-a-reusable-definition-with-context)
-for the storage model and [Reusable age schemes](v07-age-schemes.html) for validation
-and derivative tracking.
+Before adopting a scheme, document the question, risk distinctions,
+denominator compatibility, uncertainty, comparisons, and boundary rules.
+These decisions need not all become class fields. Save the scheme with
+the analysis: an `agecraft_group` retains interval definitions, but not
+scheme provenance. The [classes vignette](v03-classes.html#age-schemes-a-reusable-definition-with-context)
+explains the storage model. [Reusable age schemes](v08-age-schemes.html)
+covers validation and derivative tracking.
 
 [cdc-surveillance]: https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson5/section5.html
 [cdc-pertussis]: https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson1/section6.html

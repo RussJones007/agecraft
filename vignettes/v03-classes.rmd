@@ -1,0 +1,677 @@
+---
+title: "03. Understanding ages, intervals, groups, and schemes"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    css: !expr c(system.file("rmarkdown/templates/html_vignette/resources/vignette.css", package = "rmarkdown"), "vignette.css")
+vignette: >
+  %\VignetteIndexEntry{03. Understanding ages, intervals, groups, and schemes}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+
+
+Individual ages help describe observations; grouped ages help summarize
+data and compare populations. Both need context. A number alone does not
+tell us whether an age is in days or years, and a label such as "Under 5"
+does not record exact boundaries or their source. The `agecraft` package
+uses four concrete classes to keep those details with the values and
+definitions used in an analysis.
+
+In R, a class describes what an object represents and helps determine how
+functions handle it. An object is an instance you create, such as a vector
+of calculated ages. Its class supplies rules for printing, comparison, and
+other supported operations. You can use these objects without writing
+classes yourself.
+
+The four classes have different roles:
+
+- `agecraft_age` stores individual ages with fractional precision and one
+  shared unit. It displays completed units while retaining the values
+  needed for finer boundaries.
+- `agecraft_interval` defines ranges with explicit bounds, an optional
+  unit, and optional names, making group definitions available for reuse
+  and inspection.
+- `agecraft_scheme` contains named, unit-bearing intervals with their
+  purpose, source, and provenance. It documents a definition for use
+  across analyses.
+- `agecraft_group` stores category assignments and the interval definition
+  behind each category, so summaries retain the meaning of their groups.
+
+Formal class identifiers use the package prefix. The constructors remain
+`age()`, `age_interval()`, `age_group()` and `age_scheme()`. Identify objects
+with `is_age()`, `is_age_interval()`, `is_age_group()` and `is_age_scheme()`.
+
+New schemes also inherit from `agecraft_interval_scheme`, which supplies
+shared citation, overlap inspection, and validated replacement. The concrete
+age scheme handles age validation, units, and classification. A scheme is
+a single metadata list containing intervals; it does not behave as an
+interval vector. Older saved schemes without the parent remain supported.
+
+This vignette follows fictional visit records from measured ages through
+interval definitions, documented schemes, and group assignments. You choose
+the reference date, units, and boundaries; the classes preserve and apply
+those choices. Keep the scheme with the results because assignments do
+not retain its provenance.
+
+The [class overview](../reference/agecraft-classes.html) connects these
+representations. For exact generic behavior, consult the
+[age class](../reference/age.html),
+[interval class](../reference/age_interval.html),
+[group class](../reference/age_group.html), and
+[scheme class](../reference/age_scheme.html) references.
+
+## Observations to follow through the classes
+
+Each row below represents one fictional visit. The records include two
+infants, a child exactly five years old, an adult, and a missing birth date.
+
+
+``` r
+visits <- data.frame(
+  id = c("A", "B", "C", "D", "E"),
+  birth_date = as.Date(c("2025-06-20", "2025-01-01", "2020-07-01",
+                         "1980-01-01", NA)),
+  visit_date = rep(as.Date("2025-07-01"), 5)
+)
+visits
+#>   id birth_date visit_date
+#> 1  A 2025-06-20 2025-07-01
+#> 2  B 2025-01-01 2025-07-01
+#> 3  C 2020-07-01 2025-07-01
+#> 4  D 1980-01-01 2025-07-01
+#> 5  E       <NA> 2025-07-01
+```
+
+## The age class: values with a unit
+
+An `agecraft_age` vector stores fractional ages in one shared unit, such as
+year, week, or day. Each element is a non-negative age or a missing value,
+shown as `<NA>`.
+
+
+``` r
+# add ages to the data frame
+visits$age <- calculate_age(visits$birth_date, visits$visit_date, unit = "year")
+visits[c("id", "age")]
+#>   id  age
+#> 1  A    0
+#> 2  B    0
+#> 3  C    5
+#> 4  D   45
+#> 5  E <NA>
+is_age(visits$age)
+#> [1] TRUE
+```
+
+
+### Stored values and printed ages
+
+The default display expresses ages as completed whole units, much as people
+ordinarily report their age. Both infants therefore print as zero years,
+although their stored ages differ. You can display those fractions or extract
+the values explicitly:
+
+
+``` r
+# Default display: completed whole units.
+# Note that the class name `age`,  unit 'year', and the length  are shown above the values.
+visits$age
+#> <age (year)[5]>
+#> [1] 0    0    5    45   <NA>
+
+# Display fractional values without changing the age vector.
+format(visits$age, fractional = TRUE)
+#> [1] "0.03013699"  "0.49589041"  "5.00000000"  "45.49589041" NA
+units(visits$age)
+#> $numerator
+#> [1] "year"
+#>
+#> $denominator
+#> character(0)
+#>
+#> attr(,"class")
+#> [1] "symbolic_units"
+summary(visits$age)
+#> <age summary (year)>
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+#>  0.0301  0.3795  2.7479 12.7555 15.1240 45.4959
+#> Observations: 5 | Nonmissing: 4 | Missing: 1
+
+# Extract completed-age character labels for reporting.
+as.character(visits$age)
+#> [1] "0"  "0"  "5"  "45" NA
+
+# Extract full numeric values, including fractions.
+as.numeric(visits$age)
+#> [1]  0.03013699  0.49589041  5.00000000 45.49589041          NA
+
+# Extract completed whole units as integers.
+as.integer(visits$age)
+#> [1]  0  0  5 45 NA
+```
+
+`format()` returns a character representation while leaving the original object
+unchanged. `as.character()` uses the same display rules: completed units by
+default, or fractions with `fractional = TRUE`. Character labels preserve names
+and missing values but carry no unit metadata. `as.numeric()` returns the full
+stored values as an ordinary numeric
+vector; `as.integer()` returns completed whole units as integers. Both extraction
+methods remove the age class and its unit information.
+
+For fractional display throughout a session, set
+`options(agecraft.display.fractional = TRUE)`. This affects `format()`,
+`as.character()`, ordinary printing, and tibble display. The default is `FALSE`;
+an explicit `fractional` argument takes precedence. Stored values and group
+assignments are unaffected.
+
+Stored fractions let you distinguish ages within a completed unit. Two
+infants who print as zero years can fall on opposite sides of a 28-day
+boundary. For that exact boundary, calculate ages and define groups in
+days. A fraction of a calendar year represents different numbers of days
+for different birth dates.
+
+#### Calendar anniversaries and elapsed time
+
+`calculate_age()` returns `NA` and warns once with the affected count when an
+end precedes its start. Other valid date pairs are still calculated; missing
+date pairs remain missing without warning. Set
+`options(agecraft.end_before_start = "error")` to stop on reversed dates during
+a validation session, or `"warn"` for the default behavior.
+
+When calculating an age from dates, the chosen unit determines how the
+calculation works. Years and months follow calendar anniversaries, such as
+birthdays or the same day in successive months. Their lengths vary: a year can
+contain 365 or 366 days, and a month can contain 28 to 31 days. Weeks, days,
+hours, minutes, and seconds have fixed relationships and can each be expressed
+as a known number of seconds. Agecraft therefore calculates years and months
+using calendar anniversaries and smaller units using elapsed time.
+
+For years, `calculate_age()` counts completed birthdays and adds the fraction
+of calendar days completed between the previous birthday and the next. For
+months, it counts completed monthly anniversaries and adds the corresponding
+fraction between consecutive anniversaries. The anniversary rules also cover leap birthdays and month ends:
+
+- For leap birthdays, For someone born on February 29, the yearly anniversary
+  falls on February 29 in a leap year and on March 1 by default in a non-leap
+  year. Someone born on February 29, 2020 completes one year on March 1, 2021
+  by default, or on February 28, 2021 with `leap_day = "feb28"`.
+- At month ends, If the original day does not exist in the target month,
+  the monthly anniversary falls on that month's last day. For someone born
+  on January 31, 2025, the first two monthly anniversaries are February 28
+  and March 31. Each anniversary is calculated from the original birth date,
+  so the February adjustment does not move later anniversaries to the 28th.
+
+For `POSIXct` date-times, calendar years and months use local dates in the
+starting date-time's time zone. The end is interpreted in that same time zone,
+and time of day is ignored. Someone born at 15:00 therefore completes a calendar
+year on their anniversary date even when the reference time that day is before
+15:00.
+
+Elapsed time measures the duration between the two points, including their
+times of day. This is useful when deciding, for example, whether a newborn is
+less than 48 hours old. An elapsed day is exactly 24 hours, and an elapsed week
+is seven such days. Consecutive local midnights can nevertheless be 23 or 25
+hours apart when clocks change for daylight saving, producing `23 / 24` or
+`25 / 24` elapsed days. Choose years or months for anniversary-based ages, and
+smaller units when the elapsed duration matters.
+
+### Constructing and using age values
+
+If ages are already available as numbers, give them their known unit:
+
+
+``` r
+known_ages <- age(c(0.5, 5, 45), unit = "year")
+known_ages
+#> <age (year)[3]>
+#> [1] 0  5  45
+```
+
+Selection, sorting, and supported summaries retain the age class and unit.
+Numeric arithmetic uses that unit: `known_ages + 1` adds one year.
+Negative results are rejected. Creating an age vector from completed-year
+numbers cannot recover fractions lost earlier.
+
+
+``` r
+
+# subset the first three.  The class 'age' is retained
+visits$age[1:3]
+#> <age (year)[3]>
+#> [1] 0 0 5
+
+# Many math and statistical functions can be used with an age vector.
+mean(visits$age, na.rm = TRUE)
+#> <age (year)[1]>
+#> [1] 12
+range(visits$age, na.rm = TRUE)
+#> <age (year)[2]>
+#> [1] 0  45
+```
+
+Use `as_age()` to convert units explicitly. Days and weeks have a fixed
+ratio. Conversions involving calendar months or years, including months
+to years, require `allow_approx = TRUE`. For exact day-based classification,
+calculate ages directly in days from the dates.
+
+## Age intervals: ranges with boundaries
+
+An age interval can define a reporting category or describe an uncertain
+age known only as a range. Each element has a lower and an upper bound.
+Intervals are left-closed and right-open: an age belongs when
+
+`lower bound <= age < upper bound`
+
+In [lower, upper) notation, the square bracket includes the lower endpoint
+and the parenthesis excludes the upper endpoint. The category 1–4 years
+therefore uses [1, 5), from the first birthday to just before the fifth.
+It includes ages 1, 3.5, and 4.9, but excludes 5.
+
+An interval vector can also carry a time unit, names, and display settings.
+A name such as `infant` can describe the range from birth to the first
+birthday more clearly than a numeric label alone.
+
+For the visits, define three illustrative bands:
+
+
+``` r
+bands <- age_interval(by = c(0, 1, 5, Inf), unit = "year")
+names(bands) <- c("infant", "1 to under 5", "5 and older")
+bands
+#> <age_interval (year) [3]>
+#> [1] 0   1-4 5+
+
+data.frame(
+  label = names(bands),
+  lower = ivs::iv_start(bands),
+  upper = ivs::iv_end(bands)
+)
+#>          label lower upper
+#> 1       infant     0     1
+#> 2 1 to under 5     1     5
+#> 3  5 and older     5   Inf
+```
+
+The interval `[1, 5)` prints as `1-4`, referring to completed ages.
+Exactly five belongs to `[5, Inf)`. Fractional bounds are preserved,
+only upper bounds can be infinite, and missing intervals have both
+bounds missing.
+
+### Definitions exist independently of observations
+
+The three intervals exist regardless of how many visits we classify.
+Names describe the ranges without changing their bounds, equality,
+or chronological order.
+
+
+``` r
+bands[1:2]
+#> <age_interval (year) [2]>
+#> [1] 0   1-4
+compare_age_intervals(bands[1:2], operation = "width")
+#> Units: [year]
+#> [1] 1 4
+```
+
+Widths use the intervals' coordinate unit, years here. A year may have
+365 or 366 days, so a width in years does not specify an exact elapsed-day
+duration. Selection and supported concatenation retain names and units.
+Set operations can merge or split intervals and discard their names.
+
+Interval vectors can contain gaps or overlaps; their class alone does not
+ensure one match for every age. A `NULL` unit is unspecified. Here, both
+the visit ages and their definitions explicitly use years.
+
+## Age groups: assignments with their definitions
+
+Classify the visit ages using the bands:
+
+
+``` r
+visits$group <- categorize_age(visits$age, by = bands)
+visits[c("id", "age", "group")]
+#>   id  age       group
+#> 1  A    0      infant
+#> 2  B    0      infant
+#> 3  C    5 5 and older
+#> 4  D   45 5 and older
+#> 5  E <NA>        <NA>
+class(visits$group)
+#> [1] "agecraft_group" "ordered"        "factor"
+table(visits$group, useNA = "ifany")
+#>
+#>       infant 1 to under 5  5 and older         <NA>
+#>            2            0            2            1
+```
+
+The result has classes `agecraft_group`, `ordered`, and `factor`.
+Each element assigns one visit to a category. Both infants belong to
+"infant", and the child exactly five belongs to "5 and older".
+The missing birth date gives a missing age and assignment. An age outside
+all the intervals would also receive `<NA>`, so a missing assignment alone
+does not identify its cause.
+
+### What an assignment retains
+
+An `agecraft_group` stores integer category codes and readable levels,
+like an ordered factor. It also stores one interval definition per level,
+available through `age_intervals()`:
+
+
+``` r
+levels(visits$group)
+#> [1] "infant"       "1 to under 5" "5 and older"
+as.integer(visits$group)
+#> [1]  1  1  3  3 NA
+age_intervals(visits$group)
+#> <age_interval (year) [3]>
+#> [1] 0   1-4 5+
+```
+
+The codes identify categories, not ages. There are three interval
+definitions and five assignments, one for each visit. Levels follow
+interval order. An `agecraft_group` does not retain the original exact
+ages or scheme provenance. Keep the age column if you may need other
+calculations or boundaries later.
+
+Subsetting keeps unused levels and their definitions. Remove them
+explicitly when needed:
+
+
+``` r
+infants <- visits$group[1:2]
+levels(infants)
+#> [1] "infant"       "1 to under 5" "5 and older"
+levels(droplevels(infants))
+#> [1] "infant"
+```
+
+To combine assignments, their ordered bounds, labels, and definition
+units must match. Identical label text alone is insufficient. Use
+`vctrs::vec_rbind()` for data frames containing these objects; base
+data-frame binding can rebuild factors and discard the definitions.
+For an ordinary factor, explicitly use `generics::as.factor()` or
+`generics::as.ordered()`.
+
+To return a matched interval for each visit, request interval output:
+
+
+``` r
+matched <- categorize_age(visits$age, by = bands, output = "interval")
+matched
+#> <age_interval (year) [5]>
+#> [1] 0    0    5+   5+   <NA>
+length(matched)
+#> [1] 5
+```
+
+This `agecraft_interval` vector has one element per visit, including
+repeated and missing ranges. It stores the matched intervals directly.
+
+## Age schemes: a reusable definition with context
+
+Group boundaries determine which age differences remain visible and which
+are pooled. Choose a scheme that preserves distinctions relevant to the
+question, supports reliable estimates, and permits the intended comparisons.
+Assess published boundaries against your observations and population
+denominators.
+
+An `agecraft_scheme` records interval definitions with their origin and
+intended use. Provenance describes the source, versions, and adaptations;
+purpose and rationale explain the choice of bounds. [Choosing age groups
+for an analysis](v07-age_scheme_selection.html) shows how pooling can
+conceal infant incidence. Here, we examine how the class retains those
+decisions.
+
+
+``` r
+visit_scheme <- age_scheme(
+  intervals = bands,
+  id = "example_visit_bands",
+  name = "Illustrative visit reporting bands",
+  allow_overlap = FALSE,
+  domain = c(0, Inf),
+  purpose = "Demonstrate age classes using fictional visits"
+)
+visit_scheme
+#> <age_scheme: example_visit_bands > Illustrative visit reporting bands
+#> Allow overlap: FALSE | Unit: year | Groups: 3 | Verified: FALSE
+#> <age_interval (year) [3]>
+#> [1] 0   1-4 5+
+age_intervals(visit_scheme)
+#> <age_interval (year) [3]>
+#> [1] 0   1-4 5+
+```
+
+The scheme contains the named `agecraft_interval` vector, an ID, name,
+purpose, overlap permission, optional domain, and calculated completeness.
+Its provenance fields can record the source, reference, provenance,
+edition, publication date, and verification status. Unknown information
+can remain unspecified. The visit records and assignments stay separate.
+
+Retrieve the interval definitions with `age_intervals()` and inspect
+coverage and provenance with `summary()`.
+
+### Locate the definition, purpose, and source
+
+The fictional visit scheme has no external authority. To see source
+information alongside published boundaries, use the childhood
+disease-surveillance pattern from CDC's archived epidemiology teaching
+guidance:
+
+
+``` r
+childhood_intervals <- age_interval(
+  by = c(0, 1, 5, 10, 15, 20, Inf), unit = "year"
+)
+names(childhood_intervals) <- c("Under 1", "1-4", "5-9", "10-14", "15-19", "20+")
+childhood_scheme <- age_scheme(
+  childhood_intervals,
+  id = "cdc_childhood_teaching", name = "CDC childhood teaching pattern",
+  domain = c(0, Inf),
+  purpose = "Retain infant and childhood detail for a teaching analysis",
+  provenance = "Centers for Disease Control and Prevention",
+  source = "Principles of Epidemiology, Lesson 5, Section 5 (archived)",
+  reference = paste0("https://archive.cdc.gov/www_cdc_gov/csels/dsepd/",
+                     "ss1978/lesson5/section5.html"),
+  verified = FALSE,
+  notes = "Historical teaching guidance; source edition not recorded."
+)
+as.data.frame(childhood_scheme)
+#>                scheme_id group_index   label start end unit
+#> 1 cdc_childhood_teaching           1 Under 1     0   1 year
+#> 2 cdc_childhood_teaching           2     1-4     1   5 year
+#> 3 cdc_childhood_teaching           3     5-9     5  10 year
+#> 4 cdc_childhood_teaching           4   10-14    10  15 year
+#> 5 cdc_childhood_teaching           5   15-19    15  20 year
+#> 6 cdc_childhood_teaching           6     20+    20 Inf year
+childhood_scheme$purpose
+#> [1] "Retain infant and childhood detail for a teaching analysis"
+childhood_scheme$reference
+#> [1] "https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/lesson5/section5.html"
+```
+
+Each row describes an interval, with `start` and `end` in the reported
+`unit`. The final `Inf` marks the open-ended top group. The
+`scheme_metadata` attribute holds the remaining metadata. For interval
+operations, including classification, retrieve the vector with
+`age_intervals()`.
+
+| Concept | Supported representation or inspection |
+| --- | --- |
+| Bounds, endpoint rule, labels, units | `age_intervals(x)` gives named, left-closed, right-open intervals; `as.data.frame(x)` displays bounds and units. |
+| Source and edition | `x$provenance`, `x$source`, `x$reference`, `x$version`, and `x$publication_date`; unknown information can remain `NULL`. |
+| Intended use and rationale | `x$purpose` and `x$notes`; there is no separate rationale or adaptation field. |
+| Domain and completeness | `x$domain` stores NULL for inference or explicit bounds; `summary(x)` reports effective bounds, `domain_inferred`, gaps and calculated completeness. |
+| Verification and ancestry | `x$verified` records the caller's claim; `x$derived_from` records ancestry after a tracked substantive edit. |
+| Assigned observations | `categorize_age(ages, by = x)` returns an `agecraft_group`; retain `x` separately for its provenance. |
+
+This example leaves the source edition unspecified and verification false.
+Attribution alone does not certify that the pattern suits a new question.
+A scheme does not store population denominators, assess statistical precision,
+or establish comparability with another report. Record those decisions with
+the analysis. Use `notes` to explain a deliberate adaptation, and consult the
+[schemes guide](v08-age-schemes.html) before editing a sourced definition.
+
+### Validation expresses the intended classification
+
+`allow_overlap = FALSE` rejects overlapping categories; TRUE permits them.
+Completeness is calculated
+against the inferred interval span or an explicit `domain`, independently of
+overlap. With `domain = c(0, Inf)`, `summary(scheme)$complete` reports whether all
+ages are covered. Without an explicit domain, `domain_inferred` in the summary
+is TRUE; coverage outside the interval span cannot be assessed. A
+scheme with `allow_overlap = TRUE` may have overlapping memberships and still
+be complete.
+
+These checks assess the definition's structure. You still need to judge
+whether its categories fit a reporting system and verify external sources.
+
+
+``` r
+from_scheme <- categorize_age(visits$age, by = visit_scheme)
+identical(from_scheme, visits$group)
+#> [1] TRUE
+```
+
+The scheme and its interval vector produce the same assignments.
+Assignments retain category definitions; the separate scheme retains
+identity and provenance. Save it with the analysis. Substantive edits
+undergo validation and track derivative ancestry, as described in the
+schemes guide.
+
+By default, `categorize_age()` rejects multiple matches. If a scheme
+intentionally overlaps, `classify_age_scheme()` provides a table of all
+memberships. Such a table is an ordinary data frame; overlapping
+memberships cannot be summed as mutually exclusive population groups.
+
+## Choosing what to retain
+
+In the visit example, the dates allow recalculation, the `agecraft_age` column
+preserves precise values with units, and the `agecraft_group` column supports
+category tables while keeping the category bounds retrievable. The
+separate `agecraft_scheme` records the reusable definition and its context.
+
+| Your next task | Object to retain |
+|:-----------------------------------|:-----------------------------------|
+| Calculate or compare individual ages | Original dates and an `agecraft_age` vector |
+| Inspect or compare age ranges | An `agecraft_interval` vector |
+| Tabulate assigned categories and retrieve their bounds | An `agecraft_group` vector |
+| Reuse or document a classification definition | An `agecraft_scheme` object |
+
+Other familiar R classes appear at the boundaries: `Date` and `POSIXct`
+supply dates and times; `units` vectors carry time quantities; ordinary
+factors carry labels; and data frames hold observations or membership
+tables. A scheme summary uses the supporting `agecraft_summary_scheme` class
+for readable printing. These support the four roles above without
+replacing them.
+
+For detailed assignment operations, see [Working with assigned age groups](v06-age-groups.html). For overlapping classifications,
+provenance, and editing definitions, see [Creating and using reusable age schemes](v08-age-schemes.html). For individual arithmetic tasks, see [Calculating, comparing, and grouping ages](v05-age_math_examples.html). The
+help topics `?age`, `?age_interval`, `?age_group`, and `?age_scheme`
+provide their full construction and behavior contracts.
+
+## Shared inspection operations
+
+`age_intervals()` retrieves existing definitions from an interval vector, assigned
+groups or a scheme; it does not parse labels. It includes unused category levels.
+`units()` reports measured-age units for ages and coordinate units for intervals,
+groups and schemes. Unspecified interval units return NULL. Keep the original
+scheme when source attribution matters; extracted intervals contain no complete
+provenance record. The older class-specific accessors remain supported.
+
+Age summaries describe stored fractional measurements. Interval summaries describe
+bounds, overlap and gaps inside their observed span. Only a scheme can assess
+coverage against its intended domain. An interval summary returns a list,
+with Min, Max and Unique_n retained as named fields.
+
+## Bands expressed in different units
+
+A duration-based scheme can combine day, month and year endpoints. This is useful
+when fine infant bands and broader later bands need one reusable definition.
+The following bands are illustrative, not an external reporting standard.
+
+
+``` r
+bands <- data.frame(
+  start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
+  start_unit = c("day", "day", "day", "month", "year"),
+  end_unit = c("day", "day", "month", "year", "year"),
+  label = c("Early neonatal", "Late neonatal", "Young infant",
+            "Older infant", "One year and older")
+)
+mixed <- mixed_age_scheme(bands, "mixed_example", "Illustrative duration bands",
+                          domain = c(0, Inf))
+mixed$conversion_rules
+#> $policy
+#> [1] "fixed_duration"
+#>
+#> $unit
+#> [1] "day"
+#>
+#> $factors
+#>       second       minute         hour          day         week        month
+#> 1.157407e-05 6.944444e-04 4.166667e-02 1.000000e+00 7.000000e+00 3.043685e+01
+#>         year
+#> 3.652422e+02
+#>
+#> $provider
+#> [1] "units"
+#>
+#> $provider_version
+#> [1] "1.0.1"
+categorize_age(age(c(6, 7, 28, 200, 400), "day"), by = mixed)
+#> <age_group (day) [5]>
+#> [1] Early neonatal     Late neonatal      Young infant       Older infant
+#> [5] One year and older
+#> 5 Levels: Early neonatal < Late neonatal < Young infant < ... < One year and older
+```
+
+Day 7 begins the second band and day 28 the third. Month and year bounds
+use saved fixed-duration factors. Retain elapsed-day ages when you need
+to classify later without birth dates. You can convert ages previously
+calculated in calendar months or years under this policy, but the result
+cannot recover exact elapsed durations.
+
+Use `age_intervals(mixed)` for normalized day intervals and
+`as.data.frame(mixed)` for normalized and original endpoints. Assignments
+retain day intervals but lose original units and conversion assumptions,
+so save the scheme with the outputs. See `?mixed_age_scheme` for rule
+metadata and validated edits.
+
+## Inspect interval endpoints
+
+A numeric endpoint table exposes the paired vectors used by the
+constructor. These synthetic intervals include a gap and an overlap;
+conversion preserves both in their original order:
+
+
+``` r
+endpoint_intervals <- age_interval(c(5, 0, 3), c(Inf, 1, 6), unit = "year")
+names(endpoint_intervals) <- c("Older", "Infant", "Overlapping")
+endpoints <- as.data.frame(endpoint_intervals)
+endpoints
+#>   start end unit       label
+#> 1     5 Inf year       Older
+#> 2     0   1 year      Infant
+#> 3     3   6 year Overlapping
+reconstructed <- age_interval(endpoints$start, endpoints$end, unit = "year")
+names(reconstructed) <- endpoints$label
+reconstructed
+#> <age_interval (year) [3]>
+#> [1] 5+  0   3-5
+```
+
+The `start` bound is inclusive and `end` is exclusive. Each row repeats
+the unit; `label` contains the assigned name or NA for an unnamed interval.
+Reconstructing bounds alone does not recover labels or display symbols.
+The name assignment above restores the labels.
+
+Base `data.frame()` uses the same endpoint expansion. To retain an interval
+vector as a single column, assign it after constructing the data frame.
