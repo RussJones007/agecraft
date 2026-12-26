@@ -1,3 +1,20 @@
+## Named mixed-unit cut points — 2026-12-26
+
+`mixed_age_scheme(bands = NULL, id, name, conversion_rules = NULL, ...,
+by = NULL, labels = NULL)` adds named-only cut points and optional labels.
+Existing positional bands/rules/metadata calls remain supported. Cut names are
+units and can repeat. The input adapter validates chronological order on the
+saved fixed-duration day scale, then creates the existing bands data frame.
+There is no new class, conversion engine or classification path.
+
+Automatic labels reuse `age_interval_to_char()` for same-unit completed ages;
+mixed-unit whole upper bounds subtract one in their original unit. Fractional
+bounds and completed upper ages at or below the start use explicit right-open
+notation. All-age bands use `All`; repeated generated text receives ordered
+` #1`, ` #2`, etc. suffixes. Explicit labels retain existing validation and text.
+Labels do not alter original boundaries, saved rules, normalized ivs intervals,
+metadata, provenance, coverage, replacement or serialization behavior.
+
 # Mixed-unit duration schemes
 
 The initial sections record the original branch evaluation. The integration

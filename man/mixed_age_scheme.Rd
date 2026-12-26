@@ -5,12 +5,21 @@
 \alias{is_mixed_age_scheme}
 \title{Create age schemes with mixed endpoint units}
 \usage{
-mixed_age_scheme(bands, id, name, conversion_rules = NULL, ...)
+mixed_age_scheme(
+  bands = NULL,
+  id,
+  name,
+  conversion_rules = NULL,
+  ...,
+  by = NULL,
+  labels = NULL
+)
 
 is_mixed_age_scheme(x)
 }
 \arguments{
-\item{bands}{A base data frame with exactly \code{start}, \code{end}, \code{start_unit},
+\item{bands}{NULL when using \code{by}, or a base data frame with exactly
+\code{start}, \code{end}, \code{start_unit},
 \code{end_unit} and \code{label} columns, in that order. Each row defines a left-closed,
 right-open band. Endpoints are nonnegative numbers; only ends may be Inf.
 Units are supported simple time units or aliases. Labels must be unique
@@ -30,6 +39,18 @@ they define a single consistent scale, not pair-specific conversion rules.}
 including \code{allow_overlap}, \code{domain}, provenance and warning preferences.
 Domain bounds are always in normalized days.}
 
+\item{by}{A named numeric vector of at least two cut points for contiguous
+bands. Names identify time units, not category labels; repeated names are
+expected. Values must be nonnegative and nonmissing, with positive Inf
+allowed only at the final cut. Cuts must increase strictly after conversion
+using the saved rules; numeric values in different units need not increase.
+Supply exactly one of \code{bands} or \code{by}. Supply the new arguments as
+\verb{by =} and \verb{labels =}.}
+
+\item{labels}{Optional unique, nonmissing, nonblank character labels, one per
+consecutive pair of cuts. Only supported with \code{by}. NULL generates labels
+from the original boundary values and units.}
+
 \item{x}{An object to identify.}
 }
 \value{
@@ -48,6 +69,23 @@ infant, and adult groups when you will not retain birth dates.
 See \link{agecraft_mixed_scheme} for saved conversion rules, classification,
 inspection, and editing.
 
+Use \code{by} for contiguous bands and \code{bands} for gaps, overlaps or independently
+specified boundaries. No final band is inferred: append Inf for an open end.
+
+Automatic labels follow completed-age formatting: \verb{0-6 days}, \verb{1 day},
+\verb{28 days-5 months}, and \verb{12 months+}. Finite whole-number upper bounds are
+reduced by one in their original unit for labels only. Same-unit ranges show
+the unit once; mixed-unit ranges show both. \verb{[0, Inf)} is labeled \code{All}.
+Fractional bounds use explicit right-open notation, such as \verb{[0.5, 2) days}
+or \verb{[28 days, 2.5 months)}. This notation also replaces completed-age ranges
+whose upper completed age would be at or below the start under the saved
+rules. Repeated generated descriptions receive \verb{ #1}, \verb{ #2}, etc. suffixes
+in input order, ensuring unique labels. Explicit labels are preserved.
+
+Labels do not change boundaries: \verb{28 days-5 months} includes every age from
+28 days up to, but not including, 6 months. Classification always uses exact
+left-closed, right-open intervals stored in elapsed days.
+
 Constructing this class chooses fixed-duration conversion, including
 approximate durations for months and years. Default conversion factors come
 from the installed units package and are saved with the scheme. A month is
@@ -61,6 +99,17 @@ observations. \code{\link[=categorize_age_from_dates]{categorize_age_from_dates(
 not retain the dates. Ordinary schemes keep their existing conversion defaults.
 }
 \examples{
+infant <- mixed_age_scheme(
+  by = c(day = 0, day = 7, day = 28, month = 6, month = 12, year = Inf),
+  id = "infant", name = "Illustrative infant duration groups"
+)
+infant$bands
+age_group(age(c(7, 28, 200), unit = "day"), by = infant)
+mixed_age_scheme(by = c(day = 0, month = 6, year = Inf),
+                 labels = c("Younger", "Older"),
+                 id = "custom_labels", name = "Illustrative custom labels")
+
+# Use explicit bands for independently specified boundaries.
 bands <- data.frame(
   start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
   start_unit = c("day", "day", "day", "month", "year"),

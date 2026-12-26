@@ -1,3 +1,46 @@
+# Named mixed-unit cut points — 2026-12-26
+
+`mixed_age_scheme()` now accepts named-only `by` and `labels` arguments,
+retaining positional and named explicit-band construction. Unit names may
+repeat. Cut points are validated chronologically under the saved duration
+rules and translated into the existing bands representation. Classification,
+ivs-backed day intervals, provenance, validated edits and serialization are
+unchanged. The only public signature change is this additive constructor
+extension; its release fixture has been updated deliberately.
+
+Automatic labels follow completed-age conventions using original endpoint
+values and units; fractional or misleading completed ranges use right-open
+notation. Explicit labels are preserved. Constructor/class help, README,
+mixed-scheme vignette, architecture, API policy and NEWS describe the feature.
+No dependencies, class identifiers or package version changed.
+
+Validation:
+
+- Focused mixed-scheme tests: 217 passing assertions, no failures, warnings or
+  skips. Full `devtools::test()`: 8,700 passing assertions, no failures or
+  warnings; one optional `mudnester` skip because it is not installed.
+- `devtools::document()` completed. Constructor and class help rendered to HTML;
+  the updated scheme vignette rendered with its new executable example. The
+  acceptance example constructed successfully. Unrelated roxygen line wrapping
+  in `calculate_age.Rd` was excluded from this change.
+- `devtools::check(document = FALSE, manual = FALSE)` completed with 0 errors,
+  1 warning and 5 notes. Examples, installed tests (8,700 passing assertions,
+  one optional skip) and vignette building/rebuilding passed. The warning is
+  the existing missing help for legacy exports `age_cat`, `age.cat` and
+  `calc_age`. Notes concern the existing `.lintr`, `experiments` directory,
+  apparent `age.cat` method, `purrr_eval` registration and compiler flag.
+  The wrapper exits nonzero because of that warning. Optional unavailable
+  suggestions were permitted with `_R_CHECK_FORCE_SUGGESTS_=false`; PDF manual
+  generation was disabled. No remote or cross-platform validation is claimed.
+- `git diff --check` passed. The initial build caught a missing namespace in
+  the new executable vignette chunk; the corrected final build passed.
+
+Local validation logs: `/tmp/agecraft-mixed-cuts-targeted.log`,
+`/tmp/agecraft-mixed-cuts-tests.log`, `/tmp/agecraft-mixed-cuts-check-final.log`,
+`/tmp/agecraft-mixed-cuts-docs.log`, and
+`/tmp/agecraft-mixed-cuts-acceptance.log`. Rendered help and vignette artifacts
+are under `/tmp/agecraft-mixed-cuts-*`.
+
 # Development version 0.1.0.9018 — 2026-12-25
 
 The package version advances from 0.1.0.9017 to 0.1.0.9018 for the approved API

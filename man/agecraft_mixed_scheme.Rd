@@ -8,7 +8,9 @@ An \code{agecraft_mixed_scheme} preserves the original endpoints and units of ag
 groups while storing their classification intervals in elapsed days. It
 inherits from \link{agecraft_scheme} and \code{agecraft_interval_scheme} and keeps its
 source \code{bands} and saved \code{conversion_rules} alongside the day intervals. Use
-\code{\link[=mixed_age_scheme]{mixed_age_scheme()}} to create one.
+\code{\link[=mixed_age_scheme]{mixed_age_scheme()}} to create one from named cut points or explicit bands.
+Category labels describe completed ages or explicit right-open ranges; the
+stored boundaries always determine membership.
 }
 \section{Fixed-duration conversion and classification}{
 

@@ -2,6 +2,12 @@
 
 ## Construction and classification
 
+* Accept named numeric cut points in `mixed_age_scheme(by = ...)` for contiguous
+  mixed-unit bands, with optional `labels`. Names identify boundary units.
+  Automatic labels use completed ages or explicit right-open notation for
+  fractional or misleading ranges. Preserve explicit bands, saved duration
+  rules, normalized day intervals and all existing classification behavior.
+
 * Make `age(x, y, unit, ...)` an S3 constructor. Name `unit` when supplying
   one for numeric ages; Date, POSIXct and POSIXlt inputs calculate fractional ages.
   Omitted reference values use today for Date input or the current instant for

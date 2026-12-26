@@ -373,6 +373,25 @@ intervals. The pediatric bands below are illustrative, without official
 reporting authority.
 
 
+For contiguous bands, supply cut points named with their time units. Repeated
+names are expected; they describe boundaries rather than categories.
+
+```{r mixed-cut-points}
+infant <- agecraft::mixed_age_scheme(
+  by = c(day = 0, day = 7, day = 28, month = 6, month = 12, year = Inf),
+  id = "infant", name = "Illustrative infant duration groups"
+)
+infant$bands
+```
+
+Automatic labels describe completed ages: `28 days-5 months` means the exact
+interval from 28 days up to, but not including, 6 months. Fractional boundaries
+and misleading completed-age ranges use explicit `[start, end)` notation.
+Supply `labels` to choose category names. Cut points must increase chronologically
+under the saved duration rules, which can differ from numeric ordering across
+units. A finite last cut ends coverage; append Inf for an open-ended band.
+Use the explicit data frame form for gaps, overlaps or independent endpoints:
+
 ``` r
 pediatric_bands <- data.frame(
   start = c(0, 28, 6, 1),

@@ -6,7 +6,9 @@
 #' groups while storing their classification intervals in elapsed days. It
 #' inherits from [agecraft_scheme] and `agecraft_interval_scheme` and keeps its
 #' source `bands` and saved `conversion_rules` alongside the day intervals. Use
-#' [mixed_age_scheme()] to create one.
+#' [mixed_age_scheme()] to create one from named cut points or explicit bands.
+#' Category labels describe completed ages or explicit right-open ranges; the
+#' stored boundaries always determine membership.
 #'
 #' @section Fixed-duration conversion and classification:
 #' Constructing this class explicitly chooses fixed-duration conversion,
@@ -97,7 +99,8 @@ NULL
 #'
 #' See [agecraft_mixed_scheme] for saved conversion rules, classification,
 #' inspection, and editing.
-#' @param bands A base data frame with exactly `start`, `end`, `start_unit`,
+#' @param bands NULL when using `by`, or a base data frame with exactly
+#'   `start`, `end`, `start_unit`,
 #'   `end_unit` and `label` columns, in that order. Each row defines a left-closed,
 #'   right-open band. Endpoints are nonnegative numbers; only ends may be Inf.
 #'   Units are supported simple time units or aliases. Labels must be unique
@@ -113,12 +116,39 @@ NULL
 #' @param ... Scheme metadata and validation arguments passed to [age_scheme()],
 #'   including `allow_overlap`, `domain`, provenance and warning preferences.
 #'   Domain bounds are always in normalized days.
+#' @param by A named numeric vector of at least two cut points for contiguous
+#'   bands. Names identify time units, not category labels; repeated names are
+#'   expected. Values must be nonnegative and nonmissing, with positive Inf
+#'   allowed only at the final cut. Cuts must increase strictly after conversion
+#'   using the saved rules; numeric values in different units need not increase.
+#'   Supply exactly one of `bands` or `by`. Supply the new arguments as
+#'   `by =` and `labels =`.
+#' @param labels Optional unique, nonmissing, nonblank character labels, one per
+#'   consecutive pair of cuts. Only supported with `by`. NULL generates labels
+#'   from the original boundary values and units.
 #' @param x An object to identify.
 #' @return `mixed_age_scheme()` returns an `agecraft_mixed_scheme` subclass of
 #'   `agecraft_scheme` and `agecraft_interval_scheme`. `is_mixed_age_scheme()`
 #'   returns a logical scalar. The scheme stores `bands` and `conversion_rules`
 #'   separately from its normalized `agecraft_interval` definitions.
 #' @details
+#' Use `by` for contiguous bands and `bands` for gaps, overlaps or independently
+#' specified boundaries. No final band is inferred: append Inf for an open end.
+#'
+#' Automatic labels follow completed-age formatting: `0-6 days`, `1 day`,
+#' `28 days-5 months`, and `12 months+`. Finite whole-number upper bounds are
+#' reduced by one in their original unit for labels only. Same-unit ranges show
+#' the unit once; mixed-unit ranges show both. `[0, Inf)` is labeled `All`.
+#' Fractional bounds use explicit right-open notation, such as `[0.5, 2) days`
+#' or `[28 days, 2.5 months)`. This notation also replaces completed-age ranges
+#' whose upper completed age would be at or below the start under the saved
+#' rules. Repeated generated descriptions receive ` #1`, ` #2`, etc. suffixes
+#' in input order, ensuring unique labels. Explicit labels are preserved.
+#'
+#' Labels do not change boundaries: `28 days-5 months` includes every age from
+#' 28 days up to, but not including, 6 months. Classification always uses exact
+#' left-closed, right-open intervals stored in elapsed days.
+#'
 #' Constructing this class chooses fixed-duration conversion, including
 #' approximate durations for months and years. Default conversion factors come
 #' from the installed units package and are saved with the scheme. A month is
@@ -133,6 +163,17 @@ NULL
 #' @seealso [agecraft_mixed_scheme] for the class and supported operations;
 #'   [age_scheme()] for metadata arguments and ordinary schemes.
 #' @examples
+#' infant <- mixed_age_scheme(
+#'   by = c(day = 0, day = 7, day = 28, month = 6, month = 12, year = Inf),
+#'   id = "infant", name = "Illustrative infant duration groups"
+#' )
+#' infant$bands
+#' age_group(age(c(7, 28, 200), unit = "day"), by = infant)
+#' mixed_age_scheme(by = c(day = 0, month = 6, year = Inf),
+#'                  labels = c("Younger", "Older"),
+#'                  id = "custom_labels", name = "Illustrative custom labels")
+#'
+#' # Use explicit bands for independently specified boundaries.
 #' bands <- data.frame(
 #'   start = c(0, 7, 28, 6, 1), end = c(7, 28, 6, 1, Inf),
 #'   start_unit = c("day", "day", "day", "month", "year"),
@@ -151,8 +192,16 @@ NULL
 #' age_group(ages, by = s)
 #' as.data.frame(s)
 #' @export
-mixed_age_scheme <- function(bands, id, name, conversion_rules = NULL, ...) {
+mixed_age_scheme <- function(bands = NULL, id, name, conversion_rules = NULL, ...,
+                             by = NULL, labels = NULL) {
+  if (is.null(bands) == is.null(by)) {
+    age_abort("Supply exactly one of bands or by")
+  }
+  if (is.null(by) && !is.null(labels)) {
+    age_abort("labels is only supported with by")
+  }
   if (is.null(conversion_rules)) conversion_rules <- mixed_scheme_default_rules()
+  if (!is.null(by)) bands <- mixed_scheme_cuts(by, labels, conversion_rules)
   bands <- mixed_scheme_bands(bands)
   intervals <- mixed_scheme_intervals(bands, conversion_rules)
   x <- age_scheme(intervals, id, name, ...)
@@ -166,6 +215,69 @@ mixed_age_scheme <- function(bands, id, name, conversion_rules = NULL, ...) {
 #' @rdname mixed_age_scheme
 #' @export
 is_mixed_age_scheme <- function(x) inherits(x, "agecraft_mixed_scheme")
+
+# Translate cut points once; all subsequent operations use the existing bands.
+mixed_scheme_cuts <- function(by, labels, rules) {
+  if (!is.numeric(by) || is.object(by) || !is.null(dim(by)) ||
+      length(by) < 2L || is.null(names(by)) || anyNA(by) || any(by < 0) ||
+      any(!is.finite(utils::head(by, -1L)))) {
+    age_abort("by must be a named numeric vector of at least two nonnegative, nonmissing cut points; only the final cut may be Inf")
+  }
+  units <- names(by)
+  if (anyNA(units) || any(!nzchar(trimws(units)))) {
+    age_abort("by must have a nonblank time unit name for every cut point")
+  }
+  units <- vapply(units, validate_age_unit, character(1), USE.NAMES = FALSE)
+  mixed_scheme_validate_rules(rules)
+  values <- as.double(by)
+  days <- values * unname(rules$factors[units])
+  if (any(is.finite(values) & !is.finite(days))) {
+    age_abort("Converted cut points overflow the day coordinate")
+  }
+  if (is.unsorted(days, strictly = TRUE)) {
+    age_abort("by cut points must be strictly increasing after conversion to days")
+  }
+  if (!is.null(labels) &&
+      (!is.character(labels) || !is.null(dim(labels)) ||
+       length(labels) != length(by) - 1L)) {
+    age_abort("labels must be a character vector with one label per interval (length(by) - 1)")
+  }
+  bands <- data.frame(start = utils::head(values, -1L),
+                      end = utils::tail(values, -1L),
+                      start_unit = utils::head(units, -1L),
+                      end_unit = utils::tail(units, -1L))
+  bands$label <- if (is.null(labels)) mixed_scheme_labels(bands, rules) else unname(labels)
+  bands
+}
+
+mixed_scheme_labels <- function(bands, rules) {
+  unit_label <- function(value, unit) paste0(unit, if (value == 1) "" else "s")
+  endpoint <- function(value, unit) paste(value, unit_label(value, unit))
+  labels <- vapply(seq_len(nrow(bands)), function(i) {
+    a <- bands$start[i]
+    b <- bands$end[i]
+    u <- bands$start_unit[i]
+    v <- bands$end_unit[i]
+    if (a == 0 && b == Inf) return("All")
+    fractional <- a != trunc(a) || (is.finite(b) && b != trunc(b))
+    if (u == v) {
+      label <- age_interval_to_char(age_interval(a, b, unit = u))
+      if (!fractional && b == Inf) return(paste0(endpoint(a, u), "+"))
+      single <- !fractional && a == b - 1
+      return(paste(label, unit_label(if (single) a else 2, u)))
+    }
+    # Compare the completed upper age on the saved duration scale as well.
+    misleading <- is.finite(b) &&
+      (b - 1) * rules$factors[[v]] <= a * rules$factors[[u]]
+    if (fractional || misleading) {
+      return(paste0("[", endpoint(a, u), ", ", endpoint(b, v), ")"))
+    }
+    if (b == Inf) return(paste0(endpoint(a, u), "+"))
+    paste0(endpoint(a, u), "-", endpoint(b - 1, v))
+  }, character(1))
+  # Completed descriptions can coincide across different source units.
+  make.unique(labels, sep = " #")
+}
 
 mixed_scheme_units <- function() {
   c("second", "minute", "hour", "day", "week", "month", "year")

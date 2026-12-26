@@ -233,3 +233,113 @@ test_that("missing metadata, invalid rules and unsafe edits fail without repair"
   expect_identical(classify_age_scheme(age(c(400, 5), unit = "day"), changed)$group_index, c(1L, 2L))
   expect_identical(as.character(categorize_age(age(c(400, 5), unit = "day"), by = changed)), c("year_plus", "early"))
 })
+
+test_that("named cuts produce the existing mixed scheme representation", {
+  cuts <- c(day = 0, day = 7, day = 28, month = 6, year = 1, year = Inf)
+  b <- mixed_test_bands()
+  a <- mixed_age_scheme(by = cuts, labels = b$label, id = "mixed", name = "Mixed example",
+                        domain = c(0, Inf))
+  s <- mixed_test_scheme()
+  expect_identical(a, s)
+  expect_identical(interval_definitions(a), interval_definitions(s))
+  expect_identical(summary(a), summary(s))
+  expect_identical(as.data.frame(a), as.data.frame(s))
+  expect_identical(unserialize(serialize(a, NULL)), s)
+  x <- age(c(0, 7, 28, 200, 400), unit = "day")
+  expect_identical(age_group(x, by = a), age_group(x, by = s))
+  expect_identical(categorize_age(x, by = a), categorize_age(x, by = s))
+  expect_identical(classify_age_scheme(x, a), classify_age_scheme(x, s))
+  birth <- as.Date("2020-01-01")
+  expect_identical(categorize_age_from_dates(birth, birth + as.numeric(x), by = a),
+                   categorize_age_from_dates(birth, birth + as.numeric(x), by = s))
+  b$end[1] <- 8; b$start[2] <- 8
+  a$bands <- b; s$bands <- b
+  expect_identical(a, s)
+  expect_identical(mixed_age_scheme(bands = mixed_test_bands(), id = "mixed",
+                                    name = "Mixed example", domain = c(0, Inf)),
+                   mixed_test_scheme())
+})
+
+test_that("automatic labels describe original completed ages", {
+  construct <- function(by) mixed_age_scheme(by = by, id = "labels", name = "Labels")
+  s <- construct(c(day = 0, day = 7, day = 28, month = 6, month = 12, year = Inf))
+  expect_identical(s$bands$label,
+                   c("0-6 days", "7-27 days", "28 days-5 months", "6-11 months", "12 months+"))
+  expect_identical(s$bands$end, c(7, 28, 6, 12, Inf))
+  expect_identical(ivs::iv_end(s$intervals), s$bands$end *
+                     unname(s$conversion_rules$factors[s$bands$end_unit]))
+  expect_identical(construct(c(day = 0, day = 1, day = 2, day = 3))$bands$label,
+                   c("0 days", "1 day", "2 days"))
+  expect_identical(construct(c(days = 0, days = 2))$bands$label, "0-1 days")
+  expect_identical(construct(c(year = 0, year = Inf))$bands$label, "All")
+  expect_identical(construct(c(day = 1, month = Inf))$bands$label, "1 day+")
+  expect_identical(construct(c(day = 0.5, day = 2))$bands$label, "[0.5, 2) days")
+  expect_identical(construct(c(day = 28, month = 2.5, month = 6))$bands$label,
+                   c("[28 days, 2.5 months)", "[2.5, 6) months"))
+  expect_identical(construct(c(day = 0.5, day = Inf))$bands$label, "[0.5, Inf) days")
+  expect_identical(construct(c(day = 28, month = 1))$bands$label,
+                   "[28 days, 1 month)")
+  expect_identical(construct(c(day = 7, week = 2))$bands$label,
+                   "[7 days, 2 weeks)")
+  for (u in mixed_scheme_units()) {
+    cuts <- setNames(c(0, 1, 5, Inf), rep(u, 4))
+    expected <- age_interval_to_char(age_interval(by = unname(cuts), unit = u))
+    expected <- c(paste(expected[1:2], paste0(u, "s")), paste0("5 ", u, "s+"))
+    expect_identical(construct(cuts)$bands$label, expected)
+  }
+  s2 <- construct(c(day = 0, day = 7, day = 28, month = 6, month = 12, year = Inf))
+  expect_identical(s2, s)
+  # Text rounding of very close fractional cuts must not merge categories.
+  close <- construct(c(day = 1, day = 1 + 1e-15, day = 1 + 2e-15, day = 2))
+  expect_false(anyDuplicated(close$bands$label) > 0)
+  expect_true(all(nzchar(close$bands$label)))
+  custom <- c("A {custom}", "B", "C", "D", "E")
+  s <- mixed_age_scheme(by = c(day = 0, day = 7, day = 28, month = 6, year = 1, year = Inf),
+                        labels = custom, id = "custom", name = "Custom")
+  expect_identical(s$bands$label, custom)
+})
+
+test_that("named cuts validate definitions, labels and chronological order", {
+  construct <- function(by, ...) mixed_age_scheme(by = by, id = "bad", name = "Bad", ...)
+  for (bad in list(c(0, 7), c(day = 0), c(day = -1, day = 2),
+                   c(day = NA_real_, day = 2), c(day = 0, day = NaN),
+                   c(day = 0, day = Inf, year = Inf), c(day = -Inf, day = 2),
+                   c(day = 0, day = -Inf), c(day = "0", day = "7"),
+                   matrix(c(0, 7), nrow = 1), structure(c(0, 7), class = "other"))) {
+    expect_error(construct(bad), "named numeric")
+  }
+  for (nm in list(c("", "day"), c("day", "  "), c(NA_character_, "day"))) {
+    expect_error(construct(setNames(c(0, 7), nm)), "nonblank")
+  }
+  expect_error(construct(c(day = 0, fortnight = 1)), "Unsupported")
+  for (bad in list(c(day = 0, day = 0), c(day = 0, day = 7, week = 1),
+                   c(day = 0, day = 30, week = 3))) {
+    expect_error(construct(bad), "strictly increasing")
+  }
+  expect_error(construct(c(day = 0, day = 2), labels = c("a", "b")), "one label")
+  expect_error(construct(c(day = 0, day = 2), labels = 1), "character")
+  for (labels in list(c("a", "a"), c("a", NA_character_), c("a", " "))) {
+    expect_error(construct(c(day = 0, day = 2, day = 3), labels = labels), "unique|nonblank")
+  }
+  expect_error(construct(c(day = 0, day = 2), bands = mixed_test_bands()), "exactly one")
+  expect_error(mixed_age_scheme(id = "bad", name = "Bad"), "exactly one")
+  expect_error(mixed_age_scheme(mixed_test_bands(), "bad", "Bad", labels = "x"), "only supported")
+  expect_error(construct(c(year = 0, year = .Machine$double.xmax)), "overflow")
+})
+
+test_that("named cuts respect independent saved month and year factors", {
+  rules <- mixed_scheme_default_rules()
+  rules$factors[c("month", "year")] <- c(30, 365)
+  cuts <- c(day = 0, day = 28, month = 6, month = 12, year = 1, year = Inf)
+  s <- mixed_age_scheme(by = cuts, id = "custom", name = "Custom", conversion_rules = rules)
+  expect_identical(ivs::iv_end(s$intervals), c(28, 180, 360, 365, Inf))
+  expect_identical(s$bands$label[4], "[12 months, 1 year)")
+  b <- s$bands
+  expect_identical(s, mixed_age_scheme(b, "custom", "Custom", rules))
+  rules$factors["year"] <- 360
+  expect_error(mixed_age_scheme(by = cuts, id = "bad", name = "Bad", conversion_rules = rules),
+               "strictly increasing")
+  rules$factors["year"] <- 350
+  expect_error(mixed_age_scheme(by = cuts, id = "bad", name = "Bad", conversion_rules = rules),
+               "strictly increasing")
+})

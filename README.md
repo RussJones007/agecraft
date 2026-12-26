@@ -492,6 +492,12 @@ contributions, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
 ### Mixed-unit duration schemes
 
 Use `mixed_age_scheme()` when band endpoints are expressed in different units.
+For contiguous bands, supply named cuts such as
+`mixed_age_scheme(by = c(day = 0, day = 28, month = 6, year = Inf),
+id = "infant", name = "Illustrative infant groups")`.
+Names identify boundary units; optional `labels` supplies category names.
+Automatic completed-age labels describe the unchanged right-open intervals.
+Use explicit `bands` data frames for gaps, overlaps or independent endpoints.
 It preserves source units and saves a fixed-duration conversion policy, while
 classifying on normalized day intervals. Month and year durations are approximate;
 they do not represent calendar anniversaries. Birth dates need not be retained.
