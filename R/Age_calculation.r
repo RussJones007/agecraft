@@ -160,16 +160,17 @@ calc_month <- function(start, end) {
   delta - as.integer(end < anniversary)
 }
 
-
+# cakc_age is here as sime older code refrenced it. It may be removed in a future version
 #' @noRd
 #' @export
 calc_age <- function(start,
                      end = lubridate::now(),
-                     unit = c("year", "day", "hour", "minute", "month", "second", "week")){
+                     unit = c("year", "day", "hour", "minute", "month", "second", "week")) {
   ret <- calculate_age(start = start, end = end, unit = unit, output = "units")
-  show_message_once("calc_age_deprecated",
-                    paste("The calc_age() function is deprecated and will eventually be removed. \n",
-                          "Use the updated function calculate_age().  This message is shown once during the session.")
+  show_message_once(
+    "calc_age_deprecated",
+    paste("The calc_age() function is deprecated and will eventually be removed. \n",
+          "Use the updated function calculate_age().  This message is shown once during the session.")
   )
   ret
 }
@@ -183,7 +184,7 @@ calc_age <- function(start,
 # Assumption is that start and end are the same length and is enforced by the calling function
 #' @param start, end, leap_day
 #' @noRd
-calc_year <- function(start, end, leap_day = "mar1"){
+calc_year <- function(start, end, leap_day = "mar1") {
   #  return vector set to NA the same length as start and end
   ret <- integer(length(start))
   ret[] <- NA_real_
@@ -215,6 +216,7 @@ calc_year <- function(start, end, leap_day = "mar1"){
 
 
 # ==== Function age.cat =======
+# Superseded by cateofrize_age() and age() method.  Maintained here fo older code reference.
 #' @noRd
 #' @export age.cat
 age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
@@ -270,10 +272,10 @@ age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
 #' @param upper The upper limit for generating regular bands (default 80).
 #'   The last cut point at or below this limit starts the open-ended band.
 #' @param by may be a single number for the span of ages in each age group (e.g. '5' creates five year age groups) or a
-#'   vector of cut points that defines each age group. It also accepts an age_interval
-#'   vector or a validated age_scheme; scheme units require unit-bearing ages. When a single number is given, the upper age group will always
-#'   be inclusive of all ages above.  When giving a vector or cut points like 'c(5, 15, 35, 65)' the upper age group will
-#'   not be inclusive of ages above unless 'Inf' is added e.g., 'c(5, 15, 35, 65, Inf)'.
+#'   vector of cut points that defines each age group. It also accepts an age_interval vector or a validated age_scheme;
+#'   scheme units require unit-bearing ages. When a single number is given, the upper age group will always be inclusive
+#'   of all ages above.  When giving a vector or cut points like 'c(5, 15, 35, 65)' the upper age group will not be
+#'   inclusive of ages above unless 'Inf' is added e.g., 'c(5, 15, 35, 65, Inf)'.
 #' @param sep is the separation character used in the age group label (default is "-") but may be 'through', 'thru', or
 #' 'to'.
 #' @param above.char is the character used for the upper summary group.  It can be '>', '+', 'plus' and 'above'
