@@ -177,10 +177,10 @@ NULL
 #'   and years, or between either calendar unit and smaller units such
 #'   as days. These conversions use numerical conversion factors from
 #'   the units package; they do not calculate calendar age from dates.
-#' @param y Reference dates for date input. Defaults to today for Date input
+#' @param end Reference dates for date input. Defaults to today for Date input
 #'   and the current instant for POSIXct/POSIXlt input. Date-time pairs must
 #'   use compatible types; POSIXlt pairs are converted to POSIXct. Date input
-#'   converts `y` to Date as in [calculate_age()]. Supply `y` only for date
+#'   converts `end` to Date as in [calculate_age()]. Supply `end` only for date
 #'   or date-time input. Numeric ages require a named `unit` argument.
 #' @param ... For date methods, `leap_day = "mar1"` (default) or `"feb28"`
 #'   selects the anniversary of February 29 in non-leap years. Other arguments
@@ -196,7 +196,7 @@ NULL
 #' not interpret dates or parse character values.
 #'
 #' For exact calendar ages, keep the birth and reference dates and use
-#' `age(birth_date, reference_date, unit = ...)` or [calculate_age()] in the
+#' `age(birth_date, end = reference_date, unit = ...)` or [calculate_age()] in the
 #' unit you need. Years and months use calendar anniversaries; smaller units
 #' measure elapsed time. See [calculate_age()] for time-zone and boundary rules. Numerical unit conversion
 #' cannot generally recover calendar months or years from an existing age.
@@ -217,7 +217,7 @@ NULL
 #' birth <- as.Date("2000-02-29")
 #' reference <- as.Date("2024-03-01")
 #' data.frame(birth_date = birth, reference_date = reference)
-#' from_dates <- age(birth, reference, unit = "year")
+#' from_dates <- age(birth, end = reference, unit = "year")
 #' from_dates
 #' as.numeric(from_dates)
 #'
@@ -228,16 +228,16 @@ NULL
 #'
 #' # Calendar-unit conversion requires explicit consent.
 #' as_age(x, unit = "month", allow_approx = TRUE)
-age <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+age <- function(x = double(), end = Sys.Date(), unit = "year", ...) {
   UseMethod("age", x)
 }
 
 #' @noRd
 #' @exportS3Method
-age.numeric <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+age.numeric <- function(x = double(), end = Sys.Date(), unit = "year", ...) {
   rlang::check_dots_empty()
-  if (!missing(y)) {
-    age_abort('Numeric ages do not accept y; supply the unit by name: age(x, unit = "year")')
+  if (!missing(end)) {
+    age_abort('Numeric ages do not accept end; supply the unit by name: age(x, unit = "year")')
   }
   if (is.object(x) || !is.null(dim(x))) {
     age_abort("x must be a plain numeric vector; use as_age() for conversion")
@@ -247,7 +247,7 @@ age.numeric <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
 
 #' @noRd
 #' @exportS3Method
-age.default <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
+age.default <- function(x = double(), end = Sys.Date(), unit = "year", ...) {
   age_abort(paste0(
     "age() requires plain numeric ages, Date, POSIXct or POSIXlt input; ",
     "use as_age() to convert existing ages or supported time-unit vectors."
@@ -256,31 +256,31 @@ age.default <- function(x = double(), y = Sys.Date(), unit = "year", ...) {
 
 #' @noRd
 #' @exportS3Method
-age.Date <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+age.Date <- function(x = double(), end = Sys.Date(), unit = "year", ...,
                      leap_day = c("mar1", "feb28")) {
   rlang::check_dots_empty()
-  calculate_age(x, y, unit = validate_age_unit(unit), output = "age",
+  calculate_age(x, end, unit = validate_age_unit(unit), output = "age",
                 leap_day = leap_day)
 }
 
 #' @noRd
 #' @exportS3Method
-age.POSIXct <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+age.POSIXct <- function(x = double(), end = Sys.Date(), unit = "year", ...,
                         leap_day = c("mar1", "feb28")) {
   rlang::check_dots_empty()
-  if (missing(y)) y <- Sys.time()
-  calculate_age(x, y, unit = validate_age_unit(unit), output = "age",
+  if (missing(end)) end <- Sys.time()
+  calculate_age(x, end, unit = validate_age_unit(unit), output = "age",
                 leap_day = leap_day)
 }
 
 #' @noRd
 #' @exportS3Method
-age.POSIXlt <- function(x = double(), y = Sys.Date(), unit = "year", ...,
+age.POSIXlt <- function(x = double(), end = Sys.Date(), unit = "year", ...,
                         leap_day = c("mar1", "feb28")) {
   rlang::check_dots_empty()
-  if (missing(y)) y <- Sys.time()
-  if (inherits(y, "POSIXlt")) y <- as.POSIXct(y)
-  age.POSIXct(as.POSIXct(x), y, unit = unit, leap_day = leap_day)
+  if (missing(end)) end <- Sys.time()
+  if (inherits(end, "POSIXlt")) end <- as.POSIXct(end)
+  age.POSIXct(as.POSIXct(x), end, unit = unit, leap_day = leap_day)
 }
 
 # Internal construction also validates results restored by vctrs.
@@ -312,7 +312,7 @@ as_age <- function(x, unit = NULL, allow_approx = FALSE, ...) {
 #' @noRd
 #' @exportS3Method
 as_age.default <- function(x, unit = NULL, allow_approx = FALSE, ...) {
-  age_abort("Cannot convert this object to age; supply numeric ages or time units. Use age(x, y = reference_date) to calculate ages from dates.")
+  age_abort("Cannot convert this object to age; supply numeric ages or time units. Use age(x, end = reference_date) to calculate ages from dates.")
 }
 
 #' @noRd

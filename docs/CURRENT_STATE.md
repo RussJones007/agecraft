@@ -1,3 +1,33 @@
+# Argument-naming refinement — 2026-12-27
+
+Development version `0.1.0.9019` follows `0.1.0.9018`. The
+[argument-naming audit](argument-naming-audit.md) records 254 function bindings:
+30 exported functions, 132 registered methods and 92 internal helpers.
+Three exported signatures and five associated age methods change argument names:
+`age(y)` becomes `age(end)`, `age_interval_to_char(groups)` becomes
+`age_interval_to_char(intervals)`, and `valid_age_interval_symbol(x)` becomes
+`valid_age_interval_symbol(labels)`. No aliases are added. Positional order,
+defaults, input support, algorithms, ivs/S3 representations, units and validation
+policies remain unchanged. External methods and named/partial calls require
+migration. TerraPop was not modified or tested.
+
+Retain polymorphic and external-generic conventions, comparable interval
+operands, existing semantic date-classification names and classification `by`.
+Defer paired interval boundary renaming because `lower`/`upper` already govern
+regular generation, and defer legacy display-control spelling changes.
+Constructor/help examples, README, API policy, architecture, Getting Started
+and arithmetic examples were updated; all nine precomputed guides regenerated.
+Stale captured failures from earlier interfaces are replaced by current outputs.
+
+Validation: 8,750 test assertions passed, with zero failures/test warnings and
+one skip for unavailable mudnester. Package check (`--no-manual`) completed with
+zero errors, one warning and six notes, matching the baseline issue categories;
+examples and all ten vignettes passed. All nine authoritative guides were
+executed and all 26 help topics rendered. See the audit's validation section
+for commands, logs and the pre-existing check issues.
+The user's existing `R/Age_calculation.r` edits were preserved and excluded from
+the task commit; validation ran against that working tree.
+
 # Named mixed-unit cut points — 2026-12-26
 
 `mixed_age_scheme()` now accepts named-only `by` and `labels` arguments,

@@ -6,7 +6,7 @@
 \alias{as_age}
 \title{Create and convert age vectors}
 \usage{
-age(x = double(), y = Sys.Date(), unit = "year", ...)
+age(x = double(), end = Sys.Date(), unit = "year", ...)
 
 is_age(x)
 
@@ -22,10 +22,10 @@ Compound units such as \code{year/day}, squared or inverse units,
 dimensionless quantities, and non-time units are rejected, even
 when the input is empty or contains only missing values.}
 
-\item{y}{Reference dates for date input. Defaults to today for Date input
+\item{end}{Reference dates for date input. Defaults to today for Date input
 and the current instant for POSIXct/POSIXlt input. Date-time pairs must
 use compatible types; POSIXlt pairs are converted to POSIXct. Date input
-converts \code{y} to Date as in \code{\link[=calculate_age]{calculate_age()}}. Supply \code{y} only for date
+converts \code{end} to Date as in \code{\link[=calculate_age]{calculate_age()}}. Supply \code{end} only for date
 or date-time input. Numeric ages require a named \code{unit} argument.}
 
 \item{unit}{The time unit for the result: \code{"second"}, \code{"minute"},
@@ -68,7 +68,7 @@ convert their units. \code{as_age()} also accepts plain numeric ages, but does
 not interpret dates or parse character values.
 
 For exact calendar ages, keep the birth and reference dates and use
-\code{age(birth_date, reference_date, unit = ...)} or \code{\link[=calculate_age]{calculate_age()}} in the
+\code{age(birth_date, end = reference_date, unit = ...)} or \code{\link[=calculate_age]{calculate_age()}} in the
 unit you need. Years and months use calendar anniversaries; smaller units
 measure elapsed time. See \code{\link[=calculate_age]{calculate_age()}} for time-zone and boundary rules. Numerical unit conversion
 cannot generally recover calendar months or years from an existing age.
@@ -85,7 +85,7 @@ is_age(x)
 birth <- as.Date("2000-02-29")
 reference <- as.Date("2024-03-01")
 data.frame(birth_date = birth, reference_date = reference)
-from_dates <- age(birth, reference, unit = "year")
+from_dates <- age(birth, end = reference, unit = "year")
 from_dates
 as.numeric(from_dates)
 

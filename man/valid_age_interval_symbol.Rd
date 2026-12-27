@@ -4,10 +4,10 @@
 \alias{valid_age_interval_symbol}
 \title{Check symbols in completed-age labels}
 \usage{
-valid_age_interval_symbol(x)
+valid_age_interval_symbol(labels)
 }
 \arguments{
-\item{x}{A character vector of completed-age labels, such as \code{"< 5"},
+\item{labels}{A character vector of completed-age labels, such as \code{"< 5"},
 \code{"5-9"}, or \code{"85+"}. Missing labels are reported as problems.}
 }
 \value{

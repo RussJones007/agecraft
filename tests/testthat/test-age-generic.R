@@ -2,7 +2,7 @@ test_that("numeric construction and conversion have separate contracts", {
   expect_identical(age(1:3), as_age(1:3))
   expect_length(age(), 0)
   expect_error(age(c(2, 5, 27, 44), "year"), "unit by name")
-  expect_error(age(2, y = Sys.Date()), "do not accept y")
+  expect_error(age(2, end = Sys.Date()), "do not accept end")
   expect_error(age(2, typo = TRUE), "must be empty")
   for (x in list(age(1), units::set_units(1, day), as.difftime(1, units = "days"),
                  "2020-01-01", factor("2"), TRUE, list(1), structure(1, class = "cat"))) {

@@ -195,11 +195,11 @@ to identify the class.
 
 ``` r
 age(c(2, 5, 27, 44), unit = "year")
-age(as.Date("2000-02-29"), as.Date("2024-03-01"), unit = "year")
+age(as.Date("2000-02-29"), end = as.Date("2024-03-01"), unit = "year")
 ```
 
 For numeric input, name `unit`; the second positional argument is the reference
-date `y`. Omitting `y` uses today for Date input and the current instant for
+date `end`. Omitting `end` uses today for Date input and the current instant for
 date-time input. `age()` always returns an age vector. Use `calculate_age()`
 when you need its alternate output formats. Existing age and units objects
 belong in `as_age()`; dates belong in `age()`.

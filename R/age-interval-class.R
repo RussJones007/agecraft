@@ -166,7 +166,7 @@ get_locations <- purrr::attr_getter(("locations"))
 #' Check whether character labels contain recognized age-range symbols.
 #' This compatibility helper checks symbols, not full interval validity.
 #'
-#' @param x A character vector of completed-age labels, such as `"< 5"`,
+#' @param labels A character vector of completed-age labels, such as `"< 5"`,
 #'   `"5-9"`, or `"85+"`. Missing labels are reported as problems.
 #' @return One logical value. `FALSE` carries `problems` and `locations`
 #'   attributes containing the offending labels and their indices. Empty input
@@ -188,17 +188,17 @@ get_locations <- purrr::attr_getter(("locations"))
 #' attr(result, "problems")
 #' attr(result, "locations")
 #' @export
-valid_age_interval_symbol <- function(x){
+valid_age_interval_symbol <- function(labels){
   symbol_regex <- regex("(through|thru|total|to|-|<|>|\\+|all|plus|above|,)", ignore_case = TRUE)
-  invalid <- stringr::str_remove_all(x, symbol_regex) |> stringr::str_trim()
-  malformed <- !(str_detect(x, symbol_regex) | str_detect(x, "^[0-9]+$")) | str_detect(invalid, "[:alpha:]")
+  invalid <- stringr::str_remove_all(labels, symbol_regex) |> stringr::str_trim()
+  malformed <- !(str_detect(labels, symbol_regex) | str_detect(labels, "^[0-9]+$")) | str_detect(invalid, "[:alpha:]")
 
-  malformed <- is.na(x) | malformed
+  malformed <- is.na(labels) | malformed
   if(any(malformed)){
     prob_ndx <- which(malformed)
 
     ret <- FALSE
-    attr(ret, "problems") <- x[prob_ndx]
+    attr(ret, "problems") <- labels[prob_ndx]
     attr(ret, "locations") <- prob_ndx
   } else {
     ret <- TRUE

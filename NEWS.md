@@ -1,3 +1,23 @@
+# agecraft 0.1.0.9019 (development version)
+
+* Refine argument names for semantic clarity: `age(x, end, unit, ...)`
+  replaces `y` with `end` in the generic and all five methods;
+  `age_interval_to_char(intervals, ...)` replaces `groups`; and
+  `valid_age_interval_symbol(labels)` replaces `x`.
+* These are breaking changes for named and partial-name calls, with no
+  transitional aliases. For example, replace
+  `age(x = birth_date, y = diagnosis_date, unit = "year")` with
+  `age(birth_date, end = diagnosis_date, unit = "year")`. Downstream wrappers
+  and S3 methods must update their named forwarding and formals. Positional
+  order, defaults, supported inputs and computational behavior are preserved.
+* Retain polymorphic `x`, conventional external generic formals, comparable
+  `x`/`y` interval operands, and classification `by`. Defer paired interval
+  bound renaming because `lower`/`upper` already control regular generation.
+  Record all 254 reviewed function bindings in `docs/argument-naming-audit.md`.
+* Update constructor/help examples, README and Getting Started; correct older
+  positional numeric-unit examples in the arithmetic vignette and regenerate
+  the precomputed guides. Keep the existing class-centered help structure.
+
 # agecraft 0.1.0.9018 (development version)
 
 ## Construction and classification

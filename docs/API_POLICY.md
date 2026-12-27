@@ -1,3 +1,15 @@
+## Argument names — 2026-12-27
+
+The authorized pre-release argument refinement uses `age(x, end, unit, ...)`,
+`age_interval_to_char(intervals, ...)` and `valid_age_interval_symbol(labels)`.
+There are no old-name aliases. Positional order, defaults and behavior remain
+unchanged. Retain polymorphic and external-generic argument conventions and
+classification `by`. Paired `age_interval(start, end)` remains because
+`lower`/`upper` already control regular-width generation. The
+[argument-naming audit](argument-naming-audit.md) records every reviewed
+signature, compatibility impact and deferred decision. Earlier dated API
+inventories are historical where they disagree with this entry.
+
 ## Named mixed-unit cut points — 2026-12-26
 
 `mixed_age_scheme(bands = NULL, id, name, conversion_rules = NULL, ...,
@@ -126,12 +138,12 @@ validation, empty-dots contract and returned metadata are unchanged.
 `age_interval()` and `as_age_interval()` are unchanged. Earlier dated sections
 record the former name. The release API fixture records only this rename.
 
-## Age construction and conversion — 2026-12-25
+## Age construction and conversion — updated 2026-12-27
 
-`age(x = double(), y = Sys.Date(), unit = "year", ...)` dispatches on x.
-Plain numeric/integer inputs assign a unit and reject explicitly supplied y.
+`age(x = double(), end = Sys.Date(), unit = "year", ...)` dispatches on x.
+Plain numeric/integer inputs assign a unit and reject explicitly supplied end.
 Date, POSIXct and POSIXlt inputs calculate ages through calculate_age(), always
-returning agecraft_age. Omitted y uses today for Date and the current instant
+returning agecraft_age. Omitted end uses today for Date and the current instant
 for date-times. Date methods accept leap_day; other dots must be empty.
 Unsupported inputs error with conversion guidance. as_age() retains numeric,
 existing-age and supported units conversion, including approximation safeguards;

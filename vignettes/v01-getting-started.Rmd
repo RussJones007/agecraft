@@ -115,6 +115,13 @@ ages
 #> [1] 0  2  4  14 38 1
 ```
 
+You can also use `age()` with birth dates as the first argument and the
+reference date named `end`:
+
+```r
+age(birth_dates, end = reference_date, unit = "year")
+```
+
 The single reference date applies to all six birth dates. This follows
 tidyverse recycling rules: either argument can have length one, in which
 case it is repeated to match the other. Otherwise, the two arguments must

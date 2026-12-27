@@ -28,7 +28,7 @@ print.agecraft_interval <- function(x, ...){
 #' explicit right-open notation for fractional intervals. For ordinary display,
 #' use `format()` or `as.character()` on an `agecraft_interval` vector.
 #'
-#' @param groups An `agecraft_interval` vector, or an ivs interval vector with numeric
+#' @param intervals An `agecraft_interval` vector, or an ivs interval vector with numeric
 #'   age boundaries. Missing intervals are allowed.
 #' @param sep A single separator string for whole-number ranges. Defaults to
 #'   the interval's stored separator, with `"-"` as fallback.
@@ -38,7 +38,7 @@ print.agecraft_interval <- function(x, ...){
 #'   beginning with `"<"` displays the exclusive upper boundary; other strings
 #'   retain the ordinary range format. Defaults to the stored symbol.
 #' @param all_ages A single label for `[0, Inf)`. Defaults to `"All"`.
-#' @return A character vector of the same length and order as `groups`.
+#' @return A character vector of the same length and order as `intervals`.
 #'   Missing intervals produce `NA_character_`. Custom interval names and units
 #'   are not included in these boundary labels.
 #' @details This compatibility helper formats boundaries; it does not validate
@@ -52,20 +52,20 @@ print.agecraft_interval <- function(x, ...){
 #' age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
 #' @keywords internal
 #' @export
-age_interval_to_char <- function(groups, sep = get_symbols(groups)[["sep"]] %||% "-",
-                              above = get_symbols(groups)[["above"]] %||% " +",
-                              below = get_symbols(groups)[["below"]] %||% "0",
+age_interval_to_char <- function(intervals, sep = get_symbols(intervals)[["sep"]] %||% "-",
+                              above = get_symbols(intervals)[["above"]] %||% " +",
+                              below = get_symbols(intervals)[["below"]] %||% "0",
                               all_ages = "All") {
-  sep = sep %||% get_symbols(groups)[["sep"]] %||% "-"
-  above = above %||% get_symbols(groups)[["above"]] %||% " +"
-  below = below %||% get_symbols(groups)[["below"]] %||% "0"
+  sep = sep %||% get_symbols(intervals)[["sep"]] %||% "-"
+  above = above %||% get_symbols(intervals)[["above"]] %||% " +"
+  below = below %||% get_symbols(intervals)[["below"]] %||% "0"
   all_ages = all_ages %||% "All"
 
-  starts <- ivs::iv_start(groups)
-  ends <- ivs::iv_end(groups)
+  starts <- ivs::iv_start(intervals)
+  ends <- ivs::iv_end(intervals)
 
   # format the regular character vector with separators for multiple ages covered and single numbers if only one age covered
-  ret <- character(length = length(groups)) # ret is the vector to return
+  ret <- character(length = length(intervals)) # ret is the vector to return
 
   # use a separator for multi-ages is TRUE
   missing <- is.na(starts) | is.na(ends)
@@ -80,15 +80,15 @@ age_interval_to_char <- function(groups, sep = get_symbols(groups)[["sep"]] %||%
   single <- !missing & !multi_ages & !fractional
   ret[single] <- starts[single]
 
-  # if any of the mutli age groups starts with zero and the '<' below character is present in symbols, then format the
+  # if any of the mutli age intervals starts with zero and the '<' below character is present in symbols, then format the
   # group to use the below symbol and the end of the group to show less than that age.
   zero_present <- !missing & !fractional & (starts <= 0 & 0 < ends) & str_detect(below, "^<")
-  if(any(zero_present)) ret[zero_present] <- paste0(below, iv_end(groups[zero_present]))
+  if(any(zero_present)) ret[zero_present] <- paste0(below, iv_end(intervals[zero_present]))
   rm(zero_present)
 
   # check for using the above character when any group ends with Inf, then use the above symbol
   inf_present <- !missing & !fractional & (ends == Inf)
-  if(any(inf_present)) ret[inf_present] <- paste0(iv_start(groups[inf_present]), above)
+  if(any(inf_present)) ret[inf_present] <- paste0(iv_start(intervals[inf_present]), above)
 
   # represent all ages as a single label
   all_present <- !missing & starts <= 0 & ends == Inf

@@ -5,15 +5,15 @@
 \title{Format age interval boundaries as labels}
 \usage{
 age_interval_to_char(
-  groups,
-  sep = get_symbols(groups)[["sep"]] \%||\% "-",
-  above = get_symbols(groups)[["above"]] \%||\% " +",
-  below = get_symbols(groups)[["below"]] \%||\% "0",
+  intervals,
+  sep = get_symbols(intervals)[["sep"]] \%||\% "-",
+  above = get_symbols(intervals)[["above"]] \%||\% " +",
+  below = get_symbols(intervals)[["below"]] \%||\% "0",
   all_ages = "All"
 )
 }
 \arguments{
-\item{groups}{An \code{agecraft_interval} vector, or an ivs interval vector with numeric
+\item{intervals}{An \code{agecraft_interval} vector, or an ivs interval vector with numeric
 age boundaries. Missing intervals are allowed.}
 
 \item{sep}{A single separator string for whole-number ranges. Defaults to
@@ -29,7 +29,7 @@ retain the ordinary range format. Defaults to the stored symbol.}
 \item{all_ages}{A single label for \verb{[0, Inf)}. Defaults to \code{"All"}.}
 }
 \value{
-A character vector of the same length and order as \code{groups}.
+A character vector of the same length and order as \code{intervals}.
 Missing intervals produce \code{NA_character_}. Custom interval names and units
 are not included in these boundary labels.
 }

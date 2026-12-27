@@ -123,7 +123,14 @@ test_that('public exports and signatures match the pre-change snapshot', {
   names(baseline$age_interval)[names(baseline$age_interval) == 'breaks'] <- 'by'
   baseline$age_interval <- as.pairlist(c(as.list(baseline$age_interval),
                                         list(lower = 0, upper = 80)))
-  baseline$age <- as.pairlist(alist(x = double(), y = Sys.Date(), unit = "year", ... = ))
+  baseline$age <- as.pairlist(alist(x = double(), end = Sys.Date(), unit = "year", ... = ))
+  # Apply the intentional argument-naming refinement to the historical snapshot.
+  baseline$age_interval_to_char <- as.pairlist(alist(
+    intervals = , sep = get_symbols(intervals)[["sep"]] %||% "-",
+    above = get_symbols(intervals)[["above"]] %||% " +",
+    below = get_symbols(intervals)[["below"]] %||% "0", all_ages = "All"
+  ))
+  baseline$valid_age_interval_symbol <- as.pairlist(alist(labels = ))
   baseline$age_group <- as.pairlist(alist(x = character(), by = , ... = , intervals = ))
   names(baseline)[names(baseline) == "age_intervals"] <- "interval_definitions"
   baseline$categorize_age$upper <- 80
