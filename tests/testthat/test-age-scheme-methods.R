@@ -47,3 +47,43 @@ test_that("scheme data frames contain only documented group columns", {
   expect_identical(names(wrapped), paste0("value.", columns))
   expect_identical(wrapped$value.label, names(g))
 })
+
+test_that("scheme summaries describe built-in groups without dumping fields", {
+  s <- get_age_scheme("cdc_ilinet_2025")
+  before <- serialize(s, NULL)
+  info <- summary(s)
+  text <- paste(capture.output(result <- withVisible(print(info))), collapse = "\n")
+  expect_match(text, "CDC ILINet Age Groups", fixed = TRUE)
+  expect_match(text, "5 age groups, measured in years", fixed = TRUE)
+  expect_match(text, paste(names(s$intervals), collapse = " | "), fixed = TRUE)
+  expect_match(text, "Covers all ages from birth onward, with no gaps or overlaps.",
+               fixed = TRUE)
+  expect_match(text, "Source verification: Verified", fixed = TRUE)
+  expect_false(grepl("domain_inferred:|<iv|allow_overlap:", text))
+  expect_identical(info$group_labels, names(s$intervals))
+  expect_identical(result$value, info)
+  expect_false(result$visible)
+  expect_identical(serialize(s, NULL), before)
+})
+
+test_that("summary coverage prose distinguishes limited domains, gaps and overlaps", {
+  g <- age_interval(c(18, 40), c(30, 65), unit = "year")
+  names(g) <- c("Younger adults", "Older adults")
+  s <- age_scheme(g, "adults", "Adults", warn_incomplete = FALSE)
+  text <- paste(capture.output(print(summary(s))), collapse = "\n")
+  expect_match(text, "Partially covers the age domain [18, 65) years", fixed = TRUE)
+  expect_match(text, "Uncovered ages: [30, 40) years", fixed = TRUE)
+  expect_match(text, "domain is inferred", fixed = TRUE)
+  expect_match(text, "Source: Unknown", fixed = TRUE)
+  expect_match(text, "Source verification: Not verified", fixed = TRUE)
+  expect_false(grepl("birth onward", text, fixed = TRUE))
+
+  g <- age_interval(c(18, 25), c(40, 65), unit = "year")
+  names(g) <- c("First", "Second")
+  s <- age_scheme(g, "overlap", "Overlap", allow_overlap = TRUE,
+                  domain = c(18, 65), warn_overlap = FALSE)
+  text <- paste(capture.output(print(summary(s))), collapse = "\n")
+  expect_match(text, "Covers the age domain [18, 65) years, with no gaps; groups overlap.",
+               fixed = TRUE)
+  expect_false(grepl("domain is inferred", text, fixed = TRUE))
+})

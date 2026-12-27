@@ -1,3 +1,14 @@
+## Readable scheme summaries — 2026-12-27
+
+`summary(scheme)` retains its class and existing metadata and coverage fields,
+and adds ordered character `group_labels`. Its print method presents labels,
+coverage, purpose, source and recorded verification status in readable prose.
+References, notes and full provenance remain available through list fields.
+Mixed-unit summaries retain saved bands and conversion rules; printed coverage
+uses normalized days. Printed output intentionally changes; public signatures,
+existing field values and invisible print returns remain unchanged. This
+supersedes earlier statements that scheme summary output is unchanged.
+
 ## Classification interface — 2026-12-27, development version 0.1.0.9020
 
 `categorize_age(ages, by = age_interval(by = 10, above = " +"))` is a

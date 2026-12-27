@@ -147,10 +147,14 @@
 #' @section Summary and inspection:
 #' `summary(x)` returns a list with identity, purpose and recorded provenance,
 #' `unit`, `n_groups`, effective `domain`, `domain_inferred`, calculated `complete`,
-#' `overlaps`, uncovered-domain `gaps`, and `derived_from`. `overlaps` is TRUE when
+#' `overlaps`, uncovered-domain `gaps`, ordered `group_labels`, and `derived_from`.
+#' `overlaps` is TRUE when
 #' at least one age belongs to multiple intervals; touching intervals do not
 #' overlap. Completeness and overlap are independent: a partition requires
 #' `complete` to be TRUE and `overlaps` FALSE, regardless of overlap permission.
+#' The printed summary shows the group labels, coverage, purpose, source and
+#' recorded verification status. Full metadata remains accessible through list
+#' fields, including references, notes and saved mixed-unit conversion rules.
 #' Printing the summary invisibly returns it. Dots supplied to scheme printing,
 #' summary and summary printing are currently ignored.
 #'

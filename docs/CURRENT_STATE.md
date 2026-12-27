@@ -1,3 +1,19 @@
+## Readable scheme summaries — 2026-12-27, development version 0.1.0.9021
+
+Scheme summary printing presents ordered group labels, coverage, purpose,
+source and recorded verification status. Limited domains, inferred domains,
+gaps and overlaps receive explicit prose. Mixed-unit coverage remains in days
+with the saved conversion policy identified. Existing summary fields and class
+are preserved; `group_labels` is an additive character field. Full provenance,
+references, notes and saved rules remain accessible through the summary list.
+
+Validation: scheme and mixed-unit tests passed after correcting the label
+expectation and restoring unchanged ordinary scheme printing; the provenance
+suite passed on rerun. Regenerated class help was rendered as text and its
+examples executed successfully, with the documented incomplete-domain warning.
+`git diff --check` passed. No full package check was rerun, as requested by the
+maintainer; the previous full-check results remain recorded below.
+
 ## Classification interface — 2026-12-27, development version 0.1.0.9020
 
 Validation: full development tests pass; installed tests pass 8,838 assertions

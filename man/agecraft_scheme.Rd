@@ -145,10 +145,14 @@ serialization. Overlap permission is a policy, not a completeness claim.
 
 \code{summary(x)} returns a list with identity, purpose and recorded provenance,
 \code{unit}, \code{n_groups}, effective \code{domain}, \code{domain_inferred}, calculated \code{complete},
-\code{overlaps}, uncovered-domain \code{gaps}, and \code{derived_from}. \code{overlaps} is TRUE when
+\code{overlaps}, uncovered-domain \code{gaps}, ordered \code{group_labels}, and \code{derived_from}.
+\code{overlaps} is TRUE when
 at least one age belongs to multiple intervals; touching intervals do not
 overlap. Completeness and overlap are independent: a partition requires
 \code{complete} to be TRUE and \code{overlaps} FALSE, regardless of overlap permission.
+The printed summary shows the group labels, coverage, purpose, source and
+recorded verification status. Full metadata remains accessible through list
+fields, including references, notes and saved mixed-unit conversion rules.
 Printing the summary invisibly returns it. Dots supplied to scheme printing,
 summary and summary printing are currently ignored.
 

@@ -1,3 +1,14 @@
+# agecraft 0.1.0.9021 (development version)
+
+* Present scheme summaries with age-group labels, readable coverage statements,
+  purpose, source and recorded verification status. Describe gaps, overlaps and
+  inferred domains explicitly; show the saved policy for mixed-unit schemes.
+* Preserve existing summary metadata and coverage fields, and add ordered
+  `group_labels`. Full references, notes, provenance and conversion rules remain
+  accessible through the returned summary list.
+* Update scheme help and add regression coverage for readable output, coverage
+  statements, metadata preservation and invisible print returns.
+
 # agecraft 0.1.0.9020 (development version)
 
 * Simplify `categorize_age()` to `ages` and `by`, with the explicit default
