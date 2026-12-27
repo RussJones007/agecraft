@@ -49,8 +49,8 @@ test_that("bulk conversion preserves public objects, interval membership and ari
   expressions <- list(
     quote(as_age(x, "hour")),
     quote(categorize_age(x, by = groups)),
-    quote(categorize_age(x, by = groups, output = "interval")),
-    quote(categorize_age(x, by = groups, convert_units = "group_to_age")),
+    quote(age_classify_internal(ages = x, by = groups, output = "interval")),
+    quote(age_group(x = x, by = groups, convert_units = "group_to_age")),
     quote(classify_age_scheme(x, scheme)),
     quote(classify_age_scheme(intervals, target)),
     quote(x + age(c(1, 2, 3, 4, 5, NA), unit = "hour")))

@@ -22,11 +22,11 @@ test_that("numeric cuts and converted definitions agree at finite and infinite t
   on.exit(options(previous), add = TRUE)
   ages <- c(NA, 0, 4.999, 5, 17.9, 18, 18.9, 19, 100)
   for (cuts in list(c(0, 5, 18), c(0, 5, 18, 19), c(0, 5, 18, Inf))) {
-    expected <- categorize_age(ages, by = cuts, above.char = "+")
+    expected <- age_group(x = ages, by = age_interval(by = cuts, above = "+"))
     definitions <- as_age_interval(cuts)
     expect_identical(categorize_age(ages, by = definitions), expected)
-    expect_identical(categorize_age(ages, by = definitions, output = "interval"),
-                     categorize_age(ages, by = cuts, output = "interval", above.char = "+"))
+    expect_identical(age_classify_internal(ages = ages, by = definitions, output = "interval"),
+                     age_classify_internal(ages = ages, by = age_interval(by = cuts, above = "+"), output = "interval"))
   }
   expect_identical(as.character(categorize_age(c(18, 18.9), by = c(0, 5, 18))),
                    c(NA_character_, NA_character_))
@@ -42,6 +42,5 @@ test_that("only the primary ordinary classifier remains public", {
   registered <- getNamespaceInfo("agecraft", "S3methods")
   expect_false(any(registered[, 1] == retired))
   expect_identical(names(formals(categorize_age)),
-                   c("ages", "lower", "upper", "by", "sep", "above.char", "multiple",
-                     "convert_units", "allow_approx", "output"))
+                   c("ages", "by"))
 })

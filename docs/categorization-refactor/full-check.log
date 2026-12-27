@@ -1,0 +1,117 @@
+* using log directory ‘/tmp/agecraft-categorization-final-check/agecraft.Rcheck’
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* R was compiled by
+    x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+    GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+* running under: Linux Mint 22.1
+* using session charset: UTF-8
+* current time: 2026-12-27 20:42:43 UTC
+* using options ‘--no-manual --as-cran’
+* checking for file ‘agecraft/DESCRIPTION’ ... OK
+* checking extension type ... Package
+* this is package ‘agecraft’ version ‘0.1.0.9020’
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... INFO
+Package suggested but not available for checking: ‘mudnester’
+* checking if this is a source package ... OK
+* checking if there is a namespace ... OK
+* checking for executable files ... OK
+* checking for hidden files and directories ... NOTE
+Found the following hidden files and directories:
+  .lintr
+These were most likely included in error. See section ‘Package
+structure’ in the ‘Writing R Extensions’ manual.
+* checking for portable file names ... OK
+* checking for sufficient/correct file permissions ... OK
+* checking whether package ‘agecraft’ can be installed ... [17s/12s] OK
+* used C++ compiler: ‘x86_64-linux-gnu-g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+* checking installed package size ... OK
+* checking package directory ... OK
+* checking for future file timestamps ... NOTE
+Unable to verify current time.  To disable remote verification,
+set environment variable _R_CHECK_SYSTEM_CLOCK_ to a false value.
+* checking DESCRIPTION meta-information ... OK
+* checking top-level files ... NOTE
+Non-standard file/directory found at top level:
+  ‘experiments’
+* checking for left-over files ... OK
+* checking index information ... OK
+* checking package subdirectories ... OK
+* checking code files for non-ASCII characters ... OK
+* checking R files for syntax errors ... OK
+* checking whether the package can be loaded ... OK
+* checking whether the package can be loaded with stated dependencies ... OK
+* checking whether the package can be unloaded cleanly ... OK
+* checking whether the namespace can be loaded with stated dependencies ... OK
+* checking whether the namespace can be unloaded cleanly ... OK
+* checking loading without being on the library search path ... OK
+* checking dependencies in R code ... NOTE
+Failed to connect to bus: Operation not permitted
+* checking S3 generic/method consistency ... NOTE
+Mismatches for apparent methods not registered:
+age:
+  function(x, end, unit, ...)
+age.cat:
+  function(.ages, .lower, .upper, .by, .sep, .above.char)
+
+Apparent methods for exported generics not registered:
+  age.cat
+See section ‘Registering S3 methods’ in the ‘Writing R Extensions’
+manual.
+* checking replacement functions ... OK
+* checking foreign function calls ... NOTE
+Registration problems:
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, first_call, env)
+  symbol ‘purrr_eval’ not in namespace:
+   .Call(purrr_eval, call, env)
+See chapter ‘System and foreign language interfaces’ in the ‘Writing R
+Extensions’ manual.
+* checking R code for possible problems ... OK
+* checking Rd files ... OK
+* checking Rd metadata ... OK
+* checking Rd line widths ... OK
+* checking Rd cross-references ... OK
+* checking for missing documentation entries ... WARNING
+Undocumented code objects:
+  ‘age_cat’ ‘age.cat’ ‘calc_age’
+All user-level objects in a package should have documentation entries.
+See chapter ‘Writing R documentation files’ in the ‘Writing R
+Extensions’ manual.
+* checking for code/documentation mismatches ... OK
+* checking Rd \usage sections ... OK
+* checking Rd contents ... OK
+* checking for unstated dependencies in examples ... OK
+* checking line endings in C/C++/Fortran sources/headers ... OK
+* checking pragmas in C/C++ headers and code ... OK
+* checking compilation flags used ... NOTE
+Compilation used the following non-portable flag(s):
+  ‘-mno-omit-leaf-frame-pointer’
+* checking compiled code ... OK
+* checking installed files from ‘inst/doc’ ... OK
+* checking files in ‘vignettes’ ... OK
+* checking examples ... OK
+* checking for unstated dependencies in ‘tests’ ... OK
+* checking tests ... [127s/125s] OK
+  Running ‘testthat.R’ [126s/125s]
+* checking for unstated dependencies in vignettes ... OK
+* checking package vignettes ... OK
+* checking re-building of vignette outputs ... [20s/10s] OK
+* checking for non-standard things in the check directory ... OK
+* checking for detritus in the temp directory ... OK
+* DONE
+Status: 1 WARNING, 7 NOTEs

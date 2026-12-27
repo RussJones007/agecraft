@@ -167,7 +167,7 @@ test_that(
     expect_error(categorize_age(c(1, 7), by = grp_year), "one has units and the other does not")
     expect_no_error(categorize_age(units::set_units(c(1, 7), "year"), by = grp_year))
     expect_error(categorize_age(units::set_units(c(1, 7), "day"), by = grp_year), "approximate")
-    expect_no_error(categorize_age(units::set_units(c(365, 730), "day"), by = grp_year, allow_approx = TRUE))
+    expect_no_error(age_group(x = units::set_units(c(365, 730), "day"), by = grp_year, allow_approx = TRUE))
     expect_error(categorize_age(c(1, 7), by = grp_day), "one has units and the other does not")
 
     age_iv_year <- as_age_interval(c(1, 7), unit = "year")
@@ -185,8 +185,7 @@ test_that("unitless groups inherit age units without rescaling boundaries", {
   expected <- as.character(categorize_age(c(0, 5, 10, NA, -1), by = groups))
   for (mode in c("age_to_group", "group_to_age", "none")) {
     expect_identical(
-      categorize_age(units::set_units(c(0, 5, 10, NA, -1), "month"),
-                 by = groups, convert_units = mode) |> as.character(),
+      age_group(x = units::set_units(c(0, 5, 10, NA, -1), "month"), by = groups, convert_units = mode) |> as.character(),
       expected
     )
   }
@@ -206,7 +205,7 @@ test_that(
   {
     grp_year <- as_age_interval(c(0, 5, 10, Inf), unit = "year")
     ages_day <- units::set_units(c(365, 365 * 8), "day")
-    expect_no_error(res <- categorize_age(ages_day, by = grp_year, convert_units = "group_to_age", allow_approx = TRUE))
+    expect_no_error(res <- age_group(x = ages_day, by = grp_year, convert_units = "group_to_age", allow_approx = TRUE))
     expect_length(res, 2)
   }
 )

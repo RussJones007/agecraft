@@ -104,7 +104,7 @@ test_that("classification uses fractional age values and explicit units", {
   expect_identical(as.character(categorize_age(x, by = groups)), expected)
   expect_identical(as.character(categorize_age(x, by = groups)), expected)
   expect_true(is.ordered(categorize_age(x, by = groups)))
-  expect_identical(names(categorize_age(x, by = groups, output = "interval")), expected)
+  expect_identical(names(age_classify_internal(ages = x, by = groups, output = "interval")), expected)
   expect_identical(attr(categorize_age(x, by = groups), "units"), "year")
   expect_identical(as.character(categorize_age(age(c(0.2, 0.6)), by = c(0, 0.5, 1))),
                    c("[0, 0.5)", "[0.5, 1)"))
@@ -112,10 +112,10 @@ test_that("classification uses fractional age values and explicit units", {
   days <- age(c(3.5, 7, 14), unit = "day")
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
-  expect_identical(as.character(categorize_age(days, by = weeks, convert_units = "group_to_age")), c("0", "1", NA))
-  expect_error(categorize_age(days, by = weeks, convert_units = "none"), "not compatible")
+  expect_identical(as.character(age_group(x = days, by = weeks, convert_units = "group_to_age")), c("0", "1", NA))
+  expect_error(age_group(x = days, by = weeks, convert_units = "none"), "not compatible")
   expect_error(categorize_age(days, by = groups), "approximate")
-  expect_identical(as.character(categorize_age(days, by = groups, allow_approx = TRUE)), rep("Neonate", 3))
+  expect_identical(as.character(age_group(x = days, by = groups, allow_approx = TRUE)), rep("Neonate", 3))
   expect_length(categorize_age(age(), by = groups), 0)
 })
 

@@ -14,5 +14,5 @@ benchmark_units <- function(f, n, k, scenario, measure) {
     measure("units", "classify_age_to_group", n, 3L, scenario,
       function() categorize_age(days, by = hours)),
     measure("units", "classify_group_to_age", n, 3L, scenario,
-      function() categorize_age(days, by = hours, convert_units = "group_to_age")))
+      function() age_group(x = days, by = hours, convert_units = "group_to_age")))
 }

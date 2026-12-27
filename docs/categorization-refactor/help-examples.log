@@ -1,0 +1,7 @@
+ℹ Updating agecraft documentation
+ℹ Loading agecraft
+Failed to connect to bus: Operation not permitted
+Warning in system("timedatectl", intern = TRUE) :
+  running command 'timedatectl' had status 1
+Writing 'age_group.Rd'
+Shared help examples passed

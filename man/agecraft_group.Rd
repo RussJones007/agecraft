@@ -43,7 +43,8 @@ observed intervals; its default result is an \code{agecraft_group} object.
 \code{as.character(x)} retrieves one label per observation. \code{levels(x)} lists all
 available categories. \code{\link[=interval_definitions]{interval_definitions()}} retrieves one defining interval per
 category, including unused categories, rather than one interval per
-observation. For matched intervals per observation, request \code{output = "interval"} from \code{\link[=categorize_age]{categorize_age()}}. \code{\link[=is_age_group]{is_age_group()}} identifies the
+observation. For matched intervals per observation, use
+\code{interval_definitions(x)[as.integer(x)]}. \code{\link[=is_age_group]{is_age_group()}} identifies the
 assignment representation; it is not a full metadata validator.
 
 Definition units belong to the intervals returned by \code{interval_definitions()}. An

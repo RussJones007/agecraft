@@ -1,9 +1,9 @@
 benchmark_classification <- function(f, n, k, scenario, measure) {
   out <- list(
     measure("classification", "public_interval", n, k, scenario,
-      function() categorize_age(f$ages, by = f$groups, multiple = "first")),
+      function() age_group(x = f$ages, by = f$groups, multiple = "first")),
     measure("classification", "public_scheme", n, k, scenario,
-      function() categorize_age(f$ages, by = f$scheme, multiple = "first")),
+      function() age_group(x = f$ages, by = f$scheme, multiple = "first")),
     measure("classification", "from_dates", n, k, scenario,
       function() categorize_age_from_dates(f$births, f$reference, f$scheme, multiple = "first")),
     measure("classification", "locations", n, k, scenario,

@@ -203,11 +203,11 @@ labels <- categorize_age(ages, by = as_age_interval(c(0, 5, 18, 65, Inf)))
 
 Current behavior:
 
-- Default `output = "factor"` returns an `agecraft_group` ordered-factor subclass with level-aligned `agecraft_interval` definitions available through `interval_definitions()`.
-- `output = "interval"` returns the matched `agecraft_interval` interval per observation.
+- The two-argument wrapper returns an `agecraft_group` ordered-factor subclass with level-aligned `agecraft_interval` definitions available through `interval_definitions()`.
+- For a group `x`, `interval_definitions(x)[as.integer(x)]` returns matched intervals.
 - Unmatched and missing ages produce missing assignments.
-- The default `multiple = "error"` rejects ages that match more than one group.
-- `multiple = "first"` and `"last"` resolve multiple matches in **sorted interval order**, not necessarily the caller's original input order.
+- The wrapper rejects ages that match more than one group.
+- In `age_group()`, `multiple = "first"` and `"last"` resolve multiple matches in **sorted interval order**, not necessarily the caller's original input order.
 - Classification uses the actual fractional age value, even when an `agecraft_age` vector displays completed whole units.
 - Interval-valued ages use containment matching, rather than pretending an age interval is a single point.
 

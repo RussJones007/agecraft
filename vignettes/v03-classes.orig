@@ -334,7 +334,8 @@ For an ordinary factor, explicitly use `generics::as.factor()` or
 To return a matched interval for each visit, request interval output:
 
 ```{r matched-intervals}
-matched <- categorize_age(visits$age, by = bands, output = "interval")
+assigned_intervals <- age_group(visits$age, by = bands)
+matched <- interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 matched
 length(matched)
 ```

@@ -26,7 +26,7 @@ for (n in c(10L, 1000L, 100000L, 1000000L)) {
   reference <- birth + floor(as.numeric(days))
   stopifnot(identical(categorize_age(days, by = mixed), categorize_age(days, by = ordinary)))
   a <- categorize_age(months, by = mixed)
-  b <- categorize_age(months, by = ordinary, allow_approx = TRUE)
+  b <- age_group(x = months, by = ordinary, allow_approx = TRUE)
   stopifnot(identical(a, b))
   stopifnot(identical(categorize_age_from_dates(birth, reference, mixed),
                       categorize_age_from_dates(birth, reference, ordinary)))
@@ -37,7 +37,7 @@ for (n in c(10L, 1000L, 100000L, 1000000L)) {
     iterations = it, check = FALSE), n, "day classification")
   results[[length(results) + 1L]] <- record(bench::mark(
     mixed = categorize_age(months, by = mixed),
-    ordinary = categorize_age(months, by = ordinary, allow_approx = TRUE),
+    ordinary = age_group(x = months, by = ordinary, allow_approx = TRUE),
     iterations = it, check = FALSE), n, "month conversion and classification")
   results[[length(results) + 1L]] <- record(bench::mark(
     mixed = categorize_age_from_dates(birth, reference, mixed),

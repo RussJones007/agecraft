@@ -1,3 +1,21 @@
+# agecraft 0.1.0.9020 (development version)
+
+* Simplify `categorize_age()` to `ages` and `by`, with the explicit default
+  `age_interval(by = 10, above = " +")`. Numeric widths and cut points use
+  the interval constructor; existing default labels and matching are preserved.
+* Give `age_group()` the same ten-unit default and remove its `intervals`
+  alias without deprecation. Replace named `intervals =` calls with `by =`.
+* Move boundary and formatting customization into `age_interval()` objects.
+  Use `age_group()` for `multiple`, `convert_units`, and `allow_approx`;
+  both ordinary interfaces return groups. Retrieve matched intervals with
+  `interval_definitions(x)[as.integer(x)]` from a resulting group `x`.
+* Share one help page between `categorize_age()` and `age_group()`, with
+  guidance on choosing the convenience wrapper or advanced constructor.
+  Update examples, vignettes, migration guidance, and regression coverage.
+* Preserve date-classification output controls, deprecated wrapper behavior,
+  mixed-scheme conversion rules, class representations, and accelerated matching
+  through a shared internal classifier.
+
 # agecraft 0.1.0.9019 (development version)
 
 * Refine argument names for semantic clarity: `age(x, end, unit, ...)`

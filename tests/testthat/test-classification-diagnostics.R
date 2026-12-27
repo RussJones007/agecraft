@@ -41,7 +41,7 @@ test_that("diagnostic domains follow unit conversion and date classification", {
   s <- age_scheme(g, "days", "Days", domain = c(0, 30), warn_incomplete = FALSE)
   for (direction in c("age_to_group", "group_to_age")) {
     a <- age(c(5, 17, 30, NA) * 24, unit = "hour")
-    w <- capture_unmatched(categorize_age(a, by = s, convert_units = direction))
+    w <- capture_unmatched(age_group(x = a, by = s, convert_units = direction))
     expect_identical(unname(w$counts), c(1L, 2L, 0L))
     w <- capture_unmatched(classify_age_scheme(a, s, convert_units = direction))
     expect_identical(unname(w$counts), c(1L, 2L, 0L))
@@ -75,7 +75,7 @@ test_that("strict and allow modes preserve results and overlap policy", {
   e <- tryCatch(categorize_age(age(c(10, 12, NA)), by = overlap), error = identity)
   expect_s3_class(e, "agecraft_multiple_match_error")
   expect_identical(e$count, 2L)
-  expect_no_warning(categorize_age(age(10), by = overlap, multiple = "first"))
+  expect_no_warning(age_group(x = age(10), by = overlap, multiple = "first"))
   options(agecraft.classify.unmatched = "warn")
   w <- capture_unmatched(categorize_age(1, by = age_interval()))
   expect_identical(unname(w$counts), c(0L, 0L, 1L))

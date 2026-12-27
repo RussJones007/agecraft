@@ -30,12 +30,10 @@ test_that("same-unit shortcuts and conversion options cannot conceal dimensions"
       # Negative values also verify that dimensions are checked before numeric validation.
       x <- units::set_units(-0.5, expression, mode = "standard")
       for (direction in c("age_to_group", "group_to_age", "none")) {
-        expect_error(categorize_age(x, by = s, convert_units = direction,
-                                    allow_approx = TRUE), "supported simple time unit")
+        expect_error(age_group(x = x, by = s, convert_units = direction, allow_approx = TRUE), "supported simple time unit")
         expect_error(classify_age_scheme(x, s, convert_units = direction,
                                          allow_approx = TRUE), "supported simple time unit")
-        expect_error(categorize_age(x, by = g, convert_units = direction,
-                               allow_approx = TRUE), "supported simple time unit")
+        expect_error(age_group(x = x, by = g, convert_units = direction, allow_approx = TRUE), "supported simple time unit")
       }
     }
   }
@@ -58,11 +56,11 @@ test_that("simple time quantities retain precision, missingness and classificati
       expect_identical(as_age(x), age(values, unit = unit))
       expect_identical(age(values, unit = alias), age(values, unit = unit))
       for (direction in c("age_to_group", "group_to_age", "none")) {
-        expect_identical(as.character(categorize_age(x, by = s, convert_units = direction)),
+        expect_identical(as.character(age_group(x = x, by = s, convert_units = direction)),
                          expected)
         expect_identical(classify_age_scheme(x, s, convert_units = direction)$label,
                          expected)
-        expect_identical(as.character(categorize_age(x, by = g, convert_units = direction)), expected)
+        expect_identical(as.character(age_group(x = x, by = g, convert_units = direction)), expected)
       }
     }
     for (values in list(NA_real_, numeric())) {

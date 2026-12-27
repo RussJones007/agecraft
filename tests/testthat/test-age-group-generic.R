@@ -2,7 +2,7 @@ test_that("label dispatch preserves assignments and compatible constructor calls
   bands <- age_interval(by = c(0, 1, 3, 18), unit = "year")
   names(bands) <- c("infant", "toddler", "child")
   labels <- c(a = "child", b = "infant", c = NA_character_)
-  expected <- age_group(labels, intervals = bands)
+  expected <- age_group(labels, by = bands)
   expect_identical(age_group(labels, by = bands), expected)
   expect_identical(age_group(labels, bands), expected)
   expect_identical(as.integer(expected), c(3L, 1L, NA_integer_))
@@ -16,14 +16,14 @@ test_that("label dispatch preserves assignments and compatible constructor calls
   scheme <- age_scheme(bands, "example", "Example")
   expect_identical(age_group(labels, by = scheme), expected)
   expect_identical(age_group(by = bands), age_group(character(), bands))
-  expect_identical(age_group(intervals = bands), age_group(character(), bands))
+  expect_error(age_group(intervals = bands), "must be empty")
   expect_length(age_group(character(), by = age_interval()), 0)
   expect_error(age_group("unknown", by = bands), "Unknown category label")
   expect_error(age_group(labels, by = bands[3:1]), "chronological")
   expect_error(age_group(labels, by = c(0, 1, 3, 18)), "age_interval")
   expect_error(age_group(labels, by = bands, multiple = "first"), "must be empty")
-  expect_error(age_group(labels, by = bands, intervals = bands), "only one")
-  expect_error(age_group(labels), "Supply category definitions")
+  expect_error(age_group(labels, by = bands, intervals = bands), "must be empty")
+  expect_error(age_group(labels), "Unknown category label")
 })
 
 test_that("age methods agree with categorize_age including boundaries and missingness", {
@@ -36,10 +36,8 @@ test_that("age methods agree with categorize_age including boundaries and missin
     expect_identical(age_group(x, by = bands), categorize_age(x, by = bands))
     expect_identical(age_group(x, by = c(0, 5, 18, Inf)),
                      categorize_age(x, by = c(0, 5, 18, Inf)))
-    expect_identical(age_group(x, by = 5, lower = 0, upper = 85,
-                               sep = " to ", above.char = "+"),
-                     categorize_age(x, by = 5, lower = 0, upper = 85,
-                                    sep = " to ", above.char = "+"))
+    expect_identical(age_group(x, by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")),
+                     age_classify_internal(ages = x, by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")))
   }
   expect_identical(as.character(age_group(c(4.999, 5, 18), bands)),
                    c("0-4", "5-17", "18+"))
@@ -49,7 +47,7 @@ test_that("age methods agree with categorize_age including boundaries and missin
                  units::set_units(c(0, 7, 35, NA), "day"), age(numeric(), unit = "day"))) {
     for (direction in c("age_to_group", "group_to_age")) {
       expect_identical(age_group(x, days, convert_units = direction),
-                       categorize_age(x, by = days, convert_units = direction))
+                       age_classify_internal(ages = x, by = days, convert_units = direction))
     }
     expect_error(age_group(x, days, convert_units = "none"), "not compatible")
   }
@@ -57,7 +55,7 @@ test_that("age methods agree with categorize_age including boundaries and missin
   months <- age(c(6, 18), unit = "month")
   expect_error(age_group(months, years), "approximate")
   expect_identical(age_group(months, years, allow_approx = TRUE),
-                   categorize_age(months, by = years, allow_approx = TRUE))
+                   age_classify_internal(ages = months, by = years, allow_approx = TRUE))
   expect_error(age_group(1, years), "one has units")
   names(years) <- c("infant", "older")
   scheme <- age_scheme(years, "years", "Year bands")
@@ -85,7 +83,7 @@ test_that("interval methods use full containment and existing overlap policies",
     expect_error(age_group(x, overlap), class = "agecraft_multiple_match_error")
     for (policy in c("first", "last")) {
       expect_identical(age_group(x, overlap, multiple = policy),
-                       categorize_age(x, by = overlap, multiple = policy))
+                       age_classify_internal(ages = x, by = overlap, multiple = policy))
     }
   }
 })

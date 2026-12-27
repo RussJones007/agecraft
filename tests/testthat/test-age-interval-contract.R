@@ -84,10 +84,10 @@ test_that("character bounds cannot silently round or overflow double precision",
 test_that("temporary unit conversions keep fractional boundaries out of age groups", {
   groups <- as_age_interval(c(0, 5, Inf), unit = "year")
   ages <- units::set_units(c(365, 365 * 8), "day")
-  expect_identical(as.character(categorize_age(ages, by = groups, convert_units = "group_to_age", allow_approx = TRUE)), c("0-4", "5+"))
+  expect_identical(as.character(age_group(x = ages, by = groups, convert_units = "group_to_age", allow_approx = TRUE)), c("0-4", "5+"))
   intervals <- as_age_interval(c("0", "8"), unit = "year")
   days <- as_age_interval(c(0, 1000, Inf), unit = "day")
-  expect_identical(as.character(categorize_age(intervals, by = days, allow_approx = TRUE)), c("0-999", "1000+"))
+  expect_identical(as.character(age_group(x = intervals, by = days, allow_approx = TRUE)), c("0-999", "1000+"))
 })
 
 

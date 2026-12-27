@@ -25,7 +25,7 @@ define a mutually exclusive classification. Adjacent intervals \verb{[0, 5)} and
 
 When you classify ages, choose how to handle multiple matches. By default,
 \code{\link[=categorize_age]{categorize_age()}} stops with an error if an age matches several intervals;
-an explicit \code{multiple} policy selects one match. \code{\link[=classify_age_scheme]{classify_age_scheme()}}
+\code{\link[=age_group]{age_group()}} accepts an explicit \code{multiple} policy to select one match. \code{\link[=classify_age_scheme]{classify_age_scheme()}}
 returns all memberships in a scheme. See \code{\link[=age_scheme]{age_scheme()}} for completeness and
 partitions relative to an age domain.
 }

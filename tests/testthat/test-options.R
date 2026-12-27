@@ -106,7 +106,7 @@ test_that("unmatched policies cover classification interfaces and input types", 
   on.exit(options(previous), add = TRUE)
   for (x in inputs) {
     calls <- list(function() categorize_age(x, by = g),
-                  function() categorize_age(x, by = g, output = "interval"),
+                  function() age_classify_internal(ages = x, by = g, output = "interval"),
                   function() categorize_age(x, by = g),
                   function() classify_age_scheme(x, scheme))
     options(agecraft.classify.unmatched = "allow")

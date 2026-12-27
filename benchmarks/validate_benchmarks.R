@@ -16,7 +16,7 @@ for (scenario in c("equal", "unequal", "gaps", "overlap", "nested", "sorted")) {
     checks <- checks + 1L
   }
   direct <- categorize_age_from_dates(f$births, f$reference, f$scheme, multiple = "first")
-  staged <- categorize_age(calculate_age(f$births, f$reference), by = f$scheme, multiple = "first")
+  staged <- age_group(x = calculate_age(f$births, f$reference), by = f$scheme, multiple = "first")
   stopifnot(identical(direct, staged))
 }
 cat(checks, "exact membership comparisons and six date-workflow equivalence checks passed\n")

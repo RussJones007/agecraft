@@ -2,7 +2,9 @@
 % Please edit documentation in R/Age_calculation.r
 \name{calculate_age}
 \alias{calculate_age}
-\alias{categorize_age}
+\alias{calc_age}
+\alias{age_cat}
+\alias{age.cat}
 \title{Calculate ages and classify age values}
 \usage{
 calculate_age(
@@ -11,19 +13,6 @@ calculate_age(
   unit = c("year", "day", "hour", "minute", "month", "second", "week"),
   output = c("age", "units", "numeric"),
   leap_day = c("mar1", "feb28")
-)
-
-categorize_age(
-  ages,
-  lower = 0,
-  upper = 80,
-  by = 10,
-  sep = "-",
-  above.char = " +",
-  multiple = c("error", "first", "last"),
-  convert_units = c("age_to_group", "group_to_age", "none"),
-  allow_approx = FALSE,
-  output = c("factor", "interval")
 )
 }
 \arguments{
@@ -36,84 +25,22 @@ end must also be POSIXct.}
 \item{unit}{A character string of the age unit to use like: year (default), month, week, day, hour, minute, or
 second.}
 
-\item{output}{For calculate_age(): "age" (default) retains fractions in an age
-vector; "numeric" returns completed ages as plain doubles; "units" returns
-completed ages with units, preserving the previous format.
-For categorize_age(): "factor" (default) returns an \code{agecraft_group} ordered factor; "interval" returns
-the matched age_interval per observation, in the original group units.
-Unitless definitions inherit the observation unit in either output format;
-explicitly unit-bearing definitions retain their original coordinates even
-when matching converts boundaries to observation units. Both
-preserve input order, repeats and missing/unmatched observations. Interval
-inputs match only when completely contained in a group. Named groups use
-their nonblank names as factor labels; other groups use interval labels.}
+\item{output}{"age" (default) retains fractions in an age vector;
+"numeric" returns completed ages as doubles; "units" returns completed
+ages with units.}
 
 \item{leap_day}{A character string specifying the yearly anniversary of a
 February 29 birth in non-leap years. Use \code{"mar1"} (the default) for March 1
 or \code{"feb28"} for February 28. Applies to completed and fractional years.}
-
-\item{ages}{A numeric, \code{agecraft_age}, \code{units}, or interval vector. \code{units} observations
-must already have a supported simple time unit or alias: second, minute,
-hour, day, week, month or year. Compound, squared, inverse, dimensionless
-and non-time quantities are rejected before conversion or matching, including
-missing and empty inputs. Plain numeric ages can match unitless definitions;
-use \code{age(x, unit = ...)} to give known numeric ages an explicit unit before
-matching unit-bearing groups or schemes.}
-
-\item{lower}{is the lowest age (default is 0) to include}
-
-\item{upper}{The upper limit for generating regular bands (default 80).
-The last cut point at or below this limit starts the open-ended band.}
-
-\item{by}{may be a single number for the span of ages in each age group (e.g. '5' creates five year age groups) or a
-vector of cut points that defines each age group. It also accepts an age_interval
-vector or a validated age_scheme; scheme units require unit-bearing ages. When a single number is given, the upper age group will always
-be inclusive of all ages above.  When giving a vector or cut points like 'c(5, 15, 35, 65)' the upper age group will
-not be inclusive of ages above unless 'Inf' is added e.g., 'c(5, 15, 35, 65, Inf)'.}
-
-\item{sep}{is the separation character used in the age group label (default is "-") but may be 'through', 'thru', or
-'to'.}
-
-\item{above.char}{is the character used for the upper summary group.  It can be '>', '+', 'plus' and 'above'}
-
-\item{multiple}{How to resolve multiple matches: "error", "first", or "last",
-in sorted interval order.}
-
-\item{convert_units}{Which side to convert: "age_to_group", "group_to_age",
-or "none". Numeric cuts inherit the input age unit. Near boundaries,
-floating-point rounding can make the two conversion directions classify
-differently. See the Floating-point precision section in \code{\link[=age]{age()}} for
-consistent-unit guidance and the limits of \code{"none"}.}
-
-\item{allow_approx}{Allow potentially approximate numerical conversion between
-month and year, or between either calendar unit and smaller units. Defaults
-to FALSE. Calendar month and year coordinates cannot generally be converted
-exactly without the original dates. TRUE permits unit-factor conversion in
-either conversion direction; near category boundaries this may differ from
-calculating age directly in the target unit. For exact calendar classification,
-calculate age from the original dates in the grouping definition's unit.}
 }
 \value{
 For calculate_age(), an age vector by default. With output = "units",
 a completed-age units vector; with output = "numeric", completed ages as doubles.
-
-For \code{categorize_age()}, an \code{\link[=age_group]{age_group()}} ordered factor by default,
-retaining defining intervals through \code{\link[=interval_definitions]{interval_definitions()}}. Its \code{units}
-attribute records the original observation unit, normalized to a supported
-unit name, when present. It does not specify the category boundaries' units
-or necessarily the internal comparison unit. Factor integer codes identify
-categories, not numerical ages. This attribute is not a complete or durable
-provenance record; ordinary factor operations may discard it. Retain the
-grouping definition or use \code{interval_definitions()} for boundaries and units, or request
-\code{output = "interval"} to return matched \code{agecraft_interval} intervals in that
-definition's units. Comparisons use group units with \code{"age_to_group"} and
-observation units with \code{"group_to_age"}; the factor attribute always describes
-the original observations. See the age-schemes vignette for a day/hour example.
 }
 \description{
 \code{calculate_age()} measures age between birth and reference dates, retaining
 fractional precision and an explicit unit by default. \code{categorize_age()}
-assigns existing age values to ordered categories or matched intervals.
+assigns existing age values to ordered categories.
 Date vectors use equal lengths or scalar recycling. Reversed date pairs
 produce missing ages and warn by default.
 }
@@ -124,7 +51,7 @@ require an error instead. For classification, present unmatched ages warn
 by default under \code{agecraft.classify.unmatched}; missing ages are excluded
 from its count. See \link{agecraft_options} for defaults, accepted values,
 diagnostic counts, and restoring session settings. Multiple-match
-resolution remains controlled separately by \code{multiple}.
+resolution is available through \code{\link[=age_group]{age_group()}} with \code{multiple}.
 
 For compatibility, plain numeric negative or infinite inputs to
 \code{categorize_age()} are unmatched rather than rejected as invalid ages.
@@ -147,10 +74,6 @@ time of day; smaller units measure elapsed time, so a daylight-saving day
 may be 23 or 25 hours. Days use 24 hours and weeks use seven such days.
 Missing pairs return NA; empty recyclable inputs return zero-length vectors.
 calc_age() retains its legacy completed-unit units output.
-
-A \code{\link[=mixed_age_scheme]{mixed_age_scheme()}} explicitly selects fixed-duration conversions.
-Its stored rules apply without additional approximation consent;
-\code{convert_units = "none"} still requires matching day coordinates.
 }
 \section{Deprecated compatibility functions}{
 
@@ -160,13 +83,13 @@ deprecation message once per session. Replace it with
 units output. The default \code{calculate_age()} output retains fractional ages.
 
 \code{age_cat()} remains exported and warns once per session. Replace it with
-\code{categorize_age()} using the same argument names. Its default matching
-controls and factor output are retained.
+\code{\link[=age_group]{age_group()}} with interval definitions constructed by \code{\link[=age_interval]{age_interval()}}.
+Its existing arguments and factor output are retained.
 
 \code{age.cat()} remains exported with its legacy arguments \code{.ages}, \code{.lower},
 \code{.upper}, \code{.by}, \code{.sep}, and \code{.above.char}. It emits a deprecation message
-once per session. Use \code{categorize_age()} with \code{ages}, \code{lower}, \code{upper}, \code{by},
-\code{sep}, and \code{above.char} instead. Matching and default factor output are retained.
+once per session. Use \code{\link[=age_group]{age_group()}} with \code{\link[=age_interval]{age_interval()}} definitions instead.
+Matching and default factor output are retained.
 }
 
 \examples{
@@ -180,16 +103,6 @@ as.numeric(age_vec) # Stored fractions, beyond the completed-unit display.
 # This function also supports completed-age output formats.
 calculate_age(birth_days, reference, unit = "year", output = "numeric")
 calculate_age(birth_days, reference, unit = "year", output = "units")
-# Use the calculated ages above with named interval definitions.
-bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
-names(bands) <- c("Preschool", "School age", "Adult")
-bands
-grouped <- categorize_age(ages = age_vec, by = bands)
-grouped
-data.frame(age = as.numeric(age_vec), group = grouped)
-
-# Matched intervals remain available through this interface.
-categorize_age(age_vec, by = bands, output = "interval")
 }
 \seealso{
 \code{\link[=categorize_age_from_dates]{categorize_age_from_dates()}} for direct date classification;

@@ -18,9 +18,9 @@ test_that("explicit cut points and direct numeric classification agree at bounda
   cuts <- c(0, 0.5, 5, 18)
   ages <- c(NA, 0, 0.49, 0.5, 5, 17.9, 18, 25, 5)
   bands <- age_interval(by = cuts)
-  expect_identical(categorize_age(ages, by = bands), categorize_age(ages, by = cuts, above.char = "+"))
-  expect_identical(categorize_age(ages, by = bands, output = "interval"),
-                   categorize_age(ages, by = cuts, above.char = "+", output = "interval"))
+  expect_identical(categorize_age(ages, by = bands), age_group(x = ages, by = age_interval(by = cuts, above = "+")))
+  expect_identical(age_classify_internal(ages = ages, by = bands, output = "interval"),
+                   age_classify_internal(ages = ages, by = age_interval(by = cuts, above = "+"), output = "interval"))
   expect_identical(is.na(categorize_age(ages, by = bands)),
                    c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE))
   named <- age_interval(by = c(0, 5, Inf), unit = "year")
@@ -92,21 +92,19 @@ test_that("regular interval definitions and direct classification agree", {
   for (width in c(2, 5, 10, 0.5)) {
     bands <- age_interval(by = width, upper = 72, unit = "year")
     expect_identical(categorize_age(ages, by = bands),
-                     categorize_age(ages, by = width, upper = 72, above.char = "+"))
-    expect_identical(categorize_age(ages, by = bands, output = "interval"),
-                     categorize_age(ages, by = width, upper = 72,
-                                    above.char = "+", output = "interval"))
+                     age_group(x = ages, by = age_interval(by = width, upper = 72, above = "+")))
+    expect_identical(age_classify_internal(ages = ages, by = bands, output = "interval"),
+                     age_classify_internal(ages = ages, by = age_interval(by = width, upper = 72, above = "+"), output = "interval"))
   }
-  expect_identical(as.character(categorize_age(age(c(70, 72, 85), unit = "year"),
-                   by = 5, upper = 72, above.char = "+")), rep("70+", 3))
+  expect_identical(as.character(age_group(x = age(c(70, 72, 85), unit = "year"), by = age_interval(by = 5, upper = 72, above = "+"))), rep("70+", 3))
 })
 
 test_that("regular categorization defaults to an 80+ terminal band", {
   ages <- age(c(69, 70, 79.9, 80, 95), unit = "year")
-  result <- categorize_age(ages, above.char = "+")
+  result <- age_group(x = ages, by = age_interval(by = 10, above = "+"))
   expect_identical(as.character(result), c("60-69", "70-79", "70-79", "80+", "80+"))
   expect_identical(interval_definitions(result), age_interval(by = 10, unit = "year"))
-  expect_identical(as.character(categorize_age(ages, upper = 70, above.char = "+")),
+  expect_identical(as.character(age_group(x = ages, by = age_interval(by = 10, upper = 70, above = "+"))),
                    c("60-69", "70+", "70+", "70+", "70+"))
   # Deprecated wrappers keep their names but follow the new default.
   expect_identical(formals(age_cat)$upper, 80)

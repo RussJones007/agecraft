@@ -1,7 +1,7 @@
 fused_reference <- function(birth, reference, groups, unit = "year", leap_day = "mar1",
                             output = "factor", multiple = "error") {
-  categorize_age(calculate_age(birth, reference, unit = unit, leap_day = leap_day),
-                 by = groups, output = output, multiple = multiple, convert_units = "none")
+  age_classify_internal(ages = calculate_age(birth, reference, unit = unit, leap_day = leap_day), by = groups,
+    output = output, multiple = multiple, convert_units = "none")
 }
 
 test_that("fused calendar assignments preserve complete objects across random schemes", {

@@ -231,7 +231,7 @@ valid_age_interval_symbol <- function(labels){
 #'
 #' When you classify ages, choose how to handle multiple matches. By default,
 #' [categorize_age()] stops with an error if an age matches several intervals;
-#' an explicit `multiple` policy selects one match. [classify_age_scheme()]
+#' [age_group()] accepts an explicit `multiple` policy to select one match. [classify_age_scheme()]
 #' returns all memberships in a scheme. See [age_scheme()] for completeness and
 #' partitions relative to an age domain.
 #' @section Names and metadata:

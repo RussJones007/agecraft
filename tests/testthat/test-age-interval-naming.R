@@ -16,7 +16,7 @@ test_that("renamed classes reproduce captured classification and interval defini
   expect_identical(levels(x), levels(old$assignments))
   expect_identical(interval_definitions(x), g)
   expect_identical(interval_definitions(s), g)
-  expect_identical(unclass(categorize_age(old$ages, by = s, output = "interval")),
+  expect_identical(unclass(age_classify_internal(ages = old$ages, by = s, output = "interval")),
                    unclass(old$matched))
   expect_identical(attr(x, "units"), attr(old$assignments, "units"))
   expect_null(attr(x, "groups", exact = TRUE))
@@ -42,7 +42,7 @@ test_that("final API exposes interval names and keeps factor assignments separat
   expect_false(any(c("age_category", "category_intervals", "as.age_group", "is.age_group", "compare_age_groups",
                      "category_groups", "scheme_groups", "group_intervals", "scheme_intervals") %in% exports))
   expect_identical(names(formals(age_scheme))[1], "intervals")
-  expect_identical(names(formals(age_group)), c("x", "by", "...", "intervals"))
+  expect_identical(names(formals(age_group)), c("x", "by", "..."))
   expect_s3_class(categorize_age(age(c(0, 5)), by = age_interval(c(0, 5), c(5, Inf))),
                   "agecraft_group")
   expect_s3_class(as_age_interval(c("0-4", "5+")), "agecraft_interval")

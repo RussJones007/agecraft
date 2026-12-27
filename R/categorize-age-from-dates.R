@@ -28,7 +28,7 @@
 #'   pairs produce an empty result with the grouping definition retained for
 #'   factor output. Dates and calculated ages are not stored in the result.
 #' @details Results follow `calculate_age(..., output = "age")`, then
-#'   `categorize_age(..., convert_units = "none")`. Fractional precision and
+#'   `age_group(..., convert_units = "none")`. Fractional precision and
 #'   exact left-closed, right-open interval boundaries are preserved.
 #'
 #'   Calendar year/month ages use civil dates in the birth time zone, ignoring
@@ -95,7 +95,7 @@ categorize_age_from_dates <- function(birth_date, reference_date, by,
   }
   ages <- calculate_age(birth_date, reference_date, unit = unit,
                         output = "age", leap_day = leap_day)
-  categorize_age(ages, by = by, multiple = multiple,
+  age_classify_internal(ages, by = by, multiple = multiple,
                  convert_units = "none", output = output)
 }
 

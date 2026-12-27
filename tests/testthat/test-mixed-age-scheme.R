@@ -41,10 +41,10 @@ test_that("fixed rules give shared half-open boundaries without dates", {
   s <- mixed_test_scheme()
   cuts <- ivs::iv_start(s$intervals)
   x <- age(c(cuts, NA_real_), unit = "day")
-  assigned <- categorize_age(x, by = s, convert_units = "none")
+  assigned <- age_group(x = x, by = s, convert_units = "none")
   expect_identical(as.character(assigned), c(s$bands$label, NA_character_))
   expect_identical(interval_definitions(assigned), s$intervals)
-  expect_identical(categorize_age(x, by = s, output = "interval"), s$intervals[c(1:5, NA)])
+  expect_identical(age_classify_internal(ages = x, by = s, output = "interval"), s$intervals[c(1:5, NA)])
   all <- classify_age_scheme(x, s)
   expect_identical(all$group_index, c(1:5, NA_integer_))
   expect_identical(all$status, c(rep("matched", 5), "missing"))
@@ -52,8 +52,8 @@ test_that("fixed rules give shared half-open boundaries without dates", {
   expect_length(categorize_age(age(numeric(), unit = "month"), by = s), 0)
   expect_equal(nrow(classify_age_scheme(age(numeric(), unit = "month"), s)), 0)
   expect_identical(as.character(categorize_age(age(6, unit = "month"), by = s)), "older")
-  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = s, convert_units = "group_to_age")), "older")
-  expect_error(categorize_age(age(6, unit = "month"), by = s, convert_units = "none"), "not compatible")
+  expect_identical(as.character(age_group(x = age(6, unit = "month"), by = s, convert_units = "group_to_age")), "older")
+  expect_error(age_group(x = age(6, unit = "month"), by = s, convert_units = "none"), "not compatible")
   expect_error(categorize_age(6, by = s), "one has units")
   expect_error(classify_age_scheme(6, s), "one has units")
   bad_units <- units::set_units(1, "m")
@@ -61,7 +61,7 @@ test_that("fixed rules give shared half-open boundaries without dates", {
   # Ordinary schemes still require explicit calendar conversion consent.
   ordinary <- mixed_scheme_base(s)
   expect_error(categorize_age(age(6, unit = "month"), by = ordinary), "approximate")
-  expect_identical(as.character(categorize_age(age(6, unit = "month"), by = ordinary, allow_approx = TRUE)), "older")
+  expect_identical(as.character(age_group(x = age(6, unit = "month"), by = ordinary, allow_approx = TRUE)), "older")
 })
 
 test_that("frozen alternative factors are applied to bands, observations and domains", {
@@ -159,7 +159,7 @@ test_that("overlap, gaps and interval observations reuse existing policies", {
   s <- mixed_age_scheme(b, "overlap", "Overlap", allow_overlap = TRUE, warn_overlap = FALSE)
   expect_true(has_overlaps(s))
   expect_error(categorize_age(age(8, unit = "day"), by = s), "multiple|more than one")
-  expect_identical(as.character(categorize_age(age(8, unit = "day"), by = s, multiple = "first")), "first")
+  expect_identical(as.character(age_group(x = age(8, unit = "day"), by = s, multiple = "first")), "first")
   expect_identical(classify_age_scheme(age(8, unit = "day"), s)$group_index, 1:2)
   obs <- age_interval(c(0, 1, NA), c(1, 2, NA), unit = "week")
   expect_identical(classify_age_scheme(obs, s)$group_index, c(1L, 1L, 2L, NA_integer_))
@@ -179,7 +179,7 @@ test_that("date classification uses elapsed days and stores no dates", {
     expect_identical(categorize_age_from_dates(birth, ref, by = s), expected)
     expect_identical(categorize_age_from_dates(birth, ref, by = s, leap_day = "feb28"), expected)
     expect_identical(categorize_age_from_dates(birth, ref, by = s, output = "interval"),
-                      categorize_age(calculate_age(birth, ref, unit = "day"), by = s, output = "interval"))
+                      age_classify_internal(ages = calculate_age(birth, ref, unit = "day"), by = s, output = "interval"))
     expect_error(categorize_age_from_dates(birth, ref, by = s, unit = "year"), "must match")
     expect_false(any(vapply(attributes(expected), inherits, logical(1), "Date")))
     posix <- as.POSIXct("2024-03-09 12:00:00", tz = "America/Chicago")
@@ -196,10 +196,10 @@ test_that("all seven observation units use the saved scale in both directions", 
     values <- elapsed / s$conversion_rules$factors[[u]]
     for (direction in c("age_to_group", "group_to_age")) {
       a <- age(values, unit = u)
-      expect_identical(as.character(categorize_age(a, by = s, convert_units = direction)), expected)
+      expect_identical(as.character(age_group(x = a, by = s, convert_units = direction)), expected)
       expect_identical(classify_age_scheme(a, s, convert_units = direction)$label, expected)
       a <- units::set_units(values, u, mode = "standard")
-      expect_identical(as.character(categorize_age(a, by = s, convert_units = direction)), expected)
+      expect_identical(as.character(age_group(x = a, by = s, convert_units = direction)), expected)
     }
   }
   # Classification must not query a different conversion database after loading.

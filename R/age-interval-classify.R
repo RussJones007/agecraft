@@ -110,7 +110,7 @@ age_align_units <- function(age, intervals,
   if(age_conversion_is_approximate(from_unit, to_unit) && !isTRUE(allow_approx)) {
     age_abort(paste("Age unit conversion is approximate. Calendar month and year coordinates",
                "cannot generally be converted exactly without the original dates.",
-               "Set allow_approx = TRUE to use numerical unit conversion."),
+               "Use age_group(..., allow_approx = TRUE) for numerical unit conversion."),
               class = "agecraft_error_unit_conversion",
               remedy = "For exact calendar ages, calculate from the original dates in the target unit.")
   }
@@ -149,7 +149,7 @@ age_match_indices <- function(locations, n_needles, multiple = c("error", "first
       age_abort(paste0(count, " age observation(s) match more than one group in the intervals argument"),
                    class = "agecraft_multiple_match_error", count = count,
                    problem = age_problem_values(unique(locations$needles[duplicated(locations$needles)])),
-                   remedy = 'Choose multiple = "first" or "last", or use classify_age_scheme() for all memberships.')
+                   remedy = 'Use age_group(..., multiple = "first") or "last", or classify_age_scheme() for all memberships.')
     }
 
     locations <- locations[order(locations$needles, locations$haystack), , drop = FALSE]
@@ -238,4 +238,56 @@ age_classification_domain <- function(scheme, ages, convert_units) {
     }
   }
   domain
+}
+
+# Shared single-assignment engine; public interfaces choose their controls.
+age_classify_internal <- function(ages, by,
+                           multiple = c("error", "first", "last"),
+                           convert_units = c("age_to_group", "group_to_age", "none"),
+                           allow_approx = FALSE, output = c("factor", "interval")) {
+  output <- match.arg(output)
+  multiple <- match.arg(multiple)
+  convert_units <- match.arg(convert_units)
+  if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
+      !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
+    age_abort("ages must be numeric or an interval vector")
+  }
+  if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
+    age_abort("allow_approx must be TRUE or FALSE")
+  }
+  scheme <- if (is_age_scheme(by)) by else NULL
+  if (!is.null(scheme)) by <- interval_definitions(scheme)
+  if (is_age_interval(by)) {
+    groups <- sort(interval_definitions(by))
+  } else {
+    if (!is.numeric(by) || is.object(by)) {
+      age_abort("by must be a positive width, numeric cut points, an age_interval, or an age_scheme")
+    }
+    groups <- age_interval(by = by, unit = age_observation_unit(ages), above = " +")
+  }
+  rules <- if (is_mixed_age_scheme(scheme)) scheme$conversion_rules else NULL
+  aligned <- age_align_units(ages, groups, convert_units, allow_approx,
+                             conversion_rules = rules)
+  haystack <- aligned$haystack %||% groups
+  domain <- age_classification_domain(scheme, ages, convert_units)
+  idx <- age_disjoint_indices(aligned$age, haystack)
+  if (is.null(idx)) {
+    locations <- age_interval_locations(aligned$age, haystack, domain)
+    idx <- age_match_indices(locations, length(ages), multiple)
+  }
+  if (output == "interval") return(aligned$intervals[idx])
+  labels <- age_interval_labels(groups)
+  # Resolve duplicate labels at definition size, retaining legacy factor
+  # collapsing and missing-level behavior without observation-sized strings.
+  prototype <- factor(seq_along(groups), levels = seq_along(groups),
+                      labels = labels, ordered = TRUE)
+  definitions <- aligned$intervals[match(levels(prototype), labels)]
+  validated <- age_group(character(), definitions)
+  codes <- as.integer(prototype)
+  if (!identical(codes, seq_along(groups))) idx <- codes[idx]
+  ret <- new_age_group(idx, definitions, levels(validated))
+  names(ret) <- names(ages)
+  unit <- age_observation_unit(ages)
+  if (!is.null(unit)) attr(ret, "units") <- unit
+  ret
 }

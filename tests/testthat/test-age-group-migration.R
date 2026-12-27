@@ -34,7 +34,7 @@ test_that("phase-two assignments match the committed phase-one results", {
   expect_identical(names(x), old$names)
   expect_identical(attr(x, "units"), old$units)
   expect_identical(interval_definitions(x), old$intervals)
-  expect_identical(categorize_age(old$ages, by = old$scheme, output = "interval"), old$matched)
+  expect_identical(age_classify_internal(ages = old$ages, by = old$scheme, output = "interval"), old$matched)
   expect_identical(classify_age_scheme(old$ages, old$scheme), old$memberships)
   expect_identical(interval_definitions(x[0]), old$intervals)
   expect_identical(interval_definitions(droplevels(x)), old$intervals[1:3])

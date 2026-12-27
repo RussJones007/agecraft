@@ -131,9 +131,9 @@ test_that('public exports and signatures match the pre-change snapshot', {
     below = get_symbols(intervals)[["below"]] %||% "0", all_ages = "All"
   ))
   baseline$valid_age_interval_symbol <- as.pairlist(alist(labels = ))
-  baseline$age_group <- as.pairlist(alist(x = character(), by = , ... = , intervals = ))
+  baseline$age_group <- as.pairlist(alist(x = character(), by = age_interval(by = 10, above = " +"), ... = ))
   names(baseline)[names(baseline) == "age_intervals"] <- "interval_definitions"
-  baseline$categorize_age$upper <- 80
+  baseline$categorize_age <- as.pairlist(alist(ages = , by = age_interval(by = 10, above = " +")))
   baseline$age_cat$upper <- 80
   baseline$age.cat$.upper <- 80
   baseline$map_age_intervals <- as.pairlist(alist(source = , target = , unit = NULL))

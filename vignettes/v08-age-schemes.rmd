@@ -141,7 +141,8 @@ categorize_age(a, by = five_year)
 #> <age_group (year) [6]>
 #> [1] 0-4   0-4   5-9   80-84 85+   <NA>
 #> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85+
-categorize_age(a, by = five_year, output = "interval")
+assigned_intervals <- age_group(a, by = five_year)
+interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 #> <age_interval (year) [6]>
 #> [1] 0-4   0-4   5-9   80-84 85+   <NA>
 ```
@@ -245,7 +246,8 @@ units(result) # Category-definition days
 interval_definitions(day_scheme) # boundaries remain in days
 #> <age_interval (day) [2]>
 #> [1] 0  1+
-categorize_age(hours, by = day_scheme, output = "interval") # matched day intervals
+assigned_intervals <- age_group(hours, by = day_scheme)
+interval_definitions(assigned_intervals)[as.integer(assigned_intervals)] # matched day intervals
 #> <age_interval (day) [3]>
 #> [1] 0    1+   <NA>
 ```
@@ -321,7 +323,8 @@ still uses exact half-open `[start, end)` rules in its coordinates;
 there is no tolerance or snapping of nearby values.
 
 For precise boundary classification, keep observations and definitions
-in consistent units. The setting `convert_units = "none"` rejects unit
+in consistent units. In `age_group()` and `classify_age_scheme()`,
+`convert_units = "none"` rejects unit
 mismatches and prevents conversion during classification. It cannot
 restore lost precision: converting `x` back to seconds still gives less
 than 11 on this backend. Supplying `age(11, unit = "second")` directly
@@ -336,7 +339,7 @@ coordinate by twelve does not generally recover the month coordinate
 calculated from the dates.
 
 Month/year conversion requires `allow_approx = TRUE` in `as_age()`,
-`categorize_age()`, and `classify_age_scheme()`. The same permission is
+`age_group()`, and `classify_age_scheme()`. The same permission is
 required between either calendar unit and elapsed-time units. This applies
 whether you convert observations or boundaries, using
 `convert_units = "age_to_group"` or `"group_to_age"`. Matching units and
@@ -475,7 +478,7 @@ reference_date <- birth_date + c(7, 28, 180, 200, 400)
 elapsed_ages <- calculate_age(birth_date, reference_date, unit = "day")
 rm(birth_date, reference_date)
 
-assigned <- categorize_age(elapsed_ages, by = pediatric, convert_units = "none")
+assigned <- age_group(elapsed_ages, by = pediatric, convert_units = "none")
 as.character(assigned)
 #> [1] "Neonatal"           "Young infant"       "Young infant"
 #> [4] "Older infant"       "One year and older"
@@ -509,7 +512,7 @@ pediatric_30_360$conversion_rules <- rules
 data.frame(
   age_days = as.numeric(elapsed_ages),
   original = as.character(assigned),
-  revised = as.character(categorize_age(
+  revised = as.character(age_group(
     elapsed_ages, by = pediatric_30_360, convert_units = "none"
   ))
 )
@@ -545,7 +548,7 @@ saveRDS(
 )
 
 saved_inputs <- readRDS(classification_file)
-later_assigned <- categorize_age(
+later_assigned <- age_group(
   saved_inputs$ages, by = saved_inputs$scheme, convert_units = "none"
 )
 as.character(later_assigned)
@@ -641,8 +644,8 @@ The warning controls reporting, not assignments. The table still identifies
 multiple matched rows; single-assignment classification errors by default when
 an age matches more than one category. Use the option above for strict handling of unmatched observations.
 
-`categorize_age()` errors on multiple matches by default. An explicit
-`multiple = "first"` or `"last"` selects one match in sorted interval order.
+`categorize_age()` errors on multiple matches. Use `age_group()` with
+`multiple = "first"` or `"last"` to select one match in sorted interval order.
 Overlapping categories cannot be summed as if they were mutually exclusive
 population bands. A crosswalk also cannot determine how counts in a broad band
 should be split into finer bands without additional data or assumptions.
@@ -700,24 +703,24 @@ categorize_age(age(2, unit = "year"), by = s)
 #> ! 1 age observation(s) match more than one group in the intervals
 #>   argument
 #> ✖ Indices: 1.
-#> ℹ Choose multiple = "first" or "last", or use classify_age_scheme() for all
-#>   memberships.
+#> ℹ Use age_group(..., multiple = "first") or "last", or classify_age_scheme()
+#>   for all memberships.
 ```
 
 
 ``` r
-categorize_age(age(2, unit = "year"), by = s, multiple = "first") # Early childhood
+age_group(age(2, unit = "year"), by = s, multiple = "first") # Early childhood
 #> <age_group (year) [1]>
 #> [1] Early childhood
 #> Levels: Early childhood < Preschool age
-categorize_age(age(2, unit = "year"), by = s, multiple = "last")  # Preschool age
+age_group(age(2, unit = "year"), by = s, multiple = "last")  # Preschool age
 #> <age_group (year) [1]>
 #> [1] Preschool age
 #> Levels: Early childhood < Preschool age
 ```
 
 The output of `classify_age_scheme()` follows original category order.
-The function `categorize_age()` resolves matches in interval order. In
+The function `age_group()` resolves matches in interval order. In
 this example, exact ties keep the displayed order in the current
 implementation; that is neither a semantic ranking nor an additional
 ordering guarantee. Factor output can retain both levels but assigns

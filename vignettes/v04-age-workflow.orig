@@ -337,7 +337,7 @@ units to avoid conversion at this step.
 ```{r assign-groups}
 records <- records |>
   mutate(
-    age_group = categorize_age(
+    age_group = age_group(
       age_at_onset, by = reporting_scheme,
       multiple = "error", convert_units = "none"
     ),

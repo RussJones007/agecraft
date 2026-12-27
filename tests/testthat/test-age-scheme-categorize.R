@@ -7,8 +7,8 @@ test_that("scheme classification delegates to existing groups", {
   s <- age_scheme(g, "test", "Test")
   a <- age(c(0, 17.999, 18, 65, NA, 30, 30), unit = "year")
   for (output in c("factor", "interval")) {
-    expect_identical(categorize_age(a, by = s, output = output),
-                     categorize_age(a, by = g, output = output))
+    expect_identical(age_classify_internal(ages = a, by = s, output = output),
+                     age_classify_internal(ages = a, by = g, output = output))
   }
   expect_identical(levels(categorize_age(a, by = s)), c("Child", "Adult", "Older"))
   expect_error(categorize_age(c(0, 18), by = s), "units")
@@ -32,17 +32,17 @@ test_that("scheme classification retains overlap and conversion policies", {
   a <- age(c(1, 3, 8, 11, NA), unit = "year")
   expect_error(categorize_age(a, by = s), "multiple|Multiple|match")
   for (multiple in c("first", "last")) {
-    expect_identical(categorize_age(a, by = s, multiple = multiple),
-                     categorize_age(a, by = g, multiple = multiple))
+    expect_identical(age_group(x = a, by = s, multiple = multiple),
+                     age_group(x = a, by = g, multiple = multiple))
   }
   months <- age(c(12, 96), unit = "month")
   for (direction in c("age_to_group", "group_to_age")) {
-    expect_identical(categorize_age(months, by = s, convert_units = direction, allow_approx = TRUE),
-                     categorize_age(months, by = g, convert_units = direction, allow_approx = TRUE))
+    expect_identical(age_group(x = months, by = s, convert_units = direction, allow_approx = TRUE),
+                     age_group(x = months, by = g, convert_units = direction, allow_approx = TRUE))
   }
-  expect_error(categorize_age(months, by = s, convert_units = "none"), "compatible")
+  expect_error(age_group(x = months, by = s, convert_units = "none"), "compatible")
   days <- age(365, unit = "day")
   expect_error(categorize_age(days, by = s), "approximate")
-  expect_identical(categorize_age(days, by = s, allow_approx = TRUE),
-                   categorize_age(days, by = g, allow_approx = TRUE))
+  expect_identical(age_group(x = days, by = s, allow_approx = TRUE),
+                   age_group(x = days, by = g, allow_approx = TRUE))
 })

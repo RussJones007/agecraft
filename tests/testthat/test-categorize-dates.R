@@ -16,7 +16,7 @@ test_that("date classification agrees with calculate then classify", {
         for (policy in c("mar1", "feb28")) {
           a <- calculate_age(birth, reference, unit = unit, leap_day = policy)
           for (output in c("factor", "interval")) {
-            expected <- categorize_age(a, by = s, output = output, convert_units = "none")
+            expected <- age_classify_internal(ages = a, by = s, output = output, convert_units = "none")
             expect_identical(categorize_age_from_dates(birth, reference, s,
                                leap_day = policy, output = output), expected)
             expect_identical(categorize_age_from_dates(birth, reference, g,
@@ -72,8 +72,7 @@ test_that("unit and input contracts reject ambiguous date workflows", {
   for (output in c("factor", "interval")) {
     expect_identical(categorize_age_from_dates(as.Date(character()), reference, date_groups(),
                                               output = output),
-                     categorize_age(calculate_age(as.Date(character()), reference),
-                                    by = date_groups(), output = output))
+                     age_classify_internal(ages = calculate_age(as.Date(character()), reference), by = date_groups(), output = output))
   }
 })
 
@@ -85,7 +84,7 @@ test_that("overlap and diagnostic policies are inherited", {
   expect_error(categorize_age_from_dates(birth, reference, g), "more than one")
   for (policy in c("first", "last")) {
     expect_identical(categorize_age_from_dates(birth, reference, g, multiple = policy),
-                     categorize_age(calculate_age(birth, reference), by = g, multiple = policy))
+                     age_group(x = calculate_age(birth, reference), by = g, multiple = policy))
   }
   previous <- options(agecraft.end_before_start = "warn", agecraft.classify.unmatched = "warn")
   on.exit(options(previous), add = TRUE)

@@ -303,16 +303,17 @@ open-ended final band. For instance:
 
 ```r
 age_group(visits$age, by = 10)
-age_group(visits$age, by = 5, upper = 85)
+age_group(visits$age, by = age_interval(by = 5, upper = 85))
 age_group(visits$age, by = c(0, 5, 18, 65, Inf))
 ```
 
-`age_group()` returns an `agecraft_group` ordered factor; `categorize_age()` returns the same class by default, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
+`age_group()` returns an `agecraft_group` ordered factor; `categorize_age()` returns the same class, with level-aligned `agecraft_interval` definitions available through `interval_definitions()`. Nonblank group names supply its labels; blank or missing names fall back to interval labels. Distinct intervals require unique resulting labels. Levels follow sorted interval order. Unmatched or missing observations return `NA`.
 
-To keep one matched interval per observation, including repeats and missing assignments, request interval output:
+To keep one matched interval per observation, including repeats and missing assignments, index the retained definitions with the group codes:
 
 ``` r
-matched <- categorize_age(visits$age, by = groups, output = "interval")
+assigned_intervals <- age_group(visits$age, by = groups)
+matched <- interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 matched
 names(matched)
 ```
@@ -432,7 +433,7 @@ labels and retained interval definitions. Numeric ages, unit-bearing ages, and
 observed age intervals are classified using `by`. Character and factor inputs
 are treated as labels already assigned to observations and matched to named
 definitions. `categorize_age()` remains available for classification and also
-returns this class by default.
+returns this class.
 
 ``` r
 groups <- age_interval(by = c(0, 5, 10, Inf), sep = " to ")
@@ -442,7 +443,7 @@ interval_definitions(droplevels(categories[1]))
 
 names(groups) <- c("Young", "School age", "Older")
 age_group(c("School age", "Young", NA), by = groups)
-age_group(c(2, 7, NA), by = 5, upper = 85)
+age_group(c(2, 7, NA), by = age_interval(by = 5, upper = 85))
 ```
 
 When you have Date or POSIXct birth dates, supply an explicit reference date:
@@ -460,9 +461,10 @@ from dates, use `categorize_age_from_dates(..., output = "interval")`.
 
 For age inputs, `by` also accepts numeric cut points or an `agecraft_scheme`.
 For label inputs, supply interval definitions or a scheme; labels must match
-exactly. The compatibility argument `intervals =` remains accepted in place of
-`by =`. `age_group()` always returns assignments and does not accept `output`;
-use `categorize_age(output = "interval")` for matched intervals.
+exactly. Both `age_group()` and `categorize_age()` default to ten-unit bands.
+`age_group()` always returns assignments and accepts matching and conversion
+controls. To retrieve matched intervals, use
+`interval_definitions(groups)[as.integer(groups)]`.
 
 Subsetting retains unused categories. Combining requires matching definitions, labels and units. Use `vctrs::vec_rbind()` for binding with metadata validation, and `generics::as.factor()` for an ordinary factor. Base coercers retain factor subclasses, while base data-frame binding may discard their metadata. See the [age-groups guide](vignettes/v06-age-groups.rmd) for the full contracts.
 

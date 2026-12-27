@@ -29,7 +29,7 @@ for (n in c(100L,1000L,10000L,100000L,1000000L,10000000L)) {
     g <- benchmark_fixture(n,22L,if(scenario %in% c("repeated","boundaries")) "equal" else scenario)
     if(scenario == "repeated") g$ages <- age(rep(c(0,5,18,65,NA),length.out=n),"year")
     if(scenario == "boundaries") g$ages <- age(rep(c(0,5,5-.Machine$double.eps*4,5+.Machine$double.eps*4,110,NA),length.out=n),"year")
-    measure("categorize",n,22,scenario,function() categorize_age(g$ages,by=g$scheme,multiple="first"))
+    measure("categorize",n,22,scenario,function() age_group(x = g$ages, by = g$scheme, multiple = "first"))
   }
   if(n <= 1e6) {
     scheme_cuts <- list(broad=c(0,18,65,Inf), pediatric=c(0,28/365.25,1,2,5,12,18,Inf), five_year=c(seq(0,110,5),Inf), ten_year=c(seq(0,110,10),Inf), annual=c(0:110,Inf))
@@ -58,7 +58,7 @@ for (n in c(100L,1000L,10000L,100000L,1000000L,10000000L)) {
       labs <- as.character(categorize_age(f$ages,by=f$scheme))
       measure("construction_group",n,22,"equal",function() age_group(labs,f$groups))
       measure("validate_scheme",n,22,"equal",function() validate_age_scheme(f$scheme))
-      measure("classification_conversion",n,22,"year_month",function() categorize_age(as_age(f$ages,unit="month",allow_approx=TRUE),by=f$scheme,allow_approx=TRUE))
+      measure("classification_conversion",n,22,"year_month",function() age_group(x = as_age(f$ages, unit = "month", allow_approx = TRUE), by = f$scheme, allow_approx = TRUE))
     }
   }
 }

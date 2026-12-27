@@ -1,0 +1,7 @@
+"file","before","after","delta"
+"R/Age_calculation.r",201,155,-46
+"R/age-group.R",295,288,-7
+"R/age-interval-class.R",174,174,0
+"R/age-interval-classify.R",199,247,48
+"R/age-scheme-classify.R",46,46,0
+"R/categorize-age-from-dates.R",71,71,0

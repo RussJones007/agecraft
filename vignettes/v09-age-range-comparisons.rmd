@@ -127,12 +127,13 @@ observation. The same range therefore receives a missing assignment:
 
 
 ``` r
-categorize_age(reported, by = survey_a, output = "interval")
-#> Warning in categorize_age(reported, by = survey_a, output = "interval"): 1 non-missing age observation has no matching category. 0 outside the domain; 1
+assigned_intervals <- age_group(reported, by = survey_a)
+#> Warning in age_group(reported, by = survey_a): 1 non-missing age observation has no matching category. 0 outside the domain; 1
 #> within the domain without a single containing category.
 #> ✖ Indices: 1.
 #> ℹ Review the category bounds and units; set options(agecraft.classify.unmatched
 #>   = "allow") for intentional unmatched values.
+interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 #> <age_interval (year) [1]>
 #> [1] <NA>
 ```

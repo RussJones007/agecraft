@@ -4,11 +4,12 @@
 
 # ==== Function calculate_age ======
 #' Calculate ages and classify age values
+#' @aliases calc_age age_cat age.cat
 #'
 #' @description
 #' `calculate_age()` measures age between birth and reference dates, retaining
 #' fractional precision and an explicit unit by default. `categorize_age()`
-#' assigns existing age values to ordered categories or matched intervals.
+#' assigns existing age values to ordered categories.
 #' Date vectors use equal lengths or scalar recycling. Reversed date pairs
 #' produce missing ages and warn by default.
 #'
@@ -19,7 +20,7 @@
 #'   by default under `agecraft.classify.unmatched`; missing ages are excluded
 #'   from its count. See [agecraft_options] for defaults, accepted values,
 #'   diagnostic counts, and restoring session settings. Multiple-match
-#'   resolution remains controlled separately by `multiple`.
+#'   resolution is available through [age_group()] with `multiple`.
 #'
 #'   For compatibility, plain numeric negative or infinite inputs to
 #'   `categorize_age()` are unmatched rather than rejected as invalid ages.
@@ -50,13 +51,13 @@
 #' units output. The default `calculate_age()` output retains fractional ages.
 #'
 #' `age_cat()` remains exported and warns once per session. Replace it with
-#' `categorize_age()` using the same argument names. Its default matching
-#' controls and factor output are retained.
+#' [age_group()] with interval definitions constructed by [age_interval()].
+#' Its existing arguments and factor output are retained.
 #'
 #' `age.cat()` remains exported with its legacy arguments `.ages`, `.lower`,
 #' `.upper`, `.by`, `.sep`, and `.above.char`. It emits a deprecation message
-#' once per session. Use `categorize_age()` with `ages`, `lower`, `upper`, `by`,
-#' `sep`, and `above.char` instead. Matching and default factor output are retained.
+#' once per session. Use [age_group()] with [age_interval()] definitions instead.
+#' Matching and default factor output are retained.
 #'
 #' @param start A Date or POSIXct vector, such as birth dates.
 #' @param end A Date or POSIXct end time, defaulting to [lubridate::now()].
@@ -68,6 +69,9 @@
 #'   February 29 birth in non-leap years. Use `"mar1"` (the default) for March 1
 #'   or `"feb28"` for February 28. Applies to completed and fractional years.
 #'
+#' @param output "age" (default) retains fractions in an age vector;
+#'   "numeric" returns completed ages as doubles; "units" returns completed
+#'   ages with units.
 #' @return For calculate_age(), an age vector by default. With output = "units",
 #'   a completed-age units vector; with output = "numeric", completed ages as doubles.
 #' @seealso [categorize_age_from_dates()] for direct date classification;
@@ -90,26 +94,30 @@ calculate_age <- function(start,
                           unit = c("year", "day", "hour", "minute", "month", "second", "week"),
                           output = c("age", "units", "numeric"),
                           leap_day = c("mar1", "feb28")) {
-  unit <- match.arg(unit)
-  output <- match.arg(output)
+
+  unit     <- match.arg(unit)
+  output   <- match.arg(output)
   leap_day <- match.arg(leap_day)
+
   if (lubridate::is.Date(start)) end <- as.Date(end)
   checkmate::assert_true(
     (lubridate::is.Date(start) && lubridate::is.Date(end)) ||
       (lubridate::is.POSIXct(start) && lubridate::is.POSIXct(end)),
     .var.name = "Date or POSIXct pair (is.Date / is.POSIXct)"
   )
+
   dates <- vctrs::vec_recycle_common(start = start, end = end)
   start <- dates$start
-  end <- dates$end
-  end <- age_end_before_start(start, end)
+  end   <- dates$end
+  end   <- age_end_before_start(start, end)
+
   if (unit %in% c("year", "month")) {
     # Calendar ages use local civil dates in the starting time zone.
     civil_start <- as_civil_date(start)
-    civil_end <- as_civil_date(end, tz = lubridate::tz(start))
-    yearly <- unit == "year"
-    fractional <- output == "age"
-    res <- calendar_age_cpp(civil_start, civil_end, yearly, fractional, leap_day == "mar1")
+    civil_end   <- as_civil_date(end, tz = lubridate::tz(start))
+    yearly      <- unit == "year"
+    fractional  <- output == "age"
+    res         <- calendar_age_cpp(civil_start, civil_end, yearly, fractional, leap_day == "mar1")
     if (is.null(res)) {
       res <- calendar_age_r(civil_start, civil_end, yearly, fractional, leap_day)
     }
@@ -141,10 +149,10 @@ calendar_age_r <- function(start, end, yearly, fractional, leap_day) {
 
   # Anchor both anniversaries to the original birth date.
   roll_to_first <- yearly && leap_day == "mar1"
-  lower_period <- if (yearly) lubridate::period(year = completed) else lubridate::period(month = completed)
-  upper_period <- if (yearly) lubridate::period(year = completed + 1) else lubridate::period(month = completed + 1)
-  lower <- lubridate::add_with_rollback(start, lower_period, roll_to_first = roll_to_first)
-  upper <- lubridate::add_with_rollback(start, upper_period, roll_to_first = roll_to_first)
+  lower_period  <- if (yearly) lubridate::period(year = completed) else lubridate::period(month = completed)
+  upper_period  <- if (yearly) lubridate::period(year = completed + 1) else lubridate::period(month = completed + 1)
+  lower         <- lubridate::add_with_rollback(start, lower_period, roll_to_first = roll_to_first)
+  upper         <- lubridate::add_with_rollback(start, upper_period, roll_to_first = roll_to_first)
   completed + as.numeric(end - lower) / as.numeric(upper - lower)
 }
 
@@ -160,7 +168,7 @@ calc_month <- function(start, end) {
   delta - as.integer(end < anniversary)
 }
 
-# cakc_age is here as sime older code refrenced it. It may be removed in a future version
+# cakc_age is here as some older code referenced it. It may be removed in a future version
 #' @noRd
 #' @export
 calc_age <- function(start,
@@ -229,133 +237,17 @@ age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
                     paste("The age.cat() function is deprecated and will eventually be removed. \n",
                           "Use categorize_age() instead. This message is shown once during the session.")
   )
-  categorize_age(ages = .ages, lower = .lower, upper = .upper, by = .by,
-                 sep = .sep, above.char = .above.char)
+  age_classify_internal(.ages, by = if (is.numeric(.by) && !is.object(.by))
+    age_interval(by = .by, lower = .lower, upper = .upper,
+                 below = paste0(.lower, "-"), sep = .sep, above = .above.char) else .by)
 }
 
-#' @param ages A numeric, `agecraft_age`, `units`, or interval vector. `units` observations
-#'   must already have a supported simple time unit or alias: second, minute,
-#'   hour, day, week, month or year. Compound, squared, inverse, dimensionless
-#'   and non-time quantities are rejected before conversion or matching, including
-#'   missing and empty inputs. Plain numeric ages can match unitless definitions;
-#'   use `age(x, unit = ...)` to give known numeric ages an explicit unit before
-#'   matching unit-bearing groups or schemes.
-#' @param multiple How to resolve multiple matches: "error", "first", or "last",
-#'   in sorted interval order.
-#' @param convert_units Which side to convert: "age_to_group", "group_to_age",
-#'   or "none". Numeric cuts inherit the input age unit. Near boundaries,
-#'   floating-point rounding can make the two conversion directions classify
-#'   differently. See the Floating-point precision section in [age()] for
-#'   consistent-unit guidance and the limits of `"none"`.
-#' @details A [mixed_age_scheme()] explicitly selects fixed-duration conversions.
-#'   Its stored rules apply without additional approximation consent;
-#'   `convert_units = "none"` still requires matching day coordinates.
-#' @param allow_approx Allow potentially approximate numerical conversion between
-#'   month and year, or between either calendar unit and smaller units. Defaults
-#'   to FALSE. Calendar month and year coordinates cannot generally be converted
-#'   exactly without the original dates. TRUE permits unit-factor conversion in
-#'   either conversion direction; near category boundaries this may differ from
-#'   calculating age directly in the target unit. For exact calendar classification,
-#'   calculate age from the original dates in the grouping definition's unit.
-#' @param output For calculate_age(): "age" (default) retains fractions in an age
-#'   vector; "numeric" returns completed ages as plain doubles; "units" returns
-#'   completed ages with units, preserving the previous format.
-#'   For categorize_age(): "factor" (default) returns an `agecraft_group` ordered factor; "interval" returns
-#'   the matched age_interval per observation, in the original group units.
-#'   Unitless definitions inherit the observation unit in either output format;
-#'   explicitly unit-bearing definitions retain their original coordinates even
-#'   when matching converts boundaries to observation units. Both
-#'   preserve input order, repeats and missing/unmatched observations. Interval
-#'   inputs match only when completely contained in a group. Named groups use
-#'   their nonblank names as factor labels; other groups use interval labels.
-#' @param lower is the lowest age (default is 0) to include
-#' @param upper The upper limit for generating regular bands (default 80).
-#'   The last cut point at or below this limit starts the open-ended band.
-#' @param by may be a single number for the span of ages in each age group (e.g. '5' creates five year age groups) or a
-#'   vector of cut points that defines each age group. It also accepts an age_interval vector or a validated age_scheme;
-#'   scheme units require unit-bearing ages. When a single number is given, the upper age group will always be inclusive
-#'   of all ages above.  When giving a vector or cut points like 'c(5, 15, 35, 65)' the upper age group will not be
-#'   inclusive of ages above unless 'Inf' is added e.g., 'c(5, 15, 35, 65, Inf)'.
-#' @param sep is the separation character used in the age group label (default is "-") but may be 'through', 'thru', or
-#' 'to'.
-#' @param above.char is the character used for the upper summary group.  It can be '>', '+', 'plus' and 'above'
-#' @rdname calculate_age
-#' @return For `categorize_age()`, an [age_group()] ordered factor by default,
-#'   retaining defining intervals through [interval_definitions()]. Its `units`
-#'   attribute records the original observation unit, normalized to a supported
-#'   unit name, when present. It does not specify the category boundaries' units
-#'   or necessarily the internal comparison unit. Factor integer codes identify
-#'   categories, not numerical ages. This attribute is not a complete or durable
-#'   provenance record; ordinary factor operations may discard it. Retain the
-#'   grouping definition or use `interval_definitions()` for boundaries and units, or request
-#'   `output = "interval"` to return matched `agecraft_interval` intervals in that
-#'   definition's units. Comparisons use group units with `"age_to_group"` and
-#'   observation units with `"group_to_age"`; the factor attribute always describes
-#'   the original observations. See the age-schemes vignette for a day/hour example.
-#' @examples
-#' # Use the calculated ages above with named interval definitions.
-#' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
-#' names(bands) <- c("Preschool", "School age", "Adult")
-#' bands
-#' grouped <- categorize_age(ages = age_vec, by = bands)
-#' grouped
-#' data.frame(age = as.numeric(age_vec), group = grouped)
-#'
-#' # Matched intervals remain available through this interface.
-#' categorize_age(age_vec, by = bands, output = "interval")
+#' @name age_group
+#' @aliases categorize_age
+#' @rdname age_group
 #' @export
-categorize_age <- function(ages, lower = 0, upper = 80, by = 10,
-                           sep = "-", above.char = " +",
-                           multiple = c("error", "first", "last"),
-                           convert_units = c("age_to_group", "group_to_age", "none"),
-                           allow_approx = FALSE, output = c("factor", "interval")) {
-  output <- match.arg(output)
-  multiple <- match.arg(multiple)
-  convert_units <- match.arg(convert_units)
-  if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
-      !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
-    age_abort("ages must be numeric or an interval vector")
-  }
-  if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
-    age_abort("allow_approx must be TRUE or FALSE")
-  }
-  scheme <- if (is_age_scheme(by)) by else NULL
-  if (!is.null(scheme)) by <- interval_definitions(scheme)
-  if (is_age_interval(by)) {
-    groups <- sort(by)
-  } else {
-    if (!is.numeric(by) || !length(by) || anyNA(by)) {
-      age_abort("by must be a positive width, numeric cut points, or an age_interval")
-    }
-    groups <- age_interval(by = by, lower = lower, upper = upper,
-                        unit = age_observation_unit(ages),
-                        below = paste0(lower, "-"), sep = sep, above = above.char)
-  }
-  rules <- if (is_mixed_age_scheme(scheme)) scheme$conversion_rules else NULL
-  aligned <- age_align_units(ages, groups, convert_units, allow_approx,
-                             conversion_rules = rules)
-  haystack <- aligned$haystack %||% groups
-  domain <- age_classification_domain(scheme, ages, convert_units)
-  idx <- age_disjoint_indices(aligned$age, haystack)
-  if (is.null(idx)) {
-    locations <- age_interval_locations(aligned$age, haystack, domain)
-    idx <- age_match_indices(locations, length(ages), multiple)
-  }
-  if (output == "interval") return(aligned$intervals[idx])
-  labels <- age_interval_labels(groups)
-  # Resolve duplicate labels at definition size, retaining legacy factor
-  # collapsing and missing-level behavior without observation-sized strings.
-  prototype <- factor(seq_along(groups), levels = seq_along(groups),
-                      labels = labels, ordered = TRUE)
-  definitions <- aligned$intervals[match(levels(prototype), labels)]
-  validated <- age_group(character(), definitions)
-  codes <- as.integer(prototype)
-  if (!identical(codes, seq_along(groups))) idx <- codes[idx]
-  ret <- new_age_group(idx, definitions, levels(validated))
-  names(ret) <- names(ages)
-  unit <- age_observation_unit(ages)
-  if (!is.null(unit)) attr(ret, "units") <- unit
-  ret
+categorize_age <- function(ages, by = age_interval(by = 10, above = " +")) {
+  age_classify_internal(ages, by)
 }
 
 
@@ -438,6 +330,7 @@ age_cat <- function(ages, lower = 0, upper = 80, by = 10,
                     sep = "-", above.char = " +") {
   warn_deprecated_once("age_cat_deprecated",
                         "The age_cat() function is deprecated; use categorize_age() instead.")
-  categorize_age(ages = ages, lower = lower, upper = upper, by = by,
-                 sep = sep, above.char = above.char)
+  age_classify_internal(ages, by = if (is.numeric(by) && !is.object(by))
+    age_interval(by = by, lower = lower, upper = upper,
+                 below = paste0(lower, "-"), sep = sep, above = above.char) else by)
 }

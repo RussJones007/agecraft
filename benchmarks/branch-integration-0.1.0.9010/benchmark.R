@@ -13,7 +13,7 @@ if (args[1] != "revision") {
   f <- benchmark_fixture(1000000L, 22)
   options(agecraft.classify.unmatched = "warn")
   add("existing_age_classification", 1e6, function() categorize_age(f$ages, by = f$scheme))
-  add("regular_width_classification", 1e6, function() categorize_age(f$ages, by = 5, upper = 110))
+  add("regular_width_classification", 1e6, function() age_group(x = f$ages, by = age_interval(by = 5, upper = 110, above = " +")))
   f <- benchmark_fixture(100000L, 22)
   add("fixed_day_numeric", 1e5, function() calculate_age(f$births, f$reference, "day", "numeric"))
   add("fixed_week_age", 1e5, function() calculate_age(f$births, f$reference, "week", "age"))
@@ -28,7 +28,7 @@ if (args[1] != "revision") {
   birth <- as.Date("2020-01-01")
   reference <- birth + floor(as.numeric(days))
   stopifnot(identical(categorize_age(days, by = mixed), categorize_age(days, by = ordinary)),
-            identical(categorize_age(months, by = mixed), categorize_age(months, by = ordinary, allow_approx = TRUE)),
+            identical(categorize_age(months, by = mixed), age_group(x = months, by = ordinary, allow_approx = TRUE)),
             identical(categorize_age_from_dates(birth, reference, mixed), categorize_age_from_dates(birth, reference, ordinary)))
   add("mixed_day_classification", 1e6, function() categorize_age(days, by = mixed))
   add("mixed_month_classification", 1e6, function() categorize_age(months, by = mixed))

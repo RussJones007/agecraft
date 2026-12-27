@@ -265,7 +265,7 @@ categorize_age(ages, by = 10) # 0-9 through 70-79, then 80+
 #> <age_group (year) [6]>
 #> [1] 0-9   0-9   0-9   10-19 30-39 0-9
 #> 9 Levels: 0-9 < 10-19 < 20-29 < 30-39 < 40-49 < 50-59 < 60-69 < ... < 80 +
-categorize_age(ages, by = 5, upper = 85)
+categorize_age(ages, by = age_interval(by = 5, upper = 85, above = " +"))
 #> <age_group (year) [6]>
 #> [1] 0-4   0-4   0-4   10-14 35-39 0-4
 #> 18 Levels: 0-4 < 5-9 < 10-14 < 15-19 < 20-24 < 25-29 < 30-34 < ... < 85 +

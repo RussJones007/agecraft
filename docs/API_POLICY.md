@@ -1,3 +1,26 @@
+## Classification interface — 2026-12-27, development version 0.1.0.9020
+
+`categorize_age(ages, by = age_interval(by = 10, above = " +"))` is a
+convenience wrapper returning an age group with the existing default matching
+policies. `age_group(x = character(), by = age_interval(by = 10,
+above = " +"), ...)` shares that default and retains `multiple`,
+`convert_units`, and `allow_approx` for measured ages. It always returns groups.
+The `intervals` alias is removed without deprecation, as an explicitly approved
+pre-CRAN compatibility break. Numeric definitions use the interval constructor;
+custom boundaries and symbols belong in `age_interval()`. Numeric shorthand
+retains the suffix " +"; constructor defaults remain unchanged.
+
+A single private classifier preserves unit alignment, mixed-scheme saved rules,
+matching, diagnostics and C++ acceleration. The date fallback and deprecated
+wrappers use that classifier while retaining their existing contracts. Date
+group defaults require an explicit unit and reference date. Character defaults
+match exact default labels. Retrieve matched intervals from a group with
+`interval_definitions(x)[as.integer(x)]`.
+
+This entry supersedes earlier signature and alias inventories below. See
+[categorization migration](api-migration-0.1.0.9020.md) for caller changes and
+[implementation report](categorization-refactor.md) for validation.
+
 ## Argument names — 2026-12-27
 
 The authorized pre-release argument refinement uses `age(x, end, unit, ...)`,

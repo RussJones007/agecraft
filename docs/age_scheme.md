@@ -58,8 +58,8 @@ See [the catalog](age_scheme_catalog.md) for definitions and primary references.
 overlaps, gaps, domain and metadata. `as.data.frame()` gives one row per category
 with remaining fields in its `scheme_metadata` attribute.
 
-`categorize_age(ages, by = scheme)` returns ordered category assignments or
-matched intervals. Unit-bearing schemes require unit-bearing ages. Missing ages
+`categorize_age(ages, by = scheme)` returns ordered category assignments. Retrieve matched intervals with
+`interval_definitions(x)[as.integer(x)]` from the resulting group `x`. Unit-bearing schemes require unit-bearing ages. Missing ages
 remain missing. `age()` rejects negative and nonfinite present values. For numeric
 units inputs, `categorize_age()` reports such out-of-domain values as unmatched;
 `classify_age_scheme()` rejects them. Exact boundaries

@@ -110,7 +110,8 @@ Single-category classification requires a definite match for an interval
 observation. The same range therefore receives a missing assignment:
 
 ```{r uncertain-classification}
-categorize_age(reported, by = survey_a, output = "interval")
+assigned_intervals <- age_group(reported, by = survey_a)
+interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 ```
 
 The unmatched interval triggers a warning by default. Set

@@ -408,7 +408,8 @@ To return a matched interval for each visit, request interval output:
 
 
 ``` r
-matched <- categorize_age(visits$age, by = bands, output = "interval")
+assigned_intervals <- age_group(visits$age, by = bands)
+matched <- interval_definitions(assigned_intervals)[as.integer(assigned_intervals)]
 matched
 #> <age_interval (year) [5]>
 #> [1] 0    0    5+   5+   <NA>

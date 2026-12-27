@@ -21,11 +21,11 @@ test_that("duplicate-only classifications retain labels, boundaries and statuses
   expect_error(categorize_age(a, by = s), "match more than one group")
   for (policy in c("first", "last")) {
     selected <- if (policy == "first") 1L else 2L
-    result <- categorize_age(a, by = s, multiple = policy)
+    result <- age_group(x = a, by = s, multiple = policy)
     expect_identical(levels(result), names(g))
     expect_identical(as.character(result), c(names(g)[selected], rep(NA_character_, 3)))
-    expect_identical(categorize_age(numeric_units, by = s, multiple = policy), result)
-    interval <- categorize_age(a, by = s, multiple = policy, output = "interval")
+    expect_identical(age_group(x = numeric_units, by = s, multiple = policy), result)
+    interval <- age_classify_internal(ages = a, by = s, multiple = policy, output = "interval")
     expect_identical(names(interval), c(names(g)[selected], rep(NA_character_, 3)))
   }
 })
@@ -38,8 +38,7 @@ test_that("three identical intervals retain every original semantic category", {
   expect_identical(out$group_index, 1:3)
   expect_identical(out$label, names(g))
   # This records current exact-tie behavior, without promising a new sort policy.
-  expect_identical(as.character(categorize_age(age(2, unit = "year"), by = s,
-                                               multiple = "last")), names(g)[3])
+  expect_identical(as.character(age_group(x = age(2, unit = "year"), by = s, multiple = "last")), names(g)[3])
   names(g) <- rep("Same label", 3)
   expect_error(age_scheme(g, "invalid", "Invalid", allow_overlap = TRUE),
                "intervals require unique nonblank names")

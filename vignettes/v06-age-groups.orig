@@ -90,8 +90,9 @@ Labels must match exactly. Character and factor inputs require interval or
 scheme definitions. For age inputs, `by` can also be a numeric width, such as
 `5`, or explicit cut points, such as `c(0, 5, 10, Inf)`.
 `age_group()` always returns an `agecraft_group`;
-`categorize_age()` remains available when you need its `output = "interval"`
-option. The existing `intervals =` argument is accepted as an alias for `by`.
+`categorize_age()` provides a two-argument convenience interface using the same
+classification defaults. Both functions default to ten-unit bands. Retrieve matched
+intervals with `interval_definitions(groups)[as.integer(groups)]`.
 
 The intervals `[0, 5)` and `[5, 10)` include their lower bounds and exclude
 their upper bounds. A2 is exactly 5, so it belongs to the second interval.
@@ -234,7 +235,7 @@ clear when definitions are reused.
 Days and weeks are elapsed-time units. Conversions involving calendar
 months or years require `allow_approx = TRUE`. For exact calendar
 classification, calculate from the original dates in the definition's
-unit. See `help("categorize_age")` for conversion controls and outputs.
+unit. See `help("age_group")` for conversion controls.
 
 The legacy `units` attribute records the observation unit, days here,
 which can differ from the boundary unit. Combining compatible groups

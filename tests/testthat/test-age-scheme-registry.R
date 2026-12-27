@@ -101,7 +101,7 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
                   right = FALSE, ordered_result = TRUE)
     expect_identical(as.character(actual), as.character(oracle))
     expect_identical(levels(actual), expected$labels[[i]])
-    matched <- categorize_age(age(starts, unit = expected$units[i]), by = s, output = "interval")
+    matched <- age_classify_internal(ages = age(starts, unit = expected$units[i]), by = s, output = "interval")
     expect_identical(ivs::iv_start(matched), starts)
     expect_identical(ivs::iv_end(matched), tail(expected$cuts[[i]], -1L))
     all <- classify_age_scheme(age(c(starts, NA), unit = expected$units[i]), s)

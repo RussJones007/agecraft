@@ -35,7 +35,7 @@
 #' @details Multiple rows for an observation are intentional. Overlapping groups
 #'   cannot be summed as mutually exclusive population categories. This interface
 #'   never silently selects the first matching group. For a single factor or
-#'   interval assignment, use [categorize_age()] with explicit overlap policy.
+#'   interval assignment, use [age_group()] with explicit overlap policy.
 #'   Unit-bearing schemes require unit-bearing observations; plain numbers are
 #'   not silently interpreted as years. Missing ages differ from present ages
 #'   outside the scheme's intervals. Even a complete scheme may have unmatched

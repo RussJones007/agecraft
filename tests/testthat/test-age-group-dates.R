@@ -52,8 +52,8 @@ test_that("date group methods require named references and keep factor output fi
     }
     actual <- age_group(x, by = bands, reference_date = y)
     expect_identical(class(actual), c("agecraft_group", "ordered", "factor"))
-    expect_identical(age_group(x, intervals = bands, reference_date = y), actual)
-    expect_error(age_group(x, by = bands, intervals = bands, reference_date = y), "only one")
+    expect_error(age_group(x, intervals = bands, reference_date = y), "must be empty")
+    expect_error(age_group(x, by = bands, intervals = bands, reference_date = y), "must be empty")
     expect_error(age_group(x, bands, reference_date = y, convert_units = "none"), "must be empty")
     expect_error(age_group(x, bands, reference_date = y, allow_approx = TRUE), "must be empty")
   }

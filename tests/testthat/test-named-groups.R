@@ -10,12 +10,11 @@ test_that("named fractional groups retain labels in factor and interval outputs"
   expect_true(is.ordered(main))
   expect_identical(as.character(main), expected)
   expect_identical(levels(main), c("Neonate", "Infant", "Toddler"))
-  intervals <- categorize_age(ages, by = groups, output = "interval")
+  intervals <- age_classify_internal(ages = ages, by = groups, output = "interval")
   expect_identical(names(intervals), expected)
   expect_identical(attr(intervals, "unit"), "year")
   expect_identical(as.character(intervals), c("[0, 0.077)", "[0.077, 1)", "1-2", NA, NA, "[0.077, 1)"))
-  expect_identical(as.character(categorize_age(age_interval(0.1, 0.2, unit = "year"), by = as_age_interval(groups, unit = "year"),
-                                             convert_units = "none")), "Infant")
+  expect_identical(as.character(age_group(x = age_interval(0.1, 0.2, unit = "year"), by = as_age_interval(groups, unit = "year"), convert_units = "none")), "Infant")
 })
 
 test_that("names follow observations without changing interval identity", {

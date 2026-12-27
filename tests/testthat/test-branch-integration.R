@@ -6,11 +6,11 @@ test_that("regular grouping reaches the compiled path with the shared boundaries
     expect_identical(ivs::iv_start(groups), head(cuts, -1L))
     expect_identical(ivs::iv_end(groups), tail(cuts, -1L))
     expected <- findInterval(values, cuts)
-    out <- categorize_age(age(values, unit = "year"), by = width, above.char = "+")
+    out <- age_group(x = age(values, unit = "year"), by = age_interval(by = width, above = "+"))
     expect_identical(as.integer(out), expected)
     expect_identical(interval_definitions(out), groups)
     expect_identical(categorize_age(age(values, unit = "year"), by = groups), out)
-    empty <- categorize_age(age(numeric(), unit = "year"), by = width, above.char = "+")
+    empty <- age_group(x = age(numeric(), unit = "year"), by = age_interval(by = width, above = "+"))
     expect_identical(interval_definitions(empty), groups)
   }
 })

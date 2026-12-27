@@ -54,7 +54,7 @@ for matched interval output, or \code{\link[=categorize_age]{categorize_age()}} 
 }
 \details{
 Results follow \code{calculate_age(..., output = "age")}, then
-\code{categorize_age(..., convert_units = "none")}. Fractional precision and
+\code{age_group(..., convert_units = "none")}. Fractional precision and
 exact left-closed, right-open interval boundaries are preserved.
 
 Calendar year/month ages use civil dates in the birth time zone, ignoring

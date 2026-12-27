@@ -36,8 +36,8 @@
 #' `as.character(x)` retrieves one label per observation. `levels(x)` lists all
 #' available categories. [interval_definitions()] retrieves one defining interval per
 #' category, including unused categories, rather than one interval per
-#' observation. For matched intervals per observation, request `output =
-#' "interval"` from [categorize_age()]. [is_age_group()] identifies the
+#' observation. For matched intervals per observation, use
+#' `interval_definitions(x)[as.integer(x)]`. [is_age_group()] identifies the
 #' assignment representation; it is not a full metadata validator.
 #'
 #' Definition units belong to the intervals returned by `interval_definitions()`. An
@@ -117,44 +117,71 @@ NULL
 #'
 #' Use `age_group()` to classify ages, birth dates at reference dates, or observed
 #' age intervals, or to match existing category labels to their interval
-#' definitions. The S3 generic dispatches on `x` and always returns an `agecraft_group` ordered factor.
-#' See [agecraft_group] for subsetting, relabeling, and combining assignments.
+#' definitions. Both functions return an `agecraft_group` ordered factor.
+#' `age_group()` dispatches on `x`. See [agecraft_group] for subsetting, relabeling, and combining assignments.
+#' @name age_group
+#' @section Choosing a function:
+#' Use `categorize_age(ages, by)` to classify existing age values with the
+#' default matching policies. It accepts only `ages` and `by`, errors on
+#' multiple matches, converts observations to definition units, and guards
+#' approximate calendar conversion. Mixed schemes use their saved duration rules.
+#'
+#' Use `age_group(x, by, ...)` for birth dates at a reference date, existing
+#' category labels, or control over overlap selection and unit conversion.
+#' For measured ages with default controls, the two functions give identical
+#' results. Both default to ten-unit bands, including "80 +".
+#' @param ages Existing age values: a numeric or integer vector, an [age()]
+#'   vector, a numeric `units` vector with a supported simple time unit,
+#'   or an age interval vector. Dates are not accepted by `categorize_age()`;
+#'   use `age_group()` with a named `reference_date` instead.
 #' @param x A numeric or integer age vector, an `agecraft_age` vector, a numeric
 #'   `units` vector, an `agecraft_interval` or bare `ivs_iv` vector of observed
 #'   ranges, Date or POSIXct birth dates, or existing category labels supplied
 #'   as character or factor values.
 #'   Missing values are allowed. Every non-missing label must match a category
 #'   defined by `by`. For `is_age_group()`, an object to identify.
-#' @param by Category definitions. For age values or observed ranges, supply
+#' @param by Category definitions. The default is ten-unit bands beginning at zero,
+#'   with an open-ended band at 80 labeled "80 +". For age values or observed ranges, supply
 #'   an `agecraft_interval`, an `agecraft_scheme`, a single positive numeric
-#'   width, or numeric cut points, as in [categorize_age()]. For character or
+#'   width, or at least two strictly increasing nonnegative numeric cut points.
+#'   Only the final cut may be Inf. Numeric definitions inherit the observation
+#'   unit and use the suffix " +". Supplied interval objects retain their labels
+#'   and display symbols. Unitless definitions inherit the observation unit;
+#'   unit-bearing definitions require unit-bearing ages. For character or
 #'   factor labels, supply an `agecraft_interval` in chronological order or an
 #'   `agecraft_scheme`. Label definitions must be present and have unique,
 #'   nonblank labels, supplied by interval names or formatted bounds. For date
 #'   input, supply an `agecraft_interval` or `agecraft_scheme`; numeric widths
 #'   and cut points are not accepted.
 #' @param ... For age values and observed ranges, classification arguments:
-#'   `lower`, `upper`, `sep`, `above.char`, `multiple`, `convert_units`, and
-#'   `allow_approx`, with the defaults and meaning in [categorize_age()].
+#'   `multiple = "error"` (or "first" or "last" in sorted interval order),
+#'   `convert_units = "age_to_group"` (or "group_to_age" or "none"), and
+#'   `allow_approx = FALSE`. Use [age_interval()] to customize boundaries and labels.
 #'   For Date and POSIXct inputs, supply a named `reference_date` (required),
 #'   and optionally `unit`, `leap_day`, and `multiple`, as described below.
 #'   An `output` argument is not accepted. Label methods require empty dots.
-#' @param intervals Compatibility alias for `by`. Supply only one of these
-#'   arguments. Existing positional and named interval-definition calls work.
-#' @return `age_group()` returns an `agecraft_group` ordered factor. Age and
-#'   label inputs retain the length and observation names of `x`. Date inputs
+#' @return Both functions return an `agecraft_group` ordered factor. Age and
+#'   label inputs retain the length and observation names of `x` or `ages`. Date inputs
 #'   return one element per recycled date pair, following
 #'   [categorize_age_from_dates()]. Its levels retain unused categories
 #'   and their defining intervals. `is_age_group()` returns a logical scalar;
 #'   it identifies the class without fully validating metadata.
 #'   Use [interval_definitions()] to retrieve one defining interval per level,
-#'   including unused levels.
+#'   including unused levels. A `units` attribute records the original observation
+#'   unit when present. Original ages and full scheme provenance are not retained.
 #' @details Age values and observed ranges use the classification rules of
-#'   [categorize_age()], with factor output fixed internally. Boundaries are
+#'   `categorize_age()`, with factor output fixed. Boundaries are
 #'   left-closed and right-open; an observed range must fit entirely within a
 #'   category. Missing or unmatched ages produce missing assignments. Unit
-#'   conversion and multiple-match policies follow [categorize_age()].
-#'   `agecraft.classify.unmatched` controls present unmatched ages; see
+#'   conversion defaults to converting observations to definition units.
+#'   `"group_to_age"` converts boundaries for comparison while retaining original
+#'   definitions; `"none"` requires matching units. Approximate conversions
+#'   involving months or years require `allow_approx = TRUE`, except mixed
+#'   schemes, whose saved fixed-duration rules provide consent. Conversion
+#'   direction can affect membership near floating-point boundaries; see [age()].
+#'   Multiple matches error unless `multiple` selects the first or last match.
+#'   Present unmatched ages warn by default; missing ages do not count toward
+#'   that diagnostic. `agecraft.classify.unmatched` controls unmatched ages; see
 #'   [agecraft_options] for session defaults.
 #'
 #'   Date and POSIXct methods delegate to [categorize_age_from_dates()] with
@@ -179,8 +206,13 @@ NULL
 #'   assignments from known labels. Logical values, POSIXlt inputs, and tables
 #'   are not accepted. Convert POSIXlt values explicitly to POSIXct first.
 #' @seealso [agecraft_group] for the class and supported operations;
-#'   [categorize_age()] to classify ages; [interval_definitions()] for definition access.
+#'   [age_interval()] to construct definitions; [interval_definitions()] for definition access.
 #' @examples
+#' ages <- age(c(2, 10, 80, NA), unit = "year")
+#' categorize_age(ages) # Default ten-unit bands.
+#' age_group(ages)      # The same assignments.
+#' categorize_age(ages, by = 5)
+#'
 #' # Define and inspect categories before assigning observations.
 #' intervals <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' intervals
@@ -197,7 +229,7 @@ NULL
 #' ages <- age(c(2, 5, 30, NA), unit = "year")
 #' ages
 #' age_group(ages, by = intervals) # Age 5 starts School age.
-#' age_group(c(2, 5, 30), by = 5, upper = 20)
+#' age_group(c(2, 5, 30), by = age_interval(by = 5, upper = 20))
 #'
 #' # Calculate and classify at an explicit reference date.
 #' births <- as.Date(c("2020-02-29", "2000-01-01"))
@@ -205,15 +237,9 @@ NULL
 #' data.frame(birth_date = births, reference_date = reference)
 #' age_group(births, by = intervals, reference_date = reference)
 #' @export
-age_group <- function(x = character(), by, ..., intervals) {
+age_group <- function(x = character(), by = age_interval(by = 10, above = " +"), ...) {
   reject_legacy_age_group(x)
-  if (!missing(intervals)) {
-    if (!missing(by)) age_abort("Supply only one of by and intervals")
-    # UseMethod forwards the original call; re-enter with the canonical argument.
-    return(age_group(x, by = intervals, ...))
-  }
-  if (missing(by)) age_abort("Supply category definitions with by")
-  # Make the default observation vector explicit before selecting a method.
+  if (missing(by)) return(age_group(x, by = by, ...))
   if (missing(x)) return(age_group(character(), by = by, ...))
   UseMethod("age_group")
 }
@@ -313,16 +339,13 @@ age_group.default <- function(x, by, ...) {
 }
 
 # Keep output fixed and validate dots before delegating to the shared engine.
-age_group_classify <- function(x, by, ..., lower = 0, upper = 80,
-                               sep = "-", above.char = " +",
+age_group_classify <- function(x, by, ...,
                                multiple = c("error", "first", "last"),
                                convert_units = c("age_to_group", "group_to_age", "none"),
                                allow_approx = FALSE) {
   rlang::check_dots_empty()
-  categorize_age(x, by = by, lower = lower, upper = upper,
-                 sep = sep, above.char = above.char, multiple = multiple,
-                 convert_units = convert_units, allow_approx = allow_approx,
-                 output = "factor")
+  age_classify_internal(x, by, multiple = multiple,
+                        convert_units = convert_units, allow_approx = allow_approx)
 }
 
 new_age_group <- function(codes, intervals, labels = age_interval_labels(intervals), units = NULL) {

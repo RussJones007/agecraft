@@ -40,8 +40,8 @@ test_that("classification preserves complete definitions and assignment methods"
   expect_identical(c(out[1:2],out[3:6]),out)
   expect_identical(levels(categorize_age(age(numeric(),unit = "year"),by=g)),names(g))
   duplicate <- c(g,g[1])
-  expect_identical(categorize_age(x,by=duplicate,multiple="first"),out)
-  expect_identical(categorize_age(x,by=duplicate,multiple="last"),out)
+  expect_identical(age_group(x = x, by = duplicate, multiple = "first"),out)
+  expect_identical(age_group(x = x, by = duplicate, multiple = "last"),out)
   expect_error(categorize_age(x,by=duplicate),class="agecraft_multiple_match_error")
   bad <- g
   names(bad) <- c("x","x","adult","older")

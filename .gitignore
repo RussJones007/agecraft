@@ -25,3 +25,7 @@ src/*.dylib
 /vignettes/references/
 /vignettes/References/
 benchmarks/*.*
+
+# Classification refactoring validation artifacts.
+!docs/categorization-refactor/
+!benchmarks/categorization-refactor.R

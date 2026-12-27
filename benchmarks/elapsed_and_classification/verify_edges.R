@@ -29,7 +29,7 @@ for(policy in c("allow","warn","error","invalid")) {
    if(input=="interval") x <- age_interval(x,x+.5,unit="year")
    for(direction in c("age_to_group","group_to_age","none")) {
     for(multiple in c("error","first","last")) {
-     record(paste(policy,case,input,direction,multiple),categorize_age(x,by=g,convert_units=direction,multiple=multiple))
+     record(paste(policy,case,input,direction,multiple),age_group(x = x, by = g, convert_units = direction, multiple = multiple))
     }
    }
   }
@@ -39,7 +39,7 @@ options(agecraft.classify.unmatched="allow")
 for(from in c("day","hour","month","year")) for(to in c("day","hour","month","year")) for(approx in c(TRUE,FALSE)) for(direction in c("age_to_group","group_to_age","none")) {
  g <- age_interval(breaks=c(0,1,5,18,65,Inf),unit=to)
  x <- age(c(runif(100,0,140),0,1,5,NA),from)
- record(paste(from,to,approx,direction),categorize_age(x,by=g,allow_approx=approx,convert_units=direction))
+ record(paste(from,to,approx,direction),age_group(x = x, by = g, allow_approx = approx, convert_units = direction))
 }
 for(u in c("second","minute","hour","day","week")) for(o in c("age","numeric","units")) for(case in c("scalar","names","integer","mixed","subclass","empty","reverse","extreme")) {
  b <- as.Date("2000-01-01")+c(0,.1,1,7,NA)

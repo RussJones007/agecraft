@@ -4,10 +4,10 @@ test_that("classification rejects invalid public inputs before matching", {
     expect_error(categorize_age(bad, by = bands), "numeric or an interval")
   }
   for (bad in list(NA, c(TRUE, FALSE), 1, logical())) {
-    expect_error(categorize_age(1, by = bands, allow_approx = bad), "TRUE or FALSE")
+    expect_error(age_group(x = 1, by = bands, allow_approx = bad), "TRUE or FALSE")
   }
   for (bad in list(NULL, numeric(), NA_real_, "five")) {
-    expect_error(categorize_age(1, by = bad), "by must")
+    expect_error(categorize_age(1, by = bad), "by.*must|positive finite width")
   }
   expect_error(categorize_age("5", by = bands), "numeric or an interval")
   expect_error(categorize_age(as.Date("2020-01-01"), by = bands), "numeric or an interval")

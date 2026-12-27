@@ -22,7 +22,7 @@ for(i in 1:100) {
   if(i %% 3==0) g <- g[-sample(seq_along(g),1)]
   if(i %% 5==0) g <- c(g,g[1])
   for(m in c("error","first","last")) for(o in c("factor","interval")) {
-    record(paste("class",i,m,o),categorize_age(a,by=g,multiple=m,output=o))
+    record(paste("class",i,m,o),agecraft:::age_classify_internal(ages = a, by = g, multiple = m, output = o))
   }
 }
 for(unit in c("second","minute","hour","day","week")) for(output in c("age","numeric","units")) {

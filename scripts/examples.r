@@ -115,7 +115,7 @@ categorize_age(
   by = groups
 )
 
-categorize_age(ages, by = )
+categorize_age(ages)
 
 # Under 5, 5 to under 18, 5 to under 18, 18 and older
 
