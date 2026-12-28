@@ -19,15 +19,16 @@ library(microbenchmark)
 library(lubridate)
 class(bdays)
 
-microbenchmark(times = 20,
-yrs   = calculate_age(start = bdays, end = event_dates),
-mnths = calculate_age(start = bdays, end = event_dates, unit = "month"),
-dys   = calculate_age(start = bdays, end = event_dates, unit = "day"),
-hrs   = calculate_age(start = bdays, end = event_dates, unit = "hour"),
-unts  = calculate_age(start = bdays, end = event_dates, unit = "hour", output = "units")
+microbenchmark(
+  times = 20,
+  yrs = calculate_age(start = bdays, end = event_dates),
+  mnths = calculate_age(start = bdays, end = event_dates, unit = "month"),
+  dys = calculate_age(start = bdays, end = event_dates, unit = "day"),
+  hrs = calculate_age(start = bdays, end = event_dates, unit = "hour"),
+  unts = calculate_age(start = bdays, end = event_dates, unit = "hour", output = "units")
 )
 
-unts  <-  calculate_age(start = bdays, end = event_dates, unit = "year", output = "units")
+unts <- calculate_age(start = bdays, end = event_dates, unit = "year", output = "units")
 unts |> head() |> as.numeric()
 library(units)
 units::units(unts) <- 'd'
@@ -39,9 +40,9 @@ rm(unts)
 #==============================
 x <- age(c(2.25, 5.75, 10.5), unit = "year")
 
-x                            # Prints completed ages: 2, 5, 10
-as.numeric(x)                # Full precision: 2.25, 5.75, 10.5
-as.integer(x)                # Completed units: 2, 5, 10
+x # Prints completed ages: 2, 5, 10
+as.numeric(x) # Full precision: 2.25, 5.75, 10.5
+as.integer(x) # Completed units: 2, 5, 10
 format(x, fractional = TRUE) # Show fractional values
 
 x + 1
@@ -64,32 +65,32 @@ format(y, fractional = TRUE)
 age(12, unit = "hour") + age(2, unit = "day")
 # 60 hours
 
-six_months <- as_age(age(6, unit = "month"),unit = "year",allow_approx = TRUE)
+six_months <- as_age(age(6, unit = "month"), unit = "year", allow_approx = TRUE)
 six_months
 
 age(2, unit = "year") + six_months
 # 2.5 years
 
-round(x)          # 2, 6, 10 years: R uses ties-to-even rounding
+round(x) # 2, 6, 10 years: R uses ties-to-even rounding
 round(x, digits = 1) |> format(fractional = TRUE)
-floor(x)          # 2, 5, 10 years
-ceiling(x)        # 3, 6, 11 years
-trunc(x)          # 2, 5, 10 years
-abs(x)            # Unchanged because ages are non-negative
+floor(x) # 2, 5, 10 years
+ceiling(x) # 3, 6, 11 years
+trunc(x) # 2, 5, 10 years
+abs(x) # Unchanged because ages are non-negative
 
-mean(x)    # About 6.166667 years
-median(x)  # 5.75 years
-min(x)     # 2.25 years
-max(x)     # 10.5 years
-range(x)   # 2.25 and 10.5 years
-range(x) |> format(fractional = TRUE)   # 2.25 and 10.5 years
+mean(x) # About 6.166667 years
+median(x) # 5.75 years
+min(x) # 2.25 years
+max(x) # 10.5 years
+range(x) # 2.25 and 10.5 years
+range(x) |> format(fractional = TRUE) # 2.25 and 10.5 years
 
 y <- age(c(2.5, NA, 7), unit = "year")
 
-mean(y, na.rm = TRUE)    # 4.75 years
-median(y, na.rm = TRUE)  # 4.75 years
+mean(y, na.rm = TRUE) # 4.75 years
+median(y, na.rm = TRUE) # 4.75 years
 
-y + 1                   # Missing values remain missing
+y + 1 # Missing values remain missing
 
 x > age(5, unit = "year")
 # FALSE TRUE TRUE
@@ -109,7 +110,7 @@ groups <- age_interval(
 groups
 
 names(groups) <- c("Under 5", "5 to under 18", "18 and older")
-ages <- age(c(4.5, 5, 17.9, 18, 65, 20, 3,10.5))
+ages <- age(c(4.5, 5, 17.9, 18, 65, 20, 3, 10.5))
 categorize_age(
   ages,
   by = groups
@@ -129,15 +130,14 @@ scheme <- age_scheme(
   domain = c(0, Inf)
 )
 
-categorize_age(x, by = scheme)  # Ordered category factor
+categorize_age(x, by = scheme) # Ordered category factor
 classify_age_scheme(x, scheme) # Membership table
 
-interval_definitions(scheme)         # Underlying intervals
-as.data.frame(scheme)         # Labels and numerical boundaries
-summary(scheme)               # Coverage and validation summary
+interval_definitions(scheme) # Underlying intervals
+as.data.frame(scheme) # Labels and numerical boundaries
+summary(scheme) # Coverage and validation summary
 
-(scheme_list <- list_age_schemes())        # Available built-in schemes
-
+(scheme_list <- list_age_schemes()) # Available built-in schemes
 
 
 schemes_df <- purrr::map(scheme_list$id, ~ get_age_scheme(.x) |> as.data.frame()) |>

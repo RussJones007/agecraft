@@ -6,17 +6,20 @@
 #' @rdname age
 #' @order 2
 #' @export
-calculate_age <- function(start,
-                          end = lubridate::now(),
-                          unit = c("year", "day", "hour", "minute", "month", "second", "week"),
-                          output = c("age", "units", "numeric"),
-                          leap_day = c("mar1", "feb28")) {
-
-  unit     <- match.arg(unit)
-  output   <- match.arg(output)
+calculate_age <- function(
+  start,
+  end = lubridate::now(),
+  unit = c("year", "day", "hour", "minute", "month", "second", "week"),
+  output = c("age", "units", "numeric"),
+  leap_day = c("mar1", "feb28")
+) {
+  unit <- match.arg(unit)
+  output <- match.arg(output)
   leap_day <- match.arg(leap_day)
 
-  if (lubridate::is.Date(start)) end <- as.Date(end)
+  if (lubridate::is.Date(start)) {
+    end <- as.Date(end)
+  }
   checkmate::assert_true(
     (lubridate::is.Date(start) && lubridate::is.Date(end)) ||
       (lubridate::is.POSIXct(start) && lubridate::is.POSIXct(end)),
@@ -25,16 +28,16 @@ calculate_age <- function(start,
 
   dates <- vctrs::vec_recycle_common(start = start, end = end)
   start <- dates$start
-  end   <- dates$end
-  end   <- age_end_before_start(start, end)
+  end <- dates$end
+  end <- age_end_before_start(start, end)
 
   if (unit %in% c("year", "month")) {
     # Calendar ages use local civil dates in the starting time zone.
     civil_start <- as_civil_date(start)
-    civil_end   <- as_civil_date(end, tz = lubridate::tz(start))
-    yearly      <- unit == "year"
-    fractional  <- output == "age"
-    res         <- calendar_age_cpp(civil_start, civil_end, yearly, fractional, leap_day == "mar1")
+    civil_end <- as_civil_date(end, tz = lubridate::tz(start))
+    yearly <- unit == "year"
+    fractional <- output == "age"
+    res <- calendar_age_cpp(civil_start, civil_end, yearly, fractional, leap_day == "mar1")
     if (is.null(res)) {
       res <- calendar_age_r(civil_start, civil_end, yearly, fractional, leap_day)
     }
@@ -43,33 +46,44 @@ calculate_age <- function(start,
     # rounding), while avoiding temporary POSIXct and difftime vectors.
     if (identical(class(start), "Date") && identical(class(end), "Date")) {
       seconds <- as.numeric(end) * 86400 - as.numeric(start) * 86400
-    } else if (identical(class(start), c("POSIXct", "POSIXt")) &&
-               identical(class(end), c("POSIXct", "POSIXt"))) {
+    } else if (
+      identical(class(start), c("POSIXct", "POSIXt")) &&
+        identical(class(end), c("POSIXct", "POSIXt"))
+    ) {
       seconds <- as.numeric(end) - as.numeric(start)
     } else {
       # Retain dispatch for date/time subclasses.
       seconds <- as.numeric(difftime(end, start, units = "secs"))
     }
-    res <- seconds / switch(unit, second = 1, minute = 60, hour = 3600,
-                            day = 86400, week = 604800)
+    res <- seconds / switch(unit, second = 1, minute = 60, hour = 3600, day = 86400, week = 604800)
   }
-  if (output == "age") return(age(as.numeric(res), unit = unit))
+  if (output == "age") {
+    return(age(as.numeric(res), unit = unit))
+  }
   completed <- floor(as.numeric(res))
-  if (output == "numeric") return(completed)
+  if (output == "numeric") {
+    return(completed)
+  }
   units::set_units(completed, unit, mode = "standard")
 }
 
 # Preserve the R calculation for Date values outside the native kernel's domain.
 calendar_age_r <- function(start, end, yearly, fractional, leap_day) {
   completed <- if (yearly) calc_year(start, end, leap_day) else calc_month(start, end)
-  if (!fractional) return(completed)
+  if (!fractional) {
+    return(completed)
+  }
 
   # Anchor both anniversaries to the original birth date.
   roll_to_first <- yearly && leap_day == "mar1"
-  lower_period  <- if (yearly) lubridate::period(year = completed) else lubridate::period(month = completed)
-  upper_period  <- if (yearly) lubridate::period(year = completed + 1) else lubridate::period(month = completed + 1)
-  lower         <- lubridate::add_with_rollback(start, lower_period, roll_to_first = roll_to_first)
-  upper         <- lubridate::add_with_rollback(start, upper_period, roll_to_first = roll_to_first)
+  lower_period <- if (yearly) lubridate::period(year = completed) else lubridate::period(month = completed)
+  upper_period <- if (yearly) {
+    lubridate::period(year = completed + 1)
+  } else {
+    lubridate::period(month = completed + 1)
+  }
+  lower <- lubridate::add_with_rollback(start, lower_period, roll_to_first = roll_to_first)
+  upper <- lubridate::add_with_rollback(start, upper_period, roll_to_first = roll_to_first)
   completed + as.numeric(end - lower) / as.numeric(upper - lower)
 }
 
@@ -79,8 +93,10 @@ as_civil_date <- function(x, tz = lubridate::tz(x)) {
 
 # Completed calendar months; short months use their final day as anniversary.
 calc_month <- function(start, end) {
-  delta <- (lubridate::year(end) - lubridate::year(start)) * 12 +
-    lubridate::month(end) - lubridate::month(start)
+  delta <- (lubridate::year(end) - lubridate::year(start)) *
+    12 +
+    lubridate::month(end) -
+    lubridate::month(start)
   anniversary <- lubridate::add_with_rollback(start, lubridate::period(month = delta))
   delta - as.integer(end < anniversary)
 }
@@ -88,14 +104,18 @@ calc_month <- function(start, end) {
 # cakc_age is here as some older code referenced it. It may be removed in a future version
 #' @noRd
 #' @export
-calc_age <- function(start,
-                     end = lubridate::now(),
-                     unit = c("year", "day", "hour", "minute", "month", "second", "week")) {
+calc_age <- function(
+  start,
+  end = lubridate::now(),
+  unit = c("year", "day", "hour", "minute", "month", "second", "week")
+) {
   ret <- calculate_age(start = start, end = end, unit = unit, output = "units")
   show_message_once(
     "calc_age_deprecated",
-    paste("The calc_age() function is deprecated and will eventually be removed. \n",
-          "Use the updated function calculate_age().  This message is shown once during the session.")
+    paste(
+      "The calc_age() function is deprecated and will eventually be removed. \n",
+      "Use the updated function calculate_age().  This message is shown once during the session."
+    )
   )
   ret
 }
@@ -116,8 +136,8 @@ calc_year <- function(start, end, leap_day = "mar1") {
 
   # remove NA from being calculated
   na_lgl <- (is.na(start) | is.na(end))
-  start  <- start[!na_lgl]
-  end    <- end[!na_lgl]
+  start <- start[!na_lgl]
+  end <- end[!na_lgl]
 
   end_year <- lubridate::year(end)
   start_month <- lubridate::month(start)
@@ -128,8 +148,11 @@ calc_year <- function(start, end, leap_day = "mar1") {
 
   before_birthday <- months_delta < 0 | (months_delta == 0 & days_delta < 0)
   if (leap_day == "feb28") {
-    on_early_anniversary <- start_month == 2 & start_day == 29 &
-      months_delta == 0 & days_delta == -1 & !lubridate::leap_year(end_year)
+    on_early_anniversary <- start_month == 2 &
+      start_day == 29 &
+      months_delta == 0 &
+      days_delta == -1 &
+      !lubridate::leap_year(end_year)
     before_birthday[on_early_anniversary] <- FALSE
   }
   year_delta[before_birthday] <- year_delta[before_birthday] - 1
@@ -144,19 +167,33 @@ calc_year <- function(start, end, leap_day = "mar1") {
 # Superseded by cateofrize_age() and age() method.  Maintained here fo older code reference.
 #' @noRd
 #' @export age.cat
-age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10,
-                    .sep = "-", .above.char = " +") {
+age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10, .sep = "-", .above.char = " +") {
   # This legacy public name is not an age() constructor method.
   if (exists(".Generic", inherits = FALSE) && identical(.Generic, "age")) {
     age_abort("age() requires plain numeric ages or dates; use as_age() for conversion")
   }
-  show_message_once("age_dot_cat_deprecated",
-                    paste("The age.cat() function is deprecated and will eventually be removed. \n",
-                          "Use categorize_age() instead. This message is shown once during the session.")
+  show_message_once(
+    "age_dot_cat_deprecated",
+    paste(
+      "The age.cat() function is deprecated and will eventually be removed. \n",
+      "Use categorize_age() instead. This message is shown once during the session."
+    )
   )
-  age_classify_internal(.ages, by = if (is.numeric(.by) && !is.object(.by))
-    age_interval(by = .by, lower = .lower, upper = .upper,
-                 below = paste0(.lower, "-"), sep = .sep, above = .above.char) else .by)
+  age_classify_internal(
+    .ages,
+    by = if (is.numeric(.by) && !is.object(.by)) {
+      age_interval(
+        by = .by,
+        lower = .lower,
+        upper = .upper,
+        below = paste0(.lower, "-"),
+        sep = .sep,
+        above = .above.char
+      )
+    } else {
+      .by
+    }
+  )
 }
 
 #' @name age_group
@@ -203,13 +240,19 @@ categorize_age <- function(ages, by = age_interval(by = 10, above = " +")) {
 #' @seealso [calculate_age()]
 #' @export
 age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year")) {
-  if (!is.character(allowed_units) || !length(allowed_units) || anyNA(allowed_units) ||
+  if (
+    !is.character(allowed_units) ||
+      !length(allowed_units) ||
+      anyNA(allowed_units) ||
       any(!allowed_units %in% c("day", "week", "month", "year")) ||
-      !"day" %in% allowed_units) {
+      !"day" %in% allowed_units
+  ) {
     age_abort("allowed_units must contain day and optionally week, month, year")
   }
-  if (!(inherits(birth, "Date") || inherits(birth, "POSIXct")) ||
-      !(inherits(event, "Date") || inherits(event, "POSIXct"))) {
+  if (
+    !(inherits(birth, "Date") || inherits(birth, "POSIXct")) ||
+      !(inherits(event, "Date") || inherits(event, "POSIXct"))
+  ) {
     age_abort("birth and event must be Date or POSIXct vectors")
   }
   dates <- vctrs::vec_recycle_common(birth = as_civil_date(birth), event = as_civil_date(event))
@@ -218,10 +261,18 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
   # present ages so missing/reversed pairs are not reported repeatedly.
   present <- !is.na(days)
   years <- months <- rep(NA_real_, length(days))
-  years[present] <- as.numeric(calculate_age(dates$birth[present], dates$event[present],
-                                             "year", output = "numeric"))
-  months[present] <- as.numeric(calculate_age(dates$birth[present], dates$event[present],
-                                              "month", output = "numeric"))
+  years[present] <- as.numeric(calculate_age(
+    dates$birth[present],
+    dates$event[present],
+    "year",
+    output = "numeric"
+  ))
+  months[present] <- as.numeric(calculate_age(
+    dates$birth[present],
+    dates$event[present],
+    "month",
+    output = "numeric"
+  ))
   legacy_days <- !"week" %in% allowed_units
   eligible <- !is.na(days) & (!legacy_days | days > 30)
   use_year <- eligible & "year" %in% allowed_units & years >= 1
@@ -243,11 +294,24 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
 
 #' @noRd
 #' @export
-age_cat <- function(ages, lower = 0, upper = 80, by = 10,
-                    sep = "-", above.char = " +") {
-  warn_deprecated_once("age_cat_deprecated",
-                        "The age_cat() function is deprecated; use categorize_age() instead.")
-  age_classify_internal(ages, by = if (is.numeric(by) && !is.object(by))
-    age_interval(by = by, lower = lower, upper = upper,
-                 below = paste0(lower, "-"), sep = sep, above = above.char) else by)
+age_cat <- function(ages, lower = 0, upper = 80, by = 10, sep = "-", above.char = " +") {
+  warn_deprecated_once(
+    "age_cat_deprecated",
+    "The age_cat() function is deprecated; use categorize_age() instead."
+  )
+  age_classify_internal(
+    ages,
+    by = if (is.numeric(by) && !is.object(by)) {
+      age_interval(
+        by = by,
+        lower = lower,
+        upper = upper,
+        below = paste0(lower, "-"),
+        sep = sep,
+        above = above.char
+      )
+    } else {
+      by
+    }
+  )
 }

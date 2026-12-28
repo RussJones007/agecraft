@@ -16,7 +16,14 @@ test_that("domain inference and explicit coverage preserve distinct intent", {
   expect_true(info$complete)
   expect_length(info$gaps, 0)
   expect_identical(s$intervals, g)
-  wider <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "all", "All intended ages", domain = c(0, Inf))
+  wider <- age_scheme(
+    warn_overlap = FALSE,
+    warn_incomplete = FALSE,
+    g,
+    "all",
+    "All intended ages",
+    domain = c(0, Inf)
+  )
   expect_false(wider$complete)
   expect_false(summary(wider)$domain_inferred)
   expect_identical(ivs::iv_start(summary(wider)$gaps), c(0, 65))
@@ -29,12 +36,17 @@ test_that("inferred coverage detects gaps independently of overlap", {
   gap <- age_scheme(inferred_groups(c(0, 10), c(5, Inf)), "gap", "Gap")
   expect_false(gap$complete)
   expect_identical(summary(gap)$domain, c(0, Inf))
-  overlap <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, inferred_groups(c(10, 15), c(20, 25)),
-                        "overlap", "Overlap", allow_overlap = TRUE)
+  overlap <- age_scheme(
+    warn_overlap = FALSE,
+    warn_incomplete = FALSE,
+    inferred_groups(c(10, 15), c(20, 25)),
+    "overlap",
+    "Overlap",
+    allow_overlap = TRUE
+  )
   expect_true(overlap$complete)
   expect_true(summary(overlap)$overlaps)
-  tiny <- age_scheme(inferred_groups(c(0, 0.5 + 2^-50), c(0.5, 1)),
-                     "tiny", "Tiny gap")
+  tiny <- age_scheme(inferred_groups(c(0, 0.5 + 2^-50), c(0.5, 1)), "tiny", "Tiny gap")
   expect_false(tiny$complete)
   expect_identical(ivs::iv_end(summary(tiny)$gaps), 0.5 + 2^-50)
 })

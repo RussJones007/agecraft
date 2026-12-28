@@ -59,13 +59,15 @@
 #' # Age 17 has two memberships; age 30 warns as unmatched; NA is missing.
 #' classify_age_scheme(ages, s)
 #' @export
-classify_age_scheme <- function(ages, scheme,
-                                convert_units = c("age_to_group", "group_to_age", "none"),
-                                allow_approx = FALSE) {
+classify_age_scheme <- function(
+  ages,
+  scheme,
+  convert_units = c("age_to_group", "group_to_age", "none"),
+  allow_approx = FALSE
+) {
   groups <- interval_definitions(scheme)
   convert_units <- match.arg(convert_units)
-  if (inherits(ages, "Date") || inherits(ages, "POSIXt") ||
-      !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
+  if (inherits(ages, "Date") || inherits(ages, "POSIXt") || !(is.numeric(ages) || inherits(ages, "ivs_iv"))) {
     age_abort("ages must be numeric or an interval vector")
   }
   if (!is.logical(allow_approx) || length(allow_approx) != 1L || is.na(allow_approx)) {
@@ -84,8 +86,7 @@ classify_age_scheme <- function(ages, scheme,
     }
   }
   rules <- if (is_mixed_age_scheme(scheme)) scheme$conversion_rules else NULL
-  aligned <- age_align_units(ages, groups, convert_units, allow_approx,
-                             conversion_rules = rules)
+  aligned <- age_align_units(ages, groups, convert_units, allow_approx, conversion_rules = rules)
   domain <- age_classification_domain(scheme, ages, convert_units)
   locations <- age_interval_locations(aligned$age, aligned$haystack %||% groups, domain)
   keep <- !is.na(locations$haystack) & !missing[locations$needles]
@@ -97,12 +98,15 @@ classify_age_scheme <- function(ages, scheme,
   ord <- order(observation, index, na.last = TRUE)
   observation <- as.integer(observation[ord])
   index <- as.integer(index[ord])
-  status <- ifelse(missing[observation], "missing",
-                   ifelse(is.na(index), "unmatched", "matched"))
-  out <- data.frame(observation = observation,
-                    scheme_id = rep.int(scheme$id, length(index)),
-                    group_index = index, label = names(groups)[index],
-                    status = as.character(status), stringsAsFactors = FALSE)
+  status <- ifelse(missing[observation], "missing", ifelse(is.na(index), "unmatched", "matched"))
+  out <- data.frame(
+    observation = observation,
+    scheme_id = rep.int(scheme$id, length(index)),
+    group_index = index,
+    label = names(groups)[index],
+    status = as.character(status),
+    stringsAsFactors = FALSE
+  )
   out$group <- groups[index]
   out
 }

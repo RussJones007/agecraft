@@ -3,8 +3,14 @@ test_that("scheme formatting is concise and does not imply authority or coverage
     for (allow_overlap in c(FALSE, TRUE)) {
       g <- age_interval(c(0, 5), c(5, 10), unit = unit)
       names(g) <- c("Young", "Older")
-      s <- age_scheme(g, "example", "Example", allow_overlap = allow_overlap,
-                      domain = c(0, 20), warn_incomplete = FALSE)
+      s <- age_scheme(
+        g,
+        "example",
+        "Example",
+        allow_overlap = allow_overlap,
+        domain = c(0, 20),
+        warn_incomplete = FALSE
+      )
       saved <- serialize(s, NULL)
       text <- format(s)
       expect_type(text, "character")
@@ -18,8 +24,17 @@ test_that("scheme formatting is concise and does not imply authority or coverage
   }
   g <- age_interval(c(0, 2), c(5, Inf), unit = "year")
   names(g) <- c("Young", "Older")
-  s <- age_scheme(g, "test", "Test", allow_overlap = TRUE, warn_overlap = FALSE,
-                  source = "Source", reference = "Reference", version = "2026", verified = TRUE)
+  s <- age_scheme(
+    g,
+    "test",
+    "Test",
+    allow_overlap = TRUE,
+    warn_overlap = FALSE,
+    source = "Source",
+    reference = "Reference",
+    version = "2026",
+    verified = TRUE
+  )
   expect_match(format(s), "allow_overlap=TRUE", fixed = TRUE)
   s$name <- paste0("Long\n", strrep("title ", 30))
   expect_false(grepl("\n", format(s)))

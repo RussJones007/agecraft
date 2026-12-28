@@ -2,7 +2,9 @@ NULL
 
 # One public units-package construction path, without parsing arbitrary labels.
 age_unit_symbol <- function(unit) {
-  if (is.null(unit)) return(NULL)
+  if (is.null(unit)) {
+    return(NULL)
+  }
   base::units(units::as_units(unit, check_is_valid = FALSE, force_single_symbol = TRUE))
 }
 

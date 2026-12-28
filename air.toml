@@ -1,0 +1,6 @@
+[format]
+indent-width = 2
+indent-style = "space"
+line-width = 110
+persistent-line-breaks = true
+assignment-style = "arrow"

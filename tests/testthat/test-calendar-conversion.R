@@ -5,7 +5,10 @@ test_that("calendar month/year conversions require explicit approximation consen
     for (x in list(age(values, unit = source), units::set_units(values, source, mode = "standard"))) {
       expect_error(as_age(x, target), "cannot generally be converted exactly without the original dates")
       expected <- as.numeric(units::set_units(
-        units::set_units(values, source, mode = "standard"), target, mode = "standard"))
+        units::set_units(values, source, mode = "standard"),
+        target,
+        mode = "standard"
+      ))
       converted <- as_age(x, target, allow_approx = TRUE)
       expect_equal(as.numeric(converted), expected)
       expect_identical(attr(converted, "unit"), target)
@@ -38,25 +41,43 @@ test_that("February calendar classification blocks silent cross-unit assignments
     expect_identical(classify_age_scheme(direct, s)$label, direct_label)
     source <- attr(cross_unit, "unit")
     value <- as.numeric(cross_unit)
-    inputs <- list(cross_unit, units::set_units(value, source, mode = "standard"),
-                   age_interval(value, value + value / 100, unit = source))
+    inputs <- list(
+      cross_unit,
+      units::set_units(value, source, mode = "standard"),
+      age_interval(value, value + value / 100, unit = source)
+    )
     for (direction in c("age_to_group", "group_to_age")) {
       for (x in inputs) {
-        expect_error(classify_age_scheme(x, s, convert_units = direction),
-                     "cannot generally be converted exactly without the original dates")
-        expect_identical(classify_age_scheme(x, s, convert_units = direction,
-                                             allow_approx = TRUE)$label, approximate_label)
+        expect_error(
+          classify_age_scheme(x, s, convert_units = direction),
+          "cannot generally be converted exactly without the original dates"
+        )
+        expect_identical(
+          classify_age_scheme(x, s, convert_units = direction, allow_approx = TRUE)$label,
+          approximate_label
+        )
         for (definition in list(g, s)) {
           for (output in c("factor", "interval")) {
-            expect_error(age_classify_internal(ages = x, by = definition, output = output, convert_units = direction),
-                         "cannot generally be converted exactly without the original dates")
-            result <- age_classify_internal(ages = x, by = definition, output = output, convert_units = direction, allow_approx = TRUE)
+            expect_error(
+              age_classify_internal(ages = x, by = definition, output = output, convert_units = direction),
+              "cannot generally be converted exactly without the original dates"
+            )
+            result <- age_classify_internal(
+              ages = x,
+              by = definition,
+              output = output,
+              convert_units = direction,
+              allow_approx = TRUE
+            )
             labels <- if (output == "factor") as.character(result) else names(result)
             expect_identical(labels, approximate_label)
           }
         }
         expect_error(age_group(x = x, by = g, convert_units = direction), "original dates")
-        expect_identical(as.character(age_group(x = x, by = g, convert_units = direction, allow_approx = TRUE)), approximate_label)
+        expect_identical(
+          as.character(age_group(x = x, by = g, convert_units = direction, allow_approx = TRUE)),
+          approximate_label
+        )
       }
     }
   }
@@ -68,12 +89,18 @@ test_that("matching calendar units and elapsed conversions keep their behavior",
     names(g) <- c("Below", "Above")
     s <- age_scheme(g, "same_unit", "Same unit")
     x <- age(c(0.5, 1, NA), unit = unit)
-    if (unit == "week") x <- as_age(x, "day")
+    if (unit == "week") {
+      x <- as_age(x, "day")
+    }
     for (direction in c("age_to_group", "group_to_age")) {
-      expect_identical(as.character(age_group(x = x, by = s, convert_units = direction)),
-                       c("Below", "Above", NA_character_))
-      expect_identical(classify_age_scheme(x, s, convert_units = direction)$label,
-                       c("Below", "Above", NA_character_))
+      expect_identical(
+        as.character(age_group(x = x, by = s, convert_units = direction)),
+        c("Below", "Above", NA_character_)
+      )
+      expect_identical(
+        classify_age_scheme(x, s, convert_units = direction)$label,
+        c("Below", "Above", NA_character_)
+      )
     }
     expect_error(age_group(x = age(1, unit = "hour"), by = s, convert_units = "none"), "compatible")
   }

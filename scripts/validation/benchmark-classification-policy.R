@@ -19,17 +19,25 @@ reference_result <- NULL
 for (policy in c("allow", "warn")) {
   options(agecraft.classify.unmatched = policy)
   for (task in c("numeric_factor", "date_factor")) {
-    f <- if (task == "numeric_factor") function() categorize_age(a, by = s) else
+    f <- if (task == "numeric_factor") {
+      function() categorize_age(a, by = s)
+    } else {
       function() categorize_age_from_dates(birth, reference, by = s)
+    }
     result <- f()
-    if (is.null(reference_result)) reference_result <- result
+    if (is.null(reference_result)) {
+      reference_result <- result
+    }
     stopifnot(identical(result, reference_result))
     gc()
     measured <- bench::mark(f(), iterations = 5L, check = FALSE, filter_gc = FALSE)
     rows[[length(rows) + 1L]] <- data.frame(
-      task = task, n = n, policy = policy,
+      task = task,
+      n = n,
+      policy = policy,
       median_ms = as.numeric(measured$median) * 1000,
-      allocated_bytes = as.numeric(measured$mem_alloc), iterations = measured$n_itr,
+      allocated_bytes = as.numeric(measured$mem_alloc),
+      iterations = measured$n_itr,
       garbage_collections = measured$n_gc
     )
   }

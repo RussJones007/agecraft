@@ -51,42 +51,65 @@
 #' compare_age_intervals(a, b)
 #' compare_age_intervals(a, b, operation = "membership", membership = "possible")
 #' compare_age_intervals(a, operation = "width")
-compare_age_intervals <- function(x, y = NULL,
-                               operation = c("crosswalk", "membership", "ordering", "age_gap",
-                                             "intersection", "union", "difference", "width"),
-                               membership = c("definite", "possible"), keep_empty = FALSE,
-                               ambiguous = get_option("agecraft.compare.ambiguous", "allow",
-                                                      c("allow", "warn", "error"))) {
+compare_age_intervals <- function(
+  x,
+  y = NULL,
+  operation = c(
+    "crosswalk",
+    "membership",
+    "ordering",
+    "age_gap",
+    "intersection",
+    "union",
+    "difference",
+    "width"
+  ),
+  membership = c("definite", "possible"),
+  keep_empty = FALSE,
+  ambiguous = get_option("agecraft.compare.ambiguous", "allow", c("allow", "warn", "error"))
+) {
   operation <- match.arg(operation)
   membership <- match.arg(membership)
   ambiguous <- match.arg(ambiguous, c("allow", "warn", "error"))
-  if (!is_age_interval(x)) age_abort("x must be an age_interval vector")
+  if (!is_age_interval(x)) {
+    age_abort("x must be an age_interval vector")
+  }
   if (!is.logical(keep_empty) || length(keep_empty) != 1L || is.na(keep_empty)) {
     age_abort("keep_empty must be TRUE or FALSE")
   }
   if (operation == "width") {
     width <- ivs::iv_end(x) - ivs::iv_start(x)
-    if (!is.null(get_unit(x))) width <- units::set_units(width, get_unit(x), mode = "standard")
+    if (!is.null(get_unit(x))) {
+      width <- units::set_units(width, get_unit(x), mode = "standard")
+    }
     return(width)
   }
-  if (!is_age_interval(y)) age_abort("y must be an age_interval vector")
+  if (!is_age_interval(y)) {
+    age_abort("y must be an age_interval vector")
+  }
   age_interval_common_unit(x, y)
   if (operation %in% c("intersection", "union", "difference")) {
-    fun <- switch(operation, intersection = ivs::iv_set_intersect,
-                  union = ivs::iv_set_union, difference = ivs::iv_set_difference)
+    fun <- switch(
+      operation,
+      intersection = ivs::iv_set_intersect,
+      union = ivs::iv_set_union,
+      difference = ivs::iv_set_difference
+    )
     return(fun(x, y))
   }
   ix <- rep(seq_along(x), each = length(y))
   iy <- rep(seq_along(y), times = length(x))
-  xs <- ivs::iv_start(x)[ix]; xe <- ivs::iv_end(x)[ix]
-  ys <- ivs::iv_start(y)[iy]; ye <- ivs::iv_end(y)[iy]
-  out <- data.frame(x_id = ix, y_id = iy,
-                    x_label = as.character(x)[ix], y_label = as.character(y)[iy])
+  xs <- ivs::iv_start(x)[ix]
+  xe <- ivs::iv_end(x)[ix]
+  ys <- ivs::iv_start(y)[iy]
+  ye <- ivs::iv_end(y)[iy]
+  out <- data.frame(x_id = ix, y_id = iy, x_label = as.character(x)[ix], y_label = as.character(y)[iy])
   missing <- is.na(xs) | is.na(xe) | is.na(ys) | is.na(ye)
   overlap <- pmax(xs, ys) < pmin(xe, ye)
   issue <- FALSE
   if (operation == "crosswalk") {
-    start <- pmax(xs, ys); end <- pmin(xe, ye)
+    start <- pmax(xs, ys)
+    end <- pmin(xe, ye)
     absent <- missing | !overlap
     start[absent] <- end[absent] <- NA_real_
     out$status <- ifelse(missing, "missing", ifelse(overlap, "overlap", "empty"))
@@ -97,8 +120,11 @@ compare_age_intervals <- function(x, y = NULL,
     out$member[missing] <- NA
     issue <- any(tabulate(ix[!is.na(out$member) & out$member], nbins = length(x)) > 1L)
   } else if (operation == "ordering") {
-    out$ordering <- ifelse(missing, NA_character_,
-                           ifelse(xe <= ys, "before", ifelse(xs >= ye, "after", "unresolved")))
+    out$ordering <- ifelse(
+      missing,
+      NA_character_,
+      ifelse(xe <= ys, "before", ifelse(xs >= ye, "after", "unresolved"))
+    )
     issue <- any(out$ordering == "unresolved", na.rm = TRUE)
   } else {
     out$lower <- ys - xe
@@ -109,7 +135,11 @@ compare_age_intervals <- function(x, y = NULL,
     out$unit <- rep(get_unit(x) %||% NA_character_, length(ix))
   }
   if (issue && ambiguous != "allow") {
-    text <- if (operation == "membership") "Some ages match multiple groups" else "Some age orders are unresolved"
+    text <- if (operation == "membership") {
+      "Some ages match multiple groups"
+    } else {
+      "Some age orders are unresolved"
+    }
     if (ambiguous == "error") age_abort(text) else age_warn(text)
   }
   rownames(out) <- NULL

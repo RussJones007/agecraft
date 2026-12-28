@@ -8,8 +8,14 @@ test_that("phase-two assignments match the committed phase-one results", {
   rebuild <- function(g) {
     fields <- unclass(g)
     symbols <- attr(g, "symbols")
-    out <- age_interval(fields$start, fields$end, unit = attr(g, "unit"),
-                        below = symbols$below, sep = symbols$sep, above = symbols$above)
+    out <- age_interval(
+      fields$start,
+      fields$end,
+      unit = attr(g, "unit"),
+      below = symbols$below,
+      sep = symbols$sep,
+      above = symbols$above
+    )
     names(out) <- attr(g, "group_names")
     out
   }
@@ -45,13 +51,29 @@ test_that("phase-two assignments match the committed phase-one results", {
   names(expected) <- old$names
   attr(expected, "units") <- old$units
   expect_identical(x, expected)
-  expected_exports <- sort(sub("category_intervals", "group_intervals",
-    gsub("age_category", "age_group", old$exports, fixed = TRUE), fixed = TRUE))
+  expected_exports <- sort(sub(
+    "category_intervals",
+    "group_intervals",
+    gsub("age_category", "age_group", old$exports, fixed = TRUE),
+    fixed = TRUE
+  ))
   # Account for reviewed additions and removal alongside the historical baseline.
-  expect_identical(sort(getNamespaceExports("agecraft")),
-                   sort(c(setdiff(expected_exports, c("age_cat_iv", "list_age_schemes", "group_intervals", "scheme_intervals", "validate_age_scheme")), "has_overlaps", "categorize_age_from_dates",
-                          "interval_definitions", "mixed_age_scheme", "is_mixed_age_scheme",
-                          "map_age_intervals", "list_age_schemes")))
+  expect_identical(
+    sort(getNamespaceExports("agecraft")),
+    sort(c(
+      setdiff(
+        expected_exports,
+        c("age_cat_iv", "list_age_schemes", "group_intervals", "scheme_intervals", "validate_age_scheme")
+      ),
+      "has_overlaps",
+      "categorize_age_from_dates",
+      "interval_definitions",
+      "mixed_age_scheme",
+      "is_mixed_age_scheme",
+      "map_age_intervals",
+      "list_age_schemes"
+    ))
+  )
 })
 
 test_that("legacy interval records are not identified as assignments", {
@@ -72,8 +94,7 @@ test_that("old interval tags do not register current assignment methods", {
   old <- legacy_interval()
   original <- serialize(old, NULL)
   expect_error(age_group(old, age_interval(0, 5)), "Legacy age_group interval object")
-  expect_error(interval_definitions(old), "x must be an age_interval",
-               class = "agecraft_error")
+  expect_error(interval_definitions(old), "x must be an age_interval", class = "agecraft_error")
   methods <- getNamespaceInfo("agecraft", "S3methods")
   expect_false(any(methods[, 2] == "age_group"))
   expect_false(is_age_group(old))
@@ -81,8 +102,7 @@ test_that("old interval tags do not register current assignment methods", {
 })
 
 test_that("guarded coercion and formatting preserve ordinary factor results", {
-  x <- age_group(c(first = "5+", second = NA, third = "0-4"),
-                 age_interval(c(0, 5), c(5, Inf)))
+  x <- age_group(c(first = "5+", second = NA, third = "0-4"), age_interval(c(0, 5), c(5, Inf)))
   ordinary <- generics::as.ordered(x)
   expect_identical(as.character(x), as.character(ordinary))
   expect_identical(as.integer(x), as.integer(ordinary))

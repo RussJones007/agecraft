@@ -82,7 +82,9 @@
 #' map_age_intervals(c("0-4", "5-9", "0-9"), "0-9", unit = "year")$mapping
 #' @export
 map_age_intervals <- function(source, target, unit = NULL) {
-  if (!is.null(unit)) unit <- validate_age_unit(unit)
+  if (!is.null(unit)) {
+    unit <- validate_age_unit(unit)
+  }
   source <- mapping_intervals(source, unit, "source")
   target <- mapping_intervals(target, unit, "target")
   age_interval_common_unit(source, target)
@@ -100,8 +102,7 @@ map_age_intervals <- function(source, target, unit = NULL) {
   candidates <- vector("list", nt)
   if (ns && nt) {
     locations <- ivs::iv_locate_overlaps(target_iv, source_iv, no_match = "drop")
-    candidates <- split(locations$haystack,
-                        factor(locations$needles, levels = seq_len(nt)))
+    candidates <- split(locations$haystack, factor(locations$needles, levels = seq_len(nt)))
   }
   labels <- as.character(target)
   supplied <- names(target)
@@ -109,10 +110,8 @@ map_age_intervals <- function(source, target, unit = NULL) {
     use <- !is.na(supplied) & nzchar(trimws(supplied))
     labels[use] <- supplied[use]
   }
-  mapping <- data.frame(target_index = seq_len(nt), target_label = labels,
-                        stringsAsFactors = FALSE)
-  for (column in c("source_indices", "contained_indices", "partial_indices",
-                   "exact_match_indices")) {
+  mapping <- data.frame(target_index = seq_len(nt), target_label = labels, stringsAsFactors = FALSE)
+  for (column in c("source_indices", "contained_indices", "partial_indices", "exact_match_indices")) {
     mapping[[column]] <- vector("list", nt)
   }
   mapping$uncovered <- vector("list", nt)
@@ -131,14 +130,19 @@ map_age_intervals <- function(source, target, unit = NULL) {
       contained[ss[contained] == ts[i] & se[contained] == te[i]]
     gap <- ivs::iv_set_difference(target_iv[i], source_iv[contained])
     mapping$uncovered[[i]] <- new_age_interval(
-      ivs::iv_start(gap), ivs::iv_end(gap), get_symbols(target), get_unit(target)
+      ivs::iv_start(gap),
+      ivs::iv_end(gap),
+      get_symbols(target),
+      get_unit(target)
     )
     complete <- length(gap) == 0L
     overlaps <- age_interval_has_overlaps(source_iv[contained])
     mapping$complete[i] <- complete
     mapping$overlaps[i] <- overlaps
     mapping$source_indices[[i]] <- integer()
-    if (!complete) next
+    if (!complete) {
+      next
+    }
     if (!overlaps) {
       mapping$source_indices[[i]] <- contained
       mapping$status[i] <- "unique"
@@ -161,31 +165,40 @@ map_age_intervals <- function(source, target, unit = NULL) {
 mapping_intervals <- function(x, unit, arg) {
   if (is_age_interval(x) || is_age_group(x) || is_age_scheme(x)) {
     intervals <- interval_definitions(x)
-  } else if (!is.object(x) && is.null(dim(x)) &&
-             (is.character(x) || typeof(x) %in% c("integer", "double"))) {
+  } else if (!is.object(x) && is.null(dim(x)) && (is.character(x) || typeof(x) %in% c("integer", "double"))) {
     if (anyNA(x)) {
-      age_abort("Interval definitions must not be missing", arg = arg,
-                problem = age_problem_values(which(is.na(x))))
+      age_abort(
+        "Interval definitions must not be missing",
+        arg = arg,
+        problem = age_problem_values(which(is.na(x)))
+      )
     }
     intervals <- as_age_interval(x)
     # Character coercion does not retain input names. Numeric names identify
     # cut points, not intervals, and cannot label the consecutive pairs.
     if (is.character(x) && !is.null(names(x))) names(intervals) <- names(x)
   } else {
-    age_abort("Supply numeric cut points, character labels, age_interval, age_group or age_scheme",
-              arg = arg)
+    age_abort("Supply numeric cut points, character labels, age_interval, age_group or age_scheme", arg = arg)
   }
   missing <- is.na(ivs::iv_start(intervals))
   if (any(missing)) {
-    age_abort("Interval definitions must not be missing", arg = arg,
-              problem = age_problem_values(which(missing)))
+    age_abort(
+      "Interval definitions must not be missing",
+      arg = arg,
+      problem = age_problem_values(which(missing))
+    )
   }
   existing <- get_unit(intervals)
-  if (!is.null(existing)) existing <- validate_age_unit(existing)
+  if (!is.null(existing)) {
+    existing <- validate_age_unit(existing)
+  }
   if (!is.null(unit)) {
     if (!is.null(existing) && !identical(existing, unit)) {
-      age_abort("Specified unit conflicts with interval units", arg = arg,
-                class = "agecraft_error_unit_conversion")
+      age_abort(
+        "Specified unit conflicts with interval units",
+        arg = arg,
+        class = "agecraft_error_unit_conversion"
+      )
     }
     if (is.null(existing)) intervals <- as_age_interval(intervals, unit = unit)
   }
@@ -203,7 +216,9 @@ mapping_boundary_path <- function(starts, ends, lower, upper) {
   counts <- predecessor <- integer(length(vertices))
   counts[1L] <- 1L
   for (v in seq_along(vertices)) {
-    if (!counts[v]) next
+    if (!counts[v]) {
+      next
+    }
     for (edge in edges[[v]]) {
       next_v <- to[edge]
       counts[next_v] <- min(2L, counts[next_v] + counts[v])

@@ -57,11 +57,9 @@ NULL
 list_age_schemes <- function() {
   path <- getOption("agecraft.schemes_file")
   if (is.null(path)) {
-    path <- system.file("extdata", "age-schemes.rds", package = "agecraft",
-                        mustWork = TRUE)
+    path <- system.file("extdata", "age-schemes.rds", package = "agecraft", mustWork = TRUE)
   }
-  if (!is.character(path) || length(path) != 1L || is.na(path) ||
-      !nzchar(trimws(path))) {
+  if (!is.character(path) || length(path) != 1L || is.na(path) || !nzchar(trimws(path))) {
     age_abort("agecraft.schemes_file must be NULL or one nonblank file path")
   }
   path <- path.expand(path)
@@ -69,8 +67,7 @@ list_age_schemes <- function() {
     age_abort("Scheme registry file is missing or unreadable: ", path)
   }
   schemes <- tryCatch(readRDS(path), error = function(e) {
-    age_abort("Cannot read scheme registry file: ", path,
-              problem = conditionMessage(e))
+    age_abort("Cannot read scheme registry file: ", path, problem = conditionMessage(e))
   })
   age_scheme_validate_registry(schemes)
   schemes
@@ -88,9 +85,11 @@ get_age_scheme <- function(id) {
 
 age_scheme_validate_registry <- function(schemes) {
   keys <- names(schemes)
-  if (!is.list(schemes) || is.object(schemes) ||
-      (length(schemes) && (is.null(keys) || anyNA(keys) ||
-        any(!nzchar(trimws(keys))) || anyDuplicated(keys)))) {
+  if (
+    !is.list(schemes) ||
+      is.object(schemes) ||
+      (length(schemes) && (is.null(keys) || anyNA(keys) || any(!nzchar(trimws(keys))) || anyDuplicated(keys)))
+  ) {
     age_abort("Scheme registry must be a named list with unique nonblank identifiers")
   }
   for (i in seq_along(schemes)) {

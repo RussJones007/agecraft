@@ -192,16 +192,19 @@ NULL
 #' age_group(ages, by = s)
 #' as.data.frame(s)
 #' @export
-mixed_age_scheme <- function(bands = NULL, id, name, conversion_rules = NULL, ...,
-                             by = NULL, labels = NULL) {
+mixed_age_scheme <- function(bands = NULL, id, name, conversion_rules = NULL, ..., by = NULL, labels = NULL) {
   if (is.null(bands) == is.null(by)) {
     age_abort("Supply exactly one of bands or by")
   }
   if (is.null(by) && !is.null(labels)) {
     age_abort("labels is only supported with by")
   }
-  if (is.null(conversion_rules)) conversion_rules <- mixed_scheme_default_rules()
-  if (!is.null(by)) bands <- mixed_scheme_cuts(by, labels, conversion_rules)
+  if (is.null(conversion_rules)) {
+    conversion_rules <- mixed_scheme_default_rules()
+  }
+  if (!is.null(by)) {
+    bands <- mixed_scheme_cuts(by, labels, conversion_rules)
+  }
   bands <- mixed_scheme_bands(bands)
   intervals <- mixed_scheme_intervals(bands, conversion_rules)
   x <- age_scheme(intervals, id, name, ...)
@@ -218,10 +221,19 @@ is_mixed_age_scheme <- function(x) inherits(x, "agecraft_mixed_scheme")
 
 # Translate cut points once; all subsequent operations use the existing bands.
 mixed_scheme_cuts <- function(by, labels, rules) {
-  if (!is.numeric(by) || is.object(by) || !is.null(dim(by)) ||
-      length(by) < 2L || is.null(names(by)) || anyNA(by) || any(by < 0) ||
-      any(!is.finite(utils::head(by, -1L)))) {
-    age_abort("by must be a named numeric vector of at least two nonnegative, nonmissing cut points; only the final cut may be Inf")
+  if (
+    !is.numeric(by) ||
+      is.object(by) ||
+      !is.null(dim(by)) ||
+      length(by) < 2L ||
+      is.null(names(by)) ||
+      anyNA(by) ||
+      any(by < 0) ||
+      any(!is.finite(utils::head(by, -1L)))
+  ) {
+    age_abort(
+      "by must be a named numeric vector of at least two nonnegative, nonmissing cut points; only the final cut may be Inf"
+    )
   }
   units <- names(by)
   if (anyNA(units) || any(!nzchar(trimws(units)))) {
@@ -237,15 +249,18 @@ mixed_scheme_cuts <- function(by, labels, rules) {
   if (is.unsorted(days, strictly = TRUE)) {
     age_abort("by cut points must be strictly increasing after conversion to days")
   }
-  if (!is.null(labels) &&
-      (!is.character(labels) || !is.null(dim(labels)) ||
-       length(labels) != length(by) - 1L)) {
+  if (
+    !is.null(labels) &&
+      (!is.character(labels) || !is.null(dim(labels)) || length(labels) != length(by) - 1L)
+  ) {
     age_abort("labels must be a character vector with one label per interval (length(by) - 1)")
   }
-  bands <- data.frame(start = utils::head(values, -1L),
-                      end = utils::tail(values, -1L),
-                      start_unit = utils::head(units, -1L),
-                      end_unit = utils::tail(units, -1L))
+  bands <- data.frame(
+    start = utils::head(values, -1L),
+    end = utils::tail(values, -1L),
+    start_unit = utils::head(units, -1L),
+    end_unit = utils::tail(units, -1L)
+  )
   bands$label <- if (is.null(labels)) mixed_scheme_labels(bands, rules) else unname(labels)
   bands
 }
@@ -253,28 +268,38 @@ mixed_scheme_cuts <- function(by, labels, rules) {
 mixed_scheme_labels <- function(bands, rules) {
   unit_label <- function(value, unit) paste0(unit, if (value == 1) "" else "s")
   endpoint <- function(value, unit) paste(value, unit_label(value, unit))
-  labels <- vapply(seq_len(nrow(bands)), function(i) {
-    a <- bands$start[i]
-    b <- bands$end[i]
-    u <- bands$start_unit[i]
-    v <- bands$end_unit[i]
-    if (a == 0 && b == Inf) return("All")
-    fractional <- a != trunc(a) || (is.finite(b) && b != trunc(b))
-    if (u == v) {
-      label <- age_interval_to_char(age_interval(a, b, unit = u))
-      if (!fractional && b == Inf) return(paste0(endpoint(a, u), "+"))
-      single <- !fractional && a == b - 1
-      return(paste(label, unit_label(if (single) a else 2, u)))
-    }
-    # Compare the completed upper age on the saved duration scale as well.
-    misleading <- is.finite(b) &&
-      (b - 1) * rules$factors[[v]] <= a * rules$factors[[u]]
-    if (fractional || misleading) {
-      return(paste0("[", endpoint(a, u), ", ", endpoint(b, v), ")"))
-    }
-    if (b == Inf) return(paste0(endpoint(a, u), "+"))
-    paste0(endpoint(a, u), "-", endpoint(b - 1, v))
-  }, character(1))
+  labels <- vapply(
+    seq_len(nrow(bands)),
+    function(i) {
+      a <- bands$start[i]
+      b <- bands$end[i]
+      u <- bands$start_unit[i]
+      v <- bands$end_unit[i]
+      if (a == 0 && b == Inf) {
+        return("All")
+      }
+      fractional <- a != trunc(a) || (is.finite(b) && b != trunc(b))
+      if (u == v) {
+        label <- age_interval_to_char(age_interval(a, b, unit = u))
+        if (!fractional && b == Inf) {
+          return(paste0(endpoint(a, u), "+"))
+        }
+        single <- !fractional && a == b - 1
+        return(paste(label, unit_label(if (single) a else 2, u)))
+      }
+      # Compare the completed upper age on the saved duration scale as well.
+      misleading <- is.finite(b) &&
+        (b - 1) * rules$factors[[v]] <= a * rules$factors[[u]]
+      if (fractional || misleading) {
+        return(paste0("[", endpoint(a, u), ", ", endpoint(b, v), ")"))
+      }
+      if (b == Inf) {
+        return(paste0(endpoint(a, u), "+"))
+      }
+      paste0(endpoint(a, u), "-", endpoint(b - 1, v))
+    },
+    character(1)
+  )
   # Completed descriptions can coincide across different source units.
   make.unique(labels, sep = " #")
 }
@@ -284,23 +309,42 @@ mixed_scheme_units <- function() {
 }
 
 mixed_scheme_default_rules <- function() {
-  factors <- vapply(mixed_scheme_units(), function(unit) {
-    age_convert_values(1, unit, "day")
-  }, numeric(1))
-  list(policy = "fixed_duration", unit = "day", factors = factors,
-       provider = "units", provider_version = as.character(utils::packageVersion("units")))
+  factors <- vapply(
+    mixed_scheme_units(),
+    function(unit) {
+      age_convert_values(1, unit, "day")
+    },
+    numeric(1)
+  )
+  list(
+    policy = "fixed_duration",
+    unit = "day",
+    factors = factors,
+    provider = "units",
+    provider_version = as.character(utils::packageVersion("units"))
+  )
 }
 
 mixed_scheme_validate_rules <- function(rules) {
-  if (!is.list(rules) || is.object(rules) ||
+  if (
+    !is.list(rules) ||
+      is.object(rules) ||
       !identical(names(rules), c("policy", "unit", "factors", "provider", "provider_version")) ||
-      !identical(rules$policy, "fixed_duration") || !identical(rules$unit, "day")) {
+      !identical(rules$policy, "fixed_duration") ||
+      !identical(rules$unit, "day")
+  ) {
     age_abort("conversion_rules must specify a fixed_duration policy in day coordinates")
   }
   f <- rules$factors
-  if (!is.numeric(f) || is.object(f) || !is.null(dim(f)) ||
-      !identical(names(f), mixed_scheme_units()) || anyNA(f) ||
-      any(!is.finite(f) | f <= 0) || f[["day"]] != 1) {
+  if (
+    !is.numeric(f) ||
+      is.object(f) ||
+      !is.null(dim(f)) ||
+      !identical(names(f), mixed_scheme_units()) ||
+      anyNA(f) ||
+      any(!is.finite(f) | f <= 0) ||
+      f[["day"]] != 1
+  ) {
     age_abort("conversion_rules factors must be positive days per supported unit, with day = 1")
   }
   for (field in c("provider", "provider_version")) {
@@ -313,16 +357,23 @@ mixed_scheme_validate_rules <- function(rules) {
 }
 
 mixed_scheme_bands <- function(bands) {
-  if (!identical(class(bands), "data.frame") ||
+  if (
+    !identical(class(bands), "data.frame") ||
       !identical(names(bands), c("start", "end", "start_unit", "end_unit", "label")) ||
-      !nrow(bands)) {
+      !nrow(bands)
+  ) {
     age_abort("bands must be a nonempty data.frame with start, end, start_unit, end_unit and label columns")
   }
   for (field in c("start", "end")) {
     value <- bands[[field]]
-    if (!is.numeric(value) || is.object(value) || !is.null(dim(value)) ||
-        anyNA(value) || any(value < 0) ||
-        (field == "start" && any(!is.finite(value)))) {
+    if (
+      !is.numeric(value) ||
+        is.object(value) ||
+        !is.null(dim(value)) ||
+        anyNA(value) ||
+        any(value < 0) ||
+        (field == "start" && any(!is.finite(value)))
+    ) {
       age_abort("bands ", field, " must contain nonnegative numeric endpoints without missing values")
     }
     bands[[field]] <- as.double(value)
@@ -334,7 +385,9 @@ mixed_scheme_bands <- function(bands) {
     }
     if (field != "label") bands[[field]] <- vapply(value, validate_age_unit, character(1), USE.NAMES = FALSE)
   }
-  if (anyDuplicated(bands$label)) age_abort("bands require unique nonblank labels")
+  if (anyDuplicated(bands$label)) {
+    age_abort("bands require unique nonblank labels")
+  }
   rownames(bands) <- NULL
   bands
 }
@@ -365,10 +418,16 @@ mixed_scheme_assess <- function(x) {
     age_abort("Mixed schemes require bands and conversion_rules metadata")
   }
   bands <- mixed_scheme_bands(x$bands)
-  if (!identical(bands, x$bands)) age_abort("Stored bands must use normalized units and endpoints")
+  if (!identical(bands, x$bands)) {
+    age_abort("Stored bands must use normalized units and endpoints")
+  }
   expected <- mixed_scheme_intervals(bands, x$conversion_rules)
-  if (!identical(age_scheme_definition(list(intervals = expected, allow_overlap = x$allow_overlap,
-                                           domain = x$domain)), age_scheme_definition(base))) {
+  if (
+    !identical(
+      age_scheme_definition(list(intervals = expected, allow_overlap = x$allow_overlap, domain = x$domain)),
+      age_scheme_definition(base)
+    )
+  ) {
     age_abort("Normalized intervals do not agree with bands and conversion_rules")
   }
   age_scheme_assess(base)
@@ -377,8 +436,7 @@ mixed_scheme_assess <- function(x) {
 #' @noRd
 #' @exportS3Method NULL
 interval_scheme_definition_key.agecraft_mixed_scheme <- function(x, data) {
-  list(normalized = age_scheme_definition(data), bands = data$bands,
-       conversion_rules = data$conversion_rules)
+  list(normalized = age_scheme_definition(data), bands = data$bands, conversion_rules = data$conversion_rules)
 }
 
 #' @noRd
@@ -409,7 +467,9 @@ as.data.frame.agecraft_mixed_scheme <- function(x, row.names = NULL, optional = 
 
 # Frozen factors define one coordinate; ratios also govern observation conversion.
 mixed_scheme_convert <- function(values, from, to, rules) {
-  if (identical(from, to)) return(as.numeric(values))
+  if (identical(from, to)) {
+    return(as.numeric(values))
+  }
   scale <- unname(rules$factors[[from]] / rules$factors[[to]])
   result <- scale * as.numeric(values)
   if (any(is.finite(values) & !is.finite(result))) {
@@ -423,7 +483,8 @@ mixed_scheme_align <- function(ages, intervals, from, to, direction, rules) {
     if (inherits(ages, "ivs_iv")) {
       converted <- ivs::iv(
         mixed_scheme_convert(ivs::iv_start(ages), from, to, rules),
-        mixed_scheme_convert(ivs::iv_end(ages), from, to, rules))
+        mixed_scheme_convert(ivs::iv_end(ages), from, to, rules)
+      )
     } else {
       converted <- mixed_scheme_convert(as.numeric(ages), from, to, rules)
     }
@@ -431,6 +492,7 @@ mixed_scheme_align <- function(ages, intervals, from, to, direction, rules) {
   }
   haystack <- ivs::iv(
     mixed_scheme_convert(ivs::iv_start(intervals), to, from, rules),
-    mixed_scheme_convert(ivs::iv_end(intervals), to, from, rules))
+    mixed_scheme_convert(ivs::iv_end(intervals), to, from, rules)
+  )
   list(age = ages, intervals = intervals, haystack = haystack)
 }

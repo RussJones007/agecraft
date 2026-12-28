@@ -4,9 +4,14 @@ age_scheme_definition <- function(x) {
   x <- interval_scheme_current(x)
   g <- x$intervals
   validate_age_interval(g)
-  list(start = unname(ivs::iv_start(g)), end = unname(ivs::iv_end(g)),
-       unit = get_unit(g), labels = unname(names(g)), allow_overlap = unname(x$allow_overlap),
-       domain = if (is.null(x$domain)) NULL else as.double(x$domain))
+  list(
+    start = unname(ivs::iv_start(g)),
+    end = unname(ivs::iv_end(g)),
+    unit = get_unit(g),
+    labels = unname(names(g)),
+    allow_overlap = unname(x$allow_overlap),
+    domain = if (is.null(x$domain)) NULL else as.double(x$domain)
+  )
 }
 
 # All public replacement forms commit one fully validated candidate. Raw list
@@ -34,10 +39,13 @@ interval_scheme_update <- function(x, fields, values) {
     candidate$bands <- mixed_scheme_bands(candidate$bands)
     candidate$intervals <- mixed_scheme_intervals(candidate$bands, candidate$conversion_rules)
   }
-  if (identical(candidate, before)) return(x)
-  if (!"derived_from" %in% names(candidate)) candidate["derived_from"] <- list(NULL)
-  substantive <- !identical(interval_scheme_definition(x, before),
-                             interval_scheme_definition(x, candidate))
+  if (identical(candidate, before)) {
+    return(x)
+  }
+  if (!"derived_from" %in% names(candidate)) {
+    candidate["derived_from"] <- list(NULL)
+  }
+  substantive <- !identical(interval_scheme_definition(x, before), interval_scheme_definition(x, candidate))
   identity_fields <- c("id", "version", "source", "provenance", "reference", "publication_date")
   source_changed <- !identical(before[identity_fields], candidate[identity_fields])
   if (substantive || source_changed) {
@@ -58,8 +66,7 @@ interval_scheme_update <- function(x, fields, values) {
   candidate <- unclass(candidate)
   candidate$complete <- coverage$covered
   class(candidate) <- class(x)
-  age_scheme_warn(candidate, coverage, previous = x,
-                  previous_coverage = previous_coverage)
+  age_scheme_warn(candidate, coverage, previous = x, previous_coverage = previous_coverage)
   candidate
 }
 
@@ -95,7 +102,9 @@ interval_scheme_update <- function(x, fields, values) {
     }
     index <- names(interval_scheme_current(x))[index]
   }
-  if (!is.character(index)) age_abort("Use an exact field name or position")
+  if (!is.character(index)) {
+    age_abort("Use an exact field name or position")
+  }
   interval_scheme_update(x, index, list(value))
 }
 
@@ -108,16 +117,22 @@ interval_scheme_update <- function(x, fields, values) {
 #' @noRd
 #' @export
 `[<-.agecraft_interval_scheme` <- function(x, i, ..., value) {
-  if (length(list(...))) age_abort("Scheme replacement has one field dimension")
+  if (length(list(...))) {
+    age_abort("Scheme replacement has one field dimension")
+  }
   positions <- stats::setNames(seq_along(x), names(interval_scheme_current(x)))
   if (!missing(i)) {
-    if (!(is.character(i) || is.numeric(i) || is.logical(i)) ||
-        (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))) {
+    if (
+      !(is.character(i) || is.numeric(i) || is.logical(i)) ||
+        (is.numeric(i) && any(!is.finite(i) | i != trunc(i)))
+    ) {
       age_abort("Invalid scheme field indices")
     }
     positions <- positions[i]
   }
-  if (anyNA(positions)) age_abort("Unknown or missing scheme field indices")
+  if (anyNA(positions)) {
+    age_abort("Unknown or missing scheme field indices")
+  }
   fields <- names(interval_scheme_current(x))[unname(positions)]
   if (is_age_interval(value) || inherits(value, "agecraft_interval_scheme") || is_age_scheme(value)) {
     age_abort("Use a list of replacement values, such as list(new_groups)")

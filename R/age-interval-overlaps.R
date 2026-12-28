@@ -56,7 +56,9 @@ age_interval_has_overlaps <- function(x) {
   starts <- starts[present]
   ends <- ends[present]
   n <- length(starts)
-  if (n < 2L) return(FALSE)
+  if (n < 2L) {
+    return(FALSE)
+  }
   index <- order(starts)
   any(starts[index][-1L] < cummax(ends[index])[-n])
 }

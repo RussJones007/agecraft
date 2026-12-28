@@ -11,8 +11,7 @@ test_that("classification rejects invalid public inputs before matching", {
   }
   expect_error(categorize_age("5", by = bands), "numeric or an interval")
   expect_error(categorize_age(as.Date("2020-01-01"), by = bands), "numeric or an interval")
-  expect_error(categorize_age(as.POSIXct("2020-01-01", tz = "UTC"), by = bands),
-               "numeric or an interval")
+  expect_error(categorize_age(as.POSIXct("2020-01-01", tz = "UTC"), by = bands), "numeric or an interval")
   expect_error(compare_age_intervals(1, bands), "x must be")
   expect_error(compare_age_intervals(bands, 1), "y must be")
   for (bad in list(NA, c(TRUE, FALSE), 1, logical())) {
@@ -25,8 +24,7 @@ test_that("bare ivs observations and explicit interval metadata remain compatibl
   bands <- as_age_interval(raw)
   expect_identical(categorize_age(raw, by = bands), categorize_age(bands, by = bands))
   expect_identical(format(raw), c("[0, 5)", "[5, Inf)"))
-  expect_identical(summary(bands)[c("Min", "Max", "Unique_n")],
-                   list(Min = 0, Max = Inf, Unique_n = 2L))
+  expect_identical(summary(bands)[c("Min", "Max", "Unique_n")], list(Min = 0, Max = Inf, Unique_n = 2L))
   named <- age_interval(0, 5, unit = "year")
   names(named) <- "Child"
   styled <- as_age_interval(named, below = "<", sep = " to ", above = " plus")
@@ -47,12 +45,16 @@ test_that("interval set operations satisfy independent membership identities", {
     x <- age_interval(starts[1:6], ends[1:6], unit = "year")
     y <- age_interval(starts[7:12], ends[7:12], unit = "year")
     # Include every endpoint, immediate neighbors, and the space between them.
-    points <- sort(unique(c(seq(0, 40, by = 0.25), starts, ends,
-                            pmax(0, starts - 1e-10), ends - 1e-10)))
+    points <- sort(unique(c(seq(0, 40, by = 0.25), starts, ends, pmax(0, starts - 1e-10), ends - 1e-10)))
     contains <- function(intervals) {
-      if (!length(intervals)) return(rep(FALSE, length(points)))
-      rowSums(outer(points, ivs::iv_start(intervals), ">=") &
-                outer(points, ivs::iv_end(intervals), "<")) > 0
+      if (!length(intervals)) {
+        return(rep(FALSE, length(points)))
+      }
+      rowSums(
+        outer(points, ivs::iv_start(intervals), ">=") &
+          outer(points, ivs::iv_end(intervals), "<")
+      ) >
+        0
     }
     in_x <- contains(x)
     in_y <- contains(y)

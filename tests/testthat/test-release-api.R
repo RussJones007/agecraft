@@ -6,7 +6,11 @@ test_that("the public API matches its intentionally reviewed surface", {
   names(signatures) <- exports
   expect_identical(signatures, expected$formals)
   methods <- getNamespaceInfo("agecraft", "S3methods")[, 1:3, drop = FALSE]
-  methods <- unname(methods[order(methods[, 1], methods[, 2], methods[, 3], method = "radix"), , drop = FALSE])
+  methods <- unname(methods[
+    order(methods[, 1], methods[, 2], methods[, 3], method = "radix"),
+    ,
+    drop = FALSE
+  ])
   expect_identical(methods, expected$s3_methods)
   method_names <- sort(unique(methods[, 3]), method = "radix")
   method_formals <- lapply(method_names, function(n) formals(get(n, asNamespace("agecraft"))))
@@ -14,9 +18,15 @@ test_that("the public API matches its intentionally reviewed surface", {
   expect_identical(method_formals, expected$method_formals)
   g <- age_interval(0, Inf, unit = "year")
   names(g) <- "All ages"
-  hierarchies <- lapply(list(age = age(), age_interval = age_interval(),
-                            age_group = age_group(character(), age_interval()),
-                            age_scheme = age_scheme(g, "audit", "Audit")), class)
+  hierarchies <- lapply(
+    list(
+      age = age(),
+      age_interval = age_interval(),
+      age_group = age_group(character(), age_interval()),
+      age_scheme = age_scheme(g, "audit", "Audit")
+    ),
+    class
+  )
   expect_identical(hierarchies, expected$class_hierarchy)
   data_names <- unname(utils::data(package = "agecraft")$results[, "Item"])
   expect_length(data_names, 0L)

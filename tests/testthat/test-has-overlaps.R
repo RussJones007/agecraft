@@ -23,7 +23,14 @@ test_that("scheme overlap detection agrees with its interval collection", {
   for (overlap in c(FALSE, TRUE)) {
     x <- age_interval(c(0, if (overlap) 3 else 5), c(5, 10), unit = "year")
     names(x) <- c("First", "Second")
-    scheme <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, x, "example", "Example", allow_overlap = TRUE)
+    scheme <- age_scheme(
+      warn_overlap = FALSE,
+      warn_incomplete = FALSE,
+      x,
+      "example",
+      "Example",
+      allow_overlap = TRUE
+    )
     expect_identical(has_overlaps(scheme), overlap)
     expect_identical(has_overlaps(scheme), summary(scheme)$overlaps)
     expect_error(has_overlaps(scheme, unused = TRUE), "empty")
@@ -40,8 +47,10 @@ test_that("overlap detection agrees with an independent pairwise oracle", {
     starts <- sample(0:30, sample(0:20, 1), replace = TRUE) / 3
     ends <- starts + sample(1:15, length(starts), replace = TRUE) / 3
     pairs <- which(upper.tri(matrix(FALSE, length(starts), length(starts))), arr.ind = TRUE)
-    expected <- any(starts[pairs[, 1]] < ends[pairs[, 2]] &
-                    starts[pairs[, 2]] < ends[pairs[, 1]])
+    expected <- any(
+      starts[pairs[, 1]] < ends[pairs[, 2]] &
+        starts[pairs[, 2]] < ends[pairs[, 1]]
+    )
     expect_identical(has_overlaps(age_interval(starts, ends)), expected)
   }
 })

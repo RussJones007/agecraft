@@ -30,8 +30,17 @@ test_that("Boolean overlap respects exact half-open endpoints", {
     } else {
       expect_s3_class(age_scheme(g, "p", "Partition"), "agecraft_scheme")
     }
-    expect_s3_class(age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "c", "Classification", allow_overlap = TRUE),
-                    "agecraft_scheme")
+    expect_s3_class(
+      age_scheme(
+        warn_overlap = FALSE,
+        warn_incomplete = FALSE,
+        g,
+        "c",
+        "Classification",
+        allow_overlap = TRUE
+      ),
+      "agecraft_scheme"
+    )
   }
 })
 
@@ -41,7 +50,9 @@ test_that("sorted overlap agrees with an independent pairwise oracle", {
     n <- sample.int(12, 1)
     start <- sample(0:30, n, replace = TRUE) / 4
     end <- start + sample(1:40, n, replace = TRUE) / 8
-    if (iteration %% 5 == 0) end[sample.int(n, 1)] <- Inf
+    if (iteration %% 5 == 0) {
+      end[sample.int(n, 1)] <- Inf
+    }
     expected <- FALSE
     if (n > 1) {
       for (i in seq_len(n - 1L)) {
@@ -68,8 +79,7 @@ test_that("coverage and completeness retain exact gaps and infinite domains", {
   complete <- age_scheme(adjacent, "complete", "Complete", domain = c(0, Inf))
   expect_true(summary(complete)$complete)
   expect_length(summary(complete)$gaps, 0)
-  expect_error(age_scheme(adjacent, "wrong", "Wrong", domain = c(0, 2)),
-               "intervals must lie within domain")
+  expect_error(age_scheme(adjacent, "wrong", "Wrong", domain = c(0, 2)), "intervals must lie within domain")
   expect_true(age_scheme(adjacent, "inferred", "Inferred")$complete)
 })
 
@@ -81,8 +91,15 @@ test_that("assessment preserves category order and classification memberships", 
   expect_identical(classify_age_scheme(a, s)$group_index, c(2L, 3L, 1L, NA_integer_))
   expect_identical(categorize_age(a, by = s), categorize_age(a, by = g))
   overlapping <- coverage_intervals(c(1, 0, 0), c(2, 3, 3))
-  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, overlapping, "overlap", "Overlap", allow_overlap = TRUE,
-                  domain = c(0, 3))
+  s <- age_scheme(
+    warn_overlap = FALSE,
+    warn_incomplete = FALSE,
+    overlapping,
+    "overlap",
+    "Overlap",
+    allow_overlap = TRUE,
+    domain = c(0, 3)
+  )
   expect_true(summary(s)$overlaps)
   expect_true(summary(s)$complete)
   expect_identical(classify_age_scheme(age(1, unit = "year"), s)$group_index, 1:3)
@@ -101,7 +118,14 @@ test_that("all four coverage states distinguish partitions from validation polic
   )
   for (case in cases) {
     g <- coverage_intervals(case$start, case$end)
-    s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "states", "Coverage states", allow_overlap = TRUE)
+    s <- age_scheme(
+      warn_overlap = FALSE,
+      warn_incomplete = FALSE,
+      g,
+      "states",
+      "Coverage states",
+      allow_overlap = TRUE
+    )
     info <- summary(s)
     expect_identical(info$domain, c(0, 10))
     expect_true(info$domain_inferred)
@@ -109,8 +133,7 @@ test_that("all four coverage states distinguish partitions from validation polic
     expect_identical(info$complete, case$complete)
     expect_identical(info$overlaps, case$overlaps)
     expect_identical(has_overlaps(s), case$overlaps)
-    expect_identical(info$complete && !info$overlaps,
-                     case$complete && !case$overlaps)
+    expect_identical(info$complete && !info$overlaps, case$complete && !case$overlaps)
     expect_false(any(c("overlaps", "partition") %in% names(s)))
     saved <- serialize(s, NULL)
     for (field in c("complete", "overlaps", "partition")) {
@@ -125,10 +148,13 @@ test_that("summary performs one coverage assessment while validating", {
   s <- age_scheme(g, "summary", "Summary", domain = c(0, 2))
   calls <- 0L
   original <- agecraft:::interval_scheme_coverage
-  local_mocked_bindings(interval_scheme_coverage = function(...) {
-    calls <<- calls + 1L
-    original(...)
-  }, .package = "agecraft")
+  local_mocked_bindings(
+    interval_scheme_coverage = function(...) {
+      calls <<- calls + 1L
+      original(...)
+    },
+    .package = "agecraft"
+  )
   expect_true(summary(s)$complete)
   expect_identical(calls, 1L)
 })

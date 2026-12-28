@@ -279,24 +279,55 @@ NULL
 #' is_age_scheme(scheme)
 #' interval_definitions(scheme)
 #' @export
-age_scheme <- function(intervals, id, name, allow_overlap = FALSE,
-                       domain = NULL, purpose = NULL,
-                       provenance = NULL, source = NULL, reference = NULL,
-                       version = NULL, publication_date = NULL, verified = FALSE, notes = NULL,
-                       warn_overlap = TRUE, warn_incomplete = TRUE) {
+age_scheme <- function(
+  intervals,
+  id,
+  name,
+  allow_overlap = FALSE,
+  domain = NULL,
+  purpose = NULL,
+  provenance = NULL,
+  source = NULL,
+  reference = NULL,
+  version = NULL,
+  publication_date = NULL,
+  verified = FALSE,
+  notes = NULL,
+  warn_overlap = TRUE,
+  warn_incomplete = TRUE
+) {
   age_scheme_check_warning_flag(warn_overlap, "warn_overlap")
   age_scheme_check_warning_flag(warn_incomplete, "warn_incomplete")
-  x <- structure(list(intervals = intervals, id = id, name = name, allow_overlap = allow_overlap,
-                      domain = domain, complete = NA, purpose = purpose,
-                      provenance = provenance, source = source,
-                      reference = reference, version = version, publication_date = publication_date,
-                      verified = verified, notes = notes, derived_from = NULL), class = c("agecraft_scheme", "agecraft_interval_scheme"))
+  x <- structure(
+    list(
+      intervals = intervals,
+      id = id,
+      name = name,
+      allow_overlap = allow_overlap,
+      domain = domain,
+      complete = NA,
+      purpose = purpose,
+      provenance = provenance,
+      source = source,
+      reference = reference,
+      version = version,
+      publication_date = publication_date,
+      verified = verified,
+      notes = notes,
+      derived_from = NULL
+    ),
+    class = c("agecraft_scheme", "agecraft_interval_scheme")
+  )
   coverage <- age_scheme_assess(x)
   x <- unclass(x)
   x$complete <- coverage$covered
   class(x) <- c("agecraft_scheme", "agecraft_interval_scheme")
-  if (!warn_overlap) attr(x, "warn_overlap") <- FALSE
-  if (!warn_incomplete) attr(x, "warn_incomplete") <- FALSE
+  if (!warn_overlap) {
+    attr(x, "warn_overlap") <- FALSE
+  }
+  if (!warn_incomplete) {
+    attr(x, "warn_incomplete") <- FALSE
+  }
   age_scheme_warn(x, coverage)
   x
 }
@@ -314,11 +345,18 @@ validate_age_scheme <- function(x) {
 
 # Validate before returning the coverage assessment for internal consumers.
 age_scheme_assess <- function(x) {
-  if (is_mixed_age_scheme(x)) return(mixed_scheme_assess(x))
+  if (is_mixed_age_scheme(x)) {
+    return(mixed_scheme_assess(x))
+  }
   x <- interval_scheme_current(x)
-  interval_scheme_assess_impl(x, is_age_scheme, age_scheme_validate_intervals,
-                              age_scheme_validate_domain, age_interval_has_overlaps,
-                              function(g) attr(g, "group_names", exact = TRUE))
+  interval_scheme_assess_impl(
+    x,
+    is_age_scheme,
+    age_scheme_validate_intervals,
+    age_scheme_validate_domain,
+    age_interval_has_overlaps,
+    function(g) attr(g, "group_names", exact = TRUE)
+  )
 }
 
 # Coordinate-specific checks retain their original ordering and diagnostics.
@@ -331,8 +369,12 @@ age_scheme_validate_intervals <- function(g) {
     age_abort("intervals must be a nonempty age_interval vector")
   }
   unit <- get_unit(g)
-  if (!is.character(unit) || length(unit) != 1L || is.na(unit) ||
-      !unit %in% c("second", "minute", "hour", "day", "week", "month", "year")) {
+  if (
+    !is.character(unit) ||
+      length(unit) != 1L ||
+      is.na(unit) ||
+      !unit %in% c("second", "minute", "hour", "day", "week", "month", "year")
+  ) {
     age_abort("intervals require an explicit supported time unit")
   }
   if (anyNA(ivs::iv_start(g)) || anyNA(ivs::iv_end(g))) {
@@ -342,12 +384,19 @@ age_scheme_validate_intervals <- function(g) {
 }
 
 age_scheme_validate_domain <- function(g, d) {
-    if (!is.numeric(d) || is.object(d) || length(d) != 2L || anyNA(d) ||
-        !is.finite(d[1]) || d[1] < 0 || d[2] <= d[1]) {
-      age_abort("domain must be two numeric bounds with 0 <= start < end")
-    }
-    if (any(ivs::iv_start(g) < d[1] | ivs::iv_end(g) > d[2])) {
-      age_abort("intervals must lie within domain")
-    }
+  if (
+    !is.numeric(d) ||
+      is.object(d) ||
+      length(d) != 2L ||
+      anyNA(d) ||
+      !is.finite(d[1]) ||
+      d[1] < 0 ||
+      d[2] <= d[1]
+  ) {
+    age_abort("domain must be two numeric bounds with 0 <= start < end")
+  }
+  if (any(ivs::iv_start(g) < d[1] | ivs::iv_end(g) > d[2])) {
+    age_abort("intervals must lie within domain")
+  }
   invisible(d)
 }

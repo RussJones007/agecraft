@@ -30,41 +30,61 @@ test_that("age methods agree with categorize_age including boundaries and missin
   old <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(old))
   bands <- age_interval(by = c(0, 5, 18, Inf))
-  numeric_inputs <- list(c(a = 0, b = 4.999, c = 5, d = 18, e = NA_real_),
-                         c(0L, 5L, 18L, NA_integer_), numeric(), c(NA_real_, NaN))
+  numeric_inputs <- list(
+    c(a = 0, b = 4.999, c = 5, d = 18, e = NA_real_),
+    c(0L, 5L, 18L, NA_integer_),
+    numeric(),
+    c(NA_real_, NaN)
+  )
   for (x in numeric_inputs) {
     expect_identical(age_group(x, by = bands), categorize_age(x, by = bands))
-    expect_identical(age_group(x, by = c(0, 5, 18, Inf)),
-                     categorize_age(x, by = c(0, 5, 18, Inf)))
-    expect_identical(age_group(x, by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")),
-                     age_classify_internal(ages = x, by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")))
+    expect_identical(age_group(x, by = c(0, 5, 18, Inf)), categorize_age(x, by = c(0, 5, 18, Inf)))
+    expect_identical(
+      age_group(x, by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")),
+      age_classify_internal(
+        ages = x,
+        by = age_interval(by = 5, lower = 0, upper = 85, sep = " to ", above = "+")
+      )
+    )
   }
-  expect_identical(as.character(age_group(c(4.999, 5, 18), bands)),
-                   c("0-4", "5-17", "18+"))
+  expect_identical(as.character(age_group(c(4.999, 5, 18), bands)), c("0-4", "5-17", "18+"))
   days <- age_interval(by = c(0, 1, 5, Inf), unit = "week")
   names(days) <- c("early", "later", "last")
-  for (x in list(age(c(0, 7, 35, NA), unit = "day"),
-                 units::set_units(c(0, 7, 35, NA), "day"), age(numeric(), unit = "day"))) {
+  for (x in list(
+    age(c(0, 7, 35, NA), unit = "day"),
+    units::set_units(c(0, 7, 35, NA), "day"),
+    age(numeric(), unit = "day")
+  )) {
     for (direction in c("age_to_group", "group_to_age")) {
-      expect_identical(age_group(x, days, convert_units = direction),
-                       age_classify_internal(ages = x, by = days, convert_units = direction))
+      expect_identical(
+        age_group(x, days, convert_units = direction),
+        age_classify_internal(ages = x, by = days, convert_units = direction)
+      )
     }
     expect_error(age_group(x, days, convert_units = "none"), "not compatible")
   }
   years <- age_interval(by = c(0, 1, Inf), unit = "year")
   months <- age(c(6, 18), unit = "month")
   expect_error(age_group(months, years), "approximate")
-  expect_identical(age_group(months, years, allow_approx = TRUE),
-                   age_classify_internal(ages = months, by = years, allow_approx = TRUE))
+  expect_identical(
+    age_group(months, years, allow_approx = TRUE),
+    age_classify_internal(ages = months, by = years, allow_approx = TRUE)
+  )
   expect_error(age_group(1, years), "one has units")
   names(years) <- c("infant", "older")
   scheme <- age_scheme(years, "years", "Year bands")
-  expect_identical(age_group(age(c(0.5, 1, NA)), scheme),
-                   categorize_age(age(c(0.5, 1, NA)), by = scheme))
+  expect_identical(age_group(age(c(0.5, 1, NA)), scheme), categorize_age(age(c(0.5, 1, NA)), by = scheme))
   mixed <- mixed_age_scheme(
-    data.frame(start = c(0, 1), end = c(1, Inf),
-               start_unit = c("month", "year"), end_unit = c("year", "year"),
-               label = c("young", "older")), "mixed", "Mixed bands")
+    data.frame(
+      start = c(0, 1),
+      end = c(1, Inf),
+      start_unit = c("month", "year"),
+      end_unit = c("year", "year"),
+      label = c("young", "older")
+    ),
+    "mixed",
+    "Mixed bands"
+  )
   expect_identical(age_group(months, mixed), categorize_age(months, by = mixed))
 })
 
@@ -82,16 +102,26 @@ test_that("interval methods use full containment and existing overlap policies",
   for (x in list(7, age_interval(6, 8))) {
     expect_error(age_group(x, overlap), class = "agecraft_multiple_match_error")
     for (policy in c("first", "last")) {
-      expect_identical(age_group(x, overlap, multiple = policy),
-                       age_classify_internal(ages = x, by = overlap, multiple = policy))
+      expect_identical(
+        age_group(x, overlap, multiple = policy),
+        age_classify_internal(ages = x, by = overlap, multiple = policy)
+      )
     }
   }
 })
 
 test_that("construction cannot change its output type or reinterpret assigned groups", {
   bands <- age_interval(by = c(0, 5, Inf))
-  for (x in list(1, 1L, age(1), units::set_units(1, "year"),
-                 age_interval(0, 1), ivs::iv(0, 1), "0-4", factor("0-4"))) {
+  for (x in list(
+    1,
+    1L,
+    age(1),
+    units::set_units(1, "year"),
+    age_interval(0, 1),
+    ivs::iv(0, 1),
+    "0-4",
+    factor("0-4")
+  )) {
     expect_identical(class(age_group(x, bands)), c("agecraft_group", "ordered", "factor"))
     for (output in c("factor", "interval")) {
       expect_error(age_group(x, bands, output = output), "must be empty")
@@ -100,8 +130,7 @@ test_that("construction cannot change its output type or reinterpret assigned gr
   assigned <- age_group("0-4", bands)
   expect_error(age_group(assigned, bands), "already contains age-group assignments")
   expect_identical(age_group(as.character(assigned), bands), assigned)
-  for (x in list(TRUE, NA, NULL, list(1), data.frame(age = 1),
-                 as.POSIXlt("2020-01-01", tz = "UTC"))) {
+  for (x in list(TRUE, NA, NULL, list(1), data.frame(age = 1), as.POSIXlt("2020-01-01", tz = "UTC"))) {
     expect_error(age_group(x, bands), "x must contain ages")
   }
 })

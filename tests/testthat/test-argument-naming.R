@@ -14,8 +14,7 @@ test_that("end names the reference date across age construction methods", {
     for (end in list(finish, as.POSIXlt(finish))) {
       # POSIXct calculation requires a POSIXct reference; POSIXlt accepts both.
       if (inherits(x, "POSIXlt") || inherits(end, "POSIXct")) {
-        expect_identical(age(x, end = end, unit = "hour"),
-                         calculate_age(instant, as.POSIXct(end), "hour"))
+        expect_identical(age(x, end = end, unit = "hour"), calculate_age(instant, as.POSIXct(end), "hour"))
       }
     }
   }
@@ -36,8 +35,10 @@ test_that("end names the reference date across age construction methods", {
 test_that("interval and label helpers expose their semantic inputs", {
   bands <- age_interval(c(0, 1.5, 5, NA), c(1.5, 5, Inf, NA), unit = "year")
   expect_identical(age_interval_to_char(intervals = bands), age_interval_to_char(bands))
-  expect_identical(age_interval_to_char(intervals = bands, sep = " to ", above = " plus"),
-                   age_interval_to_char(bands, sep = " to ", above = " plus"))
+  expect_identical(
+    age_interval_to_char(intervals = bands, sep = " to ", above = " plus"),
+    age_interval_to_char(bands, sep = " to ", above = " plus")
+  )
   expect_error(age_interval_to_char(groups = bands), "unused argument")
   labels <- c("<5", "5-9", "unknown", NA_character_)
   expect_identical(valid_age_interval_symbol(labels = labels), valid_age_interval_symbol(labels))

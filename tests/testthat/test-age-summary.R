@@ -26,14 +26,16 @@ test_that("age summary uses fractions and standard quantile algorithms", {
 
 test_that("age summary handles empty missing and extreme finite values in all units", {
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
-    for (values in list(numeric(), c(NA_real_, NaN), 1.25, c(2.5, 2.5),
-                        c(1e300, 1e300))) {
+    for (values in list(numeric(), c(NA_real_, NaN), 1.25, c(2.5, 2.5), c(1e300, 1e300))) {
       out <- summary(age(values, unit = unit))
       expect_identical(out$unit, unit)
       expect_false(any(is.infinite(out$statistics)))
       expect_identical(out$n, length(values))
-      if (!any(!is.na(values))) expect_identical(unname(out$statistics), rep(NA_real_, 6))
-      else expect_true(all(is.finite(out$statistics)))
+      if (!any(!is.na(values))) {
+        expect_identical(unname(out$statistics), rep(NA_real_, 6))
+      } else {
+        expect_true(all(is.finite(out$statistics)))
+      }
     }
   }
   expect_true(is.function(getS3method("summary", "agecraft_age")))

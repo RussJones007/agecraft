@@ -25,9 +25,13 @@ test_that("every scheme entry point rejects actual malformed display metadata", 
   g <- structure_test_groups()
   attr(g, "symbols") <- NULL
   expect_scheme_rejects_groups(g, "symbols")
-  for (symbols in list(c(below = "<", sep = "-", above = "+"), list(), list("<", "-", "+"),
-                       list(below = "<", sep = "-", wrong = "+"),
-                       list(below = "<", sep = "-", above = "+", extra = "!"))) {
+  for (symbols in list(
+    c(below = "<", sep = "-", above = "+"),
+    list(),
+    list("<", "-", "+"),
+    list(below = "<", sep = "-", wrong = "+"),
+    list(below = "<", sep = "-", above = "+", extra = "!")
+  )) {
     g <- structure_test_groups()
     attr(g, "symbols") <- symbols
     expect_scheme_rejects_groups(g, "symbols")
@@ -63,8 +67,15 @@ test_that("schemes reject malformed stored units and category names", {
   attr(g, "group_names") <- NULL
   attr(g, "group_names_extra") <- c("A", "B")
   expect_scheme_rejects_groups(g, "names")
-  for (labels in list(NULL, c("A", "A"), c("A", ""), c("A", NA_character_),
-                      "Short", 1:2, matrix(c("A", "B"), 1))) {
+  for (labels in list(
+    NULL,
+    c("A", "A"),
+    c("A", ""),
+    c("A", NA_character_),
+    "Short",
+    1:2,
+    matrix(c("A", "B"), 1)
+  )) {
     g <- structure_test_groups()
     attr(g, "group_names") <- labels
     expect_scheme_rejects_groups(g, "names")
@@ -74,8 +85,14 @@ test_that("schemes reject malformed stored units and category names", {
 test_that("scheme validation rejects corrupted interval records without repair", {
   valid <- structure_test_groups()
   for (field in c("start", "end")) {
-    for (value in list(NULL, 1, c(0L, 1L), c("0", "1"), matrix(c(0, 1), 1),
-                       structure(c(0, 1), class = "Date"))) {
+    for (value in list(
+      NULL,
+      1,
+      c(0L, 1L),
+      c("0", "1"),
+      matrix(c(0, 1), 1),
+      structure(c(0, 1), class = "Date")
+    )) {
       raw <- unclass(valid)
       raw[field] <- list(value)
       class(raw) <- class(valid)
@@ -88,9 +105,14 @@ test_that("scheme validation rejects corrupted interval records without repair",
     class(raw) <- class(valid)
     expect_scheme_rejects_groups(raw, "fields")
   }
-  for (bounds in list(list(c(-1, 11), c(11, Inf)), list(c(0, Inf), c(11, Inf)),
-                      list(c(11, 11), c(0, Inf)), list(c(0, 11), c(0, Inf)),
-                      list(c(0, 11), c(-Inf, Inf)), list(c(NA_real_, 11), c(11, Inf)))) {
+  for (bounds in list(
+    list(c(-1, 11), c(11, Inf)),
+    list(c(0, Inf), c(11, Inf)),
+    list(c(11, 11), c(0, Inf)),
+    list(c(0, 11), c(0, Inf)),
+    list(c(0, 11), c(-Inf, Inf)),
+    list(c(NA_real_, 11), c(11, Inf))
+  )) {
     raw <- unclass(valid)
     raw$start <- bounds[[1]]
     raw$end <- bounds[[2]]
@@ -111,10 +133,18 @@ test_that("scheme validation rejects corrupted interval records without repair",
 })
 
 test_that("validated schemes support ordinary operations and custom display symbols", {
-  for (symbols in list(list(above = " and up", below = "< ", sep = " through "),
-                       list(below = "", sep = "", above = ""))) {
-    g <- age_interval(c(0, 5, 11.5), c(5, 11.5, Inf), unit = "second",
-                   below = symbols$below, sep = symbols$sep, above = symbols$above)
+  for (symbols in list(
+    list(above = " and up", below = "< ", sep = " through "),
+    list(below = "", sep = "", above = "")
+  )) {
+    g <- age_interval(
+      c(0, 5, 11.5),
+      c(5, 11.5, Inf),
+      unit = "second",
+      below = symbols$below,
+      sep = symbols$sep,
+      above = symbols$above
+    )
     names(g) <- c("Young", "Middle", "Older")
     # Named list ordering has no semantic significance.
     attr(g, "symbols") <- symbols
@@ -127,8 +157,7 @@ test_that("validated schemes support ordinary operations and custom display symb
     expect_identical(attr(out[c(3, 1)], "symbols"), symbols)
     expect_identical(names(out[c(3, 1)]), c("Older", "Young"))
     expect_identical(ivs::iv_start(out[c(3, 1)]), c(11.5, 0))
-    expect_identical(as.character(categorize_age(age(c(1, 5, 11.5), unit = "second"), by = s)),
-                     names(g))
+    expect_identical(as.character(categorize_age(age(c(1, 5, 11.5), unit = "second"), by = s)), names(g))
     classified <- classify_age_scheme(age(c(1, 5, 11.5), unit = "second"), s)
     expect_identical(classified$group, g[seq_along(g)])
     expect_identical(attr(classified$group, "symbols"), symbols)

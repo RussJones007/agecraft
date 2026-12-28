@@ -20,24 +20,43 @@ test_that("offline imports preserve all coordinates and cut classification", {
     finite <- b[is.finite(b)]
     values <- sort(unique(c(finite, finite + 1e-9, pmax(0, finite - 1e-9), NA)), na.last = TRUE)
     actual <- categorize_age(age(values, unit = unit), by = s)
-    expected <- cut(values, b, labels = row$labels[[1L]], right = FALSE,
-                    ordered_result = TRUE)
+    expected <- cut(values, b, labels = row$labels[[1L]], right = FALSE, ordered_result = TRUE)
     expect_identical(as.character(actual), as.character(expected))
     expect_identical(levels(actual), levels(expected))
-    expect_identical(as.integer(categorize_age(age(head(b, -1L), unit = unit), by = s)),
-                     seq_len(length(b) - 1L))
+    expect_identical(
+      as.integer(categorize_age(age(head(b, -1L), unit = unit), by = s)),
+      seq_len(length(b) - 1L)
+    )
   }
 })
 
 test_that("catalogue provenance and known issues are inspectable without repair", {
   f <- mud_fixture()
   table <- mudnester_companion(f, "0.7.8")
-  for (field in c("scheme", "family", "focus_tags", "source", "source_url",
-                  "last_checked", "is_illustrative")) expect_identical(table[[field]], f[[field]])
+  for (field in c(
+    "scheme",
+    "family",
+    "focus_tags",
+    "source",
+    "source_url",
+    "last_checked",
+    "is_illustrative"
+  )) {
+    expect_identical(table[[field]], f[[field]])
+  }
   expect_identical(table$package_version, rep("0.7.8", nrow(f)))
-  expect_match(paste(table$issues[[which(f$scheme == "covid19_severity_strata")]], collapse = " "), "disagree")
-  expect_match(paste(table$issues[[which(f$scheme == "unicef_child_bands")]], collapse = " "), "numeric \\[0,1\\)")
-  expect_match(paste(table$issues[[which(f$scheme == "paediatric_developmental")]], collapse = " "), "not exact elapsed days")
+  expect_match(
+    paste(table$issues[[which(f$scheme == "covid19_severity_strata")]], collapse = " "),
+    "disagree"
+  )
+  expect_match(
+    paste(table$issues[[which(f$scheme == "unicef_child_bands")]], collapse = " "),
+    "numeric \\[0,1\\)"
+  )
+  expect_match(
+    paste(table$issues[[which(f$scheme == "paediatric_developmental")]], collapse = " "),
+    "not exact elapsed days"
+  )
   row <- f[1L, , drop = FALSE]
   row$source <- NA_character_
   row$source_url <- NA_character_
@@ -55,22 +74,37 @@ test_that("catalogue provenance and known issues are inspectable without repair"
 test_that("malformed schema and rows fail with actionable errors", {
   row <- mud_fixture()[1L, , drop = FALSE]
   expect_error(mudnester_convert_row(row[setdiff(names(row), "labels")], "v"), "schema")
-  for (b in list(c(0, NA, Inf), c(0, 0, Inf), c(0, 5, 4), c(-1, 0, Inf),
-                 c(0, Inf, Inf), c(Inf, Inf), c(0, NaN, Inf), "bad")) {
-    r <- row; r$breaks[[1L]] <- b
+  for (b in list(
+    c(0, NA, Inf),
+    c(0, 0, Inf),
+    c(0, 5, 4),
+    c(-1, 0, Inf),
+    c(0, Inf, Inf),
+    c(Inf, Inf),
+    c(0, NaN, Inf),
+    "bad"
+  )) {
+    r <- row
+    r$breaks[[1L]] <- b
     expect_error(mudnester_convert_row(r, "v"), "breaks")
   }
   for (labels in list(c("same", "same"), c("", "b"), c(NA_character_, "b"), "one")) {
-    r <- row; r$breaks[[1L]] <- c(0, 1, Inf); r$labels[[1L]] <- labels
+    r <- row
+    r$breaks[[1L]] <- c(0, 1, Inf)
+    r$labels[[1L]] <- labels
     expect_error(mudnester_convert_row(r, "v"), "labels")
   }
-  r <- row; r$n_bands <- 1L
+  r <- row
+  r$n_bands <- 1L
   expect_error(mudnester_convert_row(r, "v"), "n_bands")
-  r <- row; r$age_unit <- "months"
+  r <- row
+  r$age_unit <- "months"
   expect_error(mudnester_convert_row(r, "v"), "Unsupported.*age_unit")
-  r <- row; r$age_unit <- NA_character_
+  r <- row
+  r$age_unit <- NA_character_
   expect_error(mudnester_convert_row(r, "v"), "age_unit")
-  r <- row; r$focus_tags <- list(42)
+  r <- row
+  r$focus_tags <- list(42)
   expect_error(mudnester_convert_row(r, "v"), "focus_tags")
   expect_error(mudnester_validate_schema(rbind(row, row)), "schema")
 })
@@ -94,7 +128,8 @@ test_that("public imports are independent and edits track ancestry", {
   expect_identical(a$id, paste0(b$id, "_derived"))
   expect_false(a$verified)
   expect_identical(names(b$intervals), f$labels[[which(f$scheme == "abs_5yr")]])
-  table <- mudnester_catalogue(); table$source[1L] <- "Edited"
+  table <- mudnester_catalogue()
+  table$source[1L] <- "Edited"
   expect_identical(mudnester_catalogue()$source, f$source)
   expect_identical(length(names(list_age_schemes())), 14L)
 })

@@ -5,10 +5,18 @@ names(g) <- c("Under 5", "5–17", "18+")
 a <- age(c(0, 4.9, 5, 18, NA), unit = "year")
 s <- age_scheme(g, id = "naming_baseline", name = "Naming baseline")
 x <- categorize_age(a, by = s)
-saveRDS(list(version = "0.1.0.9020", intervals = g, assignments = x,
-             scheme = s, ages = a,
-             exports = sort(getNamespaceExports("agecraft")),
-             labels = as.character(x), codes = as.integer(x),
-             matched = categorize_age(a, by = s, output = "interval"),
-             session = sessionInfo()),
-        "tests/testthat/fixtures/age-class-naming/baseline.rds")
+saveRDS(
+  list(
+    version = "0.1.0.9020",
+    intervals = g,
+    assignments = x,
+    scheme = s,
+    ages = a,
+    exports = sort(getNamespaceExports("agecraft")),
+    labels = as.character(x),
+    codes = as.integer(x),
+    matched = categorize_age(a, by = s, output = "interval"),
+    session = sessionInfo()
+  ),
+  "tests/testthat/fixtures/age-class-naming/baseline.rds"
+)

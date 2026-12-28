@@ -35,8 +35,10 @@ interval_definitions <- function(x, ...) UseMethod("interval_definitions")
 #' @exportS3Method
 interval_definitions.default <- function(x, ...) {
   rlang::check_dots_empty()
-  age_abort("x must be an age_interval, age_group or age_scheme",
-            remedy = "Use age_interval() or as_age_interval() to construct definitions.")
+  age_abort(
+    "x must be an age_interval, age_group or age_scheme",
+    remedy = "Use age_interval() or as_age_interval() to construct definitions."
+  )
 }
 
 #' @noRd

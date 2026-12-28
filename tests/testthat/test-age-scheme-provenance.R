@@ -1,15 +1,26 @@
 provenance_scheme <- function(verified = TRUE) {
   g <- age_interval(c(0, 10), c(10, Inf), unit = "year")
   names(g) <- c("Younger", "Older")
-  age_scheme(g, "original", "Original title", domain = c(0, Inf),
-             source = "Source", version = "v1", reference = "Citation",
-             provenance = "Provenance", verified = verified)
+  age_scheme(
+    g,
+    "original",
+    "Original title",
+    domain = c(0, Inf),
+    source = "Source",
+    version = "v1",
+    reference = "Citation",
+    provenance = "Provenance",
+    verified = verified
+  )
 }
 
 expect_derivative <- function(x, original) {
   expect_false(x$verified)
   expect_false(identical(x$id, original$id))
-  expect_identical(x$derived_from, unclass(original)[c("id", "version", "source", "provenance", "reference", "publication_date")])
+  expect_identical(
+    x$derived_from,
+    unclass(original)[c("id", "version", "source", "provenance", "reference", "publication_date")]
+  )
   expect_identical(validate_age_scheme(x), x)
 }
 
@@ -21,10 +32,18 @@ test_that("replacement forms create independent derivatives and preserve catalog
       x <- original
       g <- x$intervals
       names(g)[1] <- "Revised category"
-      if (mode == "dollar") x$intervals <- g
-      if (mode == "double") x[["intervals"]] <- g
-      if (mode == "single") x["intervals"] <- list(g)
-      if (mode == "position") x[[1L]] <- g
+      if (mode == "dollar") {
+        x$intervals <- g
+      }
+      if (mode == "double") {
+        x[["intervals"]] <- g
+      }
+      if (mode == "single") {
+        x["intervals"] <- list(g)
+      }
+      if (mode == "position") {
+        x[[1L]] <- g
+      }
       expect_derivative(x, original)
       expect_identical(x$id, paste0(id, "_derived"))
       expect_null(x$version)
@@ -87,9 +106,15 @@ test_that("cosmetic and identical edits preserve verification and ancestry", {
     expect_identical(x$version, original$version)
     for (mode in c("dollar", "double", "single")) {
       y <- original
-      if (mode == "dollar") y$intervals <- y$intervals
-      if (mode == "double") y[["intervals"]] <- y$intervals
-      if (mode == "single") y["intervals"] <- list(y$intervals)
+      if (mode == "dollar") {
+        y$intervals <- y$intervals
+      }
+      if (mode == "double") {
+        y[["intervals"]] <- y$intervals
+      }
+      if (mode == "single") {
+        y["intervals"] <- list(y$intervals)
+      }
       expect_identical(y, original)
     }
     x$notes <- NULL
@@ -122,7 +147,9 @@ test_that("identity and asserted-source edits clear inherited verification", {
     x <- original
     x[[field]] <- "replacement"
     expect_derivative(x, original)
-    if (field == "id") expect_identical(x$id, "replacement")
+    if (field == "id") {
+      expect_identical(x$id, "replacement")
+    }
     if (field == "version") expect_identical(x$version, "replacement")
   }
   x <- original

@@ -6,7 +6,8 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 5, 25, 50, 65, Inf), unit = "year"),
-        c("0\u20134", "5\u201324", "25\u201349", "50\u201364", "65+")),
+        c("0\u20134", "5\u201324", "25\u201349", "50\u201364", "65+")
+      ),
       id = "cdc_ilinet_2025",
       name = "CDC ILINet Age Groups",
       domain = c(0, Inf),
@@ -22,7 +23,19 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 5, 10, 15, 20, 30, 40, 50, 60, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u20139", "10\u201314", "15\u201319", "20\u201329", "30\u201339", "40\u201349", "50\u201359", "60+")),
+        c(
+          "Under 1",
+          "1\u20134",
+          "5\u20139",
+          "10\u201314",
+          "15\u201319",
+          "20\u201329",
+          "30\u201339",
+          "40\u201349",
+          "50\u201359",
+          "60+"
+        )
+      ),
       id = "tx_dshs_reportable_disease_2022",
       name = "Texas Reportable Disease Age Groups",
       domain = c(0, Inf),
@@ -37,8 +50,31 @@ local({
     ),
     age_scheme(
       intervals = stats::setNames(
-        age_interval(by = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, Inf), unit = "year"),
-        c("0\u20134", "5\u20139", "10\u201314", "15\u201319", "20\u201324", "25\u201329", "30\u201334", "35\u201339", "40\u201344", "45\u201349", "50\u201354", "55\u201359", "60\u201364", "65\u201369", "70\u201374", "75\u201379", "80\u201384", "85+")),
+        age_interval(
+          by = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, Inf),
+          unit = "year"
+        ),
+        c(
+          "0\u20134",
+          "5\u20139",
+          "10\u201314",
+          "15\u201319",
+          "20\u201324",
+          "25\u201329",
+          "30\u201334",
+          "35\u201339",
+          "40\u201344",
+          "45\u201349",
+          "50\u201354",
+          "55\u201359",
+          "60\u201364",
+          "65\u201369",
+          "70\u201374",
+          "75\u201379",
+          "80\u201384",
+          "85+"
+        )
+      ),
       id = "cdc_wonder_population_5yr_county_v2024",
       name = "CDC WONDER County Population (5-Year)",
       domain = c(0, Inf),
@@ -54,7 +90,20 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 5, 15, 25, 35, 45, 55, 65, 75, 85, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u201314", "15\u201324", "25\u201334", "35\u201344", "45\u201354", "55\u201364", "65\u201374", "75\u201384", "85+")),
+        c(
+          "Under 1",
+          "1\u20134",
+          "5\u201314",
+          "15\u201324",
+          "25\u201334",
+          "35\u201344",
+          "45\u201354",
+          "55\u201364",
+          "65\u201374",
+          "75\u201384",
+          "85+"
+        )
+      ),
       id = "cdc_wonder_population_10yr_state_v2024",
       name = "CDC WONDER State Population (10-Year)",
       domain = c(0, Inf),
@@ -70,7 +119,8 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 5, 15, 25, 40, 65, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u201314", "15\u201324", "25\u201339", "40\u201364", "65+")),
+        c("Under 1", "1\u20134", "5\u201314", "15\u201324", "25\u201339", "40\u201364", "65+")
+      ),
       id = "cdc_nndss_annual_2016_2022",
       name = "CDC NNDSS Annual Age Groups",
       domain = c(0, Inf),
@@ -86,7 +136,8 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 5, 10, 20, 40, 60, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u20139", "10\u201319", "20\u201339", "40\u201359", "60+")),
+        c("Under 1", "1\u20134", "5\u20139", "10\u201319", "20\u201339", "40\u201359", "60+")
+      ),
       id = "agecraft_broad_age_60plus_v1",
       name = "Broad Age Groups (60+)",
       domain = c(0, Inf),
@@ -102,7 +153,20 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 5, 11, 14, 19, 24, 30, 40, 50, 60, 70, Inf), unit = "year"),
-        c("0\u20134", "5\u201310", "11\u201313", "14\u201318", "19\u201323", "24\u201329", "30\u201339", "40\u201349", "50\u201359", "60\u201369", "70+")),
+        c(
+          "0\u20134",
+          "5\u201310",
+          "11\u201313",
+          "14\u201318",
+          "19\u201323",
+          "24\u201329",
+          "30\u201339",
+          "40\u201349",
+          "50\u201359",
+          "60\u201369",
+          "70+"
+        )
+      ),
       id = "agecraft_educational_stage_v1",
       name = "Educational Stage Age Groups",
       domain = c(0, Inf),
@@ -118,7 +182,19 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 5, 12, 18, 20, 30, 40, 50, 60, 70, Inf), unit = "year"),
-        c("0\u20134", "5\u201311", "12\u201317", "18\u201319", "20\u201329", "30\u201339", "40\u201349", "50\u201359", "60\u201369", "70+")),
+        c(
+          "0\u20134",
+          "5\u201311",
+          "12\u201317",
+          "18\u201319",
+          "20\u201329",
+          "30\u201339",
+          "40\u201349",
+          "50\u201359",
+          "60\u201369",
+          "70+"
+        )
+      ),
       id = "agecraft_covid_v1",
       name = "COVID-19 Age Groups",
       domain = c(0, Inf),
@@ -133,8 +209,32 @@ local({
     ),
     age_scheme(
       intervals = stats::setNames(
-        age_interval(by = c(0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u20139", "10\u201314", "15\u201319", "20\u201324", "25\u201329", "30\u201334", "35\u201339", "40\u201344", "45\u201349", "50\u201354", "55\u201359", "60\u201364", "65\u201369", "70\u201374", "75\u201379", "80\u201384", "85+")),
+        age_interval(
+          by = c(0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, Inf),
+          unit = "year"
+        ),
+        c(
+          "Under 1",
+          "1\u20134",
+          "5\u20139",
+          "10\u201314",
+          "15\u201319",
+          "20\u201324",
+          "25\u201329",
+          "30\u201334",
+          "35\u201339",
+          "40\u201344",
+          "45\u201349",
+          "50\u201354",
+          "55\u201359",
+          "60\u201364",
+          "65\u201369",
+          "70\u201374",
+          "75\u201379",
+          "80\u201384",
+          "85+"
+        )
+      ),
       id = "cdc_wonder_population_5yr_state_v2024",
       name = "CDC WONDER State Population (5-Year)",
       domain = c(0, Inf),
@@ -150,7 +250,8 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 5, 18, 50, 65, Inf), unit = "year"),
-        c("Under 1", "1\u20134", "5\u201317", "18\u201349", "50\u201364", "65+")),
+        c("Under 1", "1\u20134", "5\u201317", "18\u201349", "50\u201364", "65+")
+      ),
       id = "cdc_nssp_respnet_2026",
       name = "CDC Respiratory Surveillance Age Groups",
       domain = c(0, Inf),
@@ -166,7 +267,19 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 1, 3, 6, 12, 24, 36, 72, 132, 192, 252), unit = "month"),
-        c("Birth to <1 month", "1 to <3 months", "3 to <6 months", "6 to <12 months", "1 to <2 years", "2 to <3 years", "3 to <6 years", "6 to <11 years", "11 to <16 years", "16 to <21 years")),
+        c(
+          "Birth to <1 month",
+          "1 to <3 months",
+          "3 to <6 months",
+          "6 to <12 months",
+          "1 to <2 years",
+          "2 to <3 years",
+          "3 to <6 years",
+          "6 to <11 years",
+          "11 to <16 years",
+          "16 to <21 years"
+        )
+      ),
       id = "epa_childhood_exposure_2005",
       name = "EPA Childhood Exposure Age Groups",
       domain = c(0, 252),
@@ -182,7 +295,19 @@ local({
     age_scheme(
       intervals = stats::setNames(
         age_interval(by = c(0, 6, 12, 48, 108, 168, 228, 372, 612, 852, Inf), unit = "month"),
-        c("Birth to <6 months", "6 to <12 months", "1\u20133 years", "4\u20138 years", "9\u201313 years", "14\u201318 years", "19\u201330 years", "31\u201350 years", "51\u201370 years", "71+ years")),
+        c(
+          "Birth to <6 months",
+          "6 to <12 months",
+          "1\u20133 years",
+          "4\u20138 years",
+          "9\u201313 years",
+          "14\u201318 years",
+          "19\u201330 years",
+          "31\u201350 years",
+          "51\u201370 years",
+          "71+ years"
+        )
+      ),
       id = "national_academies_dri_2019",
       name = "National Academies DRI Life-Stage Age Groups",
       domain = c(0, Inf),
@@ -197,8 +322,63 @@ local({
     ),
     age_scheme(
       intervals = stats::setNames(
-        age_interval(by = c(0, 7, 28, 365, 1825, 3650, 5475, 7300, 9125, 10950, 12775, 14600, 16425, 18250, 20075, 21900, 23725, 25550, 27375, 29200, 31025, 32850, 34675, 36500, Inf), unit = "day"),
-        c("0\u20136 days", "7\u201327 days", "28\u2013364 days", "1\u20134 years", "5\u20139 years", "10\u201314 years", "15\u201319 years", "20\u201324 years", "25\u201329 years", "30\u201334 years", "35\u201339 years", "40\u201344 years", "45\u201349 years", "50\u201354 years", "55\u201359 years", "60\u201364 years", "65\u201369 years", "70\u201374 years", "75\u201379 years", "80\u201384 years", "85\u201389 years", "90\u201394 years", "95\u201399 years", "100+ years")),
+        age_interval(
+          by = c(
+            0,
+            7,
+            28,
+            365,
+            1825,
+            3650,
+            5475,
+            7300,
+            9125,
+            10950,
+            12775,
+            14600,
+            16425,
+            18250,
+            20075,
+            21900,
+            23725,
+            25550,
+            27375,
+            29200,
+            31025,
+            32850,
+            34675,
+            36500,
+            Inf
+          ),
+          unit = "day"
+        ),
+        c(
+          "0\u20136 days",
+          "7\u201327 days",
+          "28\u2013364 days",
+          "1\u20134 years",
+          "5\u20139 years",
+          "10\u201314 years",
+          "15\u201319 years",
+          "20\u201324 years",
+          "25\u201329 years",
+          "30\u201334 years",
+          "35\u201339 years",
+          "40\u201344 years",
+          "45\u201349 years",
+          "50\u201354 years",
+          "55\u201359 years",
+          "60\u201364 years",
+          "65\u201369 years",
+          "70\u201374 years",
+          "75\u201379 years",
+          "80\u201384 years",
+          "85\u201389 years",
+          "90\u201394 years",
+          "95\u201399 years",
+          "100+ years"
+        )
+      ),
       id = "diaz_health_data_2021",
       name = "Diaz et al. Standardised Health Data Age Groups",
       domain = c(0, Inf),
@@ -213,8 +393,34 @@ local({
     ),
     age_scheme(
       intervals = stats::setNames(
-        age_interval(by = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, Inf), unit = "year"),
-        c("0\u20134", "5\u20139", "10\u201314", "15\u201319", "20\u201324", "25\u201329", "30\u201334", "35\u201339", "40\u201344", "45\u201349", "50\u201354", "55\u201359", "60\u201364", "65\u201369", "70\u201374", "75\u201379", "80\u201384", "85\u201389", "90\u201394", "95\u201399", "100+")),
+        age_interval(
+          by = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, Inf),
+          unit = "year"
+        ),
+        c(
+          "0\u20134",
+          "5\u20139",
+          "10\u201314",
+          "15\u201319",
+          "20\u201324",
+          "25\u201329",
+          "30\u201334",
+          "35\u201339",
+          "40\u201344",
+          "45\u201349",
+          "50\u201354",
+          "55\u201359",
+          "60\u201364",
+          "65\u201369",
+          "70\u201374",
+          "75\u201379",
+          "80\u201384",
+          "85\u201389",
+          "90\u201394",
+          "95\u201399",
+          "100+"
+        )
+      ),
       id = "who_world_standard_2001",
       name = "WHO World Standard Population Age Groups (2001)",
       domain = c(0, Inf),

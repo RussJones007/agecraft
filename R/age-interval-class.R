@@ -10,22 +10,22 @@
 get_symbols_attr <- attr_getter(attr = "symbols")
 
 get_below <- compose(
-  ~pluck(., "below"),
+  ~ pluck(., "below"),
   get_symbols_attr
 )
 
 get_separator <- compose(
-  ~pluck(., "sep"),
+  ~ pluck(., "sep"),
   get_symbols_attr
 )
 
 get_above <- compose(
-  ~pluck(., "above"),
+  ~ pluck(., "above"),
   get_symbols_attr
 )
 
 get_all <- compose(
-  ~pluck(., "all"),
+  ~ pluck(., "all"),
   get_symbols_attr
 )
 
@@ -48,45 +48,58 @@ get_unit <- purrr::attr_getter("unit")
 #' @return an age_interval object represented as intervals. The attribute "symbols" is set and is used to format the
 #' age_interval when printed.
 #' @noRd
-new_age_interval <- function(start = double(),
-                          end = double(),
-                          symbols = list(below = "0-", sep = "-", above = "+"),
-                          unit = NULL){
+new_age_interval <- function(
+  start = double(),
+  end = double(),
+  symbols = list(below = "0-", sep = "-", above = "+"),
+  unit = NULL
+) {
   start <- vctrs::vec_cast(start, double())
   end <- vctrs::vec_cast(end, double())
   end <- vctrs::vec_recycle(end, length(start))
-  if (!is.list(symbols) || length(symbols) != 3L ||
+  if (
+    !is.list(symbols) ||
+      length(symbols) != 3L ||
       !setequal(names(symbols), c("below", "sep", "above")) ||
-      !all(vapply(symbols, function(x) is.character(x) && length(x) == 1L && !is.na(x), logical(1)))) {
+      !all(vapply(symbols, function(x) is.character(x) && length(x) == 1L && !is.na(x), logical(1)))
+  ) {
     age_abort("`symbols` must contain scalar strings named below, sep, and above")
   }
   if (!is.null(unit) && (!is.character(unit) || length(unit) != 1L || is.na(unit) || !nzchar(trimws(unit)))) {
     age_abort("`unit` must be NULL or a nonempty scalar string")
   }
   if (any(xor(is.na(start), is.na(end)))) {
-    age_abort("Missing intervals must have both endpoints missing",
-              class = "agecraft_error_invalid_interval",
-              problem = age_problem_values(which(xor(is.na(start), is.na(end)))),
-              remedy = "Supply both bounds, or set both bounds to NA.")
+    age_abort(
+      "Missing intervals must have both endpoints missing",
+      class = "agecraft_error_invalid_interval",
+      problem = age_problem_values(which(xor(is.na(start), is.na(end)))),
+      remedy = "Supply both bounds, or set both bounds to NA."
+    )
   }
   present <- !is.na(start)
-  if (any(!is.finite(start[present]) | start[present] < 0) ||
-      any(end[present] == -Inf | end[present] < 0)) {
-    age_abort("Age endpoints must be nonnegative; only `end` may be Inf",
-              class = "agecraft_error_invalid_interval",
-              problem = age_problem_values(which(present &
-                (!is.finite(start) | start < 0 | end < 0))),
-              remedy = "Use finite nonnegative starts and nonnegative ends; Inf is allowed only for end.")
+  if (
+    any(!is.finite(start[present]) | start[present] < 0) ||
+      any(end[present] == -Inf | end[present] < 0)
+  ) {
+    age_abort(
+      "Age endpoints must be nonnegative; only `end` may be Inf",
+      class = "agecraft_error_invalid_interval",
+      problem = age_problem_values(which(
+        present &
+          (!is.finite(start) | start < 0 | end < 0)
+      )),
+      remedy = "Use finite nonnegative starts and nonnegative ends; Inf is allowed only for end."
+    )
   }
   if (any(start[present] >= end[present])) {
-    age_abort("Each interval must have start < end",
-              class = "agecraft_error_invalid_interval",
-              problem = age_problem_values(which(present & start >= end),
-                paste0("[", start, ", ", end, ")")),
-              remedy = "Use a lower start and a strictly greater end; the end is excluded.")
+    age_abort(
+      "Each interval must have start < end",
+      class = "agecraft_error_invalid_interval",
+      problem = age_problem_values(which(present & start >= end), paste0("[", start, ", ", end, ")")),
+      remedy = "Use a lower start and a strictly greater end; the end is excluded."
+    )
   }
-  ivs::new_iv(start, end, class = "agecraft_interval", symbols = symbols,
-              unit = normalize_age_unit(unit))
+  ivs::new_iv(start, end, class = "agecraft_interval", symbols = symbols, unit = normalize_age_unit(unit))
 }
 
 # Validate stored objects without coercing fields, recycling endpoints, repairing
@@ -94,8 +107,11 @@ new_age_interval <- function(start = double(),
 # the value checks; this wrapper first checks the record representation they need.
 validate_age_interval <- function(x) {
   required_classes <- c("agecraft_interval", "ivs_iv", "vctrs_rcrd", "vctrs_vctr")
-  if (!identical(class(x)[class(x) %in% required_classes], required_classes) ||
-      !is.list(x) || !is.null(dim(x))) {
+  if (
+    !identical(class(x)[class(x) %in% required_classes], required_classes) ||
+      !is.list(x) ||
+      !is.null(dim(x))
+  ) {
     age_abort("Invalid age_interval structure: expected an ivs/vctrs interval record")
   }
   fields <- unclass(x)
@@ -105,16 +121,22 @@ validate_age_interval <- function(x) {
   plain_double <- function(value) {
     is.double(value) && !is.object(value) && is.null(dim(value))
   }
-  if (!plain_double(fields$start) || !plain_double(fields$end) ||
-      length(fields$start) != length(fields$end)) {
+  if (
+    !plain_double(fields$start) || !plain_double(fields$end) || length(fields$start) != length(fields$end)
+  ) {
     age_abort("Invalid age_interval endpoints: start and end must be equal-length double vectors")
   }
-  new_age_interval(fields$start, fields$end,
-                symbols = attr(x, "symbols", exact = TRUE),
-                unit = attr(x, "unit", exact = TRUE))
+  new_age_interval(
+    fields$start,
+    fields$end,
+    symbols = attr(x, "symbols", exact = TRUE),
+    unit = attr(x, "unit", exact = TRUE)
+  )
   labels <- attr(x, "group_names", exact = TRUE)
-  if (!is.null(labels) && (!is.character(labels) || !is.null(dim(labels)) ||
-                           length(labels) != length(fields$start))) {
+  if (
+    !is.null(labels) &&
+      (!is.character(labels) || !is.null(dim(labels)) || length(labels) != length(fields$start))
+  ) {
     age_abort("Invalid age_interval group_names: expected one character name per interval")
   }
   invisible(x)
@@ -124,11 +146,15 @@ validate_age_interval <- function(x) {
 #' @rdname as_age_interval
 #'
 #' @export
-is_age_interval <- function(x){ inherits(x, "agecraft_interval")}
+is_age_interval <- function(x) {
+  inherits(x, "agecraft_interval")
+}
 
 #' @noRd
 #' @exportS3Method vctrs::vec_ptype_abbr
-vec_ptype_abbr.agecraft_interval <- function(x, ...){"aInt"}
+vec_ptype_abbr.agecraft_interval <- function(x, ...) {
+  "aInt"
+}
 
 #' @noRd
 #' @exportS3Method vctrs::vec_ptype_full
@@ -141,18 +167,30 @@ vec_ptype_full.agecraft_interval <- function(x, ...) {
 
 #' @noRd
 #' @exportS3Method vctrs::vec_restore
-vec_restore.agecraft_interval <- function(x, to, ...){
+vec_restore.agecraft_interval <- function(x, to, ...) {
   # restore the age_interval object
-  ret <- new_age_interval(start = field(x, "start"), end = field(x, "end"), symbols = get_symbols(to), unit = get_unit(to))
+  ret <- new_age_interval(
+    start = field(x, "start"),
+    end = field(x, "end"),
+    symbols = get_symbols(to),
+    unit = get_unit(to)
+  )
   labels <- x[[".group_names"]]
-  if (!is.null(labels) && any(x[[".group_named"]], na.rm = TRUE)) attr(ret, "group_names") <- labels
+  if (!is.null(labels) && any(x[[".group_named"]], na.rm = TRUE)) {
+    attr(ret, "group_names") <- labels
+  }
   return(ret)
 }
 
 #' @noRd
 #' @exportS3Method ivs::iv_restore
-iv_restore.agecraft_interval <- function(x, to, ...){
-  ret <- new_age_interval(start = field(x, "start"), end = field(x, "end"), symbols = get_symbols(to), unit = get_unit(to))
+iv_restore.agecraft_interval <- function(x, to, ...) {
+  ret <- new_age_interval(
+    start = field(x, "start"),
+    end = field(x, "end"),
+    symbols = get_symbols(to),
+    unit = get_unit(to)
+  )
   return(ret)
 }
 
@@ -188,13 +226,14 @@ get_locations <- purrr::attr_getter(("locations"))
 #' attr(result, "problems")
 #' attr(result, "locations")
 #' @export
-valid_age_interval_symbol <- function(labels){
+valid_age_interval_symbol <- function(labels) {
   symbol_regex <- regex("(through|thru|total|to|-|<|>|\\+|all|plus|above|,)", ignore_case = TRUE)
   invalid <- stringr::str_remove_all(labels, symbol_regex) |> stringr::str_trim()
-  malformed <- !(str_detect(labels, symbol_regex) | str_detect(labels, "^[0-9]+$")) | str_detect(invalid, "[:alpha:]")
+  malformed <- !(str_detect(labels, symbol_regex) | str_detect(labels, "^[0-9]+$")) |
+    str_detect(invalid, "[:alpha:]")
 
   malformed <- is.na(labels) | malformed
-  if(any(malformed)){
+  if (any(malformed)) {
     prob_ndx <- which(malformed)
 
     ret <- FALSE
@@ -405,36 +444,55 @@ NULL
 #' as.numeric(ages)
 #' age_group(ages, by = bands)
 #' @export
-age_interval <- function(start = double(), end = double(), unit = NULL,
-                      below = "0-", sep = "-", above = "+", by = NULL,
-                      lower = 0, upper = 80) {
+age_interval <- function(
+  start = double(),
+  end = double(),
+  unit = NULL,
+  below = "0-",
+  sep = "-",
+  above = "+",
+  by = NULL,
+  lower = 0,
+  upper = 80
+) {
   if (!is.null(by)) {
     if (!missing(start) || !missing(end)) {
       age_abort("Supply `by` without `start` or `end`")
     }
-    if (is.numeric(by) && !is.object(by) && is.null(dim(by)) &&
-        length(by) == 1L) {
-      if (!is.finite(by) || by <= 0 ||
+    if (is.numeric(by) && !is.object(by) && is.null(dim(by)) && length(by) == 1L) {
+      if (
+        !is.finite(by) ||
+          by <= 0 ||
           !checkmate::test_number(lower, lower = 0, finite = TRUE) ||
           !checkmate::test_number(upper, lower = lower, finite = TRUE) ||
-          is.object(lower) || is.object(upper) ||
-          !is.null(dim(lower)) || !is.null(dim(upper))) {
+          is.object(lower) ||
+          is.object(upper) ||
+          !is.null(dim(lower)) ||
+          !is.null(dim(upper))
+      ) {
         age_abort("Use a positive finite width and finite bounds with 0 <= lower <= upper")
       }
       by <- c(seq(lower, upper, by = by), Inf)
     }
-    if (!is.numeric(by) || is.object(by) || !is.null(dim(by)) ||
-        length(by) < 2L || anyNA(by) || any(by < 0) ||
+    if (
+      !is.numeric(by) ||
+        is.object(by) ||
+        !is.null(dim(by)) ||
+        length(by) < 2L ||
+        anyNA(by) ||
+        any(by < 0) ||
         is.unsorted(by, strictly = TRUE) ||
-        any(!is.finite(utils::head(by, -1L)))) {
-      age_abort(paste("`by` must be a positive finite width or contain at least two strictly increasing,",
-                 "nonmissing, nonnegative numeric cut points; only the final cut may be Inf"))
+        any(!is.finite(utils::head(by, -1L)))
+    ) {
+      age_abort(paste(
+        "`by` must be a positive finite width or contain at least two strictly increasing,",
+        "nonmissing, nonnegative numeric cut points; only the final cut may be Inf"
+      ))
     }
     start <- utils::head(by, -1L)
     end <- utils::tail(by, -1L)
   }
-  new_age_interval(start, end, symbols = list(below = below, sep = sep, above = above),
-                unit = unit)
+  new_age_interval(start, end, symbols = list(below = below, sep = sep, above = above), unit = unit)
 }
 
 # Record vectors cannot use the physical names attribute: it identifies fields.
@@ -448,7 +506,9 @@ names.agecraft_interval <- function(x) attr(x, "group_names")
 `names<-.agecraft_interval` <- function(x, value) {
   if (!is.null(value)) {
     value <- as.character(value)
-    if (length(value) > length(x)) age_abort("Too many group names")
+    if (length(value) > length(x)) {
+      age_abort("Too many group names")
+    }
     length(value) <- length(x)
   }
   attr(x, "group_names") <- value
@@ -459,9 +519,12 @@ names.agecraft_interval <- function(x) attr(x, "group_names")
 #' @exportS3Method vctrs::vec_proxy
 vec_proxy.agecraft_interval <- function(x, ...) {
   fields <- unclass(x)
-  vctrs::new_data_frame(list(start = fields[["start"]], end = fields[["end"]],
-                            .group_names = names(x) %||% rep(NA_character_, length(fields[["start"]])),
-                            .group_named = rep(!is.null(names(x)), length(fields[["start"]]))))
+  vctrs::new_data_frame(list(
+    start = fields[["start"]],
+    end = fields[["end"]],
+    .group_names = names(x) %||% rep(NA_character_, length(fields[["start"]])),
+    .group_named = rep(!is.null(names(x)), length(fields[["start"]]))
+  ))
 }
 
 # Names describe observations, not interval identity or chronological order.

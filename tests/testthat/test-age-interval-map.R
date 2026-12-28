@@ -1,11 +1,23 @@
 test_that("mapping distinguishes exact aggregation from boundary crossings", {
-  result <- map_age_intervals(c("0-4", "5-9", "10-14", "15-19"),
-                              c("0-9", "10-17", "15-19"), unit = "year")
+  result <- map_age_intervals(c("0-4", "5-9", "10-14", "15-19"), c("0-9", "10-17", "15-19"), unit = "year")
   m <- result$mapping
   expect_named(result, c("source", "target", "mapping"))
-  expect_named(m, c("target_index", "target_label", "source_indices",
-                    "contained_indices", "partial_indices", "exact_match_indices",
-                    "uncovered", "complete", "overlaps", "exact_derivable", "status"))
+  expect_named(
+    m,
+    c(
+      "target_index",
+      "target_label",
+      "source_indices",
+      "contained_indices",
+      "partial_indices",
+      "exact_match_indices",
+      "uncovered",
+      "complete",
+      "overlaps",
+      "exact_derivable",
+      "status"
+    )
+  )
   expect_identical(m$target_index, 1:3)
   expect_identical(m$source_indices, list(1:2, integer(), 4L))
   expect_identical(m$contained_indices, list(1:2, 3L, 4L))
@@ -78,21 +90,23 @@ test_that("gaps, open ends, fractional bounds and input ordering are preserved",
   m <- map_age_intervals(c(0, 5, 10), c(10, 15))$mapping
   expect_identical(m$partial_indices[[1]], integer())
   expect_identical(m$uncovered[[1]], age_interval(10, 15))
-  expect_identical(map_age_intervals(c("0-4", "5+", "0+"), "0+")$mapping$status,
-                   "ambiguous")
+  expect_identical(map_age_intervals(c("0-4", "5+", "0+"), "0+")$mapping$status, "ambiguous")
 })
 
 test_that("the unit contract is explicit and does not convert calendar coordinates", {
   s <- age_interval(by = c(0, 5, 10), unit = "years")
   expect_error(map_age_intervals(s, c(0, 10)), "incompatible units")
-  expect_error(map_age_intervals(s, age_interval(0, 120, unit = "month")),
-               "incompatible units")
-  expect_error(map_age_intervals(age_interval(0, 7, unit = "day"),
-                                 age_interval(0, 1, unit = "week")), "incompatible units")
+  expect_error(map_age_intervals(s, age_interval(0, 120, unit = "month")), "incompatible units")
+  expect_error(
+    map_age_intervals(age_interval(0, 7, unit = "day"), age_interval(0, 1, unit = "week")),
+    "incompatible units"
+  )
   expect_error(map_age_intervals(s, c(0, 10), "month"), "conflicts")
   expect_error(map_age_intervals(s, c(0, 10), c("year", "year")), "one time-unit")
-  expect_error(map_age_intervals(age_interval(0, 1, unit = "kg"),
-                                 age_interval(0, 1, unit = "kg")), "Unsupported age unit")
+  expect_error(
+    map_age_intervals(age_interval(0, 1, unit = "kg"), age_interval(0, 1, unit = "kg")),
+    "Unsupported age unit"
+  )
   result <- map_age_intervals(s, c(0, 10), "yr")
   expect_identical(result$source, s)
   expect_identical(result$target, age_interval(0, 10, unit = "year"))
@@ -115,10 +129,8 @@ test_that("mapping uses interval definitions, including unused group levels", {
   g <- categorize_age(age(2, unit = "year"), by = ss)
   expect_length(g, 1L)
   expect_identical(map_age_intervals(g, tt), result)
-  expect_identical(map_age_intervals(ss, categorize_age(age(2, unit = "year"), by = tt)),
-                   result)
-  r <- map_age_intervals(c(first = "0-4", second = "5-9"),
-                         c(total = "0-9"), "year")
+  expect_identical(map_age_intervals(ss, categorize_age(age(2, unit = "year"), by = tt)), result)
+  r <- map_age_intervals(c(first = "0-4", second = "5-9"), c(total = "0-9"), "year")
   expect_identical(names(r$source), c("first", "second"))
   expect_identical(names(r$target), "total")
   expect_identical(r$mapping$target_label, "total")
@@ -166,8 +178,11 @@ test_that("path classification agrees with independent exhaustive subsets", {
     for (mask in seq_len(2^n - 1L)) {
       indices <- which(as.logical(intToBits(mask)[seq_len(n)]))
       ord <- indices[order(starts[indices], ends[indices])]
-      if (starts[ord[1]] == lower && ends[tail(ord, 1)] == upper &&
-          all(head(ends[ord], -1) == tail(starts[ord], -1))) {
+      if (
+        starts[ord[1]] == lower &&
+          ends[tail(ord, 1)] == upper &&
+          all(head(ends[ord], -1) == tail(starts[ord], -1))
+      ) {
         valid[[length(valid) + 1L]] <- indices
       }
     }

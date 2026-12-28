@@ -29,8 +29,11 @@ vec_ptype_finalise.agecraft_interval <- function(x, ...) {
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_interval.agecraft_interval <- function(x, y, ...) {
   unit <- age_interval_common_unit(x, y)
-  symbols <- if (identical(get_symbols(x), get_symbols(y))) get_symbols(x) else
+  symbols <- if (identical(get_symbols(x), get_symbols(y))) {
+    get_symbols(x)
+  } else {
     list(below = "0-", sep = "-", above = "+")
+  }
   new_age_interval(symbols = symbols, unit = unit)
 }
 
@@ -58,7 +61,9 @@ vec_ptype2.double.agecraft_interval <- function(x, y, ...) {
 #' @noRd
 #' @exportS3Method vctrs::vec_ptype2
 vec_ptype2.agecraft_interval.ivs_iv <- function(x, y, ...) {
-  age_abort("Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()")
+  age_abort(
+    "Arguments must have the same class. Convert bare intervals with as_age_interval() before combining or calling ivs::iv_set_intersect()"
+  )
 }
 
 #' @noRd
@@ -84,9 +89,11 @@ vec_cast.agecraft_interval.ivs_iv <- function(x, to, ...) {
 
 #' @noRd
 #' @exportS3Method base::as.integer agecraft_interval
-as.integer.agecraft_interval <- function(x, ...){
+as.integer.agecraft_interval <- function(x, ...) {
   ret <- iv_start(x) |> trunc()
-  if(is.double(ret)) ret <- as.integer(ret)
+  if (is.double(ret)) {
+    ret <- as.integer(ret)
+  }
   ret
 }
 
@@ -193,36 +200,42 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
 
   grammar <- "^(?:[0-9]+|< *[0-9]+|[0-9]+ *[-] *[0-9]+|[0-9]+ *(?:through|thru|to) *[0-9]+|[0-9]+ *(?:plus|above|>|\\+)|all(?: ages)?|total)$"
   if (any(!is.na(x) & !str_detect(x, grammar))) {
-    age_abort("These age groups in x are malformed: use nonnegative whole numbers and supported symbols",
-              class = "agecraft_error_invalid_interval",
-              problem = age_problem_values(which(!is.na(x) & !str_detect(x, grammar)), x),
-              remedy = 'Use labels such as "0-4", "5+", or construct fractional bounds with age_interval().')
+    age_abort(
+      "These age groups in x are malformed: use nonnegative whole numbers and supported symbols",
+      class = "agecraft_error_invalid_interval",
+      problem = age_problem_values(which(!is.na(x) & !str_detect(x, grammar)), x),
+      remedy = 'Use labels such as "0-4", "5+", or construct fractional bounds with age_interval().'
+    )
   }
   # Whole-number labels must retain both their values and the end + 1 boundary.
-  too_large <- vapply(stringr::str_extract_all(x, "[0-9]+"), function(tokens) {
-    any(as.double(tokens) >= 2^53, na.rm = TRUE)
-  }, logical(1))
+  too_large <- vapply(
+    stringr::str_extract_all(x, "[0-9]+"),
+    function(tokens) {
+      any(as.double(tokens) >= 2^53, na.rm = TRUE)
+    },
+    logical(1)
+  )
   if (any(too_large)) {
-    age_abort("Numeric values in character age labels must be less than 2^53",
-              class = "agecraft_error_invalid_interval",
-              problem = age_problem_values(which(too_large), x),
-              remedy = "Use smaller whole-age labels or supply numeric bounds with age_interval().")
+    age_abort(
+      "Numeric values in character age labels must be less than 2^53",
+      class = "agecraft_error_invalid_interval",
+      problem = age_problem_values(which(too_large), x),
+      remedy = "Use smaller whole-age labels or supply numeric bounds with age_interval()."
+    )
   }
   # check that the correct symbols are present
   valid_syms <- valid_age_interval_symbol(x[!is.na(x)])
-  if(isFALSE(valid_syms)){
+  if (isFALSE(valid_syms)) {
     msg <- paste0('These age groups in x are malformed: "', get_problems(valid_syms), '"')
     age_abort(msg)
   }
   rm(valid_syms)
 
-  symbols <- list(below = character(),
-                  sep = character(),
-                  above = character())
+  symbols <- list(below = character(), sep = character(), above = character())
 
   # get the symbols or character strings used in formatting the age group, always choose the first symbol encountered
   get_symbol <- compose(
-    ~ if(length(.)) .[1] else NULL,
+    ~ if (length(.)) .[1] else NULL,
     stats::na.omit,
     ~ stringr::str_extract(string = x, pattern = .x)
   )
@@ -241,13 +254,16 @@ as_age_interval.character <- function(x, below = "0-", sep = "-", above = "+", u
     str_replace(pattern = regex("(all|total|<|-)", ignore_case = TRUE), replacement = "0") |>
     as.double()
   ends <- str_extract(x, regex("(>|[0-9]+|all( ages)?|total|\\+|plus|above)$", ignore_case = TRUE)) |>
-    str_replace(pattern = regex("(all( ages)?|total|>|\\+|plus|above)", ignore_case = TRUE), replacement = "Inf") |>
+    str_replace(
+      pattern = regex("(all( ages)?|total|>|\\+|plus|above)", ignore_case = TRUE),
+      replacement = "Inf"
+    ) |>
     as.double()
 
   # check if any NAs exists and throw error with message
   st_ndx <- !is.na(x) & is.na(starts)
   en_ndx <- !is.na(x) & is.na(ends)
-  if(any(st_ndx | en_ndx)) {
+  if (any(st_ndx | en_ndx)) {
     ndx <- c(which(st_ndx), which(en_ndx)) |> unique() |> sort()
     err_age_intervals <- x[ndx] |> paste(collapse = ", ") |> unique()
     msg <- paste0("Unrecognized groups in x: ", err_age_intervals)
@@ -280,9 +296,11 @@ as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above 
     age_abort("Numeric cut points must be strictly increasing")
   }
   if (length(x) == 1L) {
-    age_abort("Numeric cut points require at least two boundaries",
-              class = "agecraft_error_invalid_interval",
-              remedy = "Supply both boundaries; use Inf explicitly for an open-ended top interval.")
+    age_abort(
+      "Numeric cut points require at least two boundaries",
+      class = "agecraft_error_invalid_interval",
+      remedy = "Supply both boundaries; use Inf explicitly for an open-ended top interval."
+    )
   }
   start <- utils::head(x, -1L)
   end <- utils::tail(x, -1L)
@@ -291,7 +309,7 @@ as_age_interval.double <- function(x = double(), below = "0-", sep = "-", above 
 
   #check the symbols are valid
   valid_syms <- valid_age_interval_symbol(unlist(syms))
-  if(isFALSE(valid_syms)){
+  if (isFALSE(valid_syms)) {
     msg <- paste0('These age groups in x are malformed: "', get_problems(valid_syms), '"')
     age_abort(msg)
   }
@@ -312,10 +330,18 @@ as_age_interval.ivs_iv <- function(x, below = "0-", sep = "-", above = "+", unit
 #' @exportS3Method as_age_interval agecraft_interval
 as_age_interval.agecraft_interval <- function(x, below = "0-", sep = "-", above = "+", unit = NULL) {
   symbols <- get_symbols(x)
-  if (!missing(below)) symbols$below <- below
-  if (!missing(sep)) symbols$sep <- sep
-  if (!missing(above)) symbols$above <- above
-  if (missing(unit)) unit <- get_unit(x)
+  if (!missing(below)) {
+    symbols$below <- below
+  }
+  if (!missing(sep)) {
+    symbols$sep <- sep
+  }
+  if (!missing(above)) {
+    symbols$above <- above
+  }
+  if (missing(unit)) {
+    unit <- get_unit(x)
+  }
   if (!identical(normalize_age_unit(unit), get_unit(x)) && !is.null(get_unit(x))) {
     age_abort("Changing age units requires explicit conversion first")
   }

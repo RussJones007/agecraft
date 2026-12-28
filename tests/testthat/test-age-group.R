@@ -63,7 +63,10 @@ test_that("categorize_age retains labels, definitions and matching policies", {
   # These fixtures intentionally exercise unmatched results, not diagnostics.
   previous <- options(agecraft.classify.unmatched = "allow")
   on.exit(options(previous), add = TRUE)
-  x <- age_group(x = c(0, 4, 5, 9, 10, NA), by = age_interval(by = c(0, 5, 10, Inf), sep = " to ", above = " +"))
+  x <- age_group(
+    x = c(0, 4, 5, 9, 10, NA),
+    by = age_interval(by = c(0, 5, 10, Inf), sep = " to ", above = " +")
+  )
   expect_s3_class(x, "agecraft_group")
   expect_identical(as.character(x), c("0 to 4", "0 to 4", "5 to 9", "5 to 9", "10 +", NA))
   expect_identical(ivs::iv_start(interval_definitions(x)), c(0, 5, 10))
@@ -112,8 +115,7 @@ test_that("restoration, comparison and names do not lose interval meaning", {
 })
 
 test_that("vctrs type descriptions use category-definition units", {
-  x <- categorize_age(age(c(1, NA), unit = "day"),
-                      by = age_interval(0, Inf, unit = "week"))
+  x <- categorize_age(age(c(1, NA), unit = "day"), by = age_interval(0, Inf, unit = "week"))
   for (value in list(x, x[0], x[2])) {
     expect_identical(vctrs::vec_ptype_full(value), "age_group [week]")
     expect_identical(vctrs::vec_ptype_abbr(value), "aGrp-week")
@@ -124,19 +126,16 @@ test_that("vctrs type descriptions use category-definition units", {
 })
 
 test_that("printing identifies the class and category-definition unit", {
-  x <- categorize_age(age(c(1, 2), unit = "day"),
-                      by = age_interval(0, Inf, unit = "week"))
+  x <- categorize_age(age(c(1, 2), unit = "day"), by = age_interval(0, Inf, unit = "week"))
   expect_identical(capture.output(print(x))[1], "<age_group (week) [2]>")
   expect_identical(capture.output(print(x[FALSE]))[1], "<age_group (week) [0]>")
   expect_identical(capture.output(print(x[NA_integer_]))[1], "<age_group (week) [1]>")
   unitless <- age_group("0-4", age_interval(0, 5))
-  expect_identical(capture.output(print(unitless))[1],
-                   "<age_group (unknown) [1]>")
+  expect_identical(capture.output(print(unitless))[1], "<age_group (unknown) [1]>")
   result <- withVisible(print(x))
   expect_identical(result$value, x)
   expect_false(result$visible)
-  expect_identical(capture.output(print(x))[-1],
-                   capture.output(print(generics::as.ordered(x))))
+  expect_identical(capture.output(print(x))[-1], capture.output(print(generics::as.ordered(x))))
 })
 
 test_that("structural edits are explicit and observation units are separate", {
@@ -149,7 +148,10 @@ test_that("structural edits are explicit and observation units are separate", {
   expect_error(stats::reorder(x, c(2, 1)), "chronological")
   expect_error(stats::relevel(x, ref = levels(x)[1]), "chronological")
   expect_error(droplevels(x, exclude = "0+"), "exclude")
-  expect_identical(as.character(categorize_age(c(1, NA), by = age_interval(c(0, NA), c(5, NA)))), c("0-4", NA))
+  expect_identical(
+    as.character(categorize_age(c(1, NA), by = age_interval(c(0, NA), c(5, NA)))),
+    c("0-4", NA)
+  )
   expect_identical(interval_definitions(x[FALSE]), interval_definitions(x))
   expect_identical(interval_definitions(vctrs::vec_init(x, 2)), interval_definitions(x))
   expect_true(all(is.na(vctrs::vec_init(x, 2))))

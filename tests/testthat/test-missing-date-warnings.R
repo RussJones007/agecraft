@@ -24,8 +24,7 @@ test_that("date warnings count missing pairs once and put reasons on separate li
       expect_match(lines[2], "3 entries where `start` or `end` is missing", fixed = TRUE)
       expect_identical(warning$call[[1]], quote(calculate_age))
       expect_identical(is.na(result$value), c(TRUE, TRUE, TRUE, TRUE, FALSE))
-      expect_identical(as.numeric(result$value)[5],
-                       as.numeric(calculate_age(start[5], end[5], unit, output)))
+      expect_identical(as.numeric(result$value)[5], as.numeric(calculate_age(start[5], end[5], unit, output)))
     }
   }
 })
@@ -34,8 +33,11 @@ test_that("missing diagnostics cover scalar recycling, date-times and empty inpu
   birth <- as.Date("2024-01-01")
   for (kind in c("Date", "POSIXct")) {
     start <- if (kind == "Date") birth else as.POSIXct(birth, tz = "UTC")
-    for (dates in list(list(start, start + c(1, NA, NA)),
-                       list(start + c(NA, NA), start), list(start + NA, start + NA))) {
+    for (dates in list(
+      list(start, start + c(1, NA, NA)),
+      list(start + c(NA, NA), start),
+      list(start + NA, start + NA)
+    )) {
       result <- capture_date_warnings(calculate_age(dates[[1]], dates[[2]], "day"))
       expect_length(result$warnings, 1L)
       expect_equal(result$warnings[[1]]$counts[["missing_dates"]], sum(is.na(result$value)))
@@ -53,9 +55,9 @@ test_that("missing diagnostics cover scalar recycling, date-times and empty inpu
 test_that("date constructors and automatic units diagnose each input pair only once", {
   birth <- as.Date("2024-01-01")
   end <- birth + c(-1, 6, 40, 366, NA)
-  calls <- list(function() age(birth, end),
-                function() calc_age(birth, end),
-                function() age_auto_unit(birth, end))
+  calls <- list(function() age(birth, end), function() calc_age(birth, end), function() {
+    age_auto_unit(birth, end)
+  })
   for (fun in calls) {
     result <- capture_date_warnings(suppressMessages(fun()))
     expect_length(result$warnings, 1L)
@@ -66,7 +68,7 @@ test_that("date constructors and automatic units diagnose each input pair only o
     result <- capture_date_warnings(age_auto_unit(birth, end, allowed))
     expected <- age_auto_unit(birth, end[2:4], allowed)
     expect_identical(unname(result$value)[2:4], unname(expected))
-    expect_identical(names(result$value)[c(1,5)], c("", ""))
+    expect_identical(names(result$value)[c(1, 5)], c("", ""))
   }
   expect_no_warning(age_auto_unit(birth[FALSE], birth))
 })
@@ -77,15 +79,17 @@ test_that("fused and staged classification each issue one missing-date warning",
   birth <- as.Date(c("2020-01-01", NA, NA))
   end <- as.Date(c("2025-01-01", "2025-01-01", NA))
   groups <- age_interval(by = c(0, 18, Inf), unit = "year")
-  for (unit in c("year", "month", "day")) for (output in c("factor", "interval")) {
-    attr(groups, "unit") <- unit
-    result <- capture_date_warnings(categorize_age_from_dates(birth, end, groups, output = output))
-    expect_length(result$warnings, 1L)
-    expect_identical(result$warnings[[1]]$counts, c(reversed_dates = 0L, missing_dates = 2L))
-    expect_identical(result$warnings[[1]]$call[[1]], quote(categorize_age_from_dates))
-    expected <- categorize_age_from_dates(birth[1], end[1], groups, output = output)
-    expect_identical(result$value[1], expected)
-    expect_identical(is.na(result$value), c(FALSE, TRUE, TRUE))
+  for (unit in c("year", "month", "day")) {
+    for (output in c("factor", "interval")) {
+      attr(groups, "unit") <- unit
+      result <- capture_date_warnings(categorize_age_from_dates(birth, end, groups, output = output))
+      expect_length(result$warnings, 1L)
+      expect_identical(result$warnings[[1]]$counts, c(reversed_dates = 0L, missing_dates = 2L))
+      expect_identical(result$warnings[[1]]$call[[1]], quote(categorize_age_from_dates))
+      expected <- categorize_age_from_dates(birth[1], end[1], groups, output = output)
+      expect_identical(result$value[1], expected)
+      expect_identical(is.na(result$value), c(FALSE, TRUE, TRUE))
+    }
   }
 })
 
@@ -95,12 +99,13 @@ test_that("missing-date error policy stops construction and classification", {
   on.exit(options(old), add = TRUE)
   birth <- as.Date("2024-01-01")
   groups <- age_interval(by = c(0, 18, Inf), unit = "year")
-  for (dates in list(list(birth, birth + NA), list(birth + NA, birth),
-                     list(birth + NA, birth + NA))) {
-    for (fun in list(function() calculate_age(dates[[1]], dates[[2]]),
-                     function() age(dates[[1]], dates[[2]]),
-                     function() age_auto_unit(dates[[1]], dates[[2]]),
-                     function() categorize_age_from_dates(dates[[1]], dates[[2]], groups))) {
+  for (dates in list(list(birth, birth + NA), list(birth + NA, birth), list(birth + NA, birth + NA))) {
+    for (fun in list(
+      function() calculate_age(dates[[1]], dates[[2]]),
+      function() age(dates[[1]], dates[[2]]),
+      function() age_auto_unit(dates[[1]], dates[[2]]),
+      function() categorize_age_from_dates(dates[[1]], dates[[2]], groups)
+    )) {
       result <- capture_date_warnings(tryCatch(fun(), error = identity))
       expect_length(result$warnings, 0L)
       expect_s3_class(result$value, "agecraft_error_invalid_age")
@@ -108,8 +113,10 @@ test_that("missing-date error policy stops construction and classification", {
       expect_identical(result$value$counts[["missing_dates"]], 1L)
     }
   }
-  for (unit in c("year", "month", "day", "second")) for (output in c("age", "numeric", "units")) {
-    expect_error(calculate_age(birth, birth + NA, unit, output), class = "agecraft_error_invalid_age")
+  for (unit in c("year", "month", "day", "second")) {
+    for (output in c("age", "numeric", "units")) {
+      expect_error(calculate_age(birth, birth + NA, unit, output), class = "agecraft_error_invalid_age")
+    }
   }
   expect_warning(calculate_age(birth, birth - 1), "before `start`", fixed = TRUE)
   expect_no_warning(calculate_age(birth, birth))

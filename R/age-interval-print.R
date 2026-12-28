@@ -6,15 +6,17 @@
 # Changes the interval to print out as typical age groups
 #' @noRd
 #' @exportS3Method
-format.agecraft_interval <- function(x, ...){
+format.agecraft_interval <- function(x, ...) {
   as.character.agecraft_interval(x)
 }
 
 #' @noRd
 #' @exportS3Method
-print.agecraft_interval <- function(x, ...){
+print.agecraft_interval <- function(x, ...) {
   unit <- get_unit(x)
-  if (is.null(unit)) unit <- "unknown"
+  if (is.null(unit)) {
+    unit <- "unknown"
+  }
   cat(sprintf("<age_interval (%s) [%d]>\n", unit, length(x)))
   out <- format.agecraft_interval(x, ...)
   print(out, quote = FALSE)
@@ -52,14 +54,17 @@ print.agecraft_interval <- function(x, ...){
 #' age_interval_to_char(bands, below = "< ", sep = " to ", above = " plus")
 #' @keywords internal
 #' @export
-age_interval_to_char <- function(intervals, sep = get_symbols(intervals)[["sep"]] %||% "-",
-                              above = get_symbols(intervals)[["above"]] %||% " +",
-                              below = get_symbols(intervals)[["below"]] %||% "0",
-                              all_ages = "All") {
-  sep = sep %||% get_symbols(intervals)[["sep"]] %||% "-"
-  above = above %||% get_symbols(intervals)[["above"]] %||% " +"
-  below = below %||% get_symbols(intervals)[["below"]] %||% "0"
-  all_ages = all_ages %||% "All"
+age_interval_to_char <- function(
+  intervals,
+  sep = get_symbols(intervals)[["sep"]] %||% "-",
+  above = get_symbols(intervals)[["above"]] %||% " +",
+  below = get_symbols(intervals)[["below"]] %||% "0",
+  all_ages = "All"
+) {
+  sep <- sep %||% get_symbols(intervals)[["sep"]] %||% "-"
+  above <- above %||% get_symbols(intervals)[["above"]] %||% " +"
+  below <- below %||% get_symbols(intervals)[["below"]] %||% "0"
+  all_ages <- all_ages %||% "All"
 
   starts <- ivs::iv_start(intervals)
   ends <- ivs::iv_end(intervals)
@@ -83,25 +88,35 @@ age_interval_to_char <- function(intervals, sep = get_symbols(intervals)[["sep"]
   # if any of the mutli age intervals starts with zero and the '<' below character is present in symbols, then format the
   # group to use the below symbol and the end of the group to show less than that age.
   zero_present <- !missing & !fractional & (starts <= 0 & 0 < ends) & str_detect(below, "^<")
-  if(any(zero_present)) ret[zero_present] <- paste0(below, iv_end(intervals[zero_present]))
+  if (any(zero_present)) {
+    ret[zero_present] <- paste0(below, iv_end(intervals[zero_present]))
+  }
   rm(zero_present)
 
   # check for using the above character when any group ends with Inf, then use the above symbol
   inf_present <- !missing & !fractional & (ends == Inf)
-  if(any(inf_present)) ret[inf_present] <- paste0(iv_start(intervals[inf_present]), above)
+  if (any(inf_present)) {
+    ret[inf_present] <- paste0(iv_start(intervals[inf_present]), above)
+  }
 
   # represent all ages as a single label
   all_present <- !missing & starts <= 0 & ends == Inf
-  if(any(all_present)) ret[all_present] <- all_ages
+  if (any(all_present)) {
+    ret[all_present] <- all_ages
+  }
   ret[missing] <- NA_character_
   ret
 }
 
 #' @noRd
 #' @exportS3Method base::as.character agecraft_interval
-as.character.agecraft_interval <- function(x, ...){
+as.character.agecraft_interval <- function(x, ...) {
   syms <- get_symbols(x)
-  if(!rlang::is_empty(x)) age_interval_to_char(x, sep = syms$sep, above = syms$above, below = syms$below) else character(0)
+  if (!rlang::is_empty(x)) {
+    age_interval_to_char(x, sep = syms$sep, above = syms$above, below = syms$below)
+  } else {
+    character(0)
+  }
 }
 
 #' @noRd

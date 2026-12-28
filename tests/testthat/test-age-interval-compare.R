@@ -9,7 +9,10 @@ test_that("crosswalk retains source boundaries and endpoint rules", {
   all <- compare_age_intervals(x, y, keep_empty = TRUE)
   expect_equal(sum(all$status == "empty"), 2)
   expect_equal(nrow(compare_age_intervals(age_interval(0, 5), age_interval(5, 10))), 0)
-  expect_identical(compare_age_intervals(age_interval(NA_real_, NA_real_), age_interval(0, 5), keep_empty = TRUE)$status, "missing")
+  expect_identical(
+    compare_age_intervals(age_interval(NA_real_, NA_real_), age_interval(0, 5), keep_empty = TRUE)$status,
+    "missing"
+  )
   expect_equal(nrow(compare_age_intervals(x[FALSE], y[FALSE])), 0)
   expect_error(compare_age_intervals(x, age_interval(0, 5, unit = "day")), "incompatible units")
   expect_error(compare_age_intervals(x, age_interval(0, 5)), "incompatible units")
@@ -19,7 +22,10 @@ test_that("membership distinguishes containment, overlap and missing evidence", 
   x <- age_interval(c(3, 5, NA_real_), c(7, 8, NA_real_))
   y <- age_interval(0, 5)
   expect_identical(compare_age_intervals(x, y, "membership")$member, c(FALSE, FALSE, NA))
-  expect_identical(compare_age_intervals(x, y, "membership", membership = "possible")$member, c(TRUE, FALSE, NA))
+  expect_identical(
+    compare_age_intervals(x, y, "membership", membership = "possible")$member,
+    c(TRUE, FALSE, NA)
+  )
   targets <- age_interval(c(0, 2), c(10, 8))
   expect_warning(compare_age_intervals(x, targets, "membership", ambiguous = "warn"), "multiple")
   expect_error(compare_age_intervals(x, targets, "membership", ambiguous = "error"), "multiple")
@@ -33,7 +39,10 @@ test_that("set operations preserve gaps and width is in age coordinates", {
   separated <- age_interval(c(0, 15), c(5, 20), unit = "year")
   expect_identical(as.character(compare_age_intervals(separated, y, "union")), c("0-9", "15-19"))
   expect_equal(compare_age_intervals(x, operation = "width"), units::set_units(20, "year"))
-  expect_identical(compare_age_intervals(age_interval(c(0, NA), c(Inf, NA)), operation = "width"), c(Inf, NA_real_))
+  expect_identical(
+    compare_age_intervals(age_interval(c(0, NA), c(Inf, NA)), operation = "width"),
+    c(Inf, NA_real_)
+  )
 })
 
 test_that("ordering and gap bounds retain uncertainty", {

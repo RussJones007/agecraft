@@ -4,8 +4,15 @@ test_that("units methods use the existing generic and symbolic units", {
     a <- age(c(1, NA, NaN), unit = unit)
     g <- age_interval(0, Inf, unit = unit)
     names(g) <- "All"
-    xs <- list(a, a[0], g, g[0], age_interval(NA_real_, NA_real_, unit = unit),
-               age_group(c("All", NA), g), age_scheme(g, "test", "Test"))
+    xs <- list(
+      a,
+      a[0],
+      g,
+      g[0],
+      age_interval(NA_real_, NA_real_, unit = unit),
+      age_group(c("All", NA), g),
+      age_scheme(g, "test", "Test")
+    )
     expected <- base::units(units::as_units(unit))
     for (x in xs) {
       saved <- serialize(x, NULL)

@@ -14,7 +14,8 @@ registry_expected <- function() {
     c(0, 1, 3, 6, 12, 24, 36, 72, 132, 192, 252),
     c(0, 6, 12, 48, 108, 168, 228, 372, 612, 852, Inf),
     c(0, 7, 28, 365, 365 * seq(5, 100, 5), Inf),
-    c(seq(0, 100, 5), Inf))
+    c(seq(0, 100, 5), Inf)
+  )
   labels <- list(
     "0\u20134;5\u201324;25\u201349;50\u201364;65+",
     "Under 1;1\u20134;5\u20139;10\u201314;15\u201319;20\u201329;30\u201339;40\u201349;50\u201359;60+",
@@ -28,28 +29,57 @@ registry_expected <- function() {
     "Under 1;1\u20134;5\u201317;18\u201349;50\u201364;65+",
     "Birth to <1 month;1 to <3 months;3 to <6 months;6 to <12 months;1 to <2 years;2 to <3 years;3 to <6 years;6 to <11 years;11 to <16 years;16 to <21 years",
     "Birth to <6 months;6 to <12 months;1–3 years;4–8 years;9–13 years;14–18 years;19–30 years;31–50 years;51–70 years;71+ years",
-    paste(c("0–6 days", "7–27 days", "28–364 days", "1–4 years",
-      paste0(seq(5, 95, 5), "–", seq(9, 99, 5), " years"), "100+ years"), collapse = ";"),
-    paste(c(paste0(seq(0, 95, 5), "–", seq(4, 99, 5)), "100+"), collapse = ";"))
+    paste(
+      c(
+        "0–6 days",
+        "7–27 days",
+        "28–364 days",
+        "1–4 years",
+        paste0(seq(5, 95, 5), "–", seq(9, 99, 5), " years"),
+        "100+ years"
+      ),
+      collapse = ";"
+    ),
+    paste(c(paste0(seq(0, 95, 5), "–", seq(4, 99, 5)), "100+"), collapse = ";")
+  )
   list(
-    ids = c("cdc_ilinet_2025", "tx_dshs_reportable_disease_2022",
-      "cdc_wonder_population_5yr_county_v2024", "cdc_wonder_population_10yr_state_v2024",
-      "cdc_nndss_annual_2016_2022", "agecraft_broad_age_60plus_v1",
-      "agecraft_educational_stage_v1", "agecraft_covid_v1",
-      "cdc_wonder_population_5yr_state_v2024", "cdc_nssp_respnet_2026",
-      "epa_childhood_exposure_2005", "national_academies_dri_2019",
-      "diaz_health_data_2021", "who_world_standard_2001"),
-    names = c("CDC ILINet Age Groups", "Texas Reportable Disease Age Groups",
-      "CDC WONDER County Population (5-Year)", "CDC WONDER State Population (10-Year)",
-      "CDC NNDSS Annual Age Groups", "Broad Age Groups (60+)",
-      "Educational Stage Age Groups", "COVID-19 Age Groups",
-      "CDC WONDER State Population (5-Year)", "CDC Respiratory Surveillance Age Groups",
-      "EPA Childhood Exposure Age Groups", "National Academies DRI Life-Stage Age Groups",
+    ids = c(
+      "cdc_ilinet_2025",
+      "tx_dshs_reportable_disease_2022",
+      "cdc_wonder_population_5yr_county_v2024",
+      "cdc_wonder_population_10yr_state_v2024",
+      "cdc_nndss_annual_2016_2022",
+      "agecraft_broad_age_60plus_v1",
+      "agecraft_educational_stage_v1",
+      "agecraft_covid_v1",
+      "cdc_wonder_population_5yr_state_v2024",
+      "cdc_nssp_respnet_2026",
+      "epa_childhood_exposure_2005",
+      "national_academies_dri_2019",
+      "diaz_health_data_2021",
+      "who_world_standard_2001"
+    ),
+    names = c(
+      "CDC ILINet Age Groups",
+      "Texas Reportable Disease Age Groups",
+      "CDC WONDER County Population (5-Year)",
+      "CDC WONDER State Population (10-Year)",
+      "CDC NNDSS Annual Age Groups",
+      "Broad Age Groups (60+)",
+      "Educational Stage Age Groups",
+      "COVID-19 Age Groups",
+      "CDC WONDER State Population (5-Year)",
+      "CDC Respiratory Surveillance Age Groups",
+      "EPA Childhood Exposure Age Groups",
+      "National Academies DRI Life-Stage Age Groups",
       "Diaz et al. Standardised Health Data Age Groups",
-      "WHO World Standard Population Age Groups (2001)"),
+      "WHO World Standard Population Age Groups (2001)"
+    ),
     units = c(rep("year", 10), "month", "month", "day", "year"),
-    cuts = cuts, labels = lapply(labels, strsplit, split = ";", fixed = TRUE) |>
-      lapply(`[[`, 1L))
+    cuts = cuts,
+    labels = lapply(labels, strsplit, split = ";", fixed = TRUE) |>
+      lapply(`[[`, 1L)
+  )
 }
 
 test_that("the catalog has exactly fourteen independent, explicitly named definitions", {
@@ -58,8 +88,10 @@ test_that("the catalog has exactly fourteen independent, explicitly named defini
   expect_identical(names(schemes), expected$ids)
   expect_identical(unname(vapply(schemes, `[[`, "", "name")), expected$names)
   expect_identical(unname(vapply(schemes, function(s) get_unit(s$intervals), "")), expected$units)
-  expect_identical(unname(vapply(schemes, `[[`, TRUE, "verified")),
-    c(rep(TRUE, 5), rep(FALSE, 3), rep(TRUE, 6)))
+  expect_identical(
+    unname(vapply(schemes, `[[`, TRUE, "verified")),
+    c(rep(TRUE, 5), rep(FALSE, 3), rep(TRUE, 6))
+  )
   for (i in seq_along(expected$ids)) {
     s <- get_age_scheme(expected$ids[i])
     g <- interval_definitions(s)
@@ -94,14 +126,26 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
     b <- starts[-1L]
     below <- b - 2^(ceiling(log2(b)) - 53)
     expect_true(all(below < b))
-    expect_identical(as.integer(categorize_age(age(below, unit = expected$units[i]), by = s)), seq_len(n - 1L))
+    expect_identical(
+      as.integer(categorize_age(age(below, unit = expected$units[i]), by = s)),
+      seq_len(n - 1L)
+    )
     x <- age(c(0, 0.5, 1, 4.999, tail(starts, 1L), 1e6, NA, NaN), unit = expected$units[i])
     actual <- suppressWarnings(categorize_age(x, by = s))
-    oracle <- cut(as.numeric(x), expected$cuts[[i]], labels = expected$labels[[i]],
-                  right = FALSE, ordered_result = TRUE)
+    oracle <- cut(
+      as.numeric(x),
+      expected$cuts[[i]],
+      labels = expected$labels[[i]],
+      right = FALSE,
+      ordered_result = TRUE
+    )
     expect_identical(as.character(actual), as.character(oracle))
     expect_identical(levels(actual), expected$labels[[i]])
-    matched <- age_classify_internal(ages = age(starts, unit = expected$units[i]), by = s, output = "interval")
+    matched <- age_classify_internal(
+      ages = age(starts, unit = expected$units[i]),
+      by = s,
+      output = "interval"
+    )
     expect_identical(ivs::iv_start(matched), starts)
     expect_identical(ivs::iv_end(matched), tail(expected$cuts[[i]], -1L))
     all <- classify_age_scheme(age(c(starts, NA), unit = expected$units[i]), s)
@@ -110,8 +154,10 @@ test_that("every boundary is lower inclusive, including adjacent floating ages",
     expect_error(categorize_age(1:3, by = s), "unit")
     for (bad in c(-1, Inf, -Inf)) {
       expect_error(categorize_age(age(bad), by = s))
-      expect_warning(unmatched <- categorize_age(units::set_units(bad, expected$units[i], mode = "standard"), by = s),
-                     "no matching category")
+      expect_warning(
+        unmatched <- categorize_age(units::set_units(bad, expected$units[i], mode = "standard"), by = s),
+        "no matching category"
+      )
       expect_true(is.na(unmatched))
       expect_error(classify_age_scheme(units::set_units(bad, expected$units[i], mode = "standard"), s))
     }
@@ -131,7 +177,8 @@ test_that("catalog metadata survives inspection, serialization and reconstructio
     expect_identical(metadata$notes, s$notes)
     expect_identical(summary(s)$notes, s$notes)
     expect_s3_class(utils::toBibtex(s), "Bibtex")
-    edited <- s; names(edited$intervals)[1] <- "Local category"
+    edited <- s
+    names(edited$intervals)[1] <- "Local category"
     expect_false(edited$verified)
     expect_identical(edited$derived_from$id, s$id)
     expect_identical(get_age_scheme(s$id), s)
@@ -143,8 +190,17 @@ test_that("catalog metadata survives inspection, serialization and reconstructio
 })
 
 test_that("lookup accepts only current exact identifiers", {
-  for (id in list("missing", "ILI", "legacy_ili", "CDC_ILINET_2025", NA_character_,
-                   character(), c("cdc_ilinet_2025", "agecraft_covid_v1"), 1, NULL)) {
+  for (id in list(
+    "missing",
+    "ILI",
+    "legacy_ili",
+    "CDC_ILINET_2025",
+    NA_character_,
+    character(),
+    c("cdc_ilinet_2025", "agecraft_covid_v1"),
+    1,
+    NULL
+  )) {
     expect_error(get_age_scheme(id), "Unknown scheme id")
   }
   # No obsolete datasets or migration utility are shipped.
@@ -158,27 +214,35 @@ test_that("new source boundaries and limitations remain explicit", {
   epa <- get_age_scheme("epa_childhood_exposure_2005")
   expect_identical(epa$domain, c(0, 252))
   expect_true(epa$complete)
-  expect_warning(out <- categorize_age(age(c(251.999, 252), unit = "month"), by = epa),
-                 "no matching category")
+  expect_warning(
+    out <- categorize_age(age(c(251.999, 252), unit = "month"), by = epa),
+    "no matching category"
+  )
   expect_identical(as.integer(out), c(10L, NA_integer_))
-  expect_warning(out <- classify_age_scheme(age(252, unit = "month"), epa),
-                 "no matching category")
+  expect_warning(out <- classify_age_scheme(age(252, unit = "month"), epa), "no matching category")
   expect_identical(out$status, "unmatched")
   dri <- get_age_scheme("national_academies_dri_2019")
-  expect_identical(as.integer(categorize_age(
-    age(c(5.999, 6, 11.999, 12, 851.999, 852), unit = "month"), by = dri)),
-    c(1L, 2L, 2L, 3L, 9L, 10L))
+  expect_identical(
+    as.integer(categorize_age(
+      age(c(5.999, 6, 11.999, 12, 851.999, 852), unit = "month"),
+      by = dri
+    )),
+    c(1L, 2L, 2L, 3L, 9L, 10L)
+  )
   expect_match(dri$notes, "two six-month periods", fixed = TRUE)
   diaz <- get_age_scheme("diaz_health_data_2021")
   expect_length(interval_definitions(diaz), 24)
-  expect_identical(as.integer(categorize_age(
-    age(c(6.999, 7, 27.999, 28, 364.999, 365, 36500), unit = "day"), by = diaz)),
-    c(1L, 2L, 2L, 3L, 3L, 4L, 24L))
+  expect_identical(
+    as.integer(categorize_age(
+      age(c(6.999, 7, 27.999, 28, 364.999, 365, 36500), unit = "day"),
+      by = diaz
+    )),
+    c(1L, 2L, 2L, 3L, 3L, 4L, 24L)
+  )
   expect_match(diaz$notes, "not an adopted WHO", fixed = TRUE)
   expect_match(diaz$notes, "365-day year approximation", fixed = TRUE)
   who <- get_age_scheme("who_world_standard_2001")
   expect_length(interval_definitions(who), 21)
-  expect_identical(as.integer(categorize_age(age(c(85, 90, 95, 100)), by = who)),
-                   18:21)
+  expect_identical(as.integer(categorize_age(age(c(85, 90, 95, 100)), by = who)), 18:21)
   expect_match(who$notes, "weights are not included", fixed = TRUE)
 })

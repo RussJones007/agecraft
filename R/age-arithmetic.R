@@ -13,7 +13,9 @@ vec_arith.agecraft_age.default <- function(op, x, y, ...) {
 #' @noRd
 #' @export
 vec_arith.agecraft_age.agecraft_age <- function(op, x, y, ...) {
-  if (op != "+") vctrs::stop_incompatible_op(op, x, y)
+  if (op != "+") {
+    vctrs::stop_incompatible_op(op, x, y)
+  }
   y <- as_age(y, unit = attr(x, "unit"))
   new_age(vctrs::vec_arith_base(op, x, y), attr(x, "unit"))
 }
@@ -33,7 +35,9 @@ vec_arith.agecraft_age.numeric <- function(op, x, y, ...) {
 #' @noRd
 #' @exportS3Method vctrs::vec_arith.numeric
 vec_arith.numeric.agecraft_age <- function(op, x, y, ...) {
-  if (op != "+") vctrs::stop_incompatible_op(op, x, y)
+  if (op != "+") {
+    vctrs::stop_incompatible_op(op, x, y)
+  }
   vec_arith.agecraft_age.numeric(op, y, x, ...)
 }
 

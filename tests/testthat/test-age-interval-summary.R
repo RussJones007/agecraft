@@ -1,10 +1,12 @@
 test_that("interval summaries distinguish internal coverage from intended domains", {
-  cases <- list(adjacent = list(c(0, 5), c(5, 10), FALSE, FALSE),
-                gaps = list(c(5, 15), c(10, 20), FALSE, TRUE),
-                overlap = list(c(0, 4), c(5, 10), TRUE, FALSE),
-                nested = list(c(0, 2), c(10, 4), TRUE, FALSE),
-                duplicate = list(c(0, 0), c(5, 5), TRUE, FALSE),
-                fractional = list(c(0, .5), c(.25, Inf), FALSE, TRUE))
+  cases <- list(
+    adjacent = list(c(0, 5), c(5, 10), FALSE, FALSE),
+    gaps = list(c(5, 15), c(10, 20), FALSE, TRUE),
+    overlap = list(c(0, 4), c(5, 10), TRUE, FALSE),
+    nested = list(c(0, 2), c(10, 4), TRUE, FALSE),
+    duplicate = list(c(0, 0), c(5, 5), TRUE, FALSE),
+    fractional = list(c(0, .5), c(.25, Inf), FALSE, TRUE)
+  )
   for (case in cases) {
     g <- age_interval(case[[1]], case[[2]], unit = "year")
     names(g) <- paste0("Band", seq_along(g))

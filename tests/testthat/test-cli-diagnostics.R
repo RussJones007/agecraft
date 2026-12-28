@@ -34,8 +34,7 @@ test_that("classification retains condition metadata and actionable indices", {
 })
 
 test_that("successful operations are quiet with ASCII and no colour", {
-  old <- options(cli.unicode = FALSE, cli.num_colors = 1L,
-                 agecraft.classify.unmatched = "warn")
+  old <- options(cli.unicode = FALSE, cli.num_colors = 1L, agecraft.classify.unmatched = "warn")
   on.exit(options(old), add = TRUE)
   expect_silent(age(c(0, 2, NA)))
   expect_silent(groups <- age_interval(by = c(0, 5), unit = "year"))

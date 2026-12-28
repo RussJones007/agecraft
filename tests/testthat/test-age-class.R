@@ -28,16 +28,17 @@ test_that("character coercion follows age display and preserves missingness", {
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
     x <- age(c(child = 2.75, infant = 0.5, missing = NA, nan = NaN), unit = unit)
     original <- x
-    expect_identical(as.character(x),
-                     c(child = "2", infant = "0", missing = NA_character_,
-                       nan = NA_character_))
-    expect_identical(as.character(x, fractional = TRUE),
-                     c(child = "2.75", infant = "0.50", missing = NA_character_,
-                       nan = NA_character_))
+    expect_identical(
+      as.character(x),
+      c(child = "2", infant = "0", missing = NA_character_, nan = NA_character_)
+    )
+    expect_identical(
+      as.character(x, fractional = TRUE),
+      c(child = "2.75", infant = "0.50", missing = NA_character_, nan = NA_character_)
+    )
     expect_identical(x, original)
     expect_identical(as.character(age(numeric(), unit = unit)), character())
-    expect_identical(as.character(age(c(NA, NaN), unit = unit)),
-                     rep(NA_character_, 2))
+    expect_identical(as.character(age(c(NA, NaN), unit = unit)), rep(NA_character_, 2))
   }
   expect_identical(as.character(age(c(0, 1, 12))), c("0", "1", "12"))
   expect_identical(as.character(age(2), nsmall = 2), "2.00")
@@ -106,13 +107,18 @@ test_that("classification uses fractional age values and explicit units", {
   expect_true(is.ordered(categorize_age(x, by = groups)))
   expect_identical(names(age_classify_internal(ages = x, by = groups, output = "interval")), expected)
   expect_identical(attr(categorize_age(x, by = groups), "units"), "year")
-  expect_identical(as.character(categorize_age(age(c(0.2, 0.6)), by = c(0, 0.5, 1))),
-                   c("[0, 0.5)", "[0.5, 1)"))
+  expect_identical(
+    as.character(categorize_age(age(c(0.2, 0.6)), by = c(0, 0.5, 1))),
+    c("[0, 0.5)", "[0.5, 1)")
+  )
   weeks <- age_interval(c(0, 1), c(1, 2), unit = "week")
   days <- age(c(3.5, 7, 14), unit = "day")
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
   expect_identical(as.character(categorize_age(days, by = weeks)), c("0", "1", NA))
-  expect_identical(as.character(age_group(x = days, by = weeks, convert_units = "group_to_age")), c("0", "1", NA))
+  expect_identical(
+    as.character(age_group(x = days, by = weeks, convert_units = "group_to_age")),
+    c("0", "1", NA)
+  )
   expect_error(age_group(x = days, by = weeks, convert_units = "none"), "not compatible")
   expect_error(categorize_age(days, by = groups), "approximate")
   expect_identical(as.character(age_group(x = days, by = groups, allow_approx = TRUE)), rep("Neonate", 3))
@@ -130,8 +136,7 @@ test_that("age display puts units in headers and leaves values numeric", {
     invisible(capture.output(result <- withVisible(print(x))))
     expect_identical(result$visible, FALSE)
     expect_identical(format(age(numeric(), unit = unit)), character())
-    expect_output(print(age(numeric(), unit = unit)),
-                  paste0("<age \\(", unit, "\\) ?\\[0\\]>"))
+    expect_output(print(age(numeric(), unit = unit)), paste0("<age \\(", unit, "\\) ?\\[0\\]>"))
     expect_identical(format(age(NA_real_, unit = unit)), NA_character_)
     expect_identical(as.numeric(x), c(10.75, 5.25, NA_real_))
     expect_identical(attr(x, "unit"), unit)

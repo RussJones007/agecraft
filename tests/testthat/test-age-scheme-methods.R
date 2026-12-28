@@ -1,9 +1,18 @@
 test_that("scheme inspection preserves provenance and interval coordinates", {
   g <- age_interval(c(0, 5.25), c(5, Inf), unit = "year")
   names(g) <- c("Young", "Older")
-  s <- age_scheme(warn_overlap = FALSE, warn_incomplete = FALSE, g, "test", "Example", domain = c(0, Inf),
-                  source = "Example source", reference = "Example citation",
-                  version = "2026", verified = TRUE)
+  s <- age_scheme(
+    warn_overlap = FALSE,
+    warn_incomplete = FALSE,
+    g,
+    "test",
+    "Example",
+    domain = c(0, Inf),
+    source = "Example source",
+    reference = "Example citation",
+    version = "2026",
+    verified = TRUE
+  )
   expect_output(print(s), "age_scheme: test")
   expect_identical(print(s), s)
   info <- summary(s)
@@ -56,8 +65,7 @@ test_that("scheme summaries describe built-in groups without dumping fields", {
   expect_match(text, "CDC ILINet Age Groups", fixed = TRUE)
   expect_match(text, "5 age groups, measured in years", fixed = TRUE)
   expect_match(text, paste(names(s$intervals), collapse = " | "), fixed = TRUE)
-  expect_match(text, "Covers all ages from birth onward, with no gaps or overlaps.",
-               fixed = TRUE)
+  expect_match(text, "Covers all ages from birth onward, with no gaps or overlaps.", fixed = TRUE)
   expect_match(text, "Source verification: Verified", fixed = TRUE)
   expect_false(grepl("domain_inferred:|<iv|allow_overlap:", text))
   expect_identical(info$group_labels, names(s$intervals))
@@ -80,10 +88,8 @@ test_that("summary coverage prose distinguishes limited domains, gaps and overla
 
   g <- age_interval(c(18, 25), c(40, 65), unit = "year")
   names(g) <- c("First", "Second")
-  s <- age_scheme(g, "overlap", "Overlap", allow_overlap = TRUE,
-                  domain = c(18, 65), warn_overlap = FALSE)
+  s <- age_scheme(g, "overlap", "Overlap", allow_overlap = TRUE, domain = c(18, 65), warn_overlap = FALSE)
   text <- paste(capture.output(print(summary(s))), collapse = "\n")
-  expect_match(text, "Covers the age domain [18, 65) years, with no gaps; groups overlap.",
-               fixed = TRUE)
+  expect_match(text, "Covers the age domain [18, 65) years, with no gaps; groups overlap.", fixed = TRUE)
   expect_false(grepl("domain is inferred", text, fixed = TRUE))
 })

@@ -16,10 +16,13 @@ test_that("regular grouping reaches the compiled path with the shared boundaries
 })
 
 test_that("mixed schemes map their saved day intervals without conversion", {
-  bands <- data.frame(start = c(0, 7, 1), end = c(7, 1, Inf),
-                      start_unit = c("day", "day", "month"),
-                      end_unit = c("day", "month", "month"),
-                      label = c("early", "later", "older"))
+  bands <- data.frame(
+    start = c(0, 7, 1),
+    end = c(7, 1, Inf),
+    start_unit = c("day", "day", "month"),
+    end_unit = c("day", "month", "month"),
+    label = c("early", "later", "older")
+  )
   initial <- mixed_age_scheme(bands, "integration", "Integration bands")
   rules <- initial$conversion_rules
   rules$factors[c("month", "year")] <- c(30, 360)
@@ -31,21 +34,29 @@ test_that("mixed schemes map their saved day intervals without conversion", {
   expect_identical(mapped$source, interval_definitions(saved))
   expect_identical(mapped$mapping$status, c("unique", "unique"))
   expect_identical(mapped$mapping$source_indices, list(1:2, 3L))
-  expect_identical(map_age_intervals(target, saved)$mapping$status,
-                   c("not_derivable", "not_derivable", "unique"))
-  expect_identical(as.integer(categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved)),
-                   c(1L, 2L, 3L, NA_integer_))
-  expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = saved)),
-                   c(1L, 3L, NA_integer_))
-  expect_warning(dated <- categorize_age_from_dates(as.Date("2024-01-01"),
-                                            as.Date("2024-01-01") + c(0, 7, 30, NA), saved),
-                 class = "agecraft_warning_missing_dates")
-  expect_identical(dated,
-                   categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved))
-  expect_error(map_age_intervals(saved, age_interval(by = c(0, 1, Inf), unit = "month")),
-               "incompatible units", class = "agecraft_error")
-  expect_error(map_age_intervals(saved, target, unit = "month"),
-               class = "agecraft_error_unit_conversion")
+  expect_identical(
+    map_age_intervals(target, saved)$mapping$status,
+    c("not_derivable", "not_derivable", "unique")
+  )
+  expect_identical(
+    as.integer(categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved)),
+    c(1L, 2L, 3L, NA_integer_)
+  )
+  expect_identical(
+    as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = saved)),
+    c(1L, 3L, NA_integer_)
+  )
+  expect_warning(
+    dated <- categorize_age_from_dates(as.Date("2024-01-01"), as.Date("2024-01-01") + c(0, 7, 30, NA), saved),
+    class = "agecraft_warning_missing_dates"
+  )
+  expect_identical(dated, categorize_age(age(c(0, 7, 30, NA), unit = "day"), by = saved))
+  expect_error(
+    map_age_intervals(saved, age_interval(by = c(0, 1, Inf), unit = "month")),
+    "incompatible units",
+    class = "agecraft_error"
+  )
+  expect_error(map_age_intervals(saved, target, unit = "month"), class = "agecraft_error_unit_conversion")
   ordinary <- age_scheme(interval_definitions(saved), "ordinary", "Ordinary days")
   expect_error(categorize_age(age(1, unit = "month"), by = ordinary), "approximate")
   corrupt <- unclass(saved)
@@ -55,19 +66,21 @@ test_that("mixed schemes map their saved day intervals without conversion", {
 })
 
 test_that("mapping does not assert compatibility of mixed duration policies", {
-  bands <- data.frame(start = c(0, 30), end = c(30, Inf),
-                      start_unit = c("day", "day"), end_unit = c("day", "day"),
-                      label = c("under30", "30plus"))
+  bands <- data.frame(
+    start = c(0, 30),
+    end = c(30, Inf),
+    start_unit = c("day", "day"),
+    end_unit = c("day", "day"),
+    label = c("under30", "30plus")
+  )
   first <- mixed_age_scheme(bands, "first", "First policy")
   rules <- first$conversion_rules
   rules$factors[c("month", "year")] <- c(30, 360)
   rules$provider <- "Alternative policy"
   second <- mixed_age_scheme(bands, "second", "Second policy", rules)
   expect_false(identical(first$conversion_rules, second$conversion_rules))
-  expect_identical(map_age_intervals(first, second)$mapping$source_indices,
-                   list(1L, 2L))
-  expect_identical(map_age_intervals(first, second)$mapping$status,
-                   c("unique", "unique"))
+  expect_identical(map_age_intervals(first, second)$mapping$source_indices, list(1L, 2L))
+  expect_identical(map_age_intervals(first, second)$mapping$status, c("unique", "unique"))
 })
 
 test_that("catalog mapping retains the explicit cut-point and aggregation contract", {
@@ -83,17 +96,29 @@ test_that("catalog mapping retains the explicit cut-point and aggregation contra
 
 test_that("shared RDS registries retain mixed rules, metadata and endpoint tables", {
   exercise <- function() {
-    bands <- data.frame(start = c(0, 7, 1), end = c(7, 1, Inf),
-      start_unit = c("day", "day", "month"), end_unit = c("day", "month", "month"),
-      label = c("early", "later", "older"))
+    bands <- data.frame(
+      start = c(0, 7, 1),
+      end = c(7, 1, Inf),
+      start_unit = c("day", "day", "month"),
+      end_unit = c("day", "month", "month"),
+      label = c("early", "later", "older")
+    )
     initial <- mixed_age_scheme(bands, "shared_mixed", "Shared duration bands")
     rules <- initial$conversion_rules
     rules$factors[c("month", "year")] <- c(30, 360)
     rules$provider <- "Explicit integration example"
-    mixed <- mixed_age_scheme(bands, "shared_mixed", "Shared duration bands", rules,
-      provenance = "Example County, USA", source = "Example reporting specification",
-      reference = "https://example.org/age-bands", version = "1",
-      publication_date = "2026-12", verified = TRUE)
+    mixed <- mixed_age_scheme(
+      bands,
+      "shared_mixed",
+      "Shared duration bands",
+      rules,
+      provenance = "Example County, USA",
+      source = "Example reporting specification",
+      reference = "https://example.org/age-bands",
+      version = "1",
+      publication_date = "2026-12",
+      verified = TRUE
+    )
     file <- tempfile(fileext = ".rds")
     on.exit(unlink(file), add = TRUE)
     previous <- options(agecraft.schemes_file = file)
@@ -108,8 +133,10 @@ test_that("shared RDS registries retain mixed rules, metadata and endpoint table
     expect_identical(catalog$publication_date, "2026-12")
     expect_true(catalog$verified)
     expect_identical(as.integer(categorize_age(age(c(0, 7, 30), unit = "day"), by = loaded)), 1:3)
-    expect_identical(as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = loaded)),
-                     c(1L, 3L, NA_integer_))
+    expect_identical(
+      as.integer(categorize_age(age(c(0, 1, NA), unit = "month"), by = loaded)),
+      c(1L, 3L, NA_integer_)
+    )
     endpoints <- as.data.frame(interval_definitions(loaded))
     expect_identical(endpoints$start, c(0, 7, 30))
     expect_identical(endpoints$end, c(7, 30, Inf))

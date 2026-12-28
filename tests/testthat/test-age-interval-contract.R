@@ -58,8 +58,14 @@ test_that("full type includes units and documented plus spelling parses", {
 })
 
 test_that("character parsing retains complete large numeric boundaries", {
-  labels <- c("12345678+", "12345678-12345679", "12345678",
-              "<12345678", "00012345678 through 00012345679", NA)
+  labels <- c(
+    "12345678+",
+    "12345678-12345679",
+    "12345678",
+    "<12345678",
+    "00012345678 through 00012345679",
+    NA
+  )
   x <- as_age_interval(labels, unit = "second")
   expect_identical(ivs::iv_start(x), c(rep(12345678, 3), 0, 12345678, NA))
   expect_identical(ivs::iv_end(x), c(Inf, 12345680, 12345679, 12345678, 12345680, NA))
@@ -75,8 +81,12 @@ test_that("character bounds cannot silently round or overflow double precision",
   x <- as_age_interval("9007199254740991")
   expect_identical(ivs::iv_start(x), 2^53 - 1)
   expect_identical(ivs::iv_end(x), 2^53)
-  for (label in c("9007199254740992+", "0-9007199254740993",
-                  "<9007199254740992", paste0("1", strrep("0", 400), "+"))) {
+  for (label in c(
+    "9007199254740992+",
+    "0-9007199254740993",
+    "<9007199254740992",
+    paste0("1", strrep("0", 400), "+")
+  )) {
     expect_error(as_age_interval(label), class = "agecraft_error_invalid_interval")
   }
 })
@@ -84,10 +94,16 @@ test_that("character bounds cannot silently round or overflow double precision",
 test_that("temporary unit conversions keep fractional boundaries out of age groups", {
   groups <- as_age_interval(c(0, 5, Inf), unit = "year")
   ages <- units::set_units(c(365, 365 * 8), "day")
-  expect_identical(as.character(age_group(x = ages, by = groups, convert_units = "group_to_age", allow_approx = TRUE)), c("0-4", "5+"))
+  expect_identical(
+    as.character(age_group(x = ages, by = groups, convert_units = "group_to_age", allow_approx = TRUE)),
+    c("0-4", "5+")
+  )
   intervals <- as_age_interval(c("0", "8"), unit = "year")
   days <- as_age_interval(c(0, 1000, Inf), unit = "day")
-  expect_identical(as.character(age_group(x = intervals, by = days, allow_approx = TRUE)), c("0-999", "1000+"))
+  expect_identical(
+    as.character(age_group(x = intervals, by = days, allow_approx = TRUE)),
+    c("0-999", "1000+")
+  )
 })
 
 

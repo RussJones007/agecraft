@@ -19,8 +19,7 @@ test_that("default unmatched diagnostics separate domain gaps and missing input"
   g <- diagnostic_groups()
   s <- age_scheme(g, "diagnostics", "Diagnostics", domain = c(0, 30), warn_incomplete = FALSE)
   a <- age(c(5, 12, 17, 25, 30, NA), unit = "year")
-  for (classify in list(function() categorize_age(a, by = s),
-                       function() classify_age_scheme(a, s))) {
+  for (classify in list(function() categorize_age(a, by = s), function() classify_age_scheme(a, s))) {
     w <- capture_unmatched(classify())
     expect_s3_class(w, "agecraft_unmatched_warning")
     expect_identical(unname(w$counts), c(1L, 3L, 0L))
@@ -47,8 +46,10 @@ test_that("diagnostic domains follow unit conversion and date classification", {
     expect_identical(unname(w$counts), c(1L, 2L, 0L))
   }
   birth <- as.Date("2020-01-01")
-  expect_warning(w <- capture_unmatched(categorize_age_from_dates(birth, birth + c(5, 17, 30, NA), s)),
-                 class = "agecraft_warning_missing_dates")
+  expect_warning(
+    w <- capture_unmatched(categorize_age_from_dates(birth, birth + c(5, 17, 30, NA), s)),
+    class = "agecraft_warning_missing_dates"
+  )
   expect_identical(unname(w$counts), c(1L, 2L, 0L))
 })
 

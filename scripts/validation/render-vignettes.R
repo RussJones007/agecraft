@@ -12,16 +12,24 @@ rows <- lapply(inputs, function(input) {
   name <- basename(input)
   work <- file.path(output, tools::file_path_sans_ext(name))
   dir.create(work, showWarnings = FALSE)
-  stopifnot(all(file.copy(c(input, file.path(root, "vignettes",
-    c("vignette.css", "age_background_v2.bib"))), work, overwrite = TRUE)))
+  stopifnot(all(file.copy(
+    c(input, file.path(root, "vignettes", c("vignette.css", "age_background_v2.bib"))),
+    work,
+    overwrite = TRUE
+  )))
   cat("Rendering", name, "\n")
-  result <- callr::r(function(input, lib) {
-    .libPaths(c(lib, .libPaths()))
-    knitr::opts_chunk$set(error = FALSE, cache = FALSE)
-    rmarkdown::render(input, quiet = TRUE, envir = new.env(parent = globalenv()),
-                      clean = TRUE)
-  }, args = list(input = file.path(work, name), lib = lib))
-  data.frame(vignette = name, output = result,
-             status = "passed: fresh R process, cache disabled, unexpected errors stop")
+  result <- callr::r(
+    function(input, lib) {
+      .libPaths(c(lib, .libPaths()))
+      knitr::opts_chunk$set(error = FALSE, cache = FALSE)
+      rmarkdown::render(input, quiet = TRUE, envir = new.env(parent = globalenv()), clean = TRUE)
+    },
+    args = list(input = file.path(work, name), lib = lib)
+  )
+  data.frame(
+    vignette = name,
+    output = result,
+    status = "passed: fresh R process, cache disabled, unexpected errors stop"
+  )
 })
 write.csv(do.call(rbind, rows), file.path(output, "render-results.csv"), row.names = FALSE)

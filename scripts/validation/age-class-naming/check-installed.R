@@ -7,21 +7,37 @@ g <- age_interval(b$start, b$end, unit = attr(old$intervals, "unit"))
 names(g) <- attr(old$intervals, "group_names")
 s <- age_scheme(intervals = g, id = "naming_baseline", name = "Naming baseline")
 x <- categorize_age(old$ages, by = s)
-stopifnot(identical(as.character(x), old$labels), identical(as.integer(x), old$codes),
-          identical(class(x), c("age_category", "ordered", "factor")),
-          identical(category_intervals(x), g), identical(scheme_intervals(s), g),
-          !inherits(g, "age_group"), inherits(g, "ivs_iv"),
-          identical(as_age_interval(g), g),
-          identical(as_age_interval(ivs::iv(0, 5)), age_interval(0, 5)),
-          identical(vctrs::vec_c(g, g), c(g, g)),
-          identical(ivs::iv_start(g[c(3, 1)]), c(18, 0)),
-          inherits(compare_age_intervals(g, g, operation = "union"), "age_interval"))
+stopifnot(
+  identical(as.character(x), old$labels),
+  identical(as.integer(x), old$codes),
+  identical(class(x), c("age_category", "ordered", "factor")),
+  identical(category_intervals(x), g),
+  identical(scheme_intervals(s), g),
+  !inherits(g, "age_group"),
+  inherits(g, "ivs_iv"),
+  identical(as_age_interval(g), g),
+  identical(as_age_interval(ivs::iv(0, 5)), age_interval(0, 5)),
+  identical(vctrs::vec_c(g, g), c(g, g)),
+  identical(ivs::iv_start(g[c(3, 1)]), c(18, 0)),
+  inherits(compare_age_intervals(g, g, operation = "union"), "age_interval")
+)
 stopifnot(length(age_schemes()) == 14L)
 for (id in names(age_schemes())) {
   stopifnot(is_age_interval(scheme_intervals(get_age_scheme(id))))
 }
 exports <- getNamespaceExports("agecraft")
-stopifnot(!any(c("age_group", "as.age_group", "is.age_group", "category_groups",
-                "scheme_groups", "compare_age_groups") %in% exports))
+stopifnot(
+  !any(
+    c(
+      "age_group",
+      "as.age_group",
+      "is.age_group",
+      "category_groups",
+      "scheme_groups",
+      "compare_age_groups"
+    ) %in%
+      exports
+  )
+)
 writeLines(sort(exports), "scripts/validation/age-class-naming/phase1-exports.txt")
 cat("Installed phase-one dispatch, baseline parity, all registry schemes and exports passed.\n")

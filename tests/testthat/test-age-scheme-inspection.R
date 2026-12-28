@@ -5,9 +5,13 @@ inspection_scheme <- function(...) {
 }
 
 test_that("summary keeps metadata accessible and prints provenance", {
-  s <- inspection_scheme(source = "Reporting handbook", version = "Edition A",
-                         reference = "https://example.org/guide",
-                         provenance = "Example Agency", verified = TRUE)
+  s <- inspection_scheme(
+    source = "Reporting handbook",
+    version = "Edition A",
+    reference = "https://example.org/guide",
+    provenance = "Example Agency",
+    verified = TRUE
+  )
   info <- summary(s)
   expect_s3_class(info, "agecraft_summary_scheme")
   for (field in setdiff(names(s), c("intervals", "domain"))) {
@@ -28,19 +32,29 @@ test_that("summary keeps metadata accessible and prints provenance", {
 })
 
 test_that("standard BibTeX dispatch exports recorded scheme metadata", {
-  s <- inspection_scheme(source = "Reporting handbook", version = "Edition A",
-                         reference = "https://example.org/guide",
-                         provenance = "Example Agency", verified = TRUE,
-                         purpose = "Reporting", notes = "Use completed years")
+  s <- inspection_scheme(
+    source = "Reporting handbook",
+    version = "Edition A",
+    reference = "https://example.org/guide",
+    provenance = "Example Agency",
+    verified = TRUE,
+    purpose = "Reporting",
+    notes = "Use completed years"
+  )
   before <- serialize(s, NULL)
   bib <- utils::toBibtex(s)
   expect_s3_class(bib, "Bibtex")
   text <- paste(bib, collapse = "\n")
-  for (part in c("@Misc{example,", "title = {Example age bands}",
-                 "Example Agency: Reporting handbook", "Version: Edition A",
-                 "url = {https://example.org/guide}",
-                 "Source verification claimed: TRUE", "purpose: Reporting",
-                 "notes: Use completed years")) {
+  for (part in c(
+    "@Misc{example,",
+    "title = {Example age bands}",
+    "Example Agency: Reporting handbook",
+    "Version: Edition A",
+    "url = {https://example.org/guide}",
+    "Source verification claimed: TRUE",
+    "purpose: Reporting",
+    "notes: Use completed years"
+  )) {
     expect_true(grepl(part, text, fixed = TRUE), info = part)
   }
   expect_false(grepl("year =", text, fixed = TRUE))
@@ -57,8 +71,7 @@ test_that("BibTeX handles missing metadata and non-URL references honestly", {
     expect_match(text, "Source verification claimed: FALSE", fixed = TRUE)
     expect_false(grepl("url =", text, fixed = TRUE))
     expect_false(grepl("year =", text, fixed = TRUE))
-    expect_match(text, paste0("Reference: ", reference %||% "unknown"),
-                 fixed = TRUE)
+    expect_match(text, paste0("Reference: ", reference %||% "unknown"), fixed = TRUE)
   }
   for (id in names(list_age_schemes())) {
     expect_s3_class(utils::toBibtex(get_age_scheme(id)), "Bibtex")
@@ -66,16 +79,25 @@ test_that("BibTeX handles missing metadata and non-URL references honestly", {
 })
 
 test_that("BibTeX distinguishes derivatives and supports older schemes", {
-  s <- inspection_scheme(source = "Original handbook", version = "Release B",
-                         reference = "Original reference", verified = TRUE)
+  s <- inspection_scheme(
+    source = "Original handbook",
+    version = "Release B",
+    reference = "Original reference",
+    verified = TRUE
+  )
   s$name <- "Local age bands"
   s$intervals <- rev(s$intervals)
   text <- paste(utils::toBibtex(s), collapse = "\n")
-  for (part in c("@Misc{example_derived,", "title = {Local age bands}",
-                 "Version: unknown", "Source verification claimed: FALSE",
-                 "Adapted from scheme: example", "Ancestor version: Release B",
-                 "Ancestor source: Original handbook",
-                 "Ancestor reference: Original reference")) {
+  for (part in c(
+    "@Misc{example_derived,",
+    "title = {Local age bands}",
+    "Version: unknown",
+    "Source verification claimed: FALSE",
+    "Adapted from scheme: example",
+    "Ancestor version: Release B",
+    "Ancestor source: Original handbook",
+    "Ancestor reference: Original reference"
+  )) {
     expect_match(text, part, fixed = TRUE)
   }
   old <- unclass(inspection_scheme())
