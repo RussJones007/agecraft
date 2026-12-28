@@ -3,92 +3,9 @@
 # Functions for calculating and categorizing  ages.
 
 # ==== Function calculate_age ======
-#' Calculate ages and classify age values
-#' @aliases calc_age age_cat age.cat
-#'
-#' @description
-#' `calculate_age()` measures age between birth and reference dates, retaining
-#' fractional precision and an explicit unit by default. `categorize_age()`
-#' assigns existing age values to ordered categories.
-#' Date vectors use equal lengths or scalar recycling. Reversed date pairs
-#' produce missing ages and warn by default.
-#'
-#' @details
-#'   Reversed and missing date pairs produce missing ages and warn by default.
-#'   `agecraft.end_before_start` and `agecraft.missing_dates` can independently
-#'   require an error instead. For classification, present unmatched ages warn
-#'   by default under `agecraft.classify.unmatched`; missing ages are excluded
-#'   from its count. See [agecraft_options] for defaults, accepted values,
-#'   diagnostic counts, and restoring session settings. Multiple-match
-#'   resolution is available through [age_group()] with `multiple`.
-#'
-#'   For compatibility, plain numeric negative or infinite inputs to
-#'   `categorize_age()` are unmatched rather than rejected as invalid ages.
-#'   Construct an [age()] vector to validate values first. The newer
-#'   [classify_age_scheme()] interface rejects present negative/nonfinite inputs.
-#'
-#'   By default the result is an [age()] vector retaining fractional precision
-#'   while displaying completed whole units. Use `as.numeric()` to extract its
-#'   fractional values or `as.integer()` for completed units. Explicit conversion
-#'   with [as_age()] guards approximate conversions involving months and years.
-#'   Request output = "units" for the previous completed-unit return format, or
-#'   output = "numeric" for completed ages as plain numbers.
-#'
-#'   Fractional years are completed birthdays plus the fraction of civil (i.e. calendar) days
-#'   between the previous and next birthdays. Fractional months use calendar
-#'   month anniversaries, rolling back to the final day of shorter months.
-#'   Both anniversaries are anchored to the original start date.
-#'   For POSIXct inputs, calendar calculations use the start time zone and ignore
-#'   time of day; smaller units measure elapsed time, so a daylight-saving day
-#'   may be 23 or 25 hours. Days use 24 hours and weeks use seven such days.
-#'   Missing pairs return NA; empty recyclable inputs return zero-length vectors.
-#'   calc_age() retains its legacy completed-unit units output.
-#'
-#' @section Deprecated compatibility functions:
-#' `calc_age(start, end, unit)` remains exported for older code and emits a
-#' deprecation message once per session. Replace it with
-#' `calculate_age(start, end, unit, output = "units")` to retain completed-age
-#' units output. The default `calculate_age()` output retains fractional ages.
-#'
-#' `age_cat()` remains exported and warns once per session. Replace it with
-#' [age_group()] with interval definitions constructed by [age_interval()].
-#' Its existing arguments and factor output are retained.
-#'
-#' `age.cat()` remains exported with its legacy arguments `.ages`, `.lower`,
-#' `.upper`, `.by`, `.sep`, and `.above.char`. It emits a deprecation message
-#' once per session. Use [age_group()] with [age_interval()] definitions instead.
-#' Matching and default factor output are retained.
-#'
-#' @param start A Date or POSIXct vector, such as birth dates.
-#' @param end A Date or POSIXct end time, defaulting to [lubridate::now()].
-#'   When start is Date, end is converted using as.Date(); when start is POSIXct,
-#'   end must also be POSIXct.
-#' @param unit  A character string of the age unit to use like: year (default), month, week, day, hour, minute, or
-#'   second.
-#' @param leap_day A character string specifying the yearly anniversary of a
-#'   February 29 birth in non-leap years. Use `"mar1"` (the default) for March 1
-#'   or `"feb28"` for February 28. Applies to completed and fractional years.
-#'
-#' @param output "age" (default) retains fractions in an age vector;
-#'   "numeric" returns completed ages as doubles; "units" returns completed
-#'   ages with units.
-#' @return For calculate_age(), an age vector by default. With output = "units",
-#'   a completed-age units vector; with output = "numeric", completed ages as doubles.
-#' @seealso [categorize_age_from_dates()] for direct date classification;
-#'   [age()] for numeric age values; [age_scheme()] for reusable definitions;
-#'   [list_age_schemes()] for documented reporting classifications.
+#' @rdname age
+#' @order 2
 #' @export
-#' @examples
-#' birth_days <- as.Date(c("2000-01-01", "2020-02-29", "2024-07-01"))
-#' reference <- as.Date("2025-02-28")
-#' data.frame(birth_date = birth_days, reference_date = reference)
-#' age_vec <- calculate_age(start = birth_days, end = reference, unit = "year")
-#' age_vec
-#' as.numeric(age_vec) # Stored fractions, beyond the completed-unit display.
-#'
-#' # This function also supports completed-age output formats.
-#' calculate_age(birth_days, reference, unit = "year", output = "numeric")
-#' calculate_age(birth_days, reference, unit = "year", output = "units")
 calculate_age <- function(start,
                           end = lubridate::now(),
                           unit = c("year", "day", "hour", "minute", "month", "second", "week"),

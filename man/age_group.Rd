@@ -3,6 +3,8 @@
 \name{age_group}
 \alias{age_group}
 \alias{categorize_age}
+\alias{age_cat}
+\alias{age.cat}
 \alias{is_age_group}
 \title{Construct age-group assignments from ages, dates, or category labels}
 \usage{
@@ -102,6 +104,25 @@ reclassify, or explicitly extract labels with \code{as.character()} to construct
 assignments from known labels. Logical values, POSIXlt inputs, and tables
 are not accepted. Convert POSIXlt values explicitly to POSIXct first.
 }
+\section{Deprecated compatibility functions}{
+
+\code{age_cat()} remains exported and warns once per session. Replace it with
+\code{\link[=age_group]{age_group()}} with interval definitions constructed by \code{\link[=age_interval]{age_interval()}}.
+Its existing arguments and factor output are retained.
+
+\code{age.cat()} remains exported with its legacy arguments \code{.ages}, \code{.lower},
+\code{.upper}, \code{.by}, \code{.sep}, and \code{.above.char}. It emits a deprecation message
+once per session. Use \code{\link[=age_group]{age_group()}} with \code{\link[=age_interval]{age_interval()}} definitions instead.
+Matching and default factor output are retained.
+}
+
+\section{Numeric input compatibility}{
+
+Plain numeric negative or infinite ages are unmatched rather than rejected.
+Construct an \code{\link[=age]{age()}} vector to validate values first.
+\code{\link[=classify_age_scheme]{classify_age_scheme()}} rejects present negative or nonfinite inputs.
+}
+
 \section{Choosing a function}{
 
 Use \code{categorize_age(ages, by)} to classify existing age values with the

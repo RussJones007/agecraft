@@ -1,3 +1,11 @@
+# agecraft 0.1.0.9022 (development version)
+
+* Combine `age()` and `calculate_age()` in one help topic, with a short
+  choosing-a-function section and shared date calculation rules.
+* Keep `as_age()` and `is_age()` on the shared page, move deprecated
+  classification guidance to `age_group()`, and update reference navigation.
+* Documentation only: function behavior and public interfaces are unchanged.
+
 # agecraft 0.1.0.9021 (development version)
 
 * Present scheme summaries with age-group labels, readable coverage statements,

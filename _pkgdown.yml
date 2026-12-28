@@ -15,7 +15,6 @@ reference:
       - agecraft_options
   - title: Calculate and convert ages
     contents:
-      - calculate_age
       - age
       - age_auto_unit
   - title: Define reporting categories
@@ -41,8 +40,8 @@ reference:
       - map_age_intervals
   - title: Use compatibility interfaces
     desc: >
-      Formatting and symbol-checking helpers. See calculate_age() for migration
-      from calc_age(), age_cat(), and age.cat().
+      Formatting and symbol-checking helpers. See age() for migration from
+      calc_age(), and age_group() for age_cat() and age.cat().
     contents:
       - age_interval_to_char
       - valid_age_interval_symbol

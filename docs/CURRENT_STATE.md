@@ -1,3 +1,31 @@
+## Shared age help — 2026-12-27, development version 0.1.0.9022
+
+`age()`, `calculate_age()`, `as_age()` and `is_age()` share the `age`
+help topic, with a short function-choice section and consolidated date rules.
+Deprecated calculation help remains there; deprecated classification guidance
+and aliases now belong to `age_group()`. Reference navigation follows the
+shared topics. This is a documentation-only change; runtime behavior and
+public interfaces are unchanged.
+
+Validation:
+
+- Roxygen regeneration, Rd validation, HTML rendering and examples for both
+  affected topics passed. `git diff --check` passed.
+- `devtools::test()`: 8,856 passing assertions, no failures or test warnings,
+  one skip for unavailable optional `mudnester`.
+- `devtools::check(document = FALSE, manual = FALSE)`: zero errors, zero
+  warnings, seven notes. Examples, installed tests and vignette checks passed.
+  Notes concern `.lintr`, `experiments`, unavailable clock verification and
+  system bus, apparent `age.cat` method, `purrr_eval` registration and compiler
+  flags. PDF manual generation was disabled.
+- `devtools::build(path = "/tmp")` produced
+  `/tmp/agecraft_0.1.0.9022.tar.gz`. `R CMD INSTALL` installed it into the local
+  R 4.5 user library. A fresh R session confirmed version 0.1.0.9022 and that
+  `help("age")` and `help("calculate_age")` resolve to the same installed topic.
+
+Logs: `/tmp/agecraft-9022-tests.log`, `/tmp/agecraft-9022-check.log`,
+`/tmp/agecraft-9022-build.log`, `/tmp/agecraft-9022-install.log`.
+
 ## Readable scheme summaries — 2026-12-27, development version 0.1.0.9021
 
 Scheme summary printing presents ordered group labels, coverage, purpose,

@@ -120,6 +120,20 @@ NULL
 #' definitions. Both functions return an `agecraft_group` ordered factor.
 #' `age_group()` dispatches on `x`. See [agecraft_group] for subsetting, relabeling, and combining assignments.
 #' @name age_group
+#' @aliases age_cat age.cat
+#' @section Deprecated compatibility functions:
+#' `age_cat()` remains exported and warns once per session. Replace it with
+#' [age_group()] with interval definitions constructed by [age_interval()].
+#' Its existing arguments and factor output are retained.
+#'
+#' `age.cat()` remains exported with its legacy arguments `.ages`, `.lower`,
+#' `.upper`, `.by`, `.sep`, and `.above.char`. It emits a deprecation message
+#' once per session. Use [age_group()] with [age_interval()] definitions instead.
+#' Matching and default factor output are retained.
+#' @section Numeric input compatibility:
+#' Plain numeric negative or infinite ages are unmatched rather than rejected.
+#' Construct an [age()] vector to validate values first.
+#' [classify_age_scheme()] rejects present negative or nonfinite inputs.
 #' @section Choosing a function:
 #' Use `categorize_age(ages, by)` to classify existing age values with the
 #' default matching policies. It accepts only `ages` and `by`, errors on

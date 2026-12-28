@@ -145,11 +145,14 @@
 #' age_group(x, by = intervals)
 NULL
 
-#' Create and convert age vectors
+#' Create, calculate, and convert age vectors
+#' @name age
+#' @order 1
 #'
 #' @description
 #' Use `age()` to assign a unit to plain numeric ages or calculate ages from
-#' dates and date-times. Use
+#' dates and date-times. Use `calculate_age()` for date calculations with
+#' a choice of output formats. Use
 #' `as_age()` to convert existing ages to another unit, or to create ages
 #' from numeric values or supported `units` vectors. Use `is_age()` to
 #' check whether an object is an Agecraft age vector.
@@ -167,27 +170,41 @@ NULL
 #'   Compound units such as `year/day`, squared or inverse units,
 #'   dimensionless quantities, and non-time units are rejected, even
 #'   when the input is empty or contains only missing values.
+#' @param start A Date or POSIXct vector of starting dates, such as birth dates.
+#' @param output For `calculate_age()`, `"age"` (default) returns fractional
+#'   ages, `"numeric"` returns completed ages as doubles, and `"units"` returns
+#'   completed ages with units. Completed output discards fractional values.
+#' @param leap_day The yearly anniversary of a February 29 birth in non-leap
+#'   years: `"mar1"` (default) for March 1 or `"feb28"` for February 28.
+#'   Applies to completed and fractional years. For `age()`, pass this in `...`.
 #' @param unit The time unit for the result: `"second"`, `"minute"`,
 #'   `"hour"`, `"day"`, `"week"`, `"month"`, or `"year"`. Common aliases
 #'   are accepted and converted to these names. Numeric input defaults
-#'   to years. Age and `units` input retain their existing unit unless
+#'   to years. `calculate_age()` accepts the listed names and defaults to years.
+#'   Age and `units` input to `as_age()` retain their existing unit unless
 #'   you supply another.
 #' @param allow_approx Whether to permit approximate unit conversion.
 #'   Defaults to `FALSE`. Set to `TRUE` when converting between months
 #'   and years, or between either calendar unit and smaller units such
 #'   as days. These conversions use numerical conversion factors from
 #'   the units package; they do not calculate calendar age from dates.
-#' @param end Reference dates for date input. Defaults to today for Date input
-#'   and the current instant for POSIXct/POSIXlt input. Date-time pairs must
-#'   use compatible types; POSIXlt pairs are converted to POSIXct. Date input
-#'   converts `end` to Date as in [calculate_age()]. Supply `end` only for date
-#'   or date-time input. Numeric ages require a named `unit` argument.
+#' @param end Reference dates for date input. For `age()`, defaults to today
+#'   for Date input and the current instant for POSIXct/POSIXlt input. For
+#'   `calculate_age()`, defaults to [lubridate::now()]. Date input converts
+#'   `end` with `as.Date()`; POSIXct input requires POSIXct end times.
+#'   `age()` also accepts POSIXlt pairs and converts them to POSIXct.
+#'   Supply `end` only for date or date-time input. Numeric ages require
+#'   a named `unit` argument.
 #' @param ... For date methods, `leap_day = "mar1"` (default) or `"feb28"`
 #'   selects the anniversary of February 29 in non-leap years. Other arguments
 #'   must be absent. For `as_age()`, reserved for future extensions.
 #'
 #' @return `age()` and `as_age()` return an `agecraft_age` vector with
-#'   one time unit and fractional age values. `is_age()` returns `TRUE`
+#'   one time unit and fractional age values. `calculate_age()` returns the
+#'   same class by default, completed ages as a double vector with
+#'   `output = "numeric"`, or a completed-age `units` vector with
+#'   `output = "units"`. Date calculations return one element per recycled
+#'   date pair. `is_age()` returns `TRUE`
 #'   if `x` inherits from `agecraft_age`, and `FALSE` otherwise.
 #' @details
 #' `age()` constructs an age from plain numbers or calculates it from dates.
@@ -197,14 +214,43 @@ NULL
 #'
 #' For exact calendar ages, keep the birth and reference dates and use
 #' `age(birth_date, end = reference_date, unit = ...)` or [calculate_age()] in the
-#' unit you need. Years and months use calendar anniversaries; smaller units
-#' measure elapsed time. See [calculate_age()] for time-zone and boundary rules. Numerical unit conversion
+#' unit you need. Numerical unit conversion
 #' cannot generally recover calendar months or years from an existing age.
 #' `allow_approx = TRUE` permits conversion; it does not make it exact or
 #' allow unsupported input units.
 #'
+#' @section Choosing a function:
+#' Use `age(x, unit = ...)` for numeric ages or `age(x, end = ..., unit = ...)`
+#' for dates when you want an age vector. Use `calculate_age(start, end, ...)`
+#' for date calculations when you also need the choice of completed numeric
+#' or `units` output. With the same dates, unit, and leap-day rule,
+#' `age()` and `calculate_age(output = "age")` give the same ages.
+#'
+#' Use `as_age()` to retain or convert existing age or `units` values;
+#' use `is_age()` to identify the age-vector class.
+#' @section Date calculation rules:
+#' Dates use equal lengths or scalar recycling. Missing pairs return missing
+#' ages; empty recyclable inputs return zero-length vectors. Reversed and
+#' missing date pairs warn by default. `agecraft.end_before_start` and
+#' `agecraft.missing_dates` can independently require an error instead;
+#' see [agecraft_options].
+#'
+#' Fractional years are completed birthdays plus the fraction of civil
+#' (calendar) days between the previous and next birthdays. Fractional months
+#' use calendar month anniversaries, rolling back to the final day of shorter
+#' months. Both anniversaries are anchored to the original start date.
+#' For POSIXct inputs, calendar calculations use the start time zone and ignore
+#' time of day. Smaller units measure elapsed time, so a daylight-saving day
+#' may be 23 or 25 hours. Days use 24 hours and weeks use seven such days.
+#' @section Deprecated compatibility function:
+#' `calc_age(start, end, unit)` remains exported and emits a deprecation
+#' message once per session. Replace it with
+#' `calculate_age(start, end, unit, output = "units")` to retain completed-age
+#' units output. The default `calculate_age()` output retains fractional ages.
+#' @aliases calc_age
 #' @seealso [agecraft_age] for the age-vector class and supported operations;
-#'   [calculate_age()] for ages from dates; [categorize_age()] for age groups;
+#'   [categorize_age()] for age groups;
+#'   [categorize_age_from_dates()] for direct date classification;
 #'   [agecraft_options] for date-validation and display defaults.
 #' @export
 #' @examples
@@ -220,6 +266,10 @@ NULL
 #' from_dates <- age(birth, end = reference, unit = "year")
 #' from_dates
 #' as.numeric(from_dates)
+#'
+#' # Choose completed-age output directly from the same dates.
+#' calculate_age(birth, reference, unit = "year", output = "numeric")
+#' calculate_age(birth, reference, unit = "year", output = "units")
 #'
 #' # Convert elapsed-time units.
 #' days <- age(c(7, 14), unit = "day")
