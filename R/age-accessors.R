@@ -1,20 +1,20 @@
+
+# Generic function interval_definitions()
+#
 #' Retrieve age interval definitions
 #'
 #' @description
-#' Inspect existing interval definitions without parsing labels or reclassifying
-#' observations. Use the same accessor for interval vectors, assigned age groups,
-#' and reusable schemes.
+#' Inspects existing interval definitions. This is a generic function that can retrieve/access
+#' interval vectors, assigned age groups, and reusable schemes.
 #'
 #' @param x An `agecraft_interval`, `agecraft_group`, or `agecraft_scheme` object.
 #' @param ... Reserved for methods. The supplied methods require empty dots.
-#' @return An `agecraft_interval` vector. For intervals, the validated input is returned
-#'   unchanged. For groups, one definition per level is returned, including unused
-#'   levels, rather than one interval per observation. For schemes, the validated
-#'   contained definitions are returned. Names, boundaries, units and display
-#'   metadata are retained. Keep the original scheme for its full provenance.
-#' @details All supplied methods validate their input without repair. Numeric,
-#'   character, ordinary factor and measured-age inputs are rejected; construct
-#'   definitions with [age_interval()] or [as_age_interval()] instead.
+#' @return An `agecraft_interval` vector. For intervals, the validated input is returned unchanged. For groups, one
+#'   definition per level is returned, including unused levels, rather than one interval per observation. For schemes,
+#'   the validated contained definitions are returned. Names, boundaries, units and display metadata are retained.
+#'
+#' @details All supplied methods validate their input without repair. Numeric, character, ordinary factor and
+#'   measured-age inputs are rejected; construct definitions with [age_interval()] or [as_age_interval()] instead.
 #' @seealso [agecraft_interval], [agecraft_group], and [agecraft_scheme] for
 #'   definition units and supported operations;
 #'   [agecraft-classes] for the class relationships.
@@ -22,9 +22,11 @@
 #' bands <- age_interval(by = c(0, 5, 18, Inf), unit = "year")
 #' names(bands) <- c("Young", "School age", "Adult")
 #' bands
+#'
 #' assigned <- age_group(age(c(2, 30)), by = bands)
 #' assigned
 #' interval_definitions(assigned) # Includes the unused School age category.
+#'
 #' scheme <- age_scheme(bands, "example", "Example bands")
 #' scheme
 #' interval_definitions(scheme)

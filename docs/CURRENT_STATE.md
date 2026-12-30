@@ -1,3 +1,40 @@
+## Development version 0.1.0.9023 — 2026-12-30
+
+Fix age-column formatting when a data viewer or `dplyr::glimpse()` supplies
+`trim`, retaining default display and stored fractional precision. Include
+regression coverage and clarify age-class and definition-accessor help.
+Public signatures, class representations and calculation policies are unchanged.
+
+Validation:
+
+- Regenerated roxygen help and rendered the three affected topics as text;
+  `git diff --check` passed.
+- `devtools::test()`: 8,866 passing assertions, no failures or warnings,
+  one skip for unavailable optional `mudnester`.
+- `devtools::check(document = FALSE, manual = FALSE)`: zero errors, zero
+  warnings and six notes. Installed tests, examples and vignette rebuilds passed.
+  Notes concern `.lintr`, top-level `air.toml`/`experiments`, clock verification,
+  apparent `age.cat` method, `purrr_eval` registration and compiler flags.
+  Optional suggestions were not required; PDF manual generation was disabled.
+- Built `/tmp/agecraft-9023-check/agecraft_0.1.0.9023.tar.gz` and installed
+  into the local R user library. A fresh session confirmed version 0.1.0.9023,
+  successful data-frame/glimpse formatting and retained fractional values.
+
+Logs: `/tmp/agecraft-9023-tests.log`, `/tmp/agecraft-9023-check.log`,
+`/tmp/agecraft-9023-install.log`.
+
+## Age formatting fix — 2026-12-30
+
+Age formatting now accepts caller-supplied `trim` through `...`, avoiding
+duplicate-argument errors in data viewers and `dplyr::glimpse()`. The default
+remains `trim = TRUE`; stored values, units and public signatures are unchanged.
+Regression coverage includes explicit trim settings, fractional display,
+character coercion, empty input and data-frame/glimpse formatting.
+
+Validation: `devtools::test(filter = "^age-class$")` passed 215 assertions
+with no failures, warnings or skips. Interactive `View()` was not run in this
+headless session. No full package check was run for this targeted fix.
+
 ## Shared age help — 2026-12-27, development version 0.1.0.9022
 
 `age()`, `calculate_age()`, `as_age()` and `is_age()` share the `age`

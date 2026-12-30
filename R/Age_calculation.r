@@ -101,7 +101,7 @@ calc_month <- function(start, end) {
   delta - as.integer(end < anniversary)
 }
 
-# cakc_age is here as some older code referenced it. It may be removed in a future version
+# calc_age is here as some older code referenced it. It may be removed in a future version
 #' @noRd
 #' @export
 calc_age <- function(
@@ -164,7 +164,7 @@ calc_year <- function(start, end, leap_day = "mar1") {
 
 
 # ==== Function age.cat =======
-# Superseded by cateofrize_age() and age() method.  Maintained here fo older code reference.
+# Superseded by categorize_age() and age() method.  Maintained here for older code reference.
 #' @noRd
 #' @export age.cat
 age.cat <- function(.ages, .lower = 0, .upper = 80, .by = 10, .sep = "-", .above.char = " +") {
@@ -255,39 +255,42 @@ age_auto_unit <- function(birth, event, allowed_units = c("day", "month", "year"
   ) {
     age_abort("birth and event must be Date or POSIXct vectors")
   }
-  dates <- vctrs::vec_recycle_common(birth = as_civil_date(birth), event = as_civil_date(event))
-  days <- as.numeric(calculate_age(dates$birth, dates$event, "day", output = "numeric"))
+
+  dates           <- vctrs::vec_recycle_common(birth = as_civil_date(birth), event = as_civil_date(event))
+  days            <- as.numeric(calculate_age(dates$birth, dates$event, "day", output = "numeric"))
   # The first calculation diagnoses all pairs. Later calculations use only
   # present ages so missing/reversed pairs are not reported repeatedly.
-  present <- !is.na(days)
-  years <- months <- rep(NA_real_, length(days))
-  years[present] <- as.numeric(calculate_age(
+  present         <- !is.na(days)
+  years           <- months <- rep(NA_real_, length(days))
+  years[present]  <- as.numeric(calculate_age(
     dates$birth[present],
     dates$event[present],
     "year",
     output = "numeric"
   ))
+
   months[present] <- as.numeric(calculate_age(
     dates$birth[present],
     dates$event[present],
     "month",
     output = "numeric"
   ))
-  legacy_days <- !"week" %in% allowed_units
-  eligible <- !is.na(days) & (!legacy_days | days > 30)
-  use_year <- eligible & "year" %in% allowed_units & years >= 1
-  use_month <- eligible & "month" %in% allowed_units & !use_year & months >= 1
-  use_week <- !is.na(days) & "week" %in% allowed_units & !use_year & !use_month & days >= 7
-  ages <- days
-  labels <- rep("Day", length(days))
-  ages[use_week] <- floor(days[use_week] / 7)
-  labels[use_week] <- "Week"
-  ages[use_month] <- months[use_month]
-  labels[use_month] <- "Month"
-  ages[use_year] <- years[use_year]
-  labels[use_year] <- "Year"
+
+  legacy_days         <- !"week" %in% allowed_units
+  eligible            <- !is.na(days) & (!legacy_days | days > 30)
+  use_year            <- eligible & "year" %in% allowed_units & years >= 1
+  use_month           <- eligible & "month" %in% allowed_units & !use_year & months >= 1
+  use_week            <- !is.na(days) & "week" %in% allowed_units & !use_year & !use_month & days >= 7
+  ages                <- days
+  labels              <- rep("Day", length(days))
+  ages[use_week]      <- floor(days[use_week] / 7)
+  labels[use_week]    <- "Week"
+  ages[use_month]     <- months[use_month]
+  labels[use_month]   <- "Month"
+  ages[use_year]      <- years[use_year]
+  labels[use_year]    <- "Year"
   labels[is.na(days)] <- ""
-  names(ages) <- labels
+  names(ages)         <- labels
   ages
 }
 

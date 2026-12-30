@@ -24,6 +24,30 @@ test_that("age stores fractional precision with one validated time unit", {
   expect_error(format(x, fractional = NA), "TRUE or FALSE")
 })
 
+test_that("age formatting accepts viewer and glimpse formatting arguments", {
+  x <- age(c(child = 1.75, adult = 12.5, missing = NA_real_))
+  original <- x
+  for (trim in c(TRUE, FALSE)) {
+    expected <- format(c(1, 12, NA_real_), trim = trim)
+    expected[3] <- NA_character_
+    names(expected) <- names(x)
+    expect_identical(format(x, trim = trim), expected)
+    expect_identical(as.character(x, trim = trim), expected)
+    expect_identical(
+      format(x, trim = trim, fractional = TRUE, digits = 3),
+      setNames(c(format(c(1.75, 12.5), trim = trim, digits = 3), NA_character_), names(x))
+    )
+  }
+  expect_identical(format(age(numeric()), trim = TRUE), character())
+  df <- data.frame(num_chr = c("1.75", "12.5", NA_character_),
+                   int_chr = c("1", "12", NA_character_))
+  df <- dplyr::mutate(df, num_age = age(as.numeric(num_chr)),
+                     int_age = age(as.integer(int_chr)))
+  expect_no_error(format(df))
+  expect_output(dplyr::glimpse(df), "num_age")
+  expect_identical(x, original)
+})
+
 test_that("character coercion follows age display and preserves missingness", {
   for (unit in c("second", "minute", "hour", "day", "week", "month", "year")) {
     x <- age(c(child = 2.75, infant = 0.5, missing = NA, nan = NaN), unit = unit)

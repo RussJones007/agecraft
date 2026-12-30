@@ -1,3 +1,9 @@
+# agecraft 0.1.0.9023 (development version)
+
+* Fix duplicate `trim` arguments when formatting age columns in data viewers
+  and `dplyr::glimpse()`.
+* Clarify age class and interval-definition accessor documentation.
+
 # agecraft 0.1.0.9022 (development version)
 
 * Combine `age()` and `calculate_age()` in one help topic, with a short

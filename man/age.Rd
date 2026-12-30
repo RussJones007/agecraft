@@ -23,92 +23,69 @@ is_age(x)
 as_age(x, unit = NULL, allow_approx = FALSE, ...)
 }
 \arguments{
-\item{x}{For \code{age()}, a plain numeric vector of ages, or a Date, POSIXct
-or POSIXlt vector of starting dates. For \code{as_age()}, an
-existing Agecraft age vector, a numeric vector, or a \code{units} vector
-carrying a supported time unit. Missing values are allowed.
-Units must describe a single time unit, such as days or years.
-Compound units such as \code{year/day}, squared or inverse units,
-dimensionless quantities, and non-time units are rejected, even
-when the input is empty or contains only missing values.}
+\item{x}{For \code{age()}, a plain numeric vector of ages, or a Date, POSIXct or POSIXlt vector of starting dates. For
+\code{as_age()}, an existing Agecraft age vector, a numeric vector, or a \code{units} vector carrying a supported time unit.
+Missing values are allowed. Units must describe a single time unit, such as days or years. Compound units such as
+\code{year/day}, squared or inverse units, dimensionless quantities, and non-time units are rejected, even when the
+input is empty or contains only missing values.}
 
-\item{end}{Reference dates for date input. For \code{age()}, defaults to today
-for Date input and the current instant for POSIXct/POSIXlt input. For
-\code{calculate_age()}, defaults to \code{\link[lubridate:now]{lubridate::now()}}. Date input converts
-\code{end} with \code{as.Date()}; POSIXct input requires POSIXct end times.
-\code{age()} also accepts POSIXlt pairs and converts them to POSIXct.
-Supply \code{end} only for date or date-time input. Numeric ages require
-a named \code{unit} argument.}
+\item{end}{Reference dates for date input. For \code{age()}, defaults to today for Date input and the current instant for
+POSIXct/POSIXlt input. For \code{calculate_age()}, defaults to \code{\link[lubridate:now]{lubridate::now()}}. Date input converts \code{end} with
+\code{as.Date()}; POSIXct input requires POSIXct end times. \code{age()} also accepts POSIXlt pairs and converts them to
+POSIXct. Supply \code{end} only for date or date-time input. Numeric ages require a named \code{unit} argument.}
 
-\item{unit}{The time unit for the result: \code{"second"}, \code{"minute"},
-\code{"hour"}, \code{"day"}, \code{"week"}, \code{"month"}, or \code{"year"}. Common aliases
-are accepted and converted to these names. Numeric input defaults
-to years. \code{calculate_age()} accepts the listed names and defaults to years.
-Age and \code{units} input to \code{as_age()} retain their existing unit unless
-you supply another.}
+\item{unit}{The time unit for the result: \code{"second"}, \code{"minute"}, \code{"hour"}, \code{"day"}, \code{"week"}, \code{"month"}, or
+\code{"year"}. Common aliases are accepted and converted to these names. Numeric input defaults to years.
+\code{calculate_age()} accepts the listed names and defaults to years. Age and \code{units} input to \code{as_age()} retain their
+existing unit unless you supply another.}
 
-\item{...}{For date methods, \code{leap_day = "mar1"} (default) or \code{"feb28"}
-selects the anniversary of February 29 in non-leap years. Other arguments
-must be absent. For \code{as_age()}, reserved for future extensions.}
+\item{...}{For date methods, \code{leap_day = "mar1"} (default) or \code{"feb28"} selects the anniversary of February 29 in
+non-leap years. Other arguments must be absent. For \code{as_age()}, reserved for future extensions.}
 
 \item{start}{A Date or POSIXct vector of starting dates, such as birth dates.}
 
-\item{output}{For \code{calculate_age()}, \code{"age"} (default) returns fractional
-ages, \code{"numeric"} returns completed ages as doubles, and \code{"units"} returns
-completed ages with units. Completed output discards fractional values.}
+\item{output}{For \code{calculate_age()}, \code{"age"} (default) returns fractional ages, \code{"numeric"} returns completed ages as
+doubles, and \code{"units"} returns completed ages with units. Completed output discards fractional values.}
 
-\item{leap_day}{The yearly anniversary of a February 29 birth in non-leap
-years: \code{"mar1"} (default) for March 1 or \code{"feb28"} for February 28.
-Applies to completed and fractional years. For \code{age()}, pass this in \code{...}.}
+\item{leap_day}{The yearly anniversary of a February 29 birth in non-leap years: \code{"mar1"} (default) for March 1 or
+\code{"feb28"} for February 28. Applies to completed and fractional years. For \code{age()}, pass this in \code{...}.}
 
-\item{allow_approx}{Whether to permit approximate unit conversion.
-Defaults to \code{FALSE}. Set to \code{TRUE} when converting between months
-and years, or between either calendar unit and smaller units such
-as days. These conversions use numerical conversion factors from
-the units package; they do not calculate calendar age from dates.}
+\item{allow_approx}{Whether to permit approximate unit conversion. Defaults to \code{FALSE}. Set to \code{TRUE} when converting
+between months and years, or between either calendar unit and smaller units such as days. These conversions use
+numerical conversion factors from the units package; they do not calculate calendar age from dates.}
 }
 \value{
-\code{age()} and \code{as_age()} return an \code{agecraft_age} vector with
-one time unit and fractional age values. \code{calculate_age()} returns the
-same class by default, completed ages as a double vector with
-\code{output = "numeric"}, or a completed-age \code{units} vector with
-\code{output = "units"}. Date calculations return one element per recycled
-date pair. \code{is_age()} returns \code{TRUE}
-if \code{x} inherits from \code{agecraft_age}, and \code{FALSE} otherwise.
+\code{age()} and \code{as_age()} return an \code{agecraft_age} vector with one time unit and fractional age values.
+\code{calculate_age()} returns the same class by default, completed ages as a double vector with \code{output = "numeric"},
+or a completed-age \code{units} vector with \code{output = "units"}. Date calculations return one element per recycled date
+pair. \code{is_age()} returns \code{TRUE} if \code{x} inherits from \code{agecraft_age}, and \code{FALSE} otherwise.
 }
 \description{
-Use \code{age()} to assign a unit to plain numeric ages or calculate ages from
-dates and date-times. Use \code{calculate_age()} for date calculations with
-a choice of output formats. Use
-\code{as_age()} to convert existing ages to another unit, or to create ages
-from numeric values or supported \code{units} vectors. Use \code{is_age()} to
-check whether an object is an Agecraft age vector.
+Use \code{age()} to assign a unit to plain numeric ages or calculate ages from dates and date-times and creates a class
+\code{agecraft_age} object.  Use \code{calculate_age()} for date calculations with a choice of output formats. Use \code{as_age()}
+to convert existing ages to another unit, or to create ages from numeric values or supported \code{units} vectors. Use
+\code{is_age()} to check whether an object is an Agecraft age vector.
 
-Ages retain fractional values but display completed units by default.
-See \link{agecraft_age} for display, arithmetic, summaries, and other supported
-operations. All ages in a vector share one time unit. Missing values are
-allowed; negative and infinite ages are not.
+Ages retain fractional values but display completed units by default. See \link{agecraft_age} for display, arithmetic,
+summaries, and other supported operations. All ages in a vector share one time unit. Missing values are allowed;
+negative and infinite ages are not.
 }
 \details{
-\code{age()} constructs an age from plain numbers or calculates it from dates.
-It rejects existing age and \code{units} objects: use \code{as_age()} to retain or
-convert their units. \code{as_age()} also accepts plain numeric ages, but does
-not interpret dates or parse character values.
+\code{age()} constructs an age from plain numbers or calculates it from dates. It rejects existing age and
+\code{units} objects: use \code{as_age()} to retain or convert their units. \code{as_age()} also accepts plain numeric ages, but
+does not interpret dates or parse character values.
 
 For exact calendar ages, keep the birth and reference dates and use
-\code{age(birth_date, end = reference_date, unit = ...)} or \code{\link[=calculate_age]{calculate_age()}} in the
-unit you need. Numerical unit conversion
-cannot generally recover calendar months or years from an existing age.
-\code{allow_approx = TRUE} permits conversion; it does not make it exact or
-allow unsupported input units.
+\code{age(birth_date, end = reference_date, unit = ...)} or \code{\link[=calculate_age]{calculate_age()}} in the unit you need. Numerical unit
+conversion cannot generally recover calendar months or years from an existing age.
+\code{allow_approx = TRUE} permits conversion; it does not make it exact or allow unsupported input units.
 }
 \section{Choosing a function}{
 
-Use \code{age(x, unit = ...)} for numeric ages or \code{age(x, end = ..., unit = ...)}
-for dates when you want an age vector. Use \code{calculate_age(start, end, ...)}
-for date calculations when you also need the choice of completed numeric
-or \code{units} output. With the same dates, unit, and leap-day rule,
-\code{age()} and \code{calculate_age(output = "age")} give the same ages.
+Use \code{age(x, unit = ...)} for numeric ages or \code{age(x, end = ..., unit = ...)} for dates when you want an age vector.
+Use \code{calculate_age(start, end, ...)} for date calculations when you also need the choice of completed numeric or
+\code{units} output. With the same dates, unit, and leap-day rule, \code{age()} and \code{calculate_age(output = "age")} give the
+same ages.
 
 Use \code{as_age()} to retain or convert existing age or \code{units} values;
 use \code{is_age()} to identify the age-vector class.

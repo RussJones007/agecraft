@@ -1,3 +1,5 @@
+# Custom messages for agecraft.  Basically these are wrappers around CLI functions.
+#
 # Keep arbitrary values literal: braces in user input must never be evaluated.
 # Find the outermost agecraft entry point, including S3 methods, on failure only.
 age_diagnostic_call <- function() {
